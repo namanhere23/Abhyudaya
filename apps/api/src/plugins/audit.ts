@@ -1,9 +1,8 @@
 import { asc, desc, gt, sql } from 'drizzle-orm';
-import { schema as s, type Db, type DbOrTx } from '@khel/db';
+import { ADVISORY_LOCKS, schema as s, type Db, type DbOrTx } from '@khel/db';
 import { canonicalJson, sha256Hex } from '../lib/canonical';
 
 export const GENESIS_HASH = '0'.repeat(64);
-const CHAIN_LOCK = 742_011; // advisory lock id serialising appends to the chain
 
 export interface AuditInput {
   actorUserId?: string | null;
@@ -62,7 +61,10 @@ export class AuditService {
 
   async append(e: AuditInput, tx?: DbOrTx): Promise<void> {
     const write = async (t: DbOrTx) => {
-      await t.execute(sql`select pg_advisory_xact_lock(${CHAIN_LOCK})`);
+      // Fixed lock order (see ADVISORY_LOCKS): a transaction that audits and then writes a synced row
+      // must not hold the chain lock while waiting for the sync-sequence lock.
+      await t.execute(sql`select pg_advisory_xact_lock(${ADVISORY_LOCKS.syncSeq})`);
+      await t.execute(sql`select pg_advisory_xact_lock(${ADVISORY_LOCKS.auditChain})`);
       const [last] = await t
         .select({ hash: s.auditEvents.hash })
         .from(s.auditEvents)

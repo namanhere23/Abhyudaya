@@ -170,6 +170,32 @@ describe('demo seed', () => {
   beforeAll(async () => (h = await createTestDb({ demo: true })));
   afterAll(() => h.close());
 
+  it('stamps a rising server sequence on insert, update and soft delete, and bumps the version', async () => {
+    expect(await count(h, 'athletes', 'server_seq is null')).toBe(0);
+    expect(await count(h, 'results', 'server_seq is null')).toBe(0);
+    const seq = async (id: string) =>
+      Number(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ((await h.db.execute(sql`select server_seq from squads where id = ${id}`)) as any).rows[0].server_seq,
+      );
+    const [squad] = await h.db.select().from(s.squads).limit(1);
+    const before = await seq(squad!.id);
+    await h.db
+      .update(s.squads)
+      .set({ name: `${squad!.name} (renamed)` })
+      .where(eq(s.squads.id, squad!.id));
+    const afterUpdate = await seq(squad!.id);
+    expect(afterUpdate).toBeGreaterThan(before);
+    const [renamed] = await h.db.select().from(s.squads).where(eq(s.squads.id, squad!.id));
+    expect(renamed!.version).toBe(squad!.version + 1); // bumped by the trigger, not by the caller
+    await h.db.update(s.squads).set({ deletedAt: new Date() }).where(eq(s.squads.id, squad!.id));
+    expect(await seq(squad!.id)).toBeGreaterThan(afterUpdate);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const max = ((await h.db.execute(sql`select max(server_seq)::bigint as m from athletes`)) as any).rows[0]
+      .m;
+    expect(Number(max)).toBeLessThan(await seq(squad!.id));
+  });
+
   it('creates a demo population flagged is_demo', async () => {
     expect(await count(h, 'institutions')).toBe(24);
     expect(await count(h, 'institutions', 'not is_demo')).toBe(0);
@@ -321,17 +347,15 @@ describe('demo seed', () => {
       ['coach', demoCoach!.id],
       ['athlete', realAthlete!.id],
     ] as const) {
-      await h.db
-        .insert(s.alerts)
-        .values({
-          type: 'absence',
-          ruleVersion: 1,
-          subjectType,
-          subjectId,
-          severity: 'medium',
-          reasonEn: 'x',
-          reasonHi: 'x',
-        });
+      await h.db.insert(s.alerts).values({
+        type: 'absence',
+        ruleVersion: 1,
+        subjectType,
+        subjectId,
+        severity: 'medium',
+        reasonEn: 'x',
+        reasonHi: 'x',
+      });
       await h.db.insert(s.awards).values({ badgeCode: 'FIRST_STEPS', subjectType, subjectId });
       await h.db
         .insert(s.xpLedger)
