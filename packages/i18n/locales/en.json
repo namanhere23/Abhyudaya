@@ -74,7 +74,8 @@
     "testDays": "Test days",
     "testLibrary": "Test library",
     "verification": "Verification",
-    "assessmentsDue": "Assessments due"
+    "assessmentsDue": "Assessments due",
+    "analyticsRuns": "Analytics runs"
   },
   "roles": {
     "coach": "Coach",
@@ -424,7 +425,11 @@
       "squads": "Squads",
       "noSquad": "Not in any of your squads",
       "attendance": "Attendance on this phone",
-      "attendanceHint": "Sessions present out of sessions marked."
+      "attendanceHint": "Sessions present out of sessions marked.",
+      "performance": "Performance",
+      "statusAsOf": "Status as of {{date}}",
+      "noAnalytics": "No scores on this phone yet. They arrive with the next sync after the athlete's tests are analysed.",
+      "noScore": "Not enough tests"
     },
     "consent": {
       "title": "Consent",
@@ -1211,6 +1216,114 @@
       "date": "Date",
       "corrected": "Corrected",
       "history": "Corrected values stay in the history, struck through."
+    }
+  },
+  "analytics": {
+    "tab": "Performance",
+    "empty": "No analytics yet. Scores appear once the athlete's assessments have been analysed.",
+    "statusTitle": "Progress status",
+    "statusAsOf": "As of {{date}}",
+    "ruleVersion": "Rule set {{version}}",
+    "composite": "Progress score {{c}} (±{{se}})",
+    "compositeHint": "0 means progress as expected for the athlete's starting level; −1 is well behind.",
+    "reasons": {
+      "too_few_assessments": "Fewer than two assessments in the last 12 months.",
+      "latest_too_old": "The latest assessment is too old to judge progress.",
+      "no_progress_score": "No goal test has two comparable measurements yet.",
+      "composite_low": "Progress across the goal tests is well below what was expected.",
+      "reliable_fall": "At least one goal test fell by more than measurement error.",
+      "previous_cycle_low": "Progress was also below expected in the previous cycle.",
+      "no_reliable_improvement": "No goal test has improved by more than measurement error recently.",
+      "low_attendance": "Attendance was low, so absence is followed up before calling this a stall.",
+      "composite_watch": "Progress is somewhat below what was expected.",
+      "single_reliable_fall": "One goal test fell by more than measurement error."
+    },
+    "historyTitle": "Status by assessment cycle",
+    "metricsTitle": "Performance metrics",
+    "noScore": "Not enough tests yet",
+    "coverage": "Based on {{percent}}% of this metric's tests",
+    "provisional": "Provisional",
+    "provisionalHint": "The norms behind this score are based on fewer athletes than needed. Read it with care.",
+    "trend": {
+      "up": "Improving",
+      "down": "Falling",
+      "flat": "Steady",
+      "none": "No trend yet"
+    },
+    "trendHint": "{{slope}} points a year over {{cycles}} cycles",
+    "nextLevel": "{{points}} points to {{level}} level",
+    "topLevel": "At or above every level",
+    "levels": {
+      "district": "District",
+      "state": "State",
+      "national": "National"
+    },
+    "howCalculated": "How is this calculated?",
+    "explain": {
+      "metricIntro": "{{name}} is the weighted average of the athlete's percentiles on the tests below. The weight of a test not yet measured is shared among the tests that were.",
+      "minCoverage": "A score needs at least {{percent}}% of the weight measured.",
+      "missing": "Not measured yet: {{tests}}",
+      "test": "Test",
+      "result": "Result",
+      "percentile": "Percentile",
+      "weight": "Weight",
+      "share": "Share used",
+      "measuredOn": "Measured",
+      "versions": "Norms {{norm}} · settings {{config}}",
+      "statusIntro": "For each goal test, the latest result is compared with what the previous one predicted for an athlete starting at that level (conditional progress). The weighted average across goal tests gives the progress score.",
+      "cTest": "Progress",
+      "rci": "Change ÷ measurement error",
+      "z": "Before → now (z)",
+      "percentileIntro": "The result is compared with athletes of the same age and sex using the {{version}} norms.",
+      "computedAt": "Calculated {{time}}"
+    },
+    "historyChart": "{{name}} by assessment cycle",
+    "cycle": "Cycle ending",
+    "score": "Score",
+    "testsTitle": "Test percentiles and benchmarks",
+    "testsHint": "Percentile for age and sex: higher is better on every test, including timed ones.",
+    "gap": "{{units}} {{unit}} to {{level}} ({{percent}}%)",
+    "gapReached": "Above every benchmark level",
+    "projection": "About {{mid}} years at the expected rate ({{low}}–{{high}})",
+    "projectionNone": "Not reached on the current trend",
+    "basisNorms": "Levels come from the norms until the technical committee sets benchmarks.",
+    "maturityAdjusted": "Maturity-adjusted percentile {{value}}",
+    "focusTitle": "Focus areas",
+    "focusEmpty": "No focus areas triggered.",
+    "triggeredBy": "Triggered by",
+    "fact": "{{name}}: {{actual}} (rule {{op}} {{threshold}})",
+    "maturityTitle": "Maturity and relative age",
+    "maturity": {
+      "early": "Early maturer",
+      "on_time": "On-time maturer",
+      "late": "Late maturer",
+      "offset": "{{years}} years from peak height growth (±{{error}})",
+      "method": {
+        "mirwald": "Mirwald equation",
+        "moore": "Moore equation"
+      },
+      "caution": "An estimate with about ±{{error}} years of error. Use it for context, never on its own for selection.",
+      "none": "No estimate: it needs a recent height, and the athlete must be within the equations' age range."
+    },
+    "relativeAge": "Birth quarter {{quarter}} counted from the {{cutoff}} cut-off",
+    "relativeAgeHint": "Quarter 1 is the oldest in the age group; quarter 4 the youngest.",
+    "admin": {
+      "title": "Analytics runs",
+      "intro": "The engine recomputes after every result sync and every night. Run it now after changing norms, weights or rules.",
+      "runNow": "Run now",
+      "refit": "Refit norms and run",
+      "started": "Analytics run started",
+      "kind": "Kind",
+      "status": "Status",
+      "startedAt": "Started",
+      "finishedAt": "Finished",
+      "athletes": "Athletes",
+      "statusValues": {
+        "running": "Running",
+        "completed": "Completed",
+        "failed": "Failed"
+      },
+      "empty": "No runs yet."
     }
   }
 }
