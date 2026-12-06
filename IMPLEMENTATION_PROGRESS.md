@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 13.8% |
-| Phases completed | 3 / 20 |
-| Tasks completed | 25 / 181 |
-| Tasks in progress | 0 |
+| Overall completion | 19.9% |
+| Phases completed | 4 / 20 |
+| Tasks completed | 36 / 181 |
+| Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P04 — API platform |
-| Tests (last full run) | 43 passed / 0 failed (2026-12-06, P03 follow-up full suite) |
+| Current active phase | P05 — Web shell and Khel UI design system |
+| Tests (last full run) | 94 passed / 0 failed (2026-12-06, P04 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -28,6 +28,10 @@
 | I-04 | P03 | Only the embedded PGlite path is tested; the production `pg` driver path (`DATABASE_URL`) has never run against a real PostgreSQL server (none available on this machine). Verify in CI with a Postgres service before P20. | Open |
 | I-05 | P03 | Root `pnpm db:*` scripts print a harmless "No projects matched the filters" warning before running correctly; suspected cause is the parentheses in the workspace folder name (unconfirmed). | Open |
 | I-06 | P03 | Demo reset fixes found after phase close: `db:seed:demo` had no guard against running twice (expected to fail on unique phone numbers; not reproduced), and reset deleted demo audit events (would break the hash chain once audit logging exists). Both fixed in 0833de7 with tests. | Resolved |
+| I-07 | P04 | Audit chain cannot detect deletion of the newest events (tail truncation); needs periodic checkpoints stored outside the DB. | Open (P19) |
+| I-08 | P04 | Rate-limit counters are in-memory; multiple API instances need a shared store (Redis). | Open (P20) |
+| I-09 | P04 | Access tokens stay valid up to 15 min after a position transfer/deactivation (refresh tokens are revoked at once). | Accepted |
+| I-10 | P04 | Government SSO (OIDC) not implemented; needs department IdP credentials [C]. | Open |
 
 ## Test results log
 
@@ -37,6 +41,7 @@
 | 2026-12-06 | P02 full suite | 26 | 0 | core ids/time/text/schemas, i18n parity |
 | 2026-12-06 | P03 full suite | 41 | 0 | 15 new DB tests (migrations, sync trigger, reference idempotency, mapping weights, demo determinism, planted cases, reset, constraints); full demo seeds 1,188 athletes / ~158k rows in 28 s on PGlite; typecheck + lint clean. Paused after P03 at user request. |
 | 2026-12-06 | P03 follow-up full suite | 43 | 0 | +2 DB tests (FK index rule, double demo seed) and a stronger reset test (populated plain-id tables, real records, audit log kept); typecheck + lint clean; CLI seed twice + reset verified at full scale. |
+| 2026-12-06 | P04 full suite | 94 | 0 | 44 API tests (auth flows, refresh reuse, devices/PIN, full role x capability matrix over HTTP, scope/relationship/break-glass, masking, audit chain tamper detection, idempotency, ETag, rate limit, config, user admin) + 7 api-client + 2 client-contract; real server checked with curl on full demo DB; typecheck + lint clean. |
 
 ## Phase log
 
@@ -45,6 +50,7 @@
 | P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |
 | P02 Shared core and i18n | ✅ | 2026-12-06 | 2026-12-06 | see git log |
 | P03 Database, migrations, seeds | ✅ | 2026-12-06 | 2026-12-06 | f5ddfa4 |
+| P04 API platform | ✅ | 2026-12-06 | 2026-12-06 | 5b86f4c |
 
 ---
 
@@ -87,18 +93,17 @@
 ### P04 — API platform
 | Task | Title | Status |
 | --- | --- | --- |
-| P04-T01 | App factory, env config, DB plugin, health | ⬜ |
-| P04-T02 | RFC 9457 errors, request IDs, logging | ⬜ |
-| P04-T03 | Auth: OTP, password+OTP, JWT, rotating refresh, device binding, PIN | ⬜ |
-| P04-T04 | Users, positions, roles, demo persona switch | ⬜ |
-| P04-T05 | Policy module: capabilities, scopes, relationships, field masking, break-glass | ⬜ |
-| P04-T06 | Hash-chained audit plugin and verifier | ⬜ |
-| P04-T07 | OpenAPI 3.1, Swagger UI, contract test | ⬜ |
-| P04-T08 | Rate limits, idempotency keys, ETags | ⬜ |
-| P04-T09 | Config service with change log | ⬜ |
-| P04-T10 | packages/api-client | ⬜ |
-| P04-T11 | Tests | ⬜ |
-
+| P04-T01 | App factory, env config, DB plugin, health | ✅ |
+| P04-T02 | RFC 9457 errors, request IDs, logging | ✅ |
+| P04-T03 | Auth: OTP, password+OTP, JWT, rotating refresh, device binding, PIN | ✅ |
+| P04-T04 | Users, positions, roles, demo persona switch | ✅ |
+| P04-T05 | Policy module: capabilities, scopes, relationships, field masking, break-glass | ✅ |
+| P04-T06 | Hash-chained audit plugin and verifier | ✅ |
+| P04-T07 | OpenAPI 3.1, Swagger UI, contract test | ✅ |
+| P04-T08 | Rate limits, idempotency keys, ETags | ✅ |
+| P04-T09 | Config service with change log | ✅ |
+| P04-T10 | packages/api-client | ✅ |
+| P04-T11 | Tests | ✅ |
 ### P05 — Web shell and Khel UI design system
 | Task | Title | Status |
 | --- | --- | --- |

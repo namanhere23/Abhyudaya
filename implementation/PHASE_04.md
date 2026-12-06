@@ -54,10 +54,19 @@ A running API with authenticated, authorised, audited endpoints and a published 
 * Problem-details shape on every error.
 
 ## Completion checklist
-- [ ] T01 app factory  - [ ] T02 errors  - [ ] T03 auth  - [ ] T04 users/positions
-- [ ] T05 policy  - [ ] T06 audit  - [ ] T07 OpenAPI  - [ ] T08 idempotency/ETag/rate limit
-- [ ] T09 config service  - [ ] T10 api-client  - [ ] T11 tests green
+- [x] T01 app factory  - [x] T02 errors  - [x] T03 auth  - [x] T04 users/positions
+- [x] T05 policy  - [x] T06 audit  - [x] T07 OpenAPI  - [x] T08 idempotency/ETag/rate limit
+- [x] T09 config service  - [x] T10 api-client  - [x] T11 tests green
 
 ## Known issues and next steps
 * Government SSO (FR-INT-03) is represented by an OIDC adapter interface; a real IdP needs department
-  credentials **[C]**. Next: P05 web shell and P06 mobile shell in parallel.
+  credentials **[C]**. Not implemented in P04.
+* Audit chain detects edits and deletions of any event except the newest ones (tail truncation). Fix:
+  periodic chain checkpoints exported outside the database (P19 governance).
+* Rate-limit counters are in memory (one API instance). Multi-instance deployments need a shared store
+  (Redis) — deployment hardening in P20.
+* After a position transfer or deactivation, refresh tokens die immediately but an already-issued access
+  token stays valid for up to `auth.access_token_minutes` (15 min).
+* SMS goes through the in-memory/console adapter; real SMS/WhatsApp providers arrive in P13.
+* Result: 44 API tests + 7 api-client tests (94 across the repo), real server verified with curl on the
+  full demo database. Next: P05 web shell and P06 mobile shell.
