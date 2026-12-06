@@ -51,9 +51,23 @@ A navigable, themed, bilingual console skeleton in which feature phases only add
 * Every chart has a working table view.
 
 ## Completion checklist
-- [ ] T01 setup/tokens  - [ ] T02 base components  - [ ] T03 data components  - [ ] T04 charts
-- [ ] T05 shell  - [ ] T06 auth  - [ ] T07 i18n/fonts  - [ ] T08 PWA/queue  - [ ] T09 demo mode
-- [ ] T10 tests green
+- [x] T01 setup/tokens  - [x] T02 base components  - [x] T03 data components  - [x] T04 charts
+- [x] T05 shell  - [x] T06 auth  - [x] T07 i18n/fonts  - [x] T08 PWA/queue  - [x] T09 demo mode
+- [x] T10 tests green (Playwright responsive suite deferred to P20, see below)
 
 ## Known issues and next steps
 * Choropleth uses a district tile-grid map (geometry-free) until official boundaries are licensed **[C]**.
+* Responsive checks at 375 / 768 / 1280 px were done by hand in Chrome (Playwright against the real API on
+  demo data: no horizontal overflow, no console errors). The automated Playwright suite is P20 work.
+* Pages for later modules register in `app/routes.tsx` and `app/entity-links.ts`; until then global search
+  lists athletes and coaches (scope-filtered, either script, by ID) without links.
+* Notifications bell shows the empty state until the notifications module (P13).
+* Tokens are kept in localStorage (short-lived access token, rotating refresh token). Moving the refresh
+  token to an httpOnly cookie is a P20 hardening item.
+* First load is about 215 KB gzipped, of which Zod (via `@khel/core` schemas) is a large part; charts load
+  only with the pages that use them. Performance budget review in P20.
+* Demo persona list shows one person per role (first by title); a curated "featured personas" list belongs
+  with the demo script (P20).
+* Found and fixed while checking in the browser: CORS allowed only GET/HEAD/POST, so every browser PUT,
+  PATCH and DELETE failed (inject tests skip CORS; a preflight test now covers it); the settings history
+  did not refresh after a save; offline errors promised a later send for writes that are not queued.

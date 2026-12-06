@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 19.9% |
-| Phases completed | 4 / 20 |
-| Tasks completed | 36 / 181 |
+| Overall completion | 25.4% |
+| Phases completed | 5 / 20 |
+| Tasks completed | 46 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P05 — Web shell and Khel UI design system |
-| Tests (last full run) | 94 passed / 0 failed (2026-12-06, P04 full suite) |
+| Current active phase | P06 — Mobile shell and offline sync |
+| Tests (last full run) | 133 passed / 0 failed (2026-12-06, P05 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -32,6 +32,10 @@
 | I-08 | P04 | Rate-limit counters are in-memory; multiple API instances need a shared store (Redis). | Open (P20) |
 | I-09 | P04 | Access tokens stay valid up to 15 min after a position transfer/deactivation (refresh tokens are revoked at once). | Accepted |
 | I-10 | P04 | Government SSO (OIDC) not implemented; needs department IdP credentials [C]. | Open |
+| I-11 | P05 | Responsive Playwright suite (375/768/1280) not automated yet; checked by hand in Chrome. | Open (P20) |
+| I-12 | P05 | Web keeps tokens in localStorage; refresh token should move to an httpOnly cookie. | Open (P20) |
+| I-13 | P05 | First load ~215 KB gzipped, much of it Zod via @khel/core; needs a performance budget. | Open (P20) |
+| I-14 | P05 | CORS allowed only GET/HEAD/POST, so browser writes failed; inject tests could not see it. | Resolved (preflight test) |
 
 ## Test results log
 
@@ -42,6 +46,7 @@
 | 2026-12-06 | P03 full suite | 41 | 0 | 15 new DB tests (migrations, sync trigger, reference idempotency, mapping weights, demo determinism, planted cases, reset, constraints); full demo seeds 1,188 athletes / ~158k rows in 28 s on PGlite; typecheck + lint clean. Paused after P03 at user request. |
 | 2026-12-06 | P03 follow-up full suite | 43 | 0 | +2 DB tests (FK index rule, double demo seed) and a stronger reset test (populated plain-id tables, real records, audit log kept); typecheck + lint clean; CLI seed twice + reset verified at full scale. |
 | 2026-12-06 | P04 full suite | 94 | 0 | 44 API tests (auth flows, refresh reuse, devices/PIN, full role x capability matrix over HTTP, scope/relationship/break-glass, masking, audit chain tamper detection, idempotency, ETag, rate limit, config, user admin) + 7 api-client + 2 client-contract; real server checked with curl on full demo DB; typecheck + lint clean. |
+| 2026-12-06 | P05 full suite | 133 | 0 | 30 web tests (components, chart presets, guards, capability nav, Hindi toggle, OTP and official sign-in, settings editor, IndexedDB queue) + 3 search API + 1 CORS preflight + 5 core stats. Checked in Chrome against the real API on demo data at 375/768/1280 px; found and fixed a CORS bug blocking all browser PUT/PATCH/DELETE, a stale settings history and a misleading offline message. |
 
 ## Phase log
 
@@ -51,6 +56,7 @@
 | P02 Shared core and i18n | ✅ | 2026-12-06 | 2026-12-06 | see git log |
 | P03 Database, migrations, seeds | ✅ | 2026-12-06 | 2026-12-06 | f5ddfa4 |
 | P04 API platform | ✅ | 2026-12-06 | 2026-12-06 | 5b86f4c |
+| P05 Web shell and Khel UI | ✅ | 2026-12-06 | 2026-12-06 | bddfe86 |
 
 ---
 
@@ -107,17 +113,16 @@
 ### P05 — Web shell and Khel UI design system
 | Task | Title | Status |
 | --- | --- | --- |
-| P05-T01 | Vite, React, Tailwind, tokens (light/dark) | ⬜ |
-| P05-T02 | Base components | ⬜ |
-| P05-T03 | Data components: DataTable, FilterBar, KPI tile, PercentileBar, StatusChip | ⬜ |
-| P05-T04 | Chart wrapper with table view; trajectory, funnel, interval plots | ⬜ |
-| P05-T05 | App shell: role nav, search, scope switcher, language, notifications, offline banner | ⬜ |
-| P05-T06 | Auth screens and route guards | ⬜ |
-| P05-T07 | i18n wiring and Noto fonts | ⬜ |
-| P05-T08 | PWA and IndexedDB offline queue | ⬜ |
-| P05-T09 | Demo watermark and persona switcher | ⬜ |
-| P05-T10 | Component and responsive tests | ⬜ |
-
+| P05-T01 | Vite, React, Tailwind, tokens (light/dark) | ✅ |
+| P05-T02 | Base components | ✅ |
+| P05-T03 | Data components: DataTable, FilterBar, KPI tile, PercentileBar, StatusChip | ✅ |
+| P05-T04 | Chart wrapper with table view; trajectory, funnel, interval plots | ✅ |
+| P05-T05 | App shell: role nav, search, scope switcher, language, notifications, offline banner | ✅ |
+| P05-T06 | Auth screens and route guards | ✅ |
+| P05-T07 | i18n wiring and Noto fonts | ✅ |
+| P05-T08 | PWA and IndexedDB offline queue | ✅ |
+| P05-T09 | Demo watermark and persona switcher | ✅ |
+| P05-T10 | Component and responsive tests | ✅ |
 ### P06 — Mobile shell and offline sync
 | Task | Title | Status |
 | --- | --- | --- |
