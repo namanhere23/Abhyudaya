@@ -9,6 +9,7 @@ import {
   type TokenResponse,
 } from '@khel/core';
 import { registryApi, type RegistryApi } from './registry';
+import { trainingApi, type TrainingApi } from './training';
 
 export interface StoredTokens {
   accessToken: string;
@@ -269,6 +270,9 @@ export class ApiClient {
   /* -------------------------------- registry -------------------------------- */
   readonly registry: RegistryApi = registryApi(this);
 
+  /* -------------------------------- training -------------------------------- */
+  readonly training: TrainingApi = trainingApi(this);
+
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
     pull: (cursor?: string, limit?: number) => this.get<SyncPullResponse>('/sync/pull', { cursor, limit }),
@@ -307,3 +311,4 @@ function isProblem(v: unknown): v is Problem {
 }
 
 export * from './registry';
+export * from './training';

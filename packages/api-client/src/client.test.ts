@@ -207,3 +207,32 @@ describe('registry calls', () => {
     });
   });
 });
+
+describe('training calls', () => {
+  it('saves a session by PUT on its own id and passes filters as query strings', async () => {
+    const { client, store, fetch } = setup(() => json(200, {}));
+    store.set(tokens(1));
+    await client.training.sessions.save('0190-s', {
+      squadId: 'q1',
+      sessionDate: '2026-12-01',
+      actualMinutes: 90,
+      squadRpe: 6,
+      typeTags: [],
+      source: 'manual',
+      marks: [{ athleteId: 'a1', status: 'absent', reason: null, rpe: null }],
+    } as never);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/v1/training/sessions/0190-s');
+    expect(init!.method).toBe('PUT');
+    expect(JSON.parse(String(init!.body)).marks).toHaveLength(1);
+
+    await client.training.sessions.list({ approval: 'pending', squadId: undefined });
+    expect(fetch.mock.calls[1]![0]).toBe('http://api.test/api/v1/training/sessions?approval=pending');
+    await client.training.injuries.list({ open: true, athleteId: 'a1' });
+    expect(fetch.mock.calls[2]![0]).toBe('http://api.test/api/v1/injuries?open=true&athleteId=a1');
+    await client.training.summary.squad('q1', 8);
+    expect(fetch.mock.calls[3]![0]).toBe('http://api.test/api/v1/training/summary/squads/q1?weeks=8');
+    await client.training.sessions.decide('s1', 'rejected', '');
+    expect(JSON.parse(String(fetch.mock.calls[4]![1]!.body))).toEqual({ decision: 'rejected' });
+  });
+});
