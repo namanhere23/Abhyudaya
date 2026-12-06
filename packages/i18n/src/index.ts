@@ -1,0 +1,43 @@
+import en from '../locales/en.json';
+import hi from '../locales/hi.json';
+
+export type Lang = 'en' | 'hi';
+export type Bundle = typeof en;
+export const resources = { en: { translation: en }, hi: { translation: hi } } as const;
+export const bundles: Record<Lang, Record<string, unknown>> = { en, hi };
+export const DEFAULT_LANG: Lang = 'en';
+
+/** Flattens nested bundles into dot-separated keys. */
+export function flatten(obj: Record<string, unknown>, prefix = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') Object.assign(out, flatten(v as Record<string, unknown>, key));
+    else out[key] = String(v);
+  }
+  return out;
+}
+
+const flat: Record<Lang, Record<string, string>> = { en: flatten(en), hi: flatten(hi) };
+
+export function placeholders(s: string): string[] {
+  return [...s.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]!).sort();
+}
+
+/**
+ * Minimal translator for non-React contexts (API notifications, PDF reports, SMS templates).
+ * Supports {{var}} interpolation and `_one`/`_other` plural suffixes with a `count` param.
+ */
+export function translate(lang: Lang, key: string, params: Record<string, string | number> = {}): string {
+  const table = flat[lang] ?? flat.en;
+  let template: string | undefined;
+  if (typeof params.count === 'number') {
+    template = table[`${key}_${params.count === 1 ? 'one' : 'other'}`];
+  }
+  template ??= table[key] ?? flat.en[key] ?? key;
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) =>
+    params[name] === undefined ? `{{${name}}}` : String(params[name]),
+  );
+}
+
+export const t = translate;
