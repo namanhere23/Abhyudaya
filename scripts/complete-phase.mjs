@@ -17,7 +17,8 @@ const run = (...args) => execFileSync('node', [join(root, 'scripts', 'mark-task.
 run('done', phase);
 if (nextTask) run('active', nextTask);
 
-const today = new Date().toISOString().slice(0, 10);
+// The project's day is the day in India (AGENTS.md: display in IST), not the UTC date.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 const file = join(root, 'IMPLEMENTATION_PROGRESS.md');
 let md = readFileSync(file, 'utf8');
 const insertAfterHeader = (header, row) => {
