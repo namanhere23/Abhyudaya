@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/noto-sans/wdth.css';
+@import '@fontsource-variable/noto-sans-devanagari/index.css';
+@import './tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-sans: var(--kp-font-sans);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-soft: var(--action-soft);
+  --color-action-ink: var(--action-ink);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-insight: var(--insight);
+  --color-insight-soft: var(--insight-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-good: var(--status-good);
+  --color-good-soft: var(--status-good-soft);
+  --color-watch: var(--status-watch);
+  --color-watch-soft: var(--status-watch-soft);
+  --color-serious: var(--status-serious);
+  --color-serious-soft: var(--status-serious-soft);
+  --color-critical: var(--status-critical);
+  --color-critical-soft: var(--status-critical-soft);
+  --color-none: var(--status-none);
+  --color-none-soft: var(--status-none-soft);
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  /* PRD type scale: 12, 14, 16, 18, 20, 24, 30 */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+}
+
+@layer base {
+  html {
+    font-family: var(--kp-font-sans);
+    font-size: 16px;
+    background: var(--page);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  :lang(hi) body,
+  :lang(hi) p {
+    line-height: 1.65;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--action-soft);
+  }
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The one bold element: measurement and KPI numerals set like a stadium results board — Noto Sans
+   * condensed (width axis), heavy, tabular. Everything around them stays quiet.
+   */
+  .scoreboard {
+    font-family: 'Noto Sans Variable', var(--kp-font-sans);
+    font-variation-settings: 'wdth' 70;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .scoreboard-unit {
+    font-variation-settings: 'wdth' 90;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}

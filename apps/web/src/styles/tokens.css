@@ -1,0 +1,177 @@
+/*
+ * Khel UI tokens (PRD §13.5), three layers:
+ *   1. primitives  --kp-*        raw values, never used by components
+ *   2. semantic    --page, --ink, --action …   themed (light / dark / outdoor)
+ *   3. component   --btn-*, --chip-*, --row-* …  built from semantic tokens
+ * Tailwind utilities are generated from the semantic layer in app.css (@theme inline).
+ */
+
+:root {
+  /* ---------- 1. primitives ---------- */
+  --kp-navy-950: #0f1b3d;
+  --kp-navy-900: #172554;
+  --kp-navy-800: #1e3a8a;
+  --kp-navy-700: #1e40af;
+  --kp-navy-100: #dbe4fb;
+  --kp-navy-50: #eef2fc;
+  --kp-slate-950: #0b1426;
+  --kp-slate-900: #0f172a;
+  --kp-slate-800: #1e293b;
+  --kp-slate-700: #334155;
+  --kp-slate-600: #475569;
+  --kp-slate-500: #64748b;
+  --kp-slate-400: #94a3b8;
+  --kp-slate-300: #cbd5e1;
+  --kp-slate-200: #e2e8f0;
+  --kp-slate-100: #f1f5f9;
+  --kp-slate-50: #f8fafc;
+  --kp-white: #ffffff;
+  --kp-amber-700: #b45309;
+  --kp-amber-400: #fbbf24;
+  --kp-amber-50: #fffbeb;
+  --kp-green-700: #15803d;
+  --kp-green-100: #dcfce7;
+  --kp-yellow-700: #a16207;
+  --kp-yellow-100: #fef9c3;
+  --kp-orange-700: #c2410c;
+  --kp-orange-100: #ffedd5;
+  --kp-red-700: #b91c1c;
+  --kp-red-100: #fee2e2;
+
+  /* chart categorical palette in fixed order (PRD §13.5) */
+  --kp-chart-1: #257de0;
+  --kp-chart-2: #f47230;
+  --kp-chart-3: #00b894;
+  --kp-chart-4: #f2a600;
+  --kp-chart-5: #ee7fac;
+  --kp-chart-6: #008a17;
+  --kp-chart-7: #6a4ce2;
+  --kp-chart-8: #ec4647;
+
+  --kp-font-sans: 'Noto Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+
+  /* ---------- 2. semantic (light, default) ---------- */
+  --page: var(--kp-slate-50);
+  --surface: var(--kp-white);
+  --surface-sunken: var(--kp-slate-100);
+  --surface-raised: var(--kp-white);
+  --line: var(--kp-slate-200);
+  --line-strong: var(--kp-slate-300);
+  --ink: var(--kp-slate-900);
+  --ink-muted: var(--kp-slate-600);
+  --ink-subtle: var(--kp-slate-500);
+  --ink-inverse: var(--kp-white);
+  --action: var(--kp-navy-800);
+  --action-hover: var(--kp-navy-900);
+  --action-soft: var(--kp-navy-50);
+  --action-ink: var(--kp-white);
+  --focus: var(--kp-navy-700);
+  --rail: var(--kp-navy-900);
+  --rail-ink: #c7d2f0;
+  --rail-ink-active: var(--kp-white);
+  --rail-active: rgb(255 255 255 / 0.1);
+  --insight: var(--kp-amber-700);
+  --insight-soft: var(--kp-amber-50);
+  --danger: var(--kp-red-700);
+  --danger-soft: var(--kp-red-100);
+
+  /* status: reserved for status, always with icon + label */
+  --status-good: var(--kp-green-700);
+  --status-good-soft: var(--kp-green-100);
+  --status-watch: var(--kp-yellow-700);
+  --status-watch-soft: var(--kp-yellow-100);
+  --status-serious: var(--kp-orange-700);
+  --status-serious-soft: var(--kp-orange-100);
+  --status-critical: var(--kp-red-700);
+  --status-critical-soft: var(--kp-red-100);
+  --status-none: var(--kp-slate-600);
+  --status-none-soft: var(--kp-slate-100);
+
+  /* chart roles (validated: dataviz validate_palette, light surface #fff) */
+  --chart-1: var(--kp-chart-1);
+  --chart-2: var(--kp-chart-2);
+  --chart-3: var(--kp-chart-3);
+  --chart-4: var(--kp-chart-4);
+  --chart-5: var(--kp-chart-5);
+  --chart-6: var(--kp-chart-6);
+  --chart-7: var(--kp-chart-7);
+  --chart-8: var(--kp-chart-8);
+  --chart-grid: var(--kp-slate-200);
+  --chart-axis: var(--kp-slate-500);
+  --chart-reference: var(--kp-slate-600);
+
+  --overlay: rgb(15 23 42 / 0.45);
+  --shadow-overlay: 0 12px 32px -8px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.08);
+
+  /* ---------- 3. component ---------- */
+  --radius-card: 8px;
+  --radius-input: 6px;
+  --row-compact: 36px;
+  --row-comfortable: 48px;
+  --rail-width: 248px;
+  --rail-width-collapsed: 68px;
+  --topbar-height: 60px;
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* Tuned dark theme for officials (PRD §13.5) */
+[data-theme='dark'] {
+  --page: var(--kp-slate-950);
+  --surface: #121d33;
+  --surface-sunken: #0e182b;
+  --surface-raised: #17243e;
+  --line: #24324d;
+  --line-strong: #33456a;
+  --ink: #e7ecf5;
+  --ink-muted: #a3b0c6;
+  --ink-subtle: #8593ab;
+  --action: #8fb0ff;
+  --action-hover: #b3c9ff;
+  --action-soft: #1a2a52;
+  --action-ink: var(--kp-navy-950);
+  --focus: #8fb0ff;
+  --rail: #0c1530;
+  --insight: var(--kp-amber-400);
+  --insight-soft: #2a2110;
+  --danger: #f87171;
+  --danger-soft: #3a1717;
+  --status-good: #4ade80;
+  --status-good-soft: #10301d;
+  --status-watch: #facc15;
+  --status-watch-soft: #2f2a0b;
+  --status-serious: #fb923c;
+  --status-serious-soft: #35200f;
+  --status-critical: #f87171;
+  --status-critical-soft: #3a1717;
+  --status-none: #a3b0c6;
+  --status-none-soft: #1b2740;
+  --overlay: rgb(2 6 23 / 0.65);
+  /* dark chart steps, validated against #121D33 (lightness band, CVD, contrast all pass) */
+  --chart-1: #3b8ef0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #d18f00;
+  --chart-5: #db6596;
+  --chart-6: #13a02a;
+  --chart-7: #8069f0;
+  --chart-8: #f05454;
+  --chart-grid: #24324d;
+  --chart-axis: #8593ab;
+  --chart-reference: #a3b0c6;
+  color-scheme: dark;
+}
+
+/* Outdoor high-contrast mode (sunlight on the field) */
+[data-theme='outdoor'] {
+  --page: var(--kp-white);
+  --line: var(--kp-slate-400);
+  --line-strong: var(--kp-slate-700);
+  --ink: #000000;
+  --ink-muted: var(--kp-slate-800);
+  --ink-subtle: var(--kp-slate-700);
+  --action: var(--kp-navy-950);
+}

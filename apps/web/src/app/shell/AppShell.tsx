@@ -1,0 +1,55 @@
+import { Outlet } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { featureRoutes, navFor } from '../routes';
+import { usePreferences } from '../../lib/preferences';
+import { useSession } from '../../lib/session';
+import { Sidebar } from './Sidebar';
+import { BottomNav } from './BottomNav';
+import { TopBar } from './TopBar';
+import { DemoWatermark, OfflineBanner, UpdatePrompt } from './StatusBanners';
+import { ReauthDialog } from '../auth/ReauthDialog';
+
+export function AppShell() {
+  const { t } = useTranslation();
+  const { me, can } = useSession();
+  const prefs = usePreferences();
+  const demo = Boolean(me?.demo);
+  const items = navFor(can, demo);
+  const primaryPaths = featureRoutes.filter((r) => r.nav?.primary).map((r) => r.path);
+
+  return (
+    <div className="flex min-h-dvh bg-page">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded bg-action px-3 py-2 text-action-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        {t('shell.skipToContent')}
+      </a>
+      <Sidebar
+        items={items}
+        collapsed={prefs.navCollapsed}
+        onToggle={() => prefs.setNavCollapsed(!prefs.navCollapsed)}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        {demo && <DemoWatermark />}
+        <UpdatePrompt />
+        <TopBar
+          theme={prefs.theme}
+          onTheme={prefs.setTheme}
+          presenter={prefs.presenter}
+          onPresenter={prefs.setPresenter}
+        />
+        <OfflineBanner />
+        <main
+          id="main"
+          tabIndex={-1}
+          className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-5 pb-24 focus:outline-none sm:px-6 md:pb-10 lg:px-8"
+        >
+          <Outlet />
+        </main>
+      </div>
+      <BottomNav items={items} primaryPaths={primaryPaths} />
+      <ReauthDialog />
+    </div>
+  );
+}
