@@ -48,14 +48,14 @@ Root configuration files, `scripts/`, `docs/`, `implementation/`.
 * ADRs explain the deviation from the PRD stack.
 
 ## Completion checklist
-- [ ] T01 repo hygiene files
-- [ ] T02 workspace + scripts
-- [ ] T03 TS/ESLint/Prettier
-- [ ] T04 Vitest workspace
-- [ ] T05 docs + ADRs
-- [ ] T06 planning docs
-- [ ] T07 progress reporter
-- [ ] T08 smoke test green
+- [x] T01 repo hygiene files
+- [x] T02 workspace + scripts
+- [x] T03 TS/ESLint/Prettier
+- [x] T04 Vitest workspace
+- [x] T05 docs + ADRs
+- [x] T06 planning docs
+- [x] T07 progress reporter
+- [x] T08 smoke test green
 
 ## Known issues and next steps
 * No Docker or PostgreSQL on the build machine → PGlite is the default database (ADR-0001).

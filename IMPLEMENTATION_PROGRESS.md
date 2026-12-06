@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 0% |
-| Phases completed | 0 / 20 |
-| Tasks completed | 0 / 181 |
+| Overall completion | 4.4% |
+| Phases completed | 1 / 20 |
+| Tasks completed | 8 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P01 — Foundation and tooling |
-| Tests (last full run) | — |
+| Current active phase | P02 — Shared core and i18n |
+| Tests (last full run) | 4 passed / 0 failed (2026-12-06, P01 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -28,11 +28,13 @@
 
 | Date | Scope | Passed | Failed | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | P01 full suite | 4 | 0 | progress reporter tests |
 
 ## Phase log
 
 | Phase | Status | Started | Completed | Commit |
 | --- | --- | --- | --- | --- |
+| P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |
 
 ---
 
@@ -41,19 +43,18 @@
 ### P01 — Foundation and tooling
 | Task | Title | Status |
 | --- | --- | --- |
-| P01-T01 | Git repo, ignore rules, editorconfig, .env.example | 🟦 |
-| P01-T02 | pnpm workspace and root scripts | ⬜ |
-| P01-T03 | TypeScript base config, ESLint, Prettier | ⬜ |
-| P01-T04 | Vitest workspace | ⬜ |
-| P01-T05 | docs/: PRD, ADR-0001 stack, ADR-0002 sync | ⬜ |
-| P01-T06 | Planning documents (AGENTS, plan, progress, phase docs) | ⬜ |
-| P01-T07 | `pnpm progress` terminal reporter | ⬜ |
-| P01-T08 | Toolchain smoke test | ⬜ |
-
+| P01-T01 | Git repo, ignore rules, editorconfig, .env.example | ✅ |
+| P01-T02 | pnpm workspace and root scripts | ✅ |
+| P01-T03 | TypeScript base config, ESLint, Prettier | ✅ |
+| P01-T04 | Vitest workspace | ✅ |
+| P01-T05 | docs/: PRD, ADR-0001 stack, ADR-0002 sync | ✅ |
+| P01-T06 | Planning documents (AGENTS, plan, progress, phase docs) | ✅ |
+| P01-T07 | `pnpm progress` terminal reporter | ✅ |
+| P01-T08 | Toolchain smoke test | ✅ |
 ### P02 — Shared core and i18n
 | Task | Title | Status |
 | --- | --- | --- |
-| P02-T01 | packages/core scaffold | ⬜ |
+| P02-T01 | packages/core scaffold | 🟦 |
 | P02-T02 | Role and status code types | ⬜ |
 | P02-T03 | UUIDv7 and permanent human IDs with Verhoeff check digit | ⬜ |
 | P02-T04 | Zod entity schemas | ⬜ |
