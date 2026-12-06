@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Field, Input, Select } from '../../components/ui/fields';
+import { Field, Input, Select, Textarea } from '../../components/ui/fields';
 
 /** A labelled text input wired to Field's hint and error. */
 export function TextField({
@@ -21,7 +21,7 @@ export function TextField({
   error?: string;
   hint?: ReactNode;
   required?: boolean;
-  type?: 'text' | 'date' | 'tel' | 'email' | 'number';
+  type?: 'text' | 'date' | 'time' | 'tel' | 'email' | 'number';
   inputMode?: 'text' | 'tel' | 'numeric' | 'email';
   autoComplete?: string;
   lang?: string;
@@ -87,6 +87,49 @@ export function SelectField({
             </option>
           ))}
         </Select>
+      )}
+    </Field>
+  );
+}
+
+/** A labelled multi-line text box. */
+export function TextAreaField({
+  label,
+  value,
+  onChange,
+  error,
+  hint,
+  rows = 3,
+  maxLength,
+  disabled,
+  lang,
+  className,
+}: {
+  label: ReactNode;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+  hint?: ReactNode;
+  rows?: number;
+  maxLength?: number;
+  disabled?: boolean;
+  lang?: string;
+  className?: string;
+}) {
+  return (
+    <Field label={label} error={error} hint={hint} className={className}>
+      {({ id, describedBy, invalid }) => (
+        <Textarea
+          id={id}
+          rows={rows}
+          maxLength={maxLength}
+          disabled={disabled}
+          lang={lang}
+          aria-describedby={describedBy}
+          aria-invalid={invalid}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
       )}
     </Field>
   );
