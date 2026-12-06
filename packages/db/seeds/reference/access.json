@@ -42,6 +42,20 @@
     },
     "tests.manage": { "sports_scientist": "state", "mis_admin": "state" },
     "analytics.run": { "sports_scientist": "state", "mis_admin": "state" },
+    "analytics.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only",
+      "athlete": "self",
+      "guardian": "self"
+    },
     "results.verify": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "athletes.view": {
       "coach": "own",

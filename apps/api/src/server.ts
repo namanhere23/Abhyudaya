@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { createDb, runMigrations } from '@khel/db';
 import { buildApp } from './app';
 import { loadEnv } from './env';
+import { Scheduler } from './jobs/scheduler';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 
@@ -13,7 +14,13 @@ async function main() {
   });
   await runMigrations(handle);
   const app = await buildApp({ db: handle.db, env });
+  const { config, analyticsRunner } = app.services;
+  const scheduler = new Scheduler(handle.db, config, analyticsRunner, {
+    info: (m) => app.log.info(m),
+    error: (err, m) => app.log.error({ err }, m),
+  });
   const shutdown = async () => {
+    scheduler.stop();
     await app.close();
     await handle.close();
     process.exit(0);
@@ -21,6 +28,7 @@ async function main() {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
   await app.listen({ port: env.PORT, host: env.HOST });
+  await scheduler.start();
   app.log.info(
     `Khel Pragati API on :${env.PORT} (${handle.driver}${env.DEMO_MODE ? ', DEMO_MODE' : ''}) — docs at /docs`,
   );

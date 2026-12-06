@@ -10,6 +10,7 @@ import type { QrService } from './modules/registry/qr';
 import type { SyncService } from './modules/sync/service';
 import type { TrainingService } from './modules/training/service';
 import type { AuditService } from './plugins/audit';
+import type { AnalyticsRunner } from './jobs/analytics/runner';
 import type { PolicyService } from './policy/service';
 import type { AuthUser, GrantRule } from './policy/types';
 
@@ -27,6 +28,7 @@ export interface Services {
   consent: ConsentService;
   qr: QrService;
   sync: SyncService;
+  analyticsRunner: AnalyticsRunner;
 }
 
 export interface RouteAuditConfig {

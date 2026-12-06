@@ -229,6 +229,12 @@
       "description": "Projected time to the next benchmark: range around the expected rate, and the longest projection shown"
     },
     {
+      "key": "analytics.schedule",
+      "category": "analytics",
+      "value": { "outboxSeconds": 60, "nightlyHourIst": 2 },
+      "description": "How often the server picks up new and corrected results, and the IST hour of the nightly full run (FR-ANL-10: within 15 minutes)"
+    },
+    {
       "key": "analytics.cycles",
       "category": "analytics",
       "value": { "gapDays": 21 },
