@@ -11,6 +11,9 @@
     "ios": { "bundleIdentifier": "in.gov.up.khelpragati", "supportsTablet": true },
     "android": { "package": "in.gov.up.khelpragati", "softwareKeyboardLayoutMode": "pan" },
     "web": { "bundler": "metro" },
-    "plugins": ["expo-sqlite", "expo-secure-store", "expo-status-bar", "expo-localization", "expo-font"]
+    "plugins": ["expo-sqlite", "expo-secure-store", "expo-status-bar", "expo-localization",
+      "expo-font",
+      ["expo-camera", { "cameraPermission": "The camera reads athletes' ID card QR codes.", "microphonePermission": false, "recordAudioAndroid": false }]
+    ]
   }
 }

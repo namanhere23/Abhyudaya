@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ATTENDANCE_STATUSES, sessionLoad, trainingSessionPayloadSchema, uuidv7, type AttendanceStatus } from '@khel/core';
+import { allowsPurpose, ATTENDANCE_STATUSES, sessionLoad, trainingSessionPayloadSchema, uuidv7, type AttendanceStatus } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Button, Card, Chip, Field, Row, Screen, SectionTitle, T } from '../components/ui';
+import { Badge, Button, Card, Chip, Field, Row, Screen, SectionTitle, T } from '../components/ui';
 import { displayName, fmtDate, fmtNumber, todayIst } from '../lib/format';
-import { attendanceFor, squadAthletes, squads, type Session } from '../offline/repos';
+import { attendanceFor, squadAthletes, squads, type Athlete, type Session } from '../offline/repos';
 import { useTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
 
 const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i);
+
+/** Attendance is development monitoring: without that consent the server refuses the mark (FR-REG-08). */
+const canMark = (a: Athlete) => allowsPurpose(a.consentPurposes);
 
 /**
  * Record (or edit) a training session and its attendance, entirely on the phone. Saving writes locally and
@@ -59,7 +62,7 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
   // New sessions start from the institution's attendance default (present or unmarked).
   useEffect(() => {
     if (!roster || existing || !squad) return;
-    setMarks(Object.fromEntries(squad.defaultPresent ? roster.map((a) => [a.id, 'present' as const]) : []));
+    setMarks(Object.fromEntries(squad.defaultPresent ? roster.filter(canMark).map((a) => [a.id, 'present' as const]) : []));
   }, [roster, squad, existing]);
 
   const load = useMemo(() => (rpe !== null && minutes ? sessionLoad(rpe, Number(minutes)) : null), [rpe, minutes]);
@@ -90,8 +93,10 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
       await store.write('training_session', { ...parsed.data, load: sessionLoad(parsed.data.squadRpe, parsed.data.actualMinutes) });
       const prior = existing ? await attendanceFor(store, existing.id) : [];
       const before = new Map(prior.map((m) => [m.athleteId, m.status]));
+      const markable = new Set((roster ?? []).filter(canMark).map((a) => a.id));
       for (const [athleteId, status] of Object.entries(marks)) {
         if (before.get(athleteId) === status) continue; // unchanged marks are not re-sent
+        if (!markable.has(athleteId)) continue; // consent missing or withdrawn since the mark was made
         await store.write('attendance', { id: uuidv7(), sessionId: parsed.data.id, athleteId, status });
       }
       afterWrite();
@@ -162,7 +167,7 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
           <Button
             variant="ghost"
             label={t('mobile.session.markAll')}
-            onPress={() => setMarks(Object.fromEntries((roster ?? []).map((a) => [a.id, 'present' as const])))}
+            onPress={() => setMarks(Object.fromEntries((roster ?? []).filter(canMark).map((a) => [a.id, 'present' as const])))}
           />
         </View>
         <Card style={{ padding: 0, gap: 0 }}>
@@ -173,8 +178,11 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
               <View key={a.id} style={{ paddingHorizontal: space.md }}>
                 <Row
                   title={name}
-                  subtitle={a.humanId}
+                  subtitle={canMark(a) ? a.humanId : `${a.humanId} · ${t('mobile.consent.notRecorded')}`}
                   right={
+                    !canMark(a) ? (
+                      <Badge label={t('mobile.consent.none')} tone="watch" />
+                    ) : (
                     <View accessibilityRole="radiogroup" accessibilityLabel={name} style={{ flexDirection: 'row', gap: space.xs }}>
                       <Chip
                         label="P"
@@ -200,6 +208,7 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
                         onPress={() => setPicking(a.id)}
                       />
                     </View>
+                    )
                   }
                 />
               </View>

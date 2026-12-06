@@ -16,6 +16,10 @@ export interface Athlete {
   dateOfBirth: string;
   sex: string;
   status: string;
+  /** Purposes in force, synced from the server (PRD FR-REG-08); training needs development monitoring. */
+  consentPurposes?: string[];
+  consentStatus?: string;
+  primaryInstitutionId?: string | null;
 }
 export interface Session {
   id: string;
@@ -114,3 +118,39 @@ export async function sessionsOn(store: OfflineStore, date: string): Promise<Ses
 
 export const attendanceFor = (store: OfflineStore, sessionId: string) =>
   store.list<Mark>('attendance', { field: 'sessionId', equals: sessionId });
+
+export interface AthleteDetail {
+  athlete: Athlete;
+  institutionName: string | null;
+  squads: { id: string; name: string; institutionName: string }[];
+  /** Attendance on sessions stored on the phone (the last 30 synced days or so). */
+  attendance: { present: number; marked: number };
+}
+
+/** An athlete with squads and attendance, or null when the athlete is not on this phone. */
+export async function athleteDetail(store: OfflineStore, id: string): Promise<AthleteDetail | null> {
+  const athlete = await store.get<Athlete>('athletes', id);
+  if (!athlete || athlete.status === 'merged') return null;
+  const [enrolments, mySquads, institution, marks] = await Promise.all([
+    store.list<Row>('enrolments', { field: 'athleteId', equals: id }),
+    squads(store),
+    athlete.primaryInstitutionId ? store.get<Row>('institutions', athlete.primaryInstitutionId) : null,
+    store.list<Mark>('attendance', { field: 'athleteId', equals: id }),
+  ]);
+  const active = new Set(enrolments.filter((e) => e.status === 'active').map((e) => String(e.squadId)));
+  return {
+    athlete,
+    institutionName: institution ? String(institution.name ?? '') : null,
+    squads: mySquads
+      .filter((q) => active.has(q.id))
+      .map((q) => ({ id: q.id, name: q.name, institutionName: q.institutionName })),
+    attendance: { present: marks.filter((m) => m.status === 'present').length, marked: marks.length },
+  };
+}
+
+/** Finds an athlete on the phone by permanent ID (from a scanned card or typed in). */
+export async function athleteByHumanId(store: OfflineStore, humanId: string): Promise<Athlete | null> {
+  const wanted = humanId.trim().toUpperCase();
+  const all = await store.list<Athlete>('athletes');
+  return all.find((a) => a.humanId.toUpperCase() === wanted && a.status !== 'merged') ?? null;
+}

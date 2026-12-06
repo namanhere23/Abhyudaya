@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import { FlatList, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { searchText } from '@khel/core';
+import { allowsPurpose, searchText } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Badge, EmptyState, Row, Screen, T } from '../components/ui';
+import { Badge, Button, EmptyState, Row, Screen, T } from '../components/ui';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athletes } from '../offline/repos';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, space, TOUCH, type } from '../theme/tokens';
 
 /** Athletes on this phone, searchable by name in either script or by permanent ID. */
-export function AthletesScreen() {
+export function AthletesScreen({ onOpen, onScan }: { onOpen: (id: string) => void; onScan: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const { c } = useTheme();
@@ -29,7 +29,8 @@ export function AthletesScreen() {
   }, [list, q]);
   return (
     <Screen scroll={false} padded={false}>
-      <View style={{ padding: space.lg, paddingBottom: space.sm }}>
+      <View style={{ padding: space.lg, paddingBottom: space.sm, gap: space.sm }}>
+        <Button variant="secondary" label={t('mobile.scan.title')} onPress={onScan} />
         <TextInput
           accessibilityLabel={t('mobile.athletes.search')}
           placeholder={t('mobile.athletes.search')}
@@ -56,6 +57,8 @@ export function AthletesScreen() {
           <Row
             title={displayName(a, lang)}
             subtitle={`${a.humanId} · ${t('mobile.athletes.age', { age: ageOn(a.dateOfBirth, today) })} · ${t(`sex.${a.sex}`)}`}
+            onPress={() => onOpen(a.id)}
+            right={allowsPurpose(a.consentPurposes) ? undefined : <Badge label={t('mobile.consent.none')} tone="watch" />}
           />
         )}
         ListEmptyComponent={

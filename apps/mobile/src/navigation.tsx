@@ -9,6 +9,8 @@ import { AlertsScreen, AthletesScreen, TestsScreen } from './screens/ListScreens
 import { MoreScreen } from './screens/MoreScreen';
 import { CreatePinScreen, UnlockScreen } from './screens/PinScreen';
 import { RecordSessionScreen } from './screens/RecordSessionScreen';
+import { AthleteScreen } from './screens/AthleteScreen';
+import { ScanScreen } from './screens/ScanScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { SyncScreen } from './screens/SyncScreen';
 import { TodayScreen } from './screens/TodayScreen';
@@ -23,6 +25,8 @@ export type RootStack = {
   Tabs: undefined;
   RecordSession: { sessionId?: string };
   Sync: undefined;
+  Athlete: { id: string };
+  Scan: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -62,7 +66,14 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         {() => <TodayScreen onRecord={(sessionId) => navigation.navigate('RecordSession', { sessionId })} />}
       </Tab.Screen>
       <Tab.Screen name="Alerts" component={AlertsScreen} options={{ title: t('nav.alerts') }} />
-      <Tab.Screen name="Athletes" component={AthletesScreen} options={{ title: t('nav.athletes') }} />
+      <Tab.Screen name="Athletes" options={{ title: t('nav.athletes') }}>
+        {() => (
+          <AthletesScreen
+            onOpen={(id) => navigation.navigate('Athlete', { id })}
+            onScan={() => navigation.navigate('Scan')}
+          />
+        )}
+      </Tab.Screen>
       <Tab.Screen name="Tests" component={TestsScreen} options={{ title: t('nav.tests') }} />
       <Tab.Screen name="More" options={{ title: t('nav.more') }}>
         {() => <MoreScreen onOpenSync={() => navigation.navigate('Sync')} />}
@@ -112,6 +123,12 @@ export function RootNavigation() {
               )}
             </Stack.Screen>
             <Stack.Screen name="Sync" component={SyncScreen} options={{ title: t('mobile.sync.title') }} />
+            <Stack.Screen name="Athlete" options={{ title: t('mobile.athlete.title') }}>
+              {({ route }) => <AthleteScreen id={route.params.id} />}
+            </Stack.Screen>
+            <Stack.Screen name="Scan" options={{ title: t('mobile.scan.title') }}>
+              {({ navigation }) => <ScanScreen onFound={(id) => navigation.replace('Athlete', { id })} />}
+            </Stack.Screen>
           </>
         )}
       </Stack.Navigator>
