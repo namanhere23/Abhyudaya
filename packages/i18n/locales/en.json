@@ -411,6 +411,36 @@
       "attempts_other": "{{count}} attempts",
       "lowerIsBetter": "Lower is better",
       "higherIsBetter": "Higher is better"
+    },
+    "athlete": {
+      "title": "Athlete",
+      "notOnPhone": "This athlete is not on this phone. Sync, or ask the institution to add them to your squad.",
+      "squads": "Squads",
+      "noSquad": "Not in any of your squads",
+      "attendance": "Attendance on this phone",
+      "attendanceHint": "Sessions present out of sessions marked."
+    },
+    "consent": {
+      "title": "Consent",
+      "full": "Full consent",
+      "core": "Monitoring only",
+      "none": "No consent",
+      "withdrawn": "Consent withdrawn",
+      "canRecord": "Training, attendance and tests can be recorded.",
+      "cannotRecord": "Training, attendance and tests cannot be recorded until a guardian gives consent at the institution.",
+      "notRecorded": "not recorded: no consent"
+    },
+    "scan": {
+      "title": "Scan ID card",
+      "camera": "Camera view for the ID card QR code",
+      "cameraWhy": "Allow the camera to scan the QR code on an athlete's ID card.",
+      "cameraBlocked": "Camera access is off. Turn it on in the phone's settings, or type the ID below.",
+      "allowCamera": "Allow camera",
+      "typeId": "State Athlete ID",
+      "typeIdHint": "For example UPA-26-000123-4",
+      "find": "Find athlete",
+      "notOnPhone": "{{id}} is not in your squads on this phone.",
+      "invalid": "This is not a Khel Pragati athlete card or ID. Check the number."
     }
   },
   "import": {
