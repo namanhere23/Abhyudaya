@@ -120,3 +120,10 @@ const round = (v: number, decimals: number) => {
   const f = 10 ** Math.max(0, decimals);
   return Math.round(v * f) / f;
 };
+
+/**
+ * Whether a result may feed anything that selects athletes (talent signals, nominations): an exceptional
+ * result counts only once the district has verified it (FR-ASM-07).
+ */
+export const usableForSelection = (r: { exceptional: boolean; verification: string; status: string }) =>
+  r.status === 'valid' && (!r.exceptional || r.verification === 'verified');

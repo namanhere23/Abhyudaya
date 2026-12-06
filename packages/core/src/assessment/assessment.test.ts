@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { resolveBattery, type BatteryCandidate } from './battery';
 import { lmsZ, normalCdf, normAt, percentileOf, type NormRow } from './norms';
 import { dueStatus } from './schedule';
-import { adjustForMethod, resultFeedback, type FeedbackSettings, type FeedbackTest } from './validation';
+import {
+  adjustForMethod,
+  resultFeedback,
+  usableForSelection,
+  type FeedbackSettings,
+  type FeedbackTest,
+} from './validation';
 
 const HOCKEY = 'sport-hockey';
 const ATHLETICS = 'sport-athletics';
@@ -131,6 +137,19 @@ describe('result validation and feedback', () => {
     expect(feedback({ value: 7.1, sex: 'M', settings }).exceptional).toBe(false);
     // An implausible value is a typing error until confirmed, not an exceptional athlete.
     expect(feedback({ value: 6.0, sex: 'M', settings }).exceptional).toBe(false);
+  });
+});
+
+describe('selection use', () => {
+  it('keeps an exceptional result out of selection until it is verified', () => {
+    const r = { status: 'valid', exceptional: true };
+    expect(usableForSelection({ ...r, verification: 'evidence_attached' })).toBe(false);
+    expect(usableForSelection({ ...r, verification: 'rejected' })).toBe(false);
+    expect(usableForSelection({ ...r, verification: 'verified' })).toBe(true);
+    expect(usableForSelection({ ...r, exceptional: false, verification: 'unverified' })).toBe(true);
+    expect(usableForSelection({ status: 'absent', exceptional: false, verification: 'unverified' })).toBe(
+      false,
+    );
   });
 });
 
