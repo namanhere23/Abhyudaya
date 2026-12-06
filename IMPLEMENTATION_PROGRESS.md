@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 29.8% |
-| Phases completed | 6 / 20 |
-| Tasks completed | 54 / 181 |
+| Overall completion | 36.5% |
+| Phases completed | 7 / 20 |
+| Tasks completed | 66 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P07 — Registry and identity |
-| Tests (last full run) | 179 passed / 0 failed (2026-12-06, P06 full suite) |
+| Current active phase | P08 — Training log and voice entry |
+| Tests (last full run) | 254 passed / 0 failed (2026-12-06, P07 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -36,6 +36,9 @@
 | I-12 | P05 | Web keeps tokens in localStorage; refresh token should move to an httpOnly cookie. | Open (P20) |
 | I-13 | P05 | First load ~215 KB gzipped, much of it Zod via @khel/core; needs a performance budget. | Open (P20) |
 | I-14 | P05 | CORS allowed only GET/HEAD/POST, so browser writes failed; inject tests could not see it. | Resolved (preflight test) |
+| I-15 | P07 | New mobile screens (athlete profile, ID card scan, consent-aware attendance) are typechecked and their logic is unit-tested, but have not been run on a phone or in Expo Go; camera scan needs a real device. | Open (P20) |
+| I-16 | P07 | Imported athletes arrive without consent; each needs guardian OTP consent on the profile before training or tests can be recorded. | Accepted |
+| I-17 | P07 | Web component tests timed out under full-suite load (Testing Library's 1 s wait). Shared setup now waits up to 5 s; two full runs clean. | Resolved (f8e61ac) |
 
 ## Test results log
 
@@ -48,6 +51,7 @@
 | 2026-12-06 | P04 full suite | 94 | 0 | 44 API tests (auth flows, refresh reuse, devices/PIN, full role x capability matrix over HTTP, scope/relationship/break-glass, masking, audit chain tamper detection, idempotency, ETag, rate limit, config, user admin) + 7 api-client + 2 client-contract; real server checked with curl on full demo DB; typecheck + lint clean. |
 | 2026-12-06 | P05 full suite | 133 | 0 | 30 web tests (components, chart presets, guards, capability nav, Hindi toggle, OTP and official sign-in, settings editor, IndexedDB queue) + 3 search API + 1 CORS preflight + 5 core stats. Checked in Chrome against the real API on demo data at 375/768/1280 px; found and fixed a CORS bug blocking all browser PUT/PATCH/DELETE, a stale settings history and a misleading offline message. |
 | 2026-12-06 | P06 full suite | 179 | 0 | typecheck and lint clean; mobile 26 tests; offline record and sync verified in the Expo web build |
+| 2026-12-06 | P07 full suite | 254 | 0 | registry API, web screens, mobile scan and consent-aware attendance; two clean full runs |
 
 ## Phase log
 
@@ -59,6 +63,7 @@
 | P04 API platform | ✅ | 2026-12-06 | 2026-12-06 | 5b86f4c |
 | P05 Web shell and Khel UI | ✅ | 2026-12-06 | 2026-12-06 | bddfe86 |
 | P06 Mobile shell and offline sync | ✅ | 2026-12-06 | 2026-12-06 | 78f0cc8 |
+| P07 Registry and identity | ✅ | 2026-12-06 | 2026-12-06 | f82b561 |
 
 ---
 
@@ -139,23 +144,23 @@
 ### P07 — Registry and identity
 | Task | Title | Status |
 | --- | --- | --- |
-| P07-T01 | Institutions, facilities, Facility Index | 🟦 |
-| P07-T02 | Athlete registration and permanent State Athlete ID | 🟦 |
-| P07-T03 | Coach registration, permanent Coach ID, qualifications, assignments | ⬜ |
-| P07-T04 | Squads, enrolments, transfers, guardians | ⬜ |
-| P07-T05 | Consent capture, withdrawal, gating | ⬜ |
-| P07-T06 | QR codes and bilingual ID cards | ⬜ |
-| P07-T07 | Duplicate detection, merge and override | 🟦 |
-| P07-T08 | Bulk CSV/XLSX import with dry run | ⬜ |
-| P07-T09 | Filter-based athlete and coach search | ⬜ |
-| P07-T10 | Web registry screens | ⬜ |
-| P07-T11 | Mobile registry screens and QR scan | ⬜ |
-| P07-T12 | Tests | ⬜ |
+| P07-T01 | Institutions, facilities, Facility Index | ✅ |
+| P07-T02 | Athlete registration and permanent State Athlete ID | ✅ |
+| P07-T03 | Coach registration, permanent Coach ID, qualifications, assignments | ✅ |
+| P07-T04 | Squads, enrolments, transfers, guardians | ✅ |
+| P07-T05 | Consent capture, withdrawal, gating | ✅ |
+| P07-T06 | QR codes and bilingual ID cards | ✅ |
+| P07-T07 | Duplicate detection, merge and override | ✅ |
+| P07-T08 | Bulk CSV/XLSX import with dry run | ✅ |
+| P07-T09 | Filter-based athlete and coach search | ✅ |
+| P07-T10 | Web registry screens | ✅ |
+| P07-T11 | Mobile registry screens and QR scan | ✅ |
+| P07-T12 | Tests | ✅ |
 
 ### P08 — Training log and voice entry
 | Task | Title | Status |
 | --- | --- | --- |
-| P08-T01 | Sessions and load | ⬜ |
+| P08-T01 | Sessions and load | 🟦 |
 | P08-T02 | Attendance, late-entry approval, edit history | ⬜ |
 | P08-T03 | Attendance summaries and absence streaks | ⬜ |
 | P08-T04 | Injuries with field-level medical notes | ⬜ |
