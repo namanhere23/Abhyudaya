@@ -47,8 +47,100 @@ A coach can log a 30-athlete session with three absences in under 20 seconds of 
 FR-TRN-01…08 acceptance criteria.
 
 ## Completion checklist
-- [ ] T01 sessions  - [ ] T02 attendance  - [ ] T03 summaries  - [ ] T04 injuries  - [ ] T05 wellness
-- [ ] T06 voice  - [ ] T07 web  - [ ] T08 mobile  - [ ] T09 tests green
+- [x] T01 sessions  - [x] T02 attendance  - [x] T03 summaries  - [x] T04 injuries  - [x] T05 wellness
+- [x] T06 voice  - [x] T07 web  - [x] T08 mobile  - [x] T09 tests green
+
+## What was delivered
+* **API** (`modules/training`):
+  * `PUT /training/sessions/:id` saves a session and its changed marks in one request. The client makes
+    the id, so a retry or an offline replay is safe. Load is RPE × minutes, worked out in `packages/core`.
+    Attendance is last-writer-wins, and every change keeps its before and after values in the audit history.
+  * Late entries: anything older than `training.late_entry_days` is saved as *pending* and does not count
+    until an institution head or district officer approves it. Their own late entries are approved at once.
+  * Today view: timetable slots for the weekday, sessions already logged, and tasks (late entries to approve,
+    open injuries, wellness check-ins to follow up).
+  * Change history per session, and session templates from the sport reference data.
+  * Summaries for an athlete (4 weeks, season, weekly load for 12 weeks, injured periods), a squad and an
+    institution. An absence flag uses the thresholds of the `absence` alert rule, so the summary and the
+    future alert agree.
+  * Injuries: medical notes can be written and read with `medical.view` only, and are masked for everyone
+    else.
+  * Wellness check-ins: one per athlete per day, behind the `wellness` consent gate. Red flags use config
+    thresholds and can be followed up.
+  * Voice: `POST /training/voice/parse` and `GET /training/voice/vocabulary`. The parser sits behind a
+    `VoiceLogParser` interface.
+* **Core:**
+  * Load, late-entry rule, absence streaks and wellness red flags.
+  * The rule-based Hindi/Hinglish/English parser: minutes, effort, session types, everyone present, counts,
+    absences by name with reasons, injuries by body area, and ambiguous names.
+  * `session-draft`, shared by web and mobile: applying a draft to the form never marks an athlete without
+    consent. It also finds changed marks and counts the roster.
+* **Web** (`features/training`):
+  * Today, the session list with an approval filter, and the session page: attendance toggles, mark everyone
+    present, a reason sheet, the 0–10 effort scale with Hindi or English anchor words, type tags, templates,
+    and a voice panel using browser speech with a typed fallback. The panel parses on the server, or on the
+    device when offline.
+  * Approve or reject a late entry with a note; change history.
+  * Squad attendance and load page, and a Training tab on the athlete profile with a weekly load chart.
+  * Injuries and wellness pages.
+  * Saves made offline go into the PWA queue.
+* **Mobile:**
+  * Today shows each squad's timetabled slots, read from the synced timetable, and opens a new session for a
+    slot.
+  * Recording a session adds type tags and the reason sheet from the reference pack's absence reasons.
+  * A typed or dictated log fills the form with the same core parser, fully offline.
+  * Reasons and type tags are queued and synced like any other change.
+* **Sync:**
+  * Squads carry their timetable. A bucket shape version makes each phone pull its scope once more.
+  * The reference pack carries the device's reason codes. Phones holding an older pack fall back to plain
+    statuses until the next pack arrives.
+
+## Differences from the plan
+* **Late entries are kept, not refused.** An entry older than 7 days is saved as pending and excluded from
+  summaries until approved, so the coach's work is not lost.
+* **No LLM voice parser yet.** It is deferred to P18 with the other Claude adapters. The rule-based parser
+  sits behind the same interface, so the swap does not touch the routes or the apps.
+* **Narrower Today tasks.** Today shows training tasks only. Tests due come with P09 and open cases with P13.
+* **The absence flag is shown but raises no alert.** Raising and routing the alert is P13.
+* **No per-athlete effort entry in the forms.** The API and sync accept it, but neither form captures it
+  yet; the squad effort applies.
+* **Mobile dictation goes through the phone keyboard's microphone into the log box.** The app has no
+  in-app speech button, which needs a native module and a device build.
+* **Feature folders.** Feature code lives in `apps/web/src/features/training` and
+  `apps/mobile/src/screens`, as in P07.
+* **Fix made along the way.** `ConfigService.get` reloaded its cache on the connection pool while a
+  transaction was open, which deadlocked PGlite once the 30 s cache expired during a long import. Config
+  reads now take the transaction's executor.
+
+## Tests
+* 308 passed / 0 failed in three consecutive full runs (`pnpm exec vitest run`). `pnpm typecheck` and
+  `pnpm lint` are clean.
+* New this phase:
+  * Training API, sessions: 10 tests covering bulk save, last-writer-wins, the 8-day-old entry waiting for
+    approval, the approval flow and summaries.
+  * Training API, health: 12 tests covering injuries (medical notes hidden from coaches) and wellness.
+  * Core training rules (load, streaks, late-entry boundary at day 7 vs day 8).
+  * The voice parser fixture set: the held-out utterances score 94 of 96 fields (98%, target ≥ 85%).
+  * Session draft helpers, the sync reference pack's reason codes and timetables, and the config service's
+    executor.
+  * Web: attendance toggles and reason sheet, mark everyone present, Hindi effort anchors, voice fill,
+    Today slots and late-entry approval.
+  * Mobile: offline vocabulary and parsing, timetable slots, and a session logged offline with a leave
+    reason syncing as recorded.
+
+## Completion checklist
+- [x] T01 sessions  - [x] T02 attendance  - [x] T03 summaries  - [x] T04 injuries  - [x] T05 wellness
+- [x] T06 voice  - [x] T07 web  - [x] T08 mobile  - [x] T09 tests green
 
 ## Known issues and next steps
 * Speech recognition quality depends on the device engine; validation with real coaches is a pilot task.
+* SQL `current_date` is UTC under PGlite and in a UTC database, while the app's day is IST. Squad assignment
+  validity and the wellness 7-day window can be off by one day between 00:00 and 05:30 IST. This should be
+  fixed by passing the IST date from the app (P20 hardening, or earlier if a phase touches those queries).
+* An athlete's own wellness note is masked from them in the staff views. The athlete portal (P19) should
+  show athletes their own notes.
+* The "under 20 seconds for 30 athletes with three absences" outcome follows from the design (everyone
+  starts present, then three taps on the reason sheet) but has not been timed with coaches.
+* The mobile screens are typechecked and their logic is unit-tested, but they have not been run on a device.
+* Under the full parallel suite, whole-app web tests wait up to 10 s per element and 15 s per test. The
+  training tests compile their lazy pages before the timed tests start.

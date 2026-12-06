@@ -8,14 +8,14 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 36.5% |
-| Phases completed | 7 / 20 |
-| Tasks completed | 66 / 181 |
+| Overall completion | 41.4% |
+| Phases completed | 8 / 20 |
+| Tasks completed | 75 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P08 — Training log and voice entry |
-| Tests (last full run) | 254 passed / 0 failed (2026-12-06, P07 full suite) |
-| Last updated | 2026-12-06 |
+| Current active phase | P09 — Assessments and test day |
+| Tests (last full run) | 308 passed / 0 failed (2026-12-07, P08 full suite) |
+| Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
 ## Outstanding issues
@@ -52,6 +52,7 @@
 | 2026-12-06 | P05 full suite | 133 | 0 | 30 web tests (components, chart presets, guards, capability nav, Hindi toggle, OTP and official sign-in, settings editor, IndexedDB queue) + 3 search API + 1 CORS preflight + 5 core stats. Checked in Chrome against the real API on demo data at 375/768/1280 px; found and fixed a CORS bug blocking all browser PUT/PATCH/DELETE, a stale settings history and a misleading offline message. |
 | 2026-12-06 | P06 full suite | 179 | 0 | typecheck and lint clean; mobile 26 tests; offline record and sync verified in the Expo web build |
 | 2026-12-06 | P07 full suite | 254 | 0 | registry API, web screens, mobile scan and consent-aware attendance; two clean full runs |
+| 2026-12-07 | P08 full suite | 308 | 0 | 3 consecutive full runs; typecheck and lint clean; voice parser held-out 94/96 fields |
 
 ## Phase log
 
@@ -64,6 +65,7 @@
 | P05 Web shell and Khel UI | ✅ | 2026-12-06 | 2026-12-06 | bddfe86 |
 | P06 Mobile shell and offline sync | ✅ | 2026-12-06 | 2026-12-06 | 78f0cc8 |
 | P07 Registry and identity | ✅ | 2026-12-06 | 2026-12-06 | f82b561 |
+| P08 Training log and voice entry | ✅ | 2026-12-06 | 2026-12-07 | 6d24038 |
 
 ---
 
@@ -160,20 +162,20 @@
 ### P08 — Training log and voice entry
 | Task | Title | Status |
 | --- | --- | --- |
-| P08-T01 | Sessions and load | 🟦 |
-| P08-T02 | Attendance, late-entry approval, edit history | ⬜ |
-| P08-T03 | Attendance summaries and absence streaks | ⬜ |
-| P08-T04 | Injuries with field-level medical notes | ⬜ |
-| P08-T05 | Wellness check-ins | ⬜ |
-| P08-T06 | Voice entry to draft session log | ⬜ |
-| P08-T07 | Web Today, attendance, session, load, injuries | ⬜ |
-| P08-T08 | Mobile Today, roster, session, voice | ⬜ |
-| P08-T09 | Tests | ⬜ |
+| P08-T01 | Sessions and load | ✅ |
+| P08-T02 | Attendance, late-entry approval, edit history | ✅ |
+| P08-T03 | Attendance summaries and absence streaks | ✅ |
+| P08-T04 | Injuries with field-level medical notes | ✅ |
+| P08-T05 | Wellness check-ins | ✅ |
+| P08-T06 | Voice entry to draft session log | ✅ |
+| P08-T07 | Web Today, attendance, session, load, injuries | ✅ |
+| P08-T08 | Mobile Today, roster, session, voice | ✅ |
+| P08-T09 | Tests | ✅ |
 
 ### P09 — Assessments and test day
 | Task | Title | Status |
 | --- | --- | --- |
-| P09-T01 | Versioned test library | ⬜ |
+| P09-T01 | Versioned test library | 🟦 |
 | P09-T02 | Batteries and auto-resolution | ⬜ |
 | P09-T03 | Events, conditions, attempts, scoring rules, method adjustment | ⬜ |
 | P09-T04 | Plausibility and outlier validation, append-only corrections | ⬜ |
