@@ -26,6 +26,13 @@ export const SYNC_READ_ENTITIES = [
 ] as const;
 export type SyncReadEntity = (typeof SYNC_READ_ENTITIES)[number];
 
+/** The table a written entity's rows are pulled from, so a device can match writes to pulled rows. */
+export const SYNC_WRITE_TABLE = {
+  training_session: 'training_sessions',
+  attendance: 'attendance',
+  result: 'results',
+} as const satisfies Record<SyncWriteEntity, SyncReadEntity>;
+
 export const trainingSessionPayloadSchema = z.object({
   id: z.uuid(),
   squadId: z.uuid(),
@@ -139,3 +146,34 @@ export const syncPullResponseSchema = z.object({
   serverTime: z.string(),
 });
 export type SyncPullResponse = z.infer<typeof syncPullResponseSchema>;
+
+/** A current test version as a device needs it offline (instant scoring and plausibility). */
+export interface ReferenceTest {
+  id: string;
+  testCode: string;
+  version: number;
+  nameEn: string;
+  nameHi: string;
+  quality: string;
+  unit: string;
+  direction: 'higher' | 'lower';
+  decimals: number;
+  attempts: number;
+  scoringRule: 'best' | 'mean' | 'last';
+  plausibility: { sex?: string[]; ageMin: number; ageMax: number; min: number; max: number }[];
+  typicalError: number;
+  minAge: number;
+  maxAge: number;
+  sportCodes: string[];
+  methods: string[];
+  isGrowth: boolean;
+  protocolEn: string;
+  protocolHi: string;
+  sortOrder: number;
+}
+
+/** `GET /sync/reference`: what a device needs offline besides the user's rows. */
+export interface SyncReferencePack {
+  tests: ReferenceTest[];
+  settings: Record<string, unknown>;
+}

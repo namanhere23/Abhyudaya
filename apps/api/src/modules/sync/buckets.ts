@@ -51,6 +51,7 @@ export const BUCKETS: Bucket[] = [
       nameHi: s.institutions.nameHi,
       type: s.institutions.type,
       districtId: s.institutions.districtId,
+      defaultPresent: s.institutions.defaultPresent,
       version: s.institutions.version,
     },
     where: (x) => sql`${s.institutions.id} in ${institutionIds(x)}`,
@@ -225,10 +226,3 @@ export const BUCKETS: Bucket[] = [
     where: (x) => sql`${s.results.athleteId} in ${athleteIds(x)}`,
   },
 ];
-
-/** Write entity → the table its rows live in (for conflict responses). */
-export const WRITE_TABLE = {
-  training_session: 'training_sessions',
-  attendance: 'attendance',
-  result: 'results',
-} as const satisfies Record<string, SyncReadEntity>;

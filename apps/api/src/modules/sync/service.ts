@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import {
   SYNC_PAYLOAD_SCHEMAS,
+  SYNC_WRITE_TABLE,
   type SyncChange,
   type SyncPullResponse,
   type SyncPushRecord,
@@ -21,7 +22,7 @@ import type { AuthUser } from '../../policy/types';
 import type { AssessmentService } from '../assessment/service';
 import type { ConfigService } from '../config/service';
 import type { TrainingService, WriteContext } from '../training/service';
-import { BUCKETS, WRITE_TABLE, type ScopeSets } from './buckets';
+import { BUCKETS, type ScopeSets } from './buckets';
 
 interface Cursor {
   /** Last server sequence the device has applied. */
@@ -241,7 +242,7 @@ export class SyncService {
   }
 
   private async currentRow(entity: SyncPushRecord['entity'], id: string, ex: DbOrTx) {
-    const bucket = BUCKETS.find((b) => b.entity === WRITE_TABLE[entity])!;
+    const bucket = BUCKETS.find((b) => b.entity === SYNC_WRITE_TABLE[entity])!;
     const [row] = (await ex
       .select(bucket.columns)
       .from(bucket.table)

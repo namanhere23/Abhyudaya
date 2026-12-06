@@ -463,6 +463,12 @@
       "category": "sync",
       "value": 30,
       "description": "Longest wait between failed sync attempts (exponential back-off)"
+    },
+    {
+      "key": "auth.pin_max_attempts",
+      "category": "auth",
+      "value": 5,
+      "description": "Wrong app-PIN tries before the phone must sign in again with an SMS code"
     }
   ]
 }

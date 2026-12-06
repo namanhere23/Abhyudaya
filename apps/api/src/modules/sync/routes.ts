@@ -25,6 +25,7 @@ const DEVICE_SETTINGS = [
   'sync.retry_max_minutes',
   'sync.push_batch_max',
   'auth.app_lock_minutes',
+  'auth.pin_max_attempts',
   'training.rpe_anchors',
 ] as const;
 
