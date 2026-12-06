@@ -440,5 +440,270 @@
       "guardian_exists": "this guardian is already recorded",
       "active_enrolment_exists": "already has an active primary enrolment in this sport"
     }
+  },
+  "registry": {
+    "athleteCount_one": "{{count}} athlete",
+    "athleteCount_other": "{{count}} athletes",
+    "showing": "Showing {{shown}} of {{total}}",
+    "loadMore": "Load more",
+    "masked": "Hidden",
+    "inactive": "Inactive",
+    "yearsOld": "{{n}} years",
+    "tabs": {
+      "overview": "Overview",
+      "guardians": "Guardians",
+      "enrolments": "Enrolments",
+      "card": "ID card"
+    },
+    "fields": {
+      "name": "Name",
+      "nameEn": "Name (English)",
+      "nameHi": "Name (Hindi)",
+      "dateOfBirth": "Date of birth",
+      "age": "Age",
+      "sex": "Sex",
+      "phone": "Mobile number",
+      "email": "Email",
+      "institution": "Institution",
+      "district": "District",
+      "sport": "Sport",
+      "sports": "Sports",
+      "squad": "Squad",
+      "status": "Status",
+      "type": "Type",
+      "relationship": "Relationship",
+      "residential": "Lives at the hostel",
+      "enrolledOn": "Training since",
+      "school": "School and class",
+      "para": "Para classification",
+      "employment": "Employment",
+      "experience": "Experience (years)",
+      "qualification": "Qualification",
+      "joinedOn": "Joined"
+    },
+    "athleteStatus": {
+      "active": "Active",
+      "exited": "Left the programme",
+      "merged": "Merged into another record"
+    },
+    "athletes": {
+      "intro": "Find athletes by name in English or Hindi, or by State Athlete ID.",
+      "search": "Search",
+      "searchHint": "Name or UPA- ID",
+      "register": "Register athlete",
+      "registerSubmit": "Register athlete",
+      "registered": "Registered as {{id}}",
+      "profile": "Athlete profile"
+    },
+    "wizard": {
+      "intro": "Four short steps. Possible duplicates are checked before you save.",
+      "steps": "Registration steps",
+      "person": "Person",
+      "placement": "Squad",
+      "guardians": "Guardians",
+      "consent": "Consent",
+      "phoneHint": "Only for athletes aged 18 or over",
+      "noSquadYet": "No squad yet: choose institution and sport",
+      "enrolledHint": "Leave empty for today",
+      "guardiansIntro": "Athletes under 18 need at least one guardian. The consent code is sent to a guardian's mobile."
+    },
+    "guardians": {
+      "add": "Add guardian",
+      "nth": "Guardian {{n}}",
+      "none": "No guardians recorded",
+      "primary": "Main contact",
+      "makePrimary": "Make this the main contact"
+    },
+    "errors": {
+      "required": "Fill this in",
+      "invalidDate": "Enter a real date",
+      "futureDate": "This date is in the future",
+      "invalidPhone": "Enter a 10-digit mobile number",
+      "invalidEmail": "Enter an email like name@example.com",
+      "chooseSquad": "Choose a squad, or an institution and sport",
+      "guardianRequired": "Add a guardian: the athlete is under 18",
+      "corePurpose": "Development monitoring is needed to record training and tests",
+      "sendCode": "Send the code to a guardian first",
+      "codeSixDigits": "Enter the 6-digit code",
+      "overrideReason": "Choose why this is not a duplicate",
+      "server": "Check this field"
+    },
+    "duplicates": {
+      "title": "This athlete may already be registered",
+      "intro": "Open the existing record if it is the same person. To register anyway, choose a reason.",
+      "overrideReason": "Why this is a different person",
+      "chooseReason": "Choose a reason",
+      "note": "Note (optional)",
+      "reason": {
+        "name": "similar name",
+        "date_of_birth": "same or close birth date",
+        "phone": "same mobile number",
+        "district": "same district"
+      }
+    },
+    "consent": {
+      "title": "Consent",
+      "intro": "What the guardian agreed to. Training and test records need development monitoring.",
+      "status": {
+        "full": "Full consent",
+        "core": "Monitoring only",
+        "none": "No consent yet",
+        "withdrawn": "Consent withdrawn"
+      },
+      "purpose": {
+        "development_monitoring": "Development monitoring (training, attendance, tests)",
+        "video": "Video recording and analysis",
+        "external_sharing": "Sharing with federations and SAI",
+        "guardian_messages": "Messages to the guardian"
+      },
+      "method": {
+        "paper_guardian_otp": "Paper form with guardian code",
+        "digital_otp": "Guardian code",
+        "other_legal_basis": "Directorate legal basis"
+      },
+      "recordNow": "Record consent now",
+      "laterHint": "The athlete is registered, but no training or test can be recorded until consent is given.",
+      "purposes": "Purposes agreed",
+      "sendCodeTo": "Send code to {{phone}}",
+      "codeSent": "Code sent",
+      "code": "Code from SMS",
+      "record": "Record consent",
+      "inForce": "In force now",
+      "noneInForce": "No purposes in force.",
+      "withdraw": "Withdraw",
+      "history": "History",
+      "notice": "notice {{version}}",
+      "withdrawnList": "withdrawn: {{list}}"
+    },
+    "enrolment": {
+      "historyIntro": "Every enrolment is kept, including transfers and exits.",
+      "noSquad": "No squad",
+      "present": "present",
+      "primary": "Main",
+      "change": "Change",
+      "reason": "Reason",
+      "toInstitution": "Transfer to",
+      "effectiveOn": "From date",
+      "status": {
+        "active": "Active",
+        "on_leave": "On leave",
+        "transferred": "Transferred",
+        "exited": "Left"
+      },
+      "action": {
+        "active": "Return from leave",
+        "on_leave": "Put on leave",
+        "transferred": "Transfer",
+        "exited": "Leaves the programme"
+      }
+    },
+    "card": {
+      "intro": "Bilingual card with a signed QR code. Print at ID card size.",
+      "alt": "ID card {{id}}"
+    },
+    "coaches": {
+      "intro": "Coaches in your area with their sports, squads and qualifications.",
+      "search": "Name or UPC- ID",
+      "register": "Register coach",
+      "experienceMin": "Experience",
+      "yearsPlus": "{{n}}+ years",
+      "years": "{{n}} years",
+      "createLogin": "Create a sign-in for this coach (mobile number and code)",
+      "hasLogin": "Can sign in",
+      "profile": "Coach profile",
+      "assignments": "Squads"
+    },
+    "employment": {
+      "regular": "Regular",
+      "contractual": "Contractual",
+      "part_time": "Part time"
+    },
+    "institutions": {
+      "intro": "Institutions in your area with their Facility Index.",
+      "search": "Name or UPI- ID",
+      "profile": "Institution profile"
+    },
+    "institutionType": {
+      "stadium": "Stadium",
+      "sports_hostel": "Sports hostel",
+      "sports_college": "Sports college",
+      "coe": "Centre of excellence",
+      "khelo_india_centre": "Khelo India centre",
+      "other": "Other"
+    },
+    "facilities": {
+      "index": "Facility Index",
+      "indexFor": "Facility Index for {{sport}}",
+      "indexIntro": "How well the facilities meet each sport's requirements, from 0 to 100.",
+      "missing": "Missing: {{list}}",
+      "inventory": "Facilities",
+      "type": "Facility",
+      "count": "Number",
+      "conditionLabel": "Condition",
+      "inspected": "Last inspected",
+      "add": "Add facility",
+      "saved": "Facilities saved",
+      "condition": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor",
+        "unavailable": "Not usable"
+      }
+    },
+    "squads": {
+      "coaches": "Coaches",
+      "assign": "Assign coach",
+      "coach": "Coach",
+      "roleLabel": "Role",
+      "role": {
+        "head": "Head coach",
+        "assistant": "Assistant"
+      },
+      "from": "From",
+      "to": "Last day",
+      "end": "End assignment",
+      "endIntro": "The assignment stays in the coach's history."
+    },
+    "weekday": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    },
+    "import": {
+      "title": "Import from a spreadsheet",
+      "intro": "Check a file first; nothing is saved until you import it.",
+      "step1": "1. Choose what to import",
+      "kind": "Records",
+      "kinds": {
+        "athletes": "Athletes",
+        "guardians": "Guardians",
+        "enrolments": "Enrolments",
+        "coaches": "Coaches",
+        "squads": "Squads"
+      },
+      "templateXlsx": "Excel template",
+      "templateCsv": "CSV template",
+      "step2": "2. Check your file",
+      "step2Intro": "Every problem is listed by row so you can fix it in the spreadsheet.",
+      "file": "File",
+      "fileHint": ".xlsx or .csv, first sheet, one header row",
+      "checking": "Checking the file…",
+      "reportTitle": "Check results",
+      "summary": "{{total}} rows: {{valid}} ready, {{invalid}} with problems",
+      "missingColumns": "Add these columns: {{list}}",
+      "unknownColumns": "Ignored columns: {{list}}",
+      "row": "Row",
+      "problem": "Problem",
+      "truncated": "Only the first 1,000 problems are listed.",
+      "acceptPartial": "Import the {{valid}} ready rows and skip the {{invalid}} rows with problems",
+      "commit_one": "Import {{count}} row",
+      "commit_other": "Import {{count}} rows",
+      "fixOrAccept": "Fix the rows with problems, or agree to skip them.",
+      "done": "Imported {{created}} records; skipped {{skipped}} rows."
+    }
   }
 }
