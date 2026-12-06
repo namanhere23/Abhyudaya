@@ -1,0 +1,64 @@
+import { z } from 'zod';
+import { ATTENDANCE_STATUSES } from '../codes';
+import { isoDateSchema } from './registry';
+import { trainingSessionPayloadSchema } from './sync';
+
+/** One mark in a bulk attendance save (the server keeps one row per session and athlete). */
+export const attendanceMarkSchema = z.object({
+  athleteId: z.uuid(),
+  status: z.enum(ATTENDANCE_STATUSES),
+  reason: z.string().max(500).nullable().optional(),
+  rpe: z.number().min(0).max(10).nullable().optional(),
+});
+export type AttendanceMark = z.infer<typeof attendanceMarkSchema>;
+
+/** `PUT /training/sessions/:id`: the session and any marks that changed, saved together. */
+export const sessionSaveSchema = trainingSessionPayloadSchema.omit({ id: true }).extend({
+  marks: z.array(attendanceMarkSchema).max(200).default([]),
+  /** The version last read; a stale save is refused (412). */
+  version: z.number().int().min(1).optional(),
+});
+export type SessionSave = z.infer<typeof sessionSaveSchema>;
+
+export const approvalDecisionSchema = z.object({
+  decision: z.enum(['approved', 'rejected']),
+  note: z.string().trim().max(500).nullable().optional(),
+});
+
+const scale = z.number().int().min(1).max(5);
+export const wellnessInputSchema = z.object({
+  athleteId: z.uuid(),
+  checkinDate: isoDateSchema,
+  sleep: scale,
+  fatigue: scale,
+  soreness: scale,
+  stress: scale,
+  mood: scale,
+  note: z.string().trim().max(1000).nullable().optional(),
+});
+export type WellnessInput = z.infer<typeof wellnessInputSchema>;
+
+export const injuryInputSchema = z.object({
+  athleteId: z.uuid(),
+  occurredOn: isoDateSchema,
+  bodyArea: z.string().min(1).max(40),
+  type: z.string().min(1).max(40),
+  trainingImpact: z.enum(['full', 'modified', 'none']),
+  expectedReturnOn: isoDateSchema.nullable().optional(),
+  medicalNotes: z.string().trim().max(4000).nullable().optional(),
+});
+export type InjuryInput = z.infer<typeof injuryInputSchema>;
+
+export const injuryUpdateSchema = z.object({
+  trainingImpact: z.enum(['full', 'modified', 'none']).optional(),
+  expectedReturnOn: isoDateSchema.nullable().optional(),
+  returnedOn: isoDateSchema.nullable().optional(),
+  medicalNotes: z.string().trim().max(4000).nullable().optional(),
+  version: z.number().int().min(1),
+});
+export type InjuryUpdate = z.infer<typeof injuryUpdateSchema>;
+
+export const voiceParseInputSchema = z.object({
+  squadId: z.uuid(),
+  transcript: z.string().trim().min(1).max(2000),
+});
