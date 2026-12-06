@@ -10,6 +10,7 @@ import {
 } from '@khel/core';
 import { registryApi, type RegistryApi } from './registry';
 import { trainingApi, type TrainingApi } from './training';
+import { assessmentApi, type AssessmentApi } from './assessment';
 
 export interface StoredTokens {
   accessToken: string;
@@ -272,6 +273,7 @@ export class ApiClient {
 
   /* -------------------------------- training -------------------------------- */
   readonly training: TrainingApi = trainingApi(this);
+  readonly assessment: AssessmentApi = assessmentApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -312,3 +314,4 @@ function isProblem(v: unknown): v is Problem {
 
 export * from './registry';
 export * from './training';
+export * from './assessment';

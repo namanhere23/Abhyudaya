@@ -182,6 +182,23 @@ describe('registry calls', () => {
     await expect(client.registry.athletes.cardSvg('missing')).rejects.toBeInstanceOf(ApiError);
   });
 
+  it('records a result, lists held results for verification and fetches score sheets as text', async () => {
+    const { client, store, fetch } = setup((url, init) => {
+      if (url.endsWith('/sheet.html'))
+        return new Response('<html>लंबाई</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+      if (init.method === 'POST') return json(200, { id: 'r1', created: true, feedback: null });
+      return json(200, []);
+    });
+    store.set(tokens(1));
+    await client.assessment.results.record({ id: 'r1' } as never);
+    expect(fetch.mock.calls[0]![0]).toBe('http://api.test/api/v1/results');
+    await client.assessment.results.held(true);
+    expect(fetch.mock.calls[1]![0]).toBe('http://api.test/api/v1/results/held?toVerify=true');
+    await client.assessment.results.held();
+    expect(fetch.mock.calls[2]![0]).toBe('http://api.test/api/v1/results/held');
+    await expect(client.assessment.events.sheetHtml('e1')).resolves.toContain('लंबाई');
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
