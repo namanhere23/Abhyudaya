@@ -8,10 +8,14 @@ import {
   Activity,
   Building2,
   CalendarCheck,
+  CalendarClock,
+  ClipboardCheck,
   ClipboardList,
+  FlaskConical,
   HeartPulse,
   House,
   Palette,
+  ShieldCheck,
   SlidersHorizontal,
   UserRound,
   Users,
@@ -46,6 +50,14 @@ const SessionPage = lazy(() => training().then((m) => ({ default: m.SessionPage 
 const SquadTrainingPage = lazy(() => training().then((m) => ({ default: m.SquadTrainingPage })));
 const InjuriesPage = lazy(() => training().then((m) => ({ default: m.InjuriesPage })));
 const WellnessPage = lazy(() => training().then((m) => ({ default: m.WellnessPage })));
+
+// P09 assessments
+const assessments = () => import('../features/assessments');
+const EventsPage = lazy(() => assessments().then((m) => ({ default: m.EventsPage })));
+const StationPage = lazy(() => assessments().then((m) => ({ default: m.StationPage })));
+const VerificationPage = lazy(() => assessments().then((m) => ({ default: m.VerificationPage })));
+const DuePage = lazy(() => assessments().then((m) => ({ default: m.DuePage })));
+const TestLibraryPage = lazy(() => assessments().then((m) => ({ default: m.TestLibraryPage })));
 
 export interface FeatureRoute {
   path: string;
@@ -118,6 +130,32 @@ export const featureRoutes: FeatureRoute[] = [
     element: <WellnessPage />,
     anyOf: ['wellness.submit', 'medical.view'],
     nav: { labelKey: 'nav.wellness', icon: HeartPulse, order: 44 },
+  },
+  // P09 assessments
+  {
+    path: '/assessments',
+    element: <EventsPage />,
+    anyOf: ['results.view'],
+    nav: { labelKey: 'nav.testDays', icon: ClipboardCheck, order: 50 },
+  },
+  { path: '/assessments/events/:id', element: <StationPage />, anyOf: ['results.view'] },
+  {
+    path: '/assessments/due',
+    element: <DuePage />,
+    anyOf: ['results.view'],
+    nav: { labelKey: 'nav.assessmentsDue', icon: CalendarClock, order: 52 },
+  },
+  {
+    path: '/assessments/verification',
+    element: <VerificationPage />,
+    anyOf: ['results.verify', 'results.enter'],
+    nav: { labelKey: 'nav.verification', icon: ShieldCheck, order: 54 },
+  },
+  {
+    path: '/assessments/tests',
+    element: <TestLibraryPage />,
+    anyOf: ['results.view', 'tests.manage'],
+    nav: { labelKey: 'nav.testLibrary', icon: FlaskConical, order: 56 },
   },
   {
     path: '/admin/settings',

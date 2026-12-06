@@ -18,7 +18,7 @@ export type EventAction = 'start' | 'submit' | 'lock' | 'reopen';
 export type DueState = 'never' | 'not_due' | 'due' | 'overdue';
 
 export interface PlausibilityBand {
-  sex?: string[];
+  sex?: ('F' | 'M' | 'X')[];
   ageMin: number;
   ageMax: number;
   min: number;

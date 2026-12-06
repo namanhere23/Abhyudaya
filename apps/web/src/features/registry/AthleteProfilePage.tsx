@@ -15,6 +15,10 @@ import { ConsentBadge, pick, useLang } from './shared';
 
 // P08: attendance, load and wellness, loaded only when the tab opens.
 const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
+// P09: test results with corrections and verification.
+const AthleteResultsTab = lazy(() =>
+  import('../assessments').then((m) => ({ default: m.AthleteResultsTab })),
+);
 
 /** Athlete profile (registry view): identity, guardians, enrolment history, consent and ID card. */
 export function AthleteProfilePage() {
@@ -115,6 +119,19 @@ export function AthleteProfilePage() {
                   content: (
                     <Suspense fallback={<Skeleton className="h-64" />}>
                       <AthleteTrainingTab athleteId={a.id} humanId={a.humanId} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
+          ...(can('results.view') !== undefined
+            ? [
+                {
+                  value: 'tests',
+                  label: t('assessment.results.title'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <AthleteResultsTab athleteId={a.id} />
                     </Suspense>
                   ),
                 },
