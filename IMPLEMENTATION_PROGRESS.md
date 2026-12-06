@@ -14,7 +14,7 @@
 | Tasks in progress | 0 |
 | Tasks blocked | 0 |
 | Current active phase | P04 — API platform |
-| Tests (last full run) | 41 passed / 0 failed (2026-12-06, P03 full suite) |
+| Tests (last full run) | 43 passed / 0 failed (2026-12-06, P03 follow-up full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -22,9 +22,12 @@
 
 | ID | Phase | Issue | Status |
 | --- | --- | --- | --- |
-| I-01 | P03 | ~60 foreign-key columns have no index (e.g. `facilities.institution_id`, `bouts.opponent_athlete_id`). Fine at demo scale; add indexes as each module's queries land (P07+). | Open |
-| I-02 | P03 | Demo attendance covers 16 weeks by default (assessments cover ~16 months); PRD App. C asks for 18 months of history. Raise `attendanceWeeks` once P17 dashboards need it — full seed time is 28 s today. | Open |
+| I-01 | P03 | 35 foreign keys that cascade/null on delete had no index. Fixed in migration 0001 (450ac14); a DB test now fails on any new unindexed cascading FK. | Resolved |
+| I-02 | P03 | Demo history was 16 weeks of attendance / ~16 months of tests. Now ~18 months of both (0833de7); full seed 1,188 athletes, 68k results, 291k attendance rows in ~43 s. | Resolved |
 | I-03 | P03 | Planted analytics outcomes (stalled/declining status, DQ score drop, talent flag) can only be asserted once the P10 engine exists; P03 tests assert the raw planted data only. | Open |
+| I-04 | P03 | Only the embedded PGlite path is tested; the production `pg` driver path (`DATABASE_URL`) has never run against a real PostgreSQL server (none available on this machine). Verify in CI with a Postgres service before P20. | Open |
+| I-05 | P03 | Root `pnpm db:*` scripts print a harmless "No projects matched the filters" warning before running correctly; suspected cause is the parentheses in the workspace folder name (unconfirmed). | Open |
+| I-06 | P03 | Demo reset fixes found after phase close: `db:seed:demo` had no guard against running twice (expected to fail on unique phone numbers; not reproduced), and reset deleted demo audit events (would break the hash chain once audit logging exists). Both fixed in 0833de7 with tests. | Resolved |
 
 ## Test results log
 
@@ -33,6 +36,7 @@
 | 2026-12-06 | P01 full suite | 4 | 0 | progress reporter tests |
 | 2026-12-06 | P02 full suite | 26 | 0 | core ids/time/text/schemas, i18n parity |
 | 2026-12-06 | P03 full suite | 41 | 0 | 15 new DB tests (migrations, sync trigger, reference idempotency, mapping weights, demo determinism, planted cases, reset, constraints); full demo seeds 1,188 athletes / ~158k rows in 28 s on PGlite; typecheck + lint clean. Paused after P03 at user request. |
+| 2026-12-06 | P03 follow-up full suite | 43 | 0 | +2 DB tests (FK index rule, double demo seed) and a stronger reset test (populated plain-id tables, real records, audit log kept); typecheck + lint clean; CLI seed twice + reset verified at full scale. |
 
 ## Phase log
 

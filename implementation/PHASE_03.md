@@ -69,7 +69,9 @@ two minutes.
 ## Known issues and next steps
 * Month partitioning of attendance/results (PRD §16.7) is documented for production Postgres; PGlite runs
   unpartitioned. Next: Phase 04 API platform.
-* Result: 15 DB tests green (41 across the repo); full-scale demo seed = 1,188 athletes, 63k results,
-  94k attendance rows in ~28 s on PGlite; reset removes demo rows only in < 1 s.
-* Open issues I-01 (unindexed FKs), I-02 (demo attendance window), I-03 (planted analytics outcomes are
-  verified in P10) — see IMPLEMENTATION_PROGRESS.md.
+* Result: 17 DB tests green (43 across the repo); full-scale demo seed = 1,188 athletes, 68k results,
+  291k attendance rows (~18 months) in ~43 s on PGlite; `db:seed:demo` is safe to rerun.
+* Follow-up (resolved): cascading FKs indexed (migration 0001), double demo seed handled, reset keeps the
+  hash-chained audit log.
+* Still open: I-03 planted analytics outcomes are verified in P10; I-04 production PostgreSQL path not yet
+  run against a real server; I-05 cosmetic pnpm filter warning — see IMPLEMENTATION_PROGRESS.md.
