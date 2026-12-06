@@ -69,8 +69,8 @@ export function AthletesScreen({ onOpen, onScan }: { onOpen: (id: string) => voi
   );
 }
 
-/** The test library from the reference pack (test day itself arrives in phase 09). */
-export function TestsScreen() {
+/** The test library from the reference pack, and the way into an offline test day (FR-ASM-02). */
+export function TestsScreen({ onTestDay }: { onTestDay: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const { reference } = useApp();
@@ -81,6 +81,7 @@ export function TestsScreen() {
         data={tests}
         keyExtractor={(x) => x.id}
         contentContainerStyle={{ padding: space.lg }}
+        ListHeaderComponent={tests.length ? <Button label={t('mobile.testDay.start')} onPress={onTestDay} /> : undefined}
         renderItem={({ item: x }) => (
           <Row
             title={lang === 'hi' ? x.nameHi : x.nameEn}

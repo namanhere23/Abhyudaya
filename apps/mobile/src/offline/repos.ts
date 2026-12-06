@@ -160,3 +160,49 @@ export async function athleteByHumanId(store: OfflineStore, humanId: string): Pr
   const all = await store.list<Athlete>('athletes');
   return all.find((a) => a.humanId.toUpperCase() === wanted && a.status !== 'merged') ?? null;
 }
+
+/* ------------------------------- test day (P09) ------------------------------- */
+
+export interface TestDayAthleteRow extends Athlete {
+  /** The sport of the athlete's enrolment in the squad (picks a sport battery offline). */
+  sportId: string | null;
+}
+
+/** The squad's active athletes with the sport of their enrolment (the squad's sport if the enrolment has none). */
+export async function testDayAthletes(store: OfflineStore, squadId: string): Promise<TestDayAthleteRow[]> {
+  const [enrolments, all, squad] = await Promise.all([
+    store.list<Row>('enrolments', { field: 'squadId', equals: squadId }),
+    store.list<Athlete>('athletes'),
+    store.get<Row>('squads', squadId),
+  ]);
+  const sportOf = new Map(
+    enrolments
+      .filter((e) => e.status === 'active')
+      .map((e) => [String(e.athleteId), (e.sportId ?? squad?.sportId ?? null) as string | null]),
+  );
+  return all
+    .filter((a) => sportOf.has(a.id) && a.status !== 'merged')
+    .map((a) => ({ ...a, sportId: sportOf.get(a.id) ?? null }))
+    .sort(byName);
+}
+
+/** Results on the phone (pulled for athletes in scope, plus results written here and not yet synced). */
+export const localResults = <T = Row>(store: OfflineStore) => store.list<T>('results');
+
+export interface LocalEvent {
+  id: string;
+  squadId: string | null;
+  institutionId: string;
+  batteryId: string | null;
+  name: string | null;
+  scheduledOn: string;
+  status: string;
+}
+
+/** Planned or running test days of a squad, soonest first. */
+export async function openEvents(store: OfflineStore, squadId: string): Promise<LocalEvent[]> {
+  const rows = await store.list<LocalEvent>('assessment_events', { field: 'squadId', equals: squadId });
+  return rows
+    .filter((e) => e.status === 'planned' || e.status === 'in_progress')
+    .sort((a, b) => a.scheduledOn.localeCompare(b.scheduledOn));
+}

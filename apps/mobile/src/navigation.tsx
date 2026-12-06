@@ -13,6 +13,7 @@ import { AthleteScreen } from './screens/AthleteScreen';
 import { ScanScreen } from './screens/ScanScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { SyncScreen } from './screens/SyncScreen';
+import { TestDayScreen } from './screens/TestDayScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
@@ -28,6 +29,7 @@ export type RootStack = {
   Sync: undefined;
   Athlete: { id: string };
   Scan: undefined;
+  TestDay: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -75,7 +77,9 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
           />
         )}
       </Tab.Screen>
-      <Tab.Screen name="Tests" component={TestsScreen} options={{ title: t('nav.tests') }} />
+      <Tab.Screen name="Tests" options={{ title: t('nav.tests') }}>
+        {() => <TestsScreen onTestDay={() => navigation.navigate('TestDay')} />}
+      </Tab.Screen>
       <Tab.Screen name="More" options={{ title: t('nav.more') }}>
         {() => <MoreScreen onOpenSync={() => navigation.navigate('Sync')} />}
       </Tab.Screen>
@@ -135,6 +139,7 @@ export function RootNavigation() {
             <Stack.Screen name="Scan" options={{ title: t('mobile.scan.title') }}>
               {({ navigation }) => <ScanScreen onFound={(id) => navigation.replace('Athlete', { id })} />}
             </Stack.Screen>
+            <Stack.Screen name="TestDay" component={TestDayScreen} options={{ title: t('mobile.testDay.title') }} />
           </>
         )}
       </Stack.Navigator>
