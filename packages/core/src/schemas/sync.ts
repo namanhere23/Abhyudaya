@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { NormRow } from '../assessment/norms';
 import { ATTENDANCE_STATUSES, MEASUREMENT_METHODS } from '../codes';
 import { isoDateSchema } from './registry';
 
@@ -178,9 +179,27 @@ export interface ReferenceTest {
 /** `GET /sync/reference`: what a device needs offline besides the user's rows. */
 export interface SyncReferencePack {
   tests: ReferenceTest[];
+  /** Active batteries with their tests, so the phone picks each athlete's battery offline (FR-ASM-02). */
+  batteries: ReferenceBattery[];
+  /** Rows of the active norm version, for percentiles in instant feedback (empty until norms are fitted). */
+  norms: NormRow[];
   /** Active codes of the categories screens use offline, in display order. */
   reasonCodes: ReferenceReasonCode[];
   settings: Record<string, unknown>;
+}
+
+export interface ReferenceBattery {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameHi: string;
+  sportId: string | null;
+  sex: string | null;
+  ageMin: number;
+  ageMax: number;
+  priority: number;
+  active: boolean;
+  tests: string[];
 }
 
 export interface ReferenceReasonCode {

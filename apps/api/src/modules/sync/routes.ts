@@ -15,6 +15,9 @@ import {
 import { schema as s } from '@khel/db';
 import { UnauthorizedError } from '../../lib/errors';
 import { deviceSecret } from '../../lib/device-secret';
+import { FeedbackContext } from '../assessment/context';
+import { TestLibrary } from '../assessment/library';
+import { normRow } from '../assessment/schemas';
 
 const tags = ['sync'];
 const security = [{ bearer: [] }];
@@ -27,6 +30,10 @@ const DEVICE_SETTINGS = [
   'auth.app_lock_minutes',
   'auth.pin_max_attempts',
   'training.rpe_anchors',
+  'assessment.outlier_typical_errors',
+  'assessment.exceptional_percentile',
+  'assessment.hand_timing_adjustment_s',
+  'assessment.exceptional_values',
 ] as const;
 
 /** Reason-code lists screens offer offline (attendance reasons, session types, injuries, voice parsing). */
@@ -34,7 +41,7 @@ const DEVICE_REASON_CATEGORIES = ['absence_reason', 'session_type', 'body_area',
 
 export async function syncRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const { sync, db, config, env } = app.services;
+  const { sync, db, config, env, audit } = app.services;
 
   /**
    * A push from a registered mobile device must carry `x-khel-signature: t=<unix>,v1=<hmac>` over the
@@ -96,10 +103,13 @@ export async function syncRoutes(app: FastifyInstance) {
   r.get('/sync/reference', {
     schema: {
       tags,
-      summary: 'Reference pack for offline work: current test versions, reason codes and device settings',
+      summary:
+        'Reference pack for offline work: current test versions, batteries, norms, reason codes and device settings',
       response: {
         200: z.object({
           tests: z.array(z.record(z.string(), z.unknown())),
+          batteries: z.array(z.record(z.string(), z.unknown())),
+          norms: z.array(normRow),
           reasonCodes: z.array(
             z.object({ category: z.string(), code: z.string(), labelEn: z.string(), labelHi: z.string() }),
           ),
@@ -147,7 +157,22 @@ export async function syncRoutes(app: FastifyInstance) {
         .from(rc)
         .where(and(eq(rc.active, true), inArray(rc.category, DEVICE_REASON_CATEGORIES)))
         .orderBy(asc(rc.category), asc(rc.sortOrder));
-      return { tests, reasonCodes, settings };
+      const library = new TestLibrary(db, audit);
+      const batteries = (await library.batteries()).map((b) => ({
+        id: b.id,
+        code: b.code,
+        nameEn: b.nameEn,
+        nameHi: b.nameHi,
+        sportId: b.sportId,
+        sex: b.sex,
+        ageMin: b.ageMin,
+        ageMax: b.ageMax,
+        priority: b.priority,
+        active: b.active,
+        tests: b.tests,
+      }));
+      const norms = await new FeedbackContext(db, config).norms(tests.map((t) => t.testCode));
+      return { tests, batteries, norms, reasonCodes, settings };
     },
   });
 }

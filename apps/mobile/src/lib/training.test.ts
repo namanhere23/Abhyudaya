@@ -10,6 +10,8 @@ const rc = (category: string, code: string, labelEn: string, labelHi: string) =>
 });
 const PACK: SyncReferencePack = {
   tests: [],
+  batteries: [],
+  norms: [],
   reasonCodes: [
     rc('absence_reason', 'sick', 'Sick', 'बीमार'),
     rc('absence_reason', 'exams', 'Exams', 'परीक्षा'),

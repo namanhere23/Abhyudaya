@@ -420,6 +420,12 @@ describe('GET /sync/reference', () => {
       expect.objectContaining({ category: 'body_area', code: 'ankle' }),
     );
     expect(body.settings['sync.interval_minutes']).toBe(15);
+    // Test day offline: batteries to pick each athlete's, and what instant feedback needs.
+    expect(body.batteries.find((b) => b.code === 'SGB_JUNIOR')).toMatchObject({ sportId: null, ageMin: 9 });
+    expect(body.batteries.every((b) => b.tests.length > 0)).toBe(true);
+    expect(body.norms).toEqual([]); // fitted in the analytics phase
+    expect(body.settings['assessment.outlier_typical_errors']).toBe(3);
+    expect(body.settings['assessment.hand_timing_adjustment_s']).toMatchObject({ SPRINT_50M: 0.24 });
     const again = await h.inject('GET', '/api/v1/sync/reference', {
       token: a.token,
       headers: { 'if-none-match': String(res.headers.etag) },
