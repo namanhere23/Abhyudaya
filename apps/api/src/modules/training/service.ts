@@ -3,6 +3,7 @@ import { sessionLoad, type AttendancePayload, type TrainingSessionPayload } from
 import { schema as s, type DbOrTx } from '@khel/db';
 import { NotFoundError, PreconditionFailedError, RuleViolationError } from '../../lib/errors';
 import type { AuditService } from '../../plugins/audit';
+import type { CaptureGate } from '../registry/consent';
 import type { PolicyService } from '../../policy/service';
 import type { AuthUser } from '../../policy/types';
 
@@ -31,6 +32,7 @@ export class TrainingService {
   constructor(
     private readonly policy: PolicyService,
     private readonly audit: AuditService,
+    private readonly consent: CaptureGate,
   ) {}
 
   async upsertSession(p: TrainingSessionPayload, ctx: WriteContext): Promise<WriteOutcome<SessionRow>> {
@@ -137,6 +139,7 @@ export class TrainingService {
       .limit(1);
     if (!enrolled.length)
       throw new RuleViolationError('not_in_squad', 'This athlete is not enrolled in the session’s squad');
+    await this.consent.gate(p.athleteId, 'attendance', tx);
 
     const [before] = await tx
       .select()

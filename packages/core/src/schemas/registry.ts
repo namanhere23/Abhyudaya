@@ -28,13 +28,30 @@ export const guardianInputSchema = z.object({
 });
 export type GuardianInput = z.infer<typeof guardianInputSchema>;
 
-export const consentInputSchema = z.object({
-  noticeVersion: z.string().min(1),
-  purposes: z.array(z.enum(CONSENT_PURPOSES)).min(1),
-  method: z.enum(CONSENT_METHODS),
-  guardianOtpVerified: z.boolean().default(false),
-});
+/**
+ * A consent (FR-REG-08). Paper and digital consent are confirmed by a one-time code sent to the guardian's
+ * (or adult athlete's) phone: `POST /consents/otp` returns `otpId`, the guardian reads out `otpCode`.
+ */
+export const consentInputSchema = z
+  .object({
+    noticeVersion: z.string().min(1),
+    purposes: z.array(z.enum(CONSENT_PURPOSES)).min(1),
+    method: z.enum(CONSENT_METHODS),
+    otpId: uuidSchema.optional(),
+    otpCode: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code').optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.method !== 'other_legal_basis' && (!v.otpId || !v.otpCode))
+      ctx.addIssue({ code: 'custom', path: ['otpCode'], message: 'Enter the code sent to the guardian' });
+  });
+
+export const consentOtpRequestSchema = z.object({ phone: phoneSchema });
 export type ConsentInput = z.infer<typeof consentInputSchema>;
+
+export const duplicateOverrideSchema = z.object({
+  reasonCode: z.string().min(1).max(60),
+  note: z.string().trim().max(300).optional(),
+});
 
 export const athleteInputSchema = personNameSchema
   .extend({
@@ -55,8 +72,11 @@ export const athleteInputSchema = personNameSchema
     weightKg: z.number().min(15).max(200).optional().nullable(),
     externalIds: z.record(z.string(), z.string()).optional(),
     guardians: z.array(guardianInputSchema).default([]),
-    consent: consentInputSchema.optional().nullable(),
-    duplicateOverrideReason: z.string().max(300).optional(),
+    /** Required: a consent, or null to record explicitly that none is held yet (FR-REG-01, FR-REG-08). */
+    consent: consentInputSchema.nullable(),
+    enrolledOn: isoDateSchema.optional(),
+    /** Needed when duplicate detection finds candidates (FR-REG-03). */
+    duplicateOverride: duplicateOverrideSchema.optional(),
   })
   .superRefine((v, ctx) => {
     if (isMinor(v.dateOfBirth) && v.guardians.length === 0) {
@@ -85,6 +105,9 @@ export const coachInputSchema = personNameSchema.extend({
   qualifications: z.array(qualificationSchema).default([]),
   photoUrl: z.string().max(500).optional().nullable(),
   bio: z.string().max(1000).optional().nullable(),
+  joinedOn: isoDateSchema.optional().nullable(),
+  /** Also create a sign-in (mobile number + OTP) with a coach position at the institution. */
+  createLogin: z.boolean().default(false),
 });
 export type CoachInput = z.infer<typeof coachInputSchema>;
 
@@ -134,4 +157,85 @@ export const enrolmentChangeSchema = z.object({
   effectiveOn: isoDateSchema,
   toInstitutionId: uuidSchema.optional().nullable(),
   toSquadId: uuidSchema.optional().nullable(),
+});
+
+/** Profile edits; enrolment, guardians and consent change through their own endpoints. */
+export const athleteUpdateSchema = z.object({
+  version: z.number().int().min(1),
+  nameEn: z.string().trim().min(1).max(120).optional(),
+  nameHi: z.string().trim().max(120).nullable().optional(),
+  dateOfBirth: isoDateSchema.optional(),
+  sex: z.enum(SEXES).optional(),
+  phone: phoneSchema.nullable().optional(),
+  email: z.email().nullable().optional(),
+  photoUrl: z.string().max(500).nullable().optional(),
+  homeDistrictId: uuidSchema.nullable().optional(),
+  paraClassification: z.string().max(40).nullable().optional(),
+  school: z.string().max(160).nullable().optional(),
+  schoolClass: z.string().max(20).nullable().optional(),
+  externalIds: z.record(z.string(), z.string()).optional(),
+});
+export type AthleteUpdate = z.infer<typeof athleteUpdateSchema>;
+
+export const coachUpdateSchema = z.object({
+  version: z.number().int().min(1),
+  nameEn: z.string().trim().min(1).max(120).optional(),
+  nameHi: z.string().trim().max(120).nullable().optional(),
+  phone: phoneSchema.optional(),
+  email: z.email().nullable().optional(),
+  dateOfBirth: isoDateSchema.nullable().optional(),
+  sex: z.enum(SEXES).optional(),
+  employmentType: z.enum(EMPLOYMENT_TYPES).optional(),
+  experienceYears: z.number().int().min(0).max(60).optional(),
+  institutionId: uuidSchema.optional(),
+  sportIds: z.array(uuidSchema).min(1).optional(),
+  qualifications: z.array(qualificationSchema).optional(),
+  photoUrl: z.string().max(500).nullable().optional(),
+  bio: z.string().max(1000).nullable().optional(),
+  active: z.boolean().optional(),
+});
+export type CoachUpdate = z.infer<typeof coachUpdateSchema>;
+
+export const institutionUpdateSchema = institutionInputSchema.partial().extend({
+  version: z.number().int().min(1),
+  defaultPresent: z.boolean().optional(),
+  active: z.boolean().optional(),
+});
+export type InstitutionUpdate = z.infer<typeof institutionUpdateSchema>;
+
+export const facilityInventorySchema = z.object({ items: z.array(facilityInputSchema).max(200) });
+
+export const squadUpdateSchema = squadInputSchema
+  .omit({ institutionId: true, coachIds: true })
+  .partial()
+  .extend({ version: z.number().int().min(1), active: z.boolean().optional() });
+export type SquadUpdate = z.infer<typeof squadUpdateSchema>;
+
+/** Effective-dated coach assignment to a squad (FR-REG-06). */
+export const squadAssignmentSchema = z.object({
+  coachId: uuidSchema,
+  role: z.enum(['head', 'assistant']).default('head'),
+  validFrom: isoDateSchema,
+});
+export const assignmentEndSchema = z.object({ validTo: isoDateSchema });
+
+export const enrolmentCreateSchema = z.object({
+  institutionId: uuidSchema,
+  sportId: uuidSchema,
+  squadId: uuidSchema.nullable().optional(),
+  isPrimary: z.boolean().default(true),
+  residential: z.boolean().default(false),
+  startOn: isoDateSchema,
+});
+export type EnrolmentCreate = z.infer<typeof enrolmentCreateSchema>;
+export type EnrolmentChange = z.infer<typeof enrolmentChangeSchema>;
+
+export const consentWithdrawSchema = z.object({
+  purposes: z.array(z.enum(CONSENT_PURPOSES)).min(1),
+  note: z.string().trim().max(300).optional(),
+});
+
+export const mergeSchema = z.object({
+  intoAthleteId: uuidSchema,
+  note: z.string().trim().max(300).optional(),
 });

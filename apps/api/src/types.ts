@@ -5,6 +5,8 @@ import type { TokenSigner } from './lib/tokens';
 import type { AssessmentService } from './modules/assessment/service';
 import type { AuthService } from './modules/auth/service';
 import type { ConfigService } from './modules/config/service';
+import type { ConsentService } from './modules/registry/consent';
+import type { QrService } from './modules/registry/qr';
 import type { SyncService } from './modules/sync/service';
 import type { TrainingService } from './modules/training/service';
 import type { AuditService } from './plugins/audit';
@@ -22,6 +24,8 @@ export interface Services {
   auth: AuthService;
   training: TrainingService;
   assessment: AssessmentService;
+  consent: ConsentService;
+  qr: QrService;
   sync: SyncService;
 }
 

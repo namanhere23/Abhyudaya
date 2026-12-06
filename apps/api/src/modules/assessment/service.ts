@@ -3,6 +3,7 @@ import { daysBetween, plausibilityBand, scoreAttempts, type ResultPayload } from
 import { schema as s } from '@khel/db';
 import { NotFoundError, RuleViolationError, ValidationError } from '../../lib/errors';
 import type { AuditService } from '../../plugins/audit';
+import type { CaptureGate } from '../registry/consent';
 import type { PolicyService } from '../../policy/service';
 import type { WriteContext, WriteOutcome } from '../training/service';
 
@@ -20,6 +21,7 @@ export class AssessmentService {
   constructor(
     private readonly policy: PolicyService,
     private readonly audit: AuditService,
+    private readonly consent: CaptureGate,
   ) {}
 
   async recordResult(p: ResultPayload, ctx: WriteContext): Promise<WriteOutcome<ResultRow>> {
@@ -33,6 +35,7 @@ export class AssessmentService {
     }
 
     await this.policy.assertAthlete(user, 'results.enter', p.athleteId, tx);
+    await this.consent.gate(p.athleteId, 'result', tx);
     const [athlete] = await tx
       .select({ dob: s.athletes.dateOfBirth, sex: s.athletes.sex })
       .from(s.athletes)

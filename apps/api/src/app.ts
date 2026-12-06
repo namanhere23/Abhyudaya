@@ -22,6 +22,9 @@ import { AssessmentService } from './modules/assessment/service';
 import { syncRoutes } from './modules/sync/routes';
 import { SyncService } from './modules/sync/service';
 import { TrainingService } from './modules/training/service';
+import { ConsentService } from './modules/registry/consent';
+import { QrService } from './modules/registry/qr';
+import { registryRoutes } from './modules/registry/routes';
 import { AuditService } from './plugins/audit';
 import { errorsPlugin } from './plugins/errors';
 import { requestHooksPlugin } from './plugins/request-hooks';
@@ -31,7 +34,7 @@ import { PUBLIC } from './policy/types';
 import type { Services } from './types';
 import './types';
 
-export const API_VERSION = '0.6.0';
+export const API_VERSION = '0.7.0';
 
 export interface BuildAppOptions {
   db: Db;
@@ -78,8 +81,9 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);
   const audit = new AuditService(db);
   const policy = new PolicyService(db, config);
-  const training = new TrainingService(policy, audit);
-  const assessment = new AssessmentService(policy, audit);
+  const consent = new ConsentService(db, env, config, adapters);
+  const training = new TrainingService(policy, audit, consent);
+  const assessment = new AssessmentService(policy, audit, consent);
   const services: Services = {
     db,
     env,
@@ -91,6 +95,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     auth: new AuthService(db, env, config, adapters, tokens, audit),
     training,
     assessment,
+    consent,
+    qr: new QrService(env.QR_SIGNING_SECRET),
     sync: new SyncService(db, policy, config, training, assessment),
   };
   app.decorate('services', services);
@@ -156,6 +162,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(adminRoutes);
       await api.register(searchRoutes);
       await api.register(syncRoutes);
+      await api.register(registryRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

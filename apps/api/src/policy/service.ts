@@ -68,12 +68,12 @@ export class PolicyService {
     return sql`(${athleteScope(user, rule)} or ${breakGlass(user, 'athlete', s.athletes.id)})`;
   }
 
-  async coachFilter(user: AuthUser, capability: string): Promise<SQL> {
-    return coachScope(user, await this.require(user, capability));
+  async coachFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
+    return coachScope(user, await this.require(user, capability, ex));
   }
 
-  async institutionFilter(user: AuthUser, capability: string): Promise<SQL> {
-    return institutionScope(user, await this.require(user, capability));
+  async institutionFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
+    return institutionScope(user, await this.require(user, capability, ex));
   }
 
   async squadFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
@@ -111,9 +111,9 @@ export class PolicyService {
     if (!rows.length) throw new NotFoundError('Athlete');
   }
 
-  async assertCoach(user: AuthUser, capability: string, coachId: string): Promise<void> {
-    const filter = await this.coachFilter(user, capability);
-    const rows = await this.db
+  async assertCoach(user: AuthUser, capability: string, coachId: string, ex: DbOrTx = this.db): Promise<void> {
+    const filter = await this.coachFilter(user, capability, ex);
+    const rows = await ex
       .select({ id: s.coaches.id })
       .from(s.coaches)
       .where(and(eq(s.coaches.id, coachId), filter))
@@ -121,9 +121,14 @@ export class PolicyService {
     if (!rows.length) throw new NotFoundError('Coach');
   }
 
-  async assertInstitution(user: AuthUser, capability: string, institutionId: string): Promise<void> {
-    const filter = await this.institutionFilter(user, capability);
-    const rows = await this.db
+  async assertInstitution(
+    user: AuthUser,
+    capability: string,
+    institutionId: string,
+    ex: DbOrTx = this.db,
+  ): Promise<void> {
+    const filter = await this.institutionFilter(user, capability, ex);
+    const rows = await ex
       .select({ id: s.institutions.id })
       .from(s.institutions)
       .where(and(eq(s.institutions.id, institutionId), filter))

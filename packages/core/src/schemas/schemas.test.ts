@@ -7,6 +7,7 @@ const base = {
   sex: 'F' as const,
   institutionId: '0190f5e2-6c4b-7a1e-8f00-000000000001',
   sportId: '0190f5e2-6c4b-7a1e-8f00-000000000002',
+  consent: null,
 };
 
 describe('athlete schema', () => {
@@ -35,6 +36,15 @@ describe('athlete schema', () => {
     });
     expect(r.success).toBe(false);
     expect(r.error?.issues.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('athlete consent status', () => {
+  it('must be stated: a consent, or null for none recorded yet', () => {
+    const { consent: _omit, ...withoutConsent } = base;
+    const r = athleteInputSchema.safeParse({ ...withoutConsent, dateOfBirth: '2000-03-14' });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(['consent']);
   });
 });
 
