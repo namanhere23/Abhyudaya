@@ -294,5 +294,122 @@
     "history": "Change history",
     "noHistory": "No changes since the defaults were loaded.",
     "searchSettings": "Search settings"
+  },
+  "mobile": {
+    "app": {
+      "tagline": "Training, attendance and tests, on or off the network"
+    },
+    "pin": {
+      "createTitle": "Create an app PIN",
+      "createHint": "4 to 6 digits. You'll use it to open the app, even without a network.",
+      "confirmTitle": "Enter the same PIN again",
+      "mismatch": "The two PINs don't match. Start again.",
+      "unlockTitle": "Enter your app PIN",
+      "unlockHint": "Signed in as {{name}}",
+      "wrong_one": "Wrong PIN. {{count}} try left before you must sign in again.",
+      "wrong_other": "Wrong PIN. {{count}} tries left before you must sign in again.",
+      "locked": "Too many wrong PINs. Sign in again with an SMS code.",
+      "forgot": "Forgot PIN? Sign in again",
+      "digit": "Digit {{n}}",
+      "delete": "Delete last digit"
+    },
+    "today": {
+      "title": "Today",
+      "greeting": "Good to see you, {{name}}",
+      "noSquads": "No squad is assigned to you yet. Ask your institution head to add you to a squad.",
+      "recordSession": "Record a session",
+      "sessions": "Today's sessions",
+      "noSessions": "No session recorded today.",
+      "present": "{{present}} of {{total}} present",
+      "minutesRpe": "{{minutes}} min · RPE {{rpe}}",
+      "firstSync": "Getting your squads onto this phone…",
+      "firstSyncOffline": "Connect to the internet once to load your squads. After that the app works offline.",
+      "squadMeta_one": "athlete · {{place}}",
+      "squadMeta_other": "athletes · {{place}}"
+    },
+    "session": {
+      "title": "Record session",
+      "squad": "Squad",
+      "date": "Date",
+      "minutes": "Minutes trained",
+      "rpe": "How hard was it? (session RPE 0–10)",
+      "notes": "Notes",
+      "attendance": "Attendance",
+      "markAll": "Mark everyone present",
+      "save": "Save session",
+      "saved": "Session saved on this phone. It will sync when there is a network.",
+      "minutesInvalid": "Enter minutes between 0 and 600",
+      "athleteStatus": "{{name}}: {{status}}",
+      "load": "Load {{load}} AU"
+    },
+    "attendance": {
+      "present": "Present",
+      "absent": "Absent",
+      "leave": "Leave",
+      "sick": "Sick",
+      "injured": "Injured",
+      "competition": "At competition",
+      "unexplained": "No reason"
+    },
+    "sync": {
+      "title": "Sync",
+      "syncNow": "Sync now",
+      "badgePending": "Not synced yet",
+      "badgeRejected": "Needs fixing",
+      "badgeSynced": "Synced",
+      "problems": "Changes that need you",
+      "noProblems": "Nothing needs your attention.",
+      "retry": "Send again",
+      "discard": "Discard my change",
+      "dismiss": "OK",
+      "conflictExplain": "This was changed on the server before your edit arrived. Your phone now shows the server's version.",
+      "rejectedExplain": "The server did not accept this change. Fix it, or discard it.",
+      "lastSynced": "Last synced {{time}}",
+      "neverSynced": "Not synced yet",
+      "nextTry": "Next try {{time}}",
+      "offline": "Offline",
+      "failed": "Sync failed: {{message}}",
+      "signedOut": "Sign in again to sync",
+      "waiting_one": "{{count}} change waiting to sync",
+      "waiting_other": "{{count}} changes waiting to sync",
+      "entity_training_session": "Training session",
+      "entity_attendance": "Attendance",
+      "entity_result": "Test result",
+      "code_invalid": "Some fields are missing or not valid",
+      "code_not_found": "The record is gone or outside your squads",
+      "code_not_in_squad": "This athlete is not in the session's squad",
+      "code_implausible": "The value is outside the expected range; re-check and confirm it",
+      "code_forbidden": "Your role cannot make this change",
+      "code_version_mismatch": "Changed on the server first",
+      "code_other": "Not accepted"
+    },
+    "more": {
+      "title": "More",
+      "outdoor": "Outdoor mode",
+      "outdoorHint": "Higher contrast for bright sunlight",
+      "language": "भाषा / Language",
+      "signOutWarning_one": "{{count}} change is not synced. Signing out deletes it from this phone.",
+      "signOutWarning_other": "{{count}} changes are not synced. Signing out deletes them from this phone.",
+      "signOutAnyway": "Sign out and delete",
+      "comingSoon": "Opens in a later release",
+      "version": "Version {{version}}",
+      "modules": "Other modules"
+    },
+    "athletes": {
+      "search": "Search by name or ID",
+      "empty": "No athletes in your squads yet.",
+      "noMatch": "No athlete matches “{{q}}”",
+      "age": "{{age}} yrs"
+    },
+    "alerts": {
+      "empty": "No alerts. When an athlete needs attention, it will appear here."
+    },
+    "tests": {
+      "empty": "The test library loads with your first sync.",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "lowerIsBetter": "Lower is better",
+      "higherIsBetter": "Higher is better"
+    }
   }
 }
