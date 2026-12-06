@@ -188,6 +188,19 @@ export interface SyncReferencePack {
   /** Active codes of the categories screens use offline, in display order. */
   reasonCodes: ReferenceReasonCode[];
   settings: Record<string, unknown>;
+  /** Code of the active norm version (null before the first analytics run). */
+  normVersion?: string | null;
+  /** The headline performance metrics, in display order. */
+  metrics?: ReferenceMetric[];
+}
+
+export interface ReferenceMetric {
+  code: string;
+  nameEn: string;
+  nameHi: string;
+  icon: string;
+  colorToken: string;
+  displayOrder: number;
 }
 
 export interface ReferenceBattery {

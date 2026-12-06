@@ -199,6 +199,21 @@ describe('registry calls', () => {
     await expect(client.assessment.events.sheetHtml('e1')).resolves.toContain('लंबाई');
   });
 
+  it('reads an athlete’s analytics, a metric and an explanation, and starts a run', async () => {
+    const { client, store, fetch } = setup(() => json(200, {}));
+    store.set(tokens(1));
+    await client.analytics.forAthlete('a1');
+    await client.analytics.metric('a1', 'speed');
+    await client.analytics.explain('m1');
+    await client.analytics.run({ wait: true });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/athletes/a1/analytics', 'GET'],
+      ['http://api.test/api/v1/athletes/a1/metrics/speed', 'GET'],
+      ['http://api.test/api/v1/explain/m1', 'GET'],
+      ['http://api.test/api/v1/admin/analytics/run', 'POST'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
