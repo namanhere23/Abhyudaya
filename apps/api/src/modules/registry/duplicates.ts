@@ -47,7 +47,7 @@ export class DuplicateService {
     private readonly policy: PolicyService,
   ) {}
 
-  settings = () => this.config.get<DuplicateConfig>('registry.duplicate');
+  settings = (ex?: DbOrTx) => this.config.get<DuplicateConfig>('registry.duplicate', ex);
 
   /** Athletes who could match any subject: born within a year either side, or sharing a phone. */
   async pool(subjects: DuplicateSubject[], ex: DbOrTx = this.db): Promise<PoolAthlete[]> {
@@ -103,7 +103,7 @@ export class DuplicateService {
   }
 
   async find(subject: DuplicateSubject, ex: DbOrTx = this.db): Promise<DuplicateMatch<PoolAthlete>[]> {
-    return findDuplicates(subject, await this.pool([subject], ex), await this.settings());
+    return findDuplicates(subject, await this.pool([subject], ex), await this.settings(ex));
   }
 
   /** Matches shaped for the registrar, with in-scope flags. */

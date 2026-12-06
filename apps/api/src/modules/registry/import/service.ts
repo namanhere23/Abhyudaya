@@ -60,7 +60,7 @@ export class ImportService {
 
   private async plan(user: AuthUser, kind: ImportKind, file: ImportFile, ex: DbOrTx) {
     const columns = COLUMNS[kind];
-    const maxRows = await this.config.get<number>('registry.import_max_rows');
+    const maxRows = await this.config.get<number>('registry.import_max_rows', ex);
     const sheet = await readSheet(file.filename, file.bytes, columns, maxRows);
     const ctx = await loadContext(
       this.policy,

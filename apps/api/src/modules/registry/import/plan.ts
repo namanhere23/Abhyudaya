@@ -209,7 +209,7 @@ const planAthletes: Planner = async (rows, d, ex) => {
   }
 
   // Duplicates: against the registry (statewide, as on the form) and against earlier rows of the same file.
-  const cfg = await d.duplicates.settings();
+  const cfg = await d.duplicates.settings(ex);
   const existing = new MatchIndex<string>();
   for (const a of await d.duplicates.pool(
     parsed.map((p) => p.subject),

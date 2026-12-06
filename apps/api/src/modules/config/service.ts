@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { schema as s, type Db } from '@khel/db';
+import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 
 export interface ConfigEntry {
@@ -24,9 +24,13 @@ export class ConfigService {
     private readonly ttlMs = 30_000,
   ) {}
 
-  private async load(): Promise<Map<string, ConfigEntry>> {
+  /**
+   * `ex` lets a caller inside a transaction refresh the cache through that transaction: on PGlite a query
+   * on the pool while a transaction holds the only connection waits forever (same rule as PolicyService).
+   */
+  private async load(ex: DbOrTx = this.db): Promise<Map<string, ConfigEntry>> {
     if (Date.now() - this.loadedAt < this.ttlMs && this.cache.size) return this.cache;
-    const rows = await this.db.select().from(s.configSettings);
+    const rows = await ex.select().from(s.configSettings);
     this.cache = new Map(rows.map((r) => [r.key, r as ConfigEntry]));
     this.loadedAt = Date.now();
     return this.cache;
@@ -36,14 +40,14 @@ export class ConfigService {
     this.loadedAt = 0;
   }
 
-  async get<T>(key: string): Promise<T> {
-    const entry = (await this.load()).get(key);
+  async get<T>(key: string, ex?: DbOrTx): Promise<T> {
+    const entry = (await this.load(ex)).get(key);
     if (!entry) throw new Error(`Missing configuration '${key}'. Load the reference seed (pnpm db:seed).`);
     return entry.value as T;
   }
 
-  async getNumber(key: string): Promise<number> {
-    const v = await this.get<unknown>(key);
+  async getNumber(key: string, ex?: DbOrTx): Promise<number> {
+    const v = await this.get<unknown>(key, ex);
     if (typeof v !== 'number') throw new Error(`Configuration '${key}' must be a number`);
     return v;
   }
