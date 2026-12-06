@@ -25,6 +25,16 @@ export class ValidationError extends AppError {
     super(400, 'validation', 'Invalid request', detail, errors);
   }
 }
+/** A business rule refused the write (422). `code` is stable so clients can explain and offer a fix. */
+export class RuleViolationError extends AppError {
+  constructor(
+    readonly code: string,
+    detail: string,
+    errors?: FieldError[],
+  ) {
+    super(422, 'rule-violation', 'Not accepted', detail, errors);
+  }
+}
 export class UnauthorizedError extends AppError {
   constructor(detail = 'Sign in to continue') {
     super(401, 'unauthorized', 'Not signed in', detail);

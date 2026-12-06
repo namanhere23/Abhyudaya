@@ -1,9 +1,9 @@
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 import type { Role, ScopeLevel } from '@khel/core';
-import { schema as s, type Db } from '@khel/db';
+import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../lib/errors';
 import type { ConfigService } from '../modules/config/service';
-import { athleteScope, breakGlass, coachScope, institutionScope } from './scope';
+import { athleteScope, breakGlass, coachScope, institutionScope, squadScope } from './scope';
 import { levelRank, type AuthUser, type GrantRule } from './types';
 
 /**
@@ -21,9 +21,13 @@ export class PolicyService {
     private readonly ttlMs = 30_000,
   ) {}
 
-  async load(force = false): Promise<void> {
+  /**
+   * `ex` lets a caller inside a transaction refresh the cache through that transaction: on PGlite a query
+   * through the shared handle waits for the open transaction and never returns.
+   */
+  async load(force = false, ex: DbOrTx = this.db): Promise<void> {
     if (!force && Date.now() - this.loadedAt < this.ttlMs && this.grants.size) return;
-    const rows = await this.db.select().from(s.capabilityGrants);
+    const rows = await ex.select().from(s.capabilityGrants);
     const next = new Map<Role, Map<string, GrantRule>>();
     for (const r of rows) {
       if (!next.has(r.role)) next.set(r.role, new Map());
@@ -34,8 +38,8 @@ export class PolicyService {
   }
 
   /** The rule a role holds for a capability, or undefined (deny by default). */
-  async ruleFor(role: Role, capability: string): Promise<GrantRule | undefined> {
-    await this.load();
+  async ruleFor(role: Role, capability: string, ex?: DbOrTx): Promise<GrantRule | undefined> {
+    await this.load(false, ex);
     return this.grants.get(role)?.get(capability);
   }
 
@@ -50,17 +54,17 @@ export class PolicyService {
   }
 
   /** Throws 401/403 unless the user's role holds the capability; returns the rule. */
-  async require(user: AuthUser | null, capability: string): Promise<GrantRule> {
+  async require(user: AuthUser | null, capability: string, ex?: DbOrTx): Promise<GrantRule> {
     if (!user) throw new UnauthorizedError();
-    const rule = await this.ruleFor(user.role, capability);
+    const rule = await this.ruleFor(user.role, capability, ex);
     if (!rule) throw new ForbiddenError();
     return rule;
   }
 
   /* ----------------------------- row filters ----------------------------- */
 
-  async athleteFilter(user: AuthUser, capability: string): Promise<SQL> {
-    const rule = await this.require(user, capability);
+  async athleteFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
+    const rule = await this.require(user, capability, ex);
     return sql`(${athleteScope(user, rule)} or ${breakGlass(user, 'athlete', s.athletes.id)})`;
   }
 
@@ -72,10 +76,34 @@ export class PolicyService {
     return institutionScope(user, await this.require(user, capability));
   }
 
+  async squadFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
+    return squadScope(user, await this.require(user, capability, ex));
+  }
+
+  async assertSquad(
+    user: AuthUser,
+    capability: string,
+    squadId: string,
+    ex: DbOrTx = this.db,
+  ): Promise<void> {
+    const filter = await this.squadFilter(user, capability, ex);
+    const rows = await ex
+      .select({ id: s.squads.id })
+      .from(s.squads)
+      .where(and(eq(s.squads.id, squadId), sql`${s.squads.deletedAt} is null`, filter))
+      .limit(1);
+    if (!rows.length) throw new NotFoundError('Squad');
+  }
+
   /** 404 (not 403) when the athlete is outside scope, so existence is not revealed. */
-  async assertAthlete(user: AuthUser, capability: string, athleteId: string): Promise<void> {
-    const filter = await this.athleteFilter(user, capability);
-    const rows = await this.db
+  async assertAthlete(
+    user: AuthUser,
+    capability: string,
+    athleteId: string,
+    ex: DbOrTx = this.db,
+  ): Promise<void> {
+    const filter = await this.athleteFilter(user, capability, ex);
+    const rows = await ex
       .select({ id: s.athletes.id })
       .from(s.athletes)
       .where(and(eq(s.athletes.id, athleteId), sql`${s.athletes.deletedAt} is null`, filter))

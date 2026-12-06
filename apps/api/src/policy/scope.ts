@@ -62,6 +62,22 @@ export function coachScope(user: AuthUser, rule: GrantRule): SQL {
   return institutionInScope(user, rule, c.primaryInstitutionId);
 }
 
+/** Squads the user currently coaches (a live assignment). */
+export const coachSquads = (userId: string): SQL => sql`(
+  select sc.squad_id from squad_coaches sc
+  join coaches c on c.id = sc.coach_id
+  where c.user_id = ${userId} and c.deleted_at is null
+    and sc.valid_from <= current_date and (sc.valid_to is null or sc.valid_to >= current_date))`;
+
+/** Row filter for `squads`: own squads for coaches, own enrolments for athletes/guardians, else by institution. */
+export function squadScope(user: AuthUser, rule: GrantRule): SQL {
+  const q = s.squads;
+  if (rule === 'own' || rule === 'own_only') return sql`${q.id} in ${coachSquads(user.userId)}`;
+  if (rule === 'self')
+    return sql`${q.id} in (select e.squad_id from enrolments e join athletes on athletes.id = e.athlete_id where e.status = 'active' and e.deleted_at is null and ${athleteScope(user, 'self')})`;
+  return institutionInScope(user, rule, q.institutionId);
+}
+
 /** Row filter for `institutions`. */
 export function institutionScope(user: AuthUser, rule: GrantRule): SQL {
   const i = s.institutions;
