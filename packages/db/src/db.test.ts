@@ -6,7 +6,7 @@ import { hashPassword, verifyPassword } from './crypto';
 import * as s from './schema';
 import { loadReferenceFile, seedReference } from './seed/reference';
 import { seedDemo } from './seed/demo/generate';
-import { resetDemo } from './seed/reset';
+import { hasDemoData, resetDemo } from './seed/reset';
 import { createTestDb } from './testing';
 
 const TODAY = '2026-12-01';
@@ -39,6 +39,17 @@ describe('migrations', () => {
     ]) {
       expect(await count(h, t)).toBe(0);
     }
+  });
+
+  it('indexes every foreign key that cascades or nulls on delete', async () => {
+    const res = await h.db.execute(sql`
+      select c.conrelid::regclass::text || '.' || a.attname as col
+      from pg_constraint c
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+      where c.contype = 'f' and c.confdeltype in ('c', 'n')
+        and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])`);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect((res as any).rows.map((r: { col: string }) => r.col)).toEqual([]);
   });
 
   it('stamps server_seq on every write of a synced table', async () => {
@@ -269,27 +280,90 @@ describe('demo seed', () => {
     expect(a).toEqual(b);
   });
 
-  it('reset removes demo rows only and the demo can be regenerated', async () => {
+  it('refuses to load the demo twice', async () => {
+    expect(await hasDemoData(h.db)).toBe(true);
+    await expect(seedDemo(h.db, { scale: 0.05, attendanceWeeks: 1, today: TODAY })).rejects.toThrow(
+      /already loaded/,
+    );
+  });
+
+  it('reset removes demo rows only, keeps the audit log and the demo can be regenerated', async () => {
+    // Real (non-demo) records that must survive the reset.
     const [dist] = await h.db.select().from(s.districts).where(eq(s.districts.code, 'UP-AGR'));
-    await h.db
+    const [realInst] = await h.db
       .insert(s.institutions)
       .values({
         humanId: formatHumanId('institution', 8001),
         name: 'Real Centre',
         type: 'stadium',
         districtId: dist!.id,
-      });
+      })
+      .returning();
+    const [template] = await h.db.select().from(s.athletes).limit(1);
+    const [realAthlete] = await h.db
+      .insert(s.athletes)
+      .values({
+        ...template!,
+        id: uuidv7(),
+        humanId: formatHumanId('athlete', 990001, 2026),
+        userId: null,
+        primaryInstitutionId: realInst!.id,
+        isDemo: false,
+        serverSeq: null,
+      })
+      .returning();
+    const [demoAthlete] = await h.db.select().from(s.athletes).where(eq(s.athletes.isDemo, true)).limit(1);
+    const [demoCoach] = await h.db.select().from(s.coaches).limit(1);
+
+    // Plain-id references (no FK) for both a demo and a real subject.
+    for (const [subjectType, subjectId] of [
+      ['athlete', demoAthlete!.id],
+      ['coach', demoCoach!.id],
+      ['athlete', realAthlete!.id],
+    ] as const) {
+      await h.db
+        .insert(s.alerts)
+        .values({
+          type: 'absence',
+          ruleVersion: 1,
+          subjectType,
+          subjectId,
+          severity: 'medium',
+          reasonEn: 'x',
+          reasonHi: 'x',
+        });
+      await h.db.insert(s.awards).values({ badgeCode: 'FIRST_STEPS', subjectType, subjectId });
+      await h.db
+        .insert(s.xpLedger)
+        .values({ subjectType, subjectId, source: 'test', sourceId: subjectId, xp: 5 });
+      await h.db.insert(s.streaks).values({ subjectType, subjectId, kind: 'attendance' });
+    }
+    await h.db.insert(s.auditEvents).values([
+      { action: 'create', objectType: 'athlete', prevHash: '0', hash: 'a1', isDemo: true },
+      { action: 'view', objectType: 'athlete', prevHash: 'a1', hash: 'a2', isDemo: false },
+    ]);
     const sportsBefore = await count(h, 'sports');
+
     await resetDemo(h.db);
-    expect(await count(h, 'athletes')).toBe(0);
+
+    expect(await hasDemoData(h.db)).toBe(false);
+    expect(await count(h, 'athletes')).toBe(1);
+    expect(await count(h, 'athletes', `id = '${realAthlete!.id}'`)).toBe(1);
+    expect(await count(h, 'coaches')).toBe(0);
     expect(await count(h, 'results')).toBe(0);
     expect(await count(h, 'attendance')).toBe(0);
     expect(await count(h, 'users')).toBe(0);
     expect(await count(h, 'institutions')).toBe(1);
+    for (const t of ['alerts', 'awards', 'xp_ledger', 'streaks']) {
+      expect(await count(h, t), t).toBe(1);
+      expect(await count(h, t, `subject_id = '${realAthlete!.id}'`), t).toBe(1);
+    }
+    expect(await count(h, 'audit_events')).toBe(2); // hash chain intact
     expect(await count(h, 'sports')).toBe(sportsBefore);
     expect(await count(h, 'config_settings')).toBeGreaterThan(40);
+
     await seedDemo(h.db, { scale: 0.05, attendanceWeeks: 1, today: TODAY });
-    expect(await count(h, 'athletes')).toBeGreaterThan(0);
+    expect(await count(h, 'athletes', 'is_demo')).toBeGreaterThan(0);
   });
 });
 
@@ -301,26 +375,22 @@ describe('enrolment and ID constraints', () => {
   it('allows only one active primary enrolment per athlete', async () => {
     const [e] = await h.db.select().from(s.enrolments).limit(1);
     await expect(
-      h.db
-        .insert(s.enrolments)
-        .values({
-          athleteId: e!.athleteId,
-          institutionId: e!.institutionId,
-          sportId: e!.sportId,
-          status: 'active',
-          startOn: TODAY,
-        }),
-    ).rejects.toThrow();
-    await h.db
-      .insert(s.enrolments)
-      .values({
+      h.db.insert(s.enrolments).values({
         athleteId: e!.athleteId,
         institutionId: e!.institutionId,
         sportId: e!.sportId,
         status: 'active',
-        isPrimary: false,
         startOn: TODAY,
-      });
+      }),
+    ).rejects.toThrow();
+    await h.db.insert(s.enrolments).values({
+      athleteId: e!.athleteId,
+      institutionId: e!.institutionId,
+      sportId: e!.sportId,
+      status: 'active',
+      isPrimary: false,
+      startOn: TODAY,
+    });
   });
 
   it('rejects a reused permanent ID', async () => {

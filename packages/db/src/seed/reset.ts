@@ -1,10 +1,13 @@
 import { sql } from 'drizzle-orm';
-import type { Db } from '../client';
+import type { Db, DbOrTx } from '../client';
 
 /**
  * Removes every demo row (FR-ADM-08) while leaving reference data and real records untouched.
  * Root entities carry `is_demo`; child rows go with them through ON DELETE CASCADE. Tables that refer
  * to people by plain id (alerts, cases, awards …) are then cleared of orphans.
+ *
+ * The audit log is never touched: it is append-only and hash-chained (PRD §20.5), so deleting any entry —
+ * demo or not — would break verification of every later entry. Demo audit entries stay, flagged is_demo.
  */
 export async function resetDemo(db: Db): Promise<Record<string, number>> {
   const removed: Record<string, number> = {};
@@ -29,7 +32,6 @@ export async function resetDemo(db: Db): Promise<Record<string, number>> {
     await run('positions', 'delete from positions where is_demo');
     await run('users', 'delete from users where is_demo');
     await run('files', 'delete from files where is_demo');
-    await run('audit_events', 'delete from audit_events where is_demo');
 
     const athleteOrCoach = `(select id from athletes union all select id from coaches)`;
     await run(
@@ -66,4 +68,15 @@ export async function resetDemo(db: Db): Promise<Record<string, number>> {
     await run('sync_receipts', `delete from sync_receipts where user_id not in (select id from users)`);
   });
   return removed;
+}
+
+/** True when demo rows are present (seedDemo refuses to run twice; reset first). */
+export async function hasDemoData(db: DbOrTx): Promise<boolean> {
+  const res = await db.execute(
+    sql.raw(
+      'select (exists (select 1 from users where is_demo) or exists (select 1 from institutions where is_demo) or exists (select 1 from athletes where is_demo)) as present',
+    ),
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return Boolean((res as any).rows[0]?.present);
 }

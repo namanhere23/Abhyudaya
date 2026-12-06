@@ -4,7 +4,7 @@ import { createDb } from './client';
 import { runMigrations } from './migrate';
 import { seedReference } from './seed/reference';
 import { seedDemo } from './seed/demo/generate';
-import { resetDemo } from './seed/reset';
+import { hasDemoData, resetDemo } from './seed/reset';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const url = process.env.DATABASE_URL || undefined;
@@ -27,6 +27,7 @@ async function main() {
       case 'seed-demo': {
         await runMigrations(handle);
         await seedReference(handle.db);
+        if (await hasDemoData(handle.db)) console.log('✔ removed previous demo data', await resetDemo(handle.db));
         const scale = Number(process.env.DEMO_SCALE ?? 1);
         console.log('✔ demo data', await seedDemo(handle.db, { scale }));
         break;

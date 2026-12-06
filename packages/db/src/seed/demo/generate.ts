@@ -24,6 +24,7 @@ import type { Db, Tx } from '../../client';
 import { hashPassword } from '../../crypto';
 import * as s from '../../schema';
 import { REFERENCE_DIR } from '../reference';
+import { hasDemoData } from '../reset';
 import { Rng } from './rng';
 
 const DEMO_DIR = join(REFERENCE_DIR, '..', 'demo');
@@ -38,7 +39,7 @@ export interface DemoOptions {
   scale?: number;
   /** Anchor date (YYYY-MM-DD); defaults to today so the demo always looks current. */
   today?: string;
-  /** Weeks of daily training history to generate (attendance is the bulk of the rows). */
+  /** Weeks of training history (attendance is the bulk of the rows). Default 78 ≈ 18 months (PRD App. C). */
   attendanceWeeks?: number;
 }
 
@@ -97,6 +98,9 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     const templates = await tx.select().from(s.sessionTemplates);
     const events = await tx.select().from(s.sportEvents);
     if (!sports.length || !versions.length) throw new Error('Load the reference seed before the demo seed');
+    if (await hasDemoData(tx)) {
+      throw new Error('Demo data is already loaded; run resetDemo() (pnpm db:reset-demo) instead');
+    }
 
     const sportBy = new Map(sports.map((x) => [x.code, x]));
     const sportCodeById = new Map(sports.map((x) => [x.id, x.code]));
@@ -457,7 +461,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
         let dob = isoDate(addDays(today, -Math.round(ageNow * 365.2425)));
         if (plan === 'kavya')
           dob = `${Number(today.slice(0, 4)) - 14}-12-${String(rng.int(5, 28)).padStart(2, '0')}`;
-        const start = isoDate(addDays(today, -rng.int(plan ? 520 : 90, 540)));
+        const start = isoDate(addDays(today, -rng.int(plan ? 560 : 90, 600))); // up to ~20 months of history
         const g = rng.normal();
         const zq = (): number => 0.6 * g + 0.8 * rng.normal() + 0.3;
         const z: Record<Quality, number> = {
@@ -639,7 +643,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
         .sort((x, y) => y.priority - x.priority);
       return candidates[0];
     };
-    const cycles = 8;
+    const cycles = 9; // 8 intervals of 70 days ≈ 18 months of assessment history
     const cycleDates = Array.from({ length: cycles }, (_, k) =>
       isoDate(addDays(today, -10 - 70 * (cycles - 1 - k))),
     );
@@ -742,7 +746,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     add('results', resultRows.length);
 
     /* ------------------------------ training ------------------------------ */
-    const weeks = opts.attendanceWeeks ?? 16;
+    const weeks = opts.attendanceWeeks ?? 78;
     const sessionRows: (typeof s.trainingSessions.$inferInsert)[] = [];
     const attendanceRows: (typeof s.attendance.$inferInsert)[] = [];
     const absenceReasons: [AttendanceStatus, number][] = [
