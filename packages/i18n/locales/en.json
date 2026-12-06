@@ -92,7 +92,11 @@
     "declining": "Declining",
     "insufficient_data": "Insufficient data"
   },
-  "sex": { "F": "Female", "M": "Male", "X": "Other" },
+  "sex": {
+    "F": "Female",
+    "M": "Male",
+    "X": "Other"
+  },
   "auth": {
     "signInTitle": "Sign in to Khel Pragati",
     "phone": "Mobile number",
@@ -124,5 +128,8 @@
     "notFound": "We couldn't find that record.",
     "forbidden": "You don't have permission to do this.",
     "rangeHint": "Allowed range: {{min}} – {{max}} {{unit}}"
+  },
+  "sms": {
+    "otp": "Khel Pragati sign-in code: {{code}}. Valid for {{minutes}} minutes. Do not share it with anyone."
   }
 }
