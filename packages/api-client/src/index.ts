@@ -89,6 +89,11 @@ export class ApiClient {
     this.fetchImpl = opts.fetch ?? ((...args) => globalThis.fetch(...args));
   }
 
+  /** Whether tokens are stored, i.e. someone signed in on this device. */
+  async hasSession(): Promise<boolean> {
+    return Boolean(await this.opts.store.get());
+  }
+
   private url(path: string, query?: RequestOptions['query']): string {
     const base = this.opts.baseUrl.replace(/\/$/, '');
     const qs = query
