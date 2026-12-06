@@ -1,0 +1,300 @@
+# Khel Pragati — Implementation Progress
+
+> Living log. Update immediately after each task and phase. Run `pnpm progress` to print the summary below
+> from the task tables. Status values: ⬜ Not started · 🟦 In progress · ✅ Completed · ⛔ Blocked
+
+## Summary
+
+<!-- SUMMARY:START -->
+| Item | Value |
+| --- | --- |
+| Overall completion | 0% |
+| Phases completed | 0 / 20 |
+| Tasks completed | 0 / 181 |
+| Tasks in progress | 1 |
+| Tasks blocked | 0 |
+| Current active phase | P01 — Foundation and tooling |
+| Tests (last full run) | — |
+| Last updated | 2026-12-06 |
+<!-- SUMMARY:END -->
+
+## Outstanding issues
+
+| ID | Phase | Issue | Status |
+| --- | --- | --- | --- |
+| — | — | None yet | — |
+
+## Test results log
+
+| Date | Scope | Passed | Failed | Notes |
+| --- | --- | --- | --- | --- |
+
+## Phase log
+
+| Phase | Status | Started | Completed | Commit |
+| --- | --- | --- | --- | --- |
+
+---
+
+## Task tracker
+
+### P01 — Foundation and tooling
+| Task | Title | Status |
+| --- | --- | --- |
+| P01-T01 | Git repo, ignore rules, editorconfig, .env.example | 🟦 |
+| P01-T02 | pnpm workspace and root scripts | ⬜ |
+| P01-T03 | TypeScript base config, ESLint, Prettier | ⬜ |
+| P01-T04 | Vitest workspace | ⬜ |
+| P01-T05 | docs/: PRD, ADR-0001 stack, ADR-0002 sync | ⬜ |
+| P01-T06 | Planning documents (AGENTS, plan, progress, phase docs) | ⬜ |
+| P01-T07 | `pnpm progress` terminal reporter | ⬜ |
+| P01-T08 | Toolchain smoke test | ⬜ |
+
+### P02 — Shared core and i18n
+| Task | Title | Status |
+| --- | --- | --- |
+| P02-T01 | packages/core scaffold | ⬜ |
+| P02-T02 | Role and status code types | ⬜ |
+| P02-T03 | UUIDv7 and permanent human IDs with Verhoeff check digit | ⬜ |
+| P02-T04 | Zod entity schemas | ⬜ |
+| P02-T05 | Date, age, IST, Indian number utilities, relative-age quarter | ⬜ |
+| P02-T06 | Transliteration-aware name normalisation and similarity | ⬜ |
+| P02-T07 | packages/i18n en/hi bundles and parity test | ⬜ |
+| P02-T08 | Unit tests | ⬜ |
+
+### P03 — Database, migrations, seeds
+| Task | Title | Status |
+| --- | --- | --- |
+| P03-T01 | Drizzle with PGlite/pg client factory | ⬜ |
+| P03-T02 | Identity and governance schema | ⬜ |
+| P03-T03 | Registry schema | ⬜ |
+| P03-T04 | Training, assessment, video schema | ⬜ |
+| P03-T05 | Competition, analytics, alerts, talent, coaching, gamification, narrative, report, outbox, sync schema | ⬜ |
+| P03-T06 | Migrations, runner, test DB helper | ⬜ |
+| P03-T07 | Reference seed loader and data files | ⬜ |
+| P03-T08 | Deterministic demo data generator and reset | ⬜ |
+| P03-T09 | Database tests | ⬜ |
+
+### P04 — API platform
+| Task | Title | Status |
+| --- | --- | --- |
+| P04-T01 | App factory, env config, DB plugin, health | ⬜ |
+| P04-T02 | RFC 9457 errors, request IDs, logging | ⬜ |
+| P04-T03 | Auth: OTP, password+OTP, JWT, rotating refresh, device binding, PIN | ⬜ |
+| P04-T04 | Users, positions, roles, demo persona switch | ⬜ |
+| P04-T05 | Policy module: capabilities, scopes, relationships, field masking, break-glass | ⬜ |
+| P04-T06 | Hash-chained audit plugin and verifier | ⬜ |
+| P04-T07 | OpenAPI 3.1, Swagger UI, contract test | ⬜ |
+| P04-T08 | Rate limits, idempotency keys, ETags | ⬜ |
+| P04-T09 | Config service with change log | ⬜ |
+| P04-T10 | packages/api-client | ⬜ |
+| P04-T11 | Tests | ⬜ |
+
+### P05 — Web shell and Khel UI design system
+| Task | Title | Status |
+| --- | --- | --- |
+| P05-T01 | Vite, React, Tailwind, tokens (light/dark) | ⬜ |
+| P05-T02 | Base components | ⬜ |
+| P05-T03 | Data components: DataTable, FilterBar, KPI tile, PercentileBar, StatusChip | ⬜ |
+| P05-T04 | Chart wrapper with table view; trajectory, funnel, interval plots | ⬜ |
+| P05-T05 | App shell: role nav, search, scope switcher, language, notifications, offline banner | ⬜ |
+| P05-T06 | Auth screens and route guards | ⬜ |
+| P05-T07 | i18n wiring and Noto fonts | ⬜ |
+| P05-T08 | PWA and IndexedDB offline queue | ⬜ |
+| P05-T09 | Demo watermark and persona switcher | ⬜ |
+| P05-T10 | Component and responsive tests | ⬜ |
+
+### P06 — Mobile shell and offline sync
+| Task | Title | Status |
+| --- | --- | --- |
+| P06-T01 | Expo scaffold and navigation | ⬜ |
+| P06-T02 | Theme, components, outdoor contrast mode | ⬜ |
+| P06-T03 | OTP and PIN auth, secure storage | ⬜ |
+| P06-T04 | Local SQLite repositories | ⬜ |
+| P06-T05 | Sync engine: outbox, push, pull, conflicts, backoff | ⬜ |
+| P06-T06 | API sync module: scoped pull, idempotent push, tombstones | ⬜ |
+| P06-T07 | Offline banner, sync state, i18n | ⬜ |
+| P06-T08 | Tests | ⬜ |
+
+### P07 — Registry and identity
+| Task | Title | Status |
+| --- | --- | --- |
+| P07-T01 | Institutions, facilities, Facility Index | ⬜ |
+| P07-T02 | Athlete registration and permanent State Athlete ID | ⬜ |
+| P07-T03 | Coach registration, permanent Coach ID, qualifications, assignments | ⬜ |
+| P07-T04 | Squads, enrolments, transfers, guardians | ⬜ |
+| P07-T05 | Consent capture, withdrawal, gating | ⬜ |
+| P07-T06 | QR codes and bilingual ID cards | ⬜ |
+| P07-T07 | Duplicate detection, merge and override | ⬜ |
+| P07-T08 | Bulk CSV/XLSX import with dry run | ⬜ |
+| P07-T09 | Filter-based athlete and coach search | ⬜ |
+| P07-T10 | Web registry screens | ⬜ |
+| P07-T11 | Mobile registry screens and QR scan | ⬜ |
+| P07-T12 | Tests | ⬜ |
+
+### P08 — Training log and voice entry
+| Task | Title | Status |
+| --- | --- | --- |
+| P08-T01 | Sessions and load | ⬜ |
+| P08-T02 | Attendance, late-entry approval, edit history | ⬜ |
+| P08-T03 | Attendance summaries and absence streaks | ⬜ |
+| P08-T04 | Injuries with field-level medical notes | ⬜ |
+| P08-T05 | Wellness check-ins | ⬜ |
+| P08-T06 | Voice entry to draft session log | ⬜ |
+| P08-T07 | Web Today, attendance, session, load, injuries | ⬜ |
+| P08-T08 | Mobile Today, roster, session, voice | ⬜ |
+| P08-T09 | Tests | ⬜ |
+
+### P09 — Assessments and test day
+| Task | Title | Status |
+| --- | --- | --- |
+| P09-T01 | Versioned test library | ⬜ |
+| P09-T02 | Batteries and auto-resolution | ⬜ |
+| P09-T03 | Events, conditions, attempts, scoring rules, method adjustment | ⬜ |
+| P09-T04 | Plausibility and outlier validation, append-only corrections | ⬜ |
+| P09-T05 | Exceptional result hold and verification | ⬜ |
+| P09-T06 | Schedules, due and overdue lists | ⬜ |
+| P09-T07 | Printable score sheets and evidence photo | ⬜ |
+| P09-T08 | Web test library and test-day station | ⬜ |
+| P09-T09 | Mobile offline test day with instant feedback | ⬜ |
+| P09-T10 | Tests | ⬜ |
+
+### P10 — Analytics engine and four performance metrics
+| Task | Title | Status |
+| --- | --- | --- |
+| P10-T01 | LMS norms, percentiles, provisional labels, norm fitting | ⬜ |
+| P10-T02 | Conditional progress, RCI, composite | ⬜ |
+| P10-T03 | Status classification with versioned thresholds | ⬜ |
+| P10-T04 | Strength/Power, Speed, Endurance, Agility/Mobility metric engine | ⬜ |
+| P10-T05 | Benchmarks, gaps, time-to-target, focus-area rules | ⬜ |
+| P10-T06 | Maturity offset, relative age, maturity-adjusted percentiles | ⬜ |
+| P10-T07 | Data-quality checks and Institution DQ score | ⬜ |
+| P10-T08 | Analytics run job, recompute on correction, provenance | ⬜ |
+| P10-T09 | Analytics API and "How was this calculated?" | ⬜ |
+| P10-T10 | Golden-value and parity tests | ⬜ |
+
+### P11 — Athlete profile, dashboard, goals and roadmap
+| Task | Title | Status |
+| --- | --- | --- |
+| P11-T01 | Athlete dashboard aggregate API | ⬜ |
+| P11-T02 | Goals and development roadmap API | ⬜ |
+| P11-T03 | Training and assessment history API | ⬜ |
+| P11-T04 | Web athlete profile with four metric cards and details | ⬜ |
+| P11-T05 | Web goals and roadmap | ⬜ |
+| P11-T06 | Mobile profile and metrics | ⬜ |
+| P11-T07 | Tests | ⬜ |
+
+### P12 — Competitions and result extraction
+| Task | Title | Status |
+| --- | --- | --- |
+| P12-T01 | Calendar and proposals | ⬜ |
+| P12-T02 | Results, evidence, verification (single and bulk) | ⬜ |
+| P12-T03 | Bouts and Glicko-2 ratings | ⬜ |
+| P12-T04 | Cross-event normalisation | ⬜ |
+| P12-T05 | AI result-sheet extraction, matching, reviewer confirmation | ⬜ |
+| P12-T06 | Web competition screens | ⬜ |
+| P12-T07 | Mobile result entry | ⬜ |
+| P12-T08 | Tests | ⬜ |
+
+### P13 — Alerts, cases, interventions, notifications
+| Task | Title | Status |
+| --- | --- | --- |
+| P13-T01 | Nine alert types from config rules | ⬜ |
+| P13-T02 | Routing, deadlines, one open case, snooze | ⬜ |
+| P13-T03 | Case state machine, interventions, outcomes | ⬜ |
+| P13-T04 | Escalation job | ⬜ |
+| P13-T05 | Notifications: in-app, push, SMS, WhatsApp, quiet hours, digests, preferences | ⬜ |
+| P13-T06 | Usefulness ratings, precision, threshold simulation | ⬜ |
+| P13-T07 | Web alerts inbox and case panel | ⬜ |
+| P13-T08 | Mobile alerts inbox and actions | ⬜ |
+| P13-T09 | Tests | ⬜ |
+
+### P14 — Talent pipeline, selection and trials
+| Task | Title | Status |
+| --- | --- | --- |
+| P14-T01 | Talent signals, uncertainty, flags | ⬜ |
+| P14-T02 | Watchlist and evidence view | ⬜ |
+| P14-T03 | Nominations, review actions, escalation | ⬜ |
+| P14-T04 | Selection events, expiring panels, masked comparison, decisions | ⬜ |
+| P14-T05 | Trials, merit lists, retention purge | ⬜ |
+| P14-T06 | Pool make-up fairness panel | ⬜ |
+| P14-T07 | Bilingual evidence-pack PDF | ⬜ |
+| P14-T08 | Web and mobile talent UI | ⬜ |
+| P14-T09 | Tests | ⬜ |
+
+### P15 — Coach development and coach dashboard
+| Task | Title | Status |
+| --- | --- | --- |
+| P15-T01 | Coach profile aggregate | ⬜ |
+| P15-T02 | Descriptive summary with 80% interval | ⬜ |
+| P15-T03 | Context-adjusted Coach Development Index | ⬜ |
+| P15-T04 | Context notes, plans, requests, feedback survey | ⬜ |
+| P15-T05 | Funnel data and anonymous self-position | ⬜ |
+| P15-T06 | Web coach dashboard, profile, review, search | ⬜ |
+| P15-T07 | Mobile own review | ⬜ |
+| P15-T08 | Tests including visibility rules | ⬜ |
+
+### P16 — Gamification for athletes and coaches
+| Task | Title | Status |
+| --- | --- | --- |
+| P16-T01 | Badge and milestone rule engine | ⬜ |
+| P16-T02 | Personal records, levels, streaks | ⬜ |
+| P16-T03 | Leaderboards with category filters and fairness safeguards | ⬜ |
+| P16-T04 | Record and benchmark distance insights | ⬜ |
+| P16-T05 | Coach achievements, milestones, badges, leaderboard | ⬜ |
+| P16-T06 | Web gamification hub | ⬜ |
+| P16-T07 | Mobile gamification | ⬜ |
+| P16-T08 | Tests | ⬜ |
+
+### P17 — Dashboards, reports, facilities, data quality
+| Task | Title | Status |
+| --- | --- | --- |
+| P17-T01 | Aggregation API | ⬜ |
+| P17-T02 | Institution dashboard | ⬜ |
+| P17-T03 | District and state dashboards | ⬜ |
+| P17-T04 | Facility monitoring | ⬜ |
+| P17-T05 | Data-quality workbench | ⬜ |
+| P17-T06 | Reports, schedules, PDF | ⬜ |
+| P17-T07 | Watermarked, audited exports | ⬜ |
+| P17-T08 | Saved views | ⬜ |
+| P17-T09 | Mobile summaries | ⬜ |
+| P17-T10 | Tests | ⬜ |
+
+### P18 — AI narratives and video analysis
+| Task | Title | Status |
+| --- | --- | --- |
+| P18-T01 | LLM adapter, pseudonymisation, grounding, fallback | ⬜ |
+| P18-T02 | Athlete summaries with approval | ⬜ |
+| P18-T03 | Report narratives | ⬜ |
+| P18-T04 | Video jump height | ⬜ |
+| P18-T05 | Repetition counting | ⬜ |
+| P18-T06 | Sprint timing | ⬜ |
+| P18-T07 | Video assets, consent, retention, access log, review tool | ⬜ |
+| P18-T08 | Mobile capture path | ⬜ |
+| P18-T09 | Tests | ⬜ |
+
+### P19 — Athlete/guardian portal, privacy and administration
+| Task | Title | Status |
+| --- | --- | --- |
+| P19-T01 | Athlete portal | ⬜ |
+| P19-T02 | Guardian portal | ⬜ |
+| P19-T03 | Consent registry and data-principal requests | ⬜ |
+| P19-T04 | Grievances | ⬜ |
+| P19-T05 | Admin console: users, positions, master data, config, flags | ⬜ |
+| P19-T06 | Audit viewer and integrity | ⬜ |
+| P19-T07 | Full export and demo reset | ⬜ |
+| P19-T08 | Mobile portal | ⬜ |
+| P19-T09 | Tests | ⬜ |
+
+### P20 — Hardening, regression and final report
+| Task | Title | Status |
+| --- | --- | --- |
+| P20-T01 | Playwright demo-story E2E | ⬜ |
+| P20-T02 | Responsive tests | ⬜ |
+| P20-T03 | Accessibility checks | ⬜ |
+| P20-T04 | Performance checks | ⬜ |
+| P20-T05 | Security sweep | ⬜ |
+| P20-T06 | Offline and sync regression | ⬜ |
+| P20-T07 | Demo tour and presenter mode | ⬜ |
+| P20-T08 | README, API and deployment docs | ⬜ |
+| P20-T09 | Final implementation report | ⬜ |

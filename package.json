@@ -1,0 +1,39 @@
+{
+  "name": "khel-pragati",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Khel Pragati - AI athlete and coach performance monitoring platform for Uttar Pradesh",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @khel/api --filter @khel/web dev",
+    "build": "pnpm -r build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "pnpm --filter @khel/e2e test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "db:migrate": "pnpm --filter @khel/db migrate",
+    "db:generate": "pnpm --filter @khel/db generate",
+    "db:seed": "pnpm --filter @khel/db seed:reference",
+    "db:seed:demo": "pnpm --filter @khel/db seed:demo",
+    "db:reset-demo": "pnpm --filter @khel/db reset:demo",
+    "progress": "node scripts/progress.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,6 @@
+dist
+coverage
+.data
+packages/db/migrations
+pnpm-lock.yaml
+*.md

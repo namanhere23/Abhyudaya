@@ -1,0 +1,59 @@
+# Phase 05 — Web shell and Khel UI design system
+
+**Priority:** P0 · **Depends on:** P04 · **Parallel with:** P06
+**Owned paths:** `apps/web/src/{app,components,lib,styles}/**`, `apps/web/*.config.*`
+
+## Objective and scope
+Create a polished, production-grade web console foundation: the Khel UI design system (PRD §13.5),
+reusable data and chart components, the role-aware app shell, authentication screens, Hindi/English, PWA
+offline support and demo mode.
+
+## Features implemented
+* Tokens as CSS variables in three layers (primitive → semantic → component), light and dark themes; Noto
+  Sans + Noto Sans Devanagari; 4 px spacing; radius 8/6/full; status colours reserved for status.
+* Components: Button, IconButton, Input, Select, Combobox, Checkbox, Switch, Textarea, Card, StatusChip,
+  Badge, Tabs, Dialog, Drawer, Popover, Tooltip, DefinitionTooltip ("How was this calculated?"), Toast with
+  undo, Skeleton, EmptyState, ErrorState, NoPermission, Breadcrumbs, Avatar, ProgressRing, Stat/KPI tile,
+  PercentileBar, DataTable (TanStack: sort, filters, column chooser, sticky header, virtual rows),
+  FilterBar (URL-synced filters).
+* Charts: `<Chart>` ECharts wrapper with title-as-finding, legend + direct labels, "View as table" toggle,
+  export; presets: trajectory with expected band, metric history, bar/stacked bar, funnel plot, interval
+  (caterpillar) plot, distribution histogram, sparkline.
+* App shell: collapsible left navigation filtered by role capabilities, top bar with global search (name or
+  ID in either script), scope switcher, language toggle, notification bell, profile menu, offline/sync banner,
+  mobile bottom navigation under 768 px.
+* Auth: OTP sign-in and password+OTP sign-in screens; route guards; session expiry keeps unsaved input.
+* PWA: manifest, service worker (app shell cache), IndexedDB write queue replayed on reconnect.
+* Demo: "DEMO" watermark, persona switcher (coach, institution head, district officer, Directorate,
+  athlete, guardian), presenter mode toggle.
+
+## Detailed tasks
+See IMPLEMENTATION_PLAN P05-T01…T10.
+
+## Files and modules involved
+`apps/web/src/styles/tokens.css`, `apps/web/src/components/{ui,data,charts,layout}/`,
+`apps/web/src/app/{router.tsx,shell/,auth/}`, `apps/web/src/lib/{api.ts,i18n.ts,offline-queue.ts}`.
+
+## Expected outcomes
+A navigable, themed, bilingual console skeleton in which feature phases only add pages.
+
+## Tests
+* **Component:** StatusChip renders icon+label per status; PercentileBar position and accessible label;
+  DataTable sorting/filtering/column chooser; Chart "View as table" renders rows; FilterBar writes URL params;
+  Toast undo callback.
+* **Integration:** route guard redirects anonymous users; nav hides items without capability; language
+  toggle switches strings and persists.
+* **Offline:** IndexedDB queue stores writes offline and flushes in order when online (fake-indexeddb).
+* **Responsive (Playwright, P20 regression):** shell at 375, 768, 1280 px.
+
+## Acceptance criteria
+* Lighthouse-style checks: no text under 12 px, focus visible, colour contrast AA for tokens.
+* Every chart has a working table view.
+
+## Completion checklist
+- [ ] T01 setup/tokens  - [ ] T02 base components  - [ ] T03 data components  - [ ] T04 charts
+- [ ] T05 shell  - [ ] T06 auth  - [ ] T07 i18n/fonts  - [ ] T08 PWA/queue  - [ ] T09 demo mode
+- [ ] T10 tests green
+
+## Known issues and next steps
+* Choropleth uses a district tile-grid map (geometry-free) until official boundaries are licensed **[C]**.
