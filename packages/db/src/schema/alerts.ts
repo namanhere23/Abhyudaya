@@ -94,21 +94,25 @@ export const caseEvents = pgTable(
   (t) => [index('case_events_case_idx').on(t.caseId)],
 );
 
-export const interventions = pgTable('interventions', {
-  id: pk(),
-  caseId: uuid('case_id')
-    .notNull()
-    .references(() => cases.id, { onDelete: 'cascade' }),
-  typeCode: text('type_code').notNull(),
-  ownerUserId: uuid('owner_user_id'),
-  dueOn: date('due_on', { mode: 'string' }),
-  notes: text('notes'),
-  followUpOn: date('follow_up_on', { mode: 'string' }),
-  followUpResultId: uuid('follow_up_result_id'),
-  status: text('status').$type<'planned' | 'done' | 'cancelled'>().notNull().default('planned'),
-  ...syncColumns(),
-  ...timestamps,
-});
+export const interventions = pgTable(
+  'interventions',
+  {
+    id: pk(),
+    caseId: uuid('case_id')
+      .notNull()
+      .references(() => cases.id, { onDelete: 'cascade' }),
+    typeCode: text('type_code').notNull(),
+    ownerUserId: uuid('owner_user_id'),
+    dueOn: date('due_on', { mode: 'string' }),
+    notes: text('notes'),
+    followUpOn: date('follow_up_on', { mode: 'string' }),
+    followUpResultId: uuid('follow_up_result_id'),
+    status: text('status').$type<'planned' | 'done' | 'cancelled'>().notNull().default('planned'),
+    ...syncColumns(),
+    ...timestamps,
+  },
+  (t) => [index('interventions_case_id_idx').on(t.caseId)],
+);
 
 export const notifications = pgTable(
   'notifications',

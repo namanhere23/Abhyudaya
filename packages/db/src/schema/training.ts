@@ -54,7 +54,10 @@ export const trainingSessions = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('sessions_squad_date_idx').on(t.squadId, t.sessionDate)],
+  (t) => [
+    index('training_sessions_coach_id_idx').on(t.coachId),
+    index('sessions_squad_date_idx').on(t.squadId, t.sessionDate),
+  ],
 );
 
 export const attendance = pgTable(

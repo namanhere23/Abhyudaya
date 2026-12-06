@@ -39,31 +39,39 @@ export const talentSignals = pgTable(
   (t) => [index('talent_athlete_idx').on(t.athleteId, t.isLatest)],
 );
 
-export const nominations = pgTable('nominations', {
-  id: pk(),
-  athleteId: uuid('athlete_id')
-    .notNull()
-    .references(() => athletes.id, { onDelete: 'cascade' }),
-  nominatedBy: uuid('nominated_by').notNull(),
-  reason: text('reason').notNull(),
-  evidence: jsonb('evidence').$type<Record<string, unknown>>().notNull().default({}),
-  status: text('status').$type<'pending' | 'acknowledged' | 'escalated'>().notNull().default('pending'),
-  dueAt: ts('due_at').notNull(),
-  acknowledgedBy: uuid('acknowledged_by'),
-  acknowledgedAt: ts('acknowledged_at'),
-  ...timestamps,
-});
+export const nominations = pgTable(
+  'nominations',
+  {
+    id: pk(),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    nominatedBy: uuid('nominated_by').notNull(),
+    reason: text('reason').notNull(),
+    evidence: jsonb('evidence').$type<Record<string, unknown>>().notNull().default({}),
+    status: text('status').$type<'pending' | 'acknowledged' | 'escalated'>().notNull().default('pending'),
+    dueAt: ts('due_at').notNull(),
+    acknowledgedBy: uuid('acknowledged_by'),
+    acknowledgedAt: ts('acknowledged_at'),
+    ...timestamps,
+  },
+  (t) => [index('nominations_athlete_id_idx').on(t.athleteId)],
+);
 
-export const watchlistActions = pgTable('watchlist_actions', {
-  id: pk(),
-  athleteId: uuid('athlete_id')
-    .notNull()
-    .references(() => athletes.id, { onDelete: 'cascade' }),
-  action: text('action').$type<'monitor' | 'invite' | 'not_now'>().notNull(),
-  reason: text('reason').notNull(),
-  byUserId: uuid('by_user_id').notNull(),
-  ...timestamps,
-});
+export const watchlistActions = pgTable(
+  'watchlist_actions',
+  {
+    id: pk(),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    action: text('action').$type<'monitor' | 'invite' | 'not_now'>().notNull(),
+    reason: text('reason').notNull(),
+    byUserId: uuid('by_user_id').notNull(),
+    ...timestamps,
+  },
+  (t) => [index('watchlist_actions_athlete_id_idx').on(t.athleteId)],
+);
 
 export const selectionEvents = pgTable('selection_events', {
   id: pk(),
@@ -108,21 +116,28 @@ export const selectionCandidates = pgTable(
     notifiedAt: ts('notified_at'),
     ...timestamps,
   },
-  (t) => [index('candidates_selection_idx').on(t.selectionId)],
+  (t) => [
+    index('selection_candidates_athlete_id_idx').on(t.athleteId),
+    index('candidates_selection_idx').on(t.selectionId),
+  ],
 );
 
-export const panelMembers = pgTable('panel_members', {
-  id: pk(),
-  selectionId: uuid('selection_id')
-    .notNull()
-    .references(() => selectionEvents.id, { onDelete: 'cascade' }),
-  userId: uuid('user_id').notNull(),
-  positionId: uuid('position_id'),
-  expiresAt: ts('expires_at').notNull(),
-  conflictDeclared: boolean('conflict_declared').notNull().default(false),
-  conflictNote: text('conflict_note'),
-  ...timestamps,
-});
+export const panelMembers = pgTable(
+  'panel_members',
+  {
+    id: pk(),
+    selectionId: uuid('selection_id')
+      .notNull()
+      .references(() => selectionEvents.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').notNull(),
+    positionId: uuid('position_id'),
+    expiresAt: ts('expires_at').notNull(),
+    conflictDeclared: boolean('conflict_declared').notNull().default(false),
+    conflictNote: text('conflict_note'),
+    ...timestamps,
+  },
+  (t) => [index('panel_members_selection_id_idx').on(t.selectionId)],
+);
 
 export const trials = pgTable('trials', {
   id: pk(),
@@ -142,22 +157,26 @@ export const trials = pgTable('trials', {
 });
 
 /** Minimal-data prospects (FR-ASM-09); purged after retention unless opted into the talent pool. */
-export const trialProspects = pgTable('trial_prospects', {
-  id: pk(),
-  trialId: uuid('trial_id')
-    .notNull()
-    .references(() => trials.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  nameHi: text('name_hi'),
-  dateOfBirth: date('date_of_birth', { mode: 'string' }).notNull(),
-  sex: text('sex').$type<Sex>().notNull(),
-  guardianPhone: text('guardian_phone'),
-  consentMethod: text('consent_method').notNull(),
-  talentPoolOptIn: boolean('talent_pool_opt_in').notNull().default(false),
-  results: jsonb('results').$type<Record<string, number>>().notNull().default({}),
-  score: doublePrecision('score'),
-  meritRank: integer('merit_rank'),
-  athleteId: uuid('athlete_id'),
-  purgeAfter: date('purge_after', { mode: 'string' }).notNull(),
-  ...timestamps,
-});
+export const trialProspects = pgTable(
+  'trial_prospects',
+  {
+    id: pk(),
+    trialId: uuid('trial_id')
+      .notNull()
+      .references(() => trials.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    nameHi: text('name_hi'),
+    dateOfBirth: date('date_of_birth', { mode: 'string' }).notNull(),
+    sex: text('sex').$type<Sex>().notNull(),
+    guardianPhone: text('guardian_phone'),
+    consentMethod: text('consent_method').notNull(),
+    talentPoolOptIn: boolean('talent_pool_opt_in').notNull().default(false),
+    results: jsonb('results').$type<Record<string, number>>().notNull().default({}),
+    score: doublePrecision('score'),
+    meritRank: integer('merit_rank'),
+    athleteId: uuid('athlete_id'),
+    purgeAfter: date('purge_after', { mode: 'string' }).notNull(),
+    ...timestamps,
+  },
+  (t) => [index('trial_prospects_trial_id_idx').on(t.trialId)],
+);

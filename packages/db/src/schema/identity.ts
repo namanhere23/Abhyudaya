@@ -56,21 +56,25 @@ export const otpCodes = pgTable(
   (t) => [index('otp_phone_idx').on(t.phone)],
 );
 
-export const devices = pgTable('devices', {
-  id: pk(),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  platform: text('platform').notNull(),
-  name: text('name'),
-  secretHash: text('secret_hash'),
-  pinHash: text('pin_hash'),
-  pushToken: text('push_token'),
-  lastSeenAt: ts('last_seen_at'),
-  revokedAt: ts('revoked_at'),
-  otpVerifiedAt: ts('otp_verified_at'),
-  ...timestamps,
-});
+export const devices = pgTable(
+  'devices',
+  {
+    id: pk(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    platform: text('platform').notNull(),
+    name: text('name'),
+    secretHash: text('secret_hash'),
+    pinHash: text('pin_hash'),
+    pushToken: text('push_token'),
+    lastSeenAt: ts('last_seen_at'),
+    revokedAt: ts('revoked_at'),
+    otpVerifiedAt: ts('otp_verified_at'),
+    ...timestamps,
+  },
+  (t) => [index('devices_user_id_idx').on(t.userId)],
+);
 
 export const refreshTokens = pgTable(
   'refresh_tokens',
@@ -88,23 +92,31 @@ export const refreshTokens = pgTable(
     replacedBy: uuid('replaced_by'),
     ...timestamps,
   },
-  (t) => [uniqueIndex('refresh_token_hash_idx').on(t.tokenHash), index('refresh_family_idx').on(t.familyId)],
+  (t) => [
+    index('refresh_tokens_user_id_idx').on(t.userId),
+    uniqueIndex('refresh_token_hash_idx').on(t.tokenHash),
+    index('refresh_family_idx').on(t.familyId),
+  ],
 );
 
 /** Emergency out-of-scope access (PRD §20.4): reason required, 24 h, reviewed. */
-export const breakGlassGrants = pgTable('break_glass_grants', {
-  id: pk(),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  subjectType: text('subject_type').notNull(),
-  subjectId: uuid('subject_id').notNull(),
-  reason: text('reason').notNull(),
-  expiresAt: ts('expires_at').notNull(),
-  reviewedBy: uuid('reviewed_by'),
-  reviewedAt: ts('reviewed_at'),
-  ...timestamps,
-});
+export const breakGlassGrants = pgTable(
+  'break_glass_grants',
+  {
+    id: pk(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    subjectType: text('subject_type').notNull(),
+    subjectId: uuid('subject_id').notNull(),
+    reason: text('reason').notNull(),
+    expiresAt: ts('expires_at').notNull(),
+    reviewedBy: uuid('reviewed_by'),
+    reviewedAt: ts('reviewed_at'),
+    ...timestamps,
+  },
+  (t) => [index('break_glass_grants_user_id_idx').on(t.userId)],
+);
 
 export const notificationPreferences = pgTable(
   'notification_preferences',

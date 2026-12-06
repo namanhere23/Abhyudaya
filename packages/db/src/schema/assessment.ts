@@ -125,7 +125,10 @@ export const assessmentEvents = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('events_inst_idx').on(t.institutionId, t.scheduledOn)],
+  (t) => [
+    index('assessment_events_squad_id_idx').on(t.squadId),
+    index('events_inst_idx').on(t.institutionId, t.scheduledOn),
+  ],
 );
 
 /** Append-only measurements (PRD §16.1 principle 2). */

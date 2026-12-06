@@ -30,85 +30,113 @@ export const coachSummaries = pgTable(
   (t) => [index('coach_summary_idx').on(t.coachId, t.periodEnd)],
 );
 
-export const coachNotes = pgTable('coach_notes', {
-  id: pk(),
-  coachId: uuid('coach_id')
-    .notNull()
-    .references(() => coaches.id, { onDelete: 'cascade' }),
-  periodEnd: date('period_end', { mode: 'string' }),
-  text: text('text').notNull(),
-  createdBy: uuid('created_by'),
-  ...syncColumns(),
-  ...timestamps,
-});
+export const coachNotes = pgTable(
+  'coach_notes',
+  {
+    id: pk(),
+    coachId: uuid('coach_id')
+      .notNull()
+      .references(() => coaches.id, { onDelete: 'cascade' }),
+    periodEnd: date('period_end', { mode: 'string' }),
+    text: text('text').notNull(),
+    createdBy: uuid('created_by'),
+    ...syncColumns(),
+    ...timestamps,
+  },
+  (t) => [index('coach_notes_coach_id_idx').on(t.coachId)],
+);
 
-export const developmentPlans = pgTable('development_plans', {
-  id: pk(),
-  coachId: uuid('coach_id')
-    .notNull()
-    .references(() => coaches.id, { onDelete: 'cascade' }),
-  reviewPeriodEnd: date('review_period_end', { mode: 'string' }).notNull(),
-  agreedOn: date('agreed_on', { mode: 'string' }),
-  agreedBy: uuid('agreed_by'),
-  status: text('status').$type<'draft' | 'agreed' | 'completed'>().notNull().default('draft'),
-  ...timestamps,
-});
+export const developmentPlans = pgTable(
+  'development_plans',
+  {
+    id: pk(),
+    coachId: uuid('coach_id')
+      .notNull()
+      .references(() => coaches.id, { onDelete: 'cascade' }),
+    reviewPeriodEnd: date('review_period_end', { mode: 'string' }).notNull(),
+    agreedOn: date('agreed_on', { mode: 'string' }),
+    agreedBy: uuid('agreed_by'),
+    status: text('status').$type<'draft' | 'agreed' | 'completed'>().notNull().default('draft'),
+    ...timestamps,
+  },
+  (t) => [index('development_plans_coach_id_idx').on(t.coachId)],
+);
 
-export const planActions = pgTable('plan_actions', {
-  id: pk(),
-  planId: uuid('plan_id')
-    .notNull()
-    .references(() => developmentPlans.id, { onDelete: 'cascade' }),
-  type: text('type').$type<'course' | 'mentoring' | 'equipment' | 'assistant' | 'other'>().notNull(),
-  description: text('description').notNull(),
-  ownerUserId: uuid('owner_user_id'),
-  dueOn: date('due_on', { mode: 'string' }).notNull(),
-  status: text('status').$type<'open' | 'done' | 'cancelled'>().notNull().default('open'),
-  completedOn: date('completed_on', { mode: 'string' }),
-  ...timestamps,
-});
+export const planActions = pgTable(
+  'plan_actions',
+  {
+    id: pk(),
+    planId: uuid('plan_id')
+      .notNull()
+      .references(() => developmentPlans.id, { onDelete: 'cascade' }),
+    type: text('type').$type<'course' | 'mentoring' | 'equipment' | 'assistant' | 'other'>().notNull(),
+    description: text('description').notNull(),
+    ownerUserId: uuid('owner_user_id'),
+    dueOn: date('due_on', { mode: 'string' }).notNull(),
+    status: text('status').$type<'open' | 'done' | 'cancelled'>().notNull().default('open'),
+    completedOn: date('completed_on', { mode: 'string' }),
+    ...timestamps,
+  },
+  (t) => [index('plan_actions_plan_id_idx').on(t.planId)],
+);
 
-export const coachRequests = pgTable('coach_requests', {
-  id: pk(),
-  coachId: uuid('coach_id')
-    .notNull()
-    .references(() => coaches.id, { onDelete: 'cascade' }),
-  type: text('type').$type<'equipment' | 'assistant' | 'training'>().notNull(),
-  justification: text('justification').notNull(),
-  status: text('status').$type<'submitted' | 'approved' | 'rejected'>().notNull().default('submitted'),
-  decidedBy: uuid('decided_by'),
-  decisionReason: text('decision_reason'),
-  decidedAt: ts('decided_at'),
-  ...timestamps,
-});
+export const coachRequests = pgTable(
+  'coach_requests',
+  {
+    id: pk(),
+    coachId: uuid('coach_id')
+      .notNull()
+      .references(() => coaches.id, { onDelete: 'cascade' }),
+    type: text('type').$type<'equipment' | 'assistant' | 'training'>().notNull(),
+    justification: text('justification').notNull(),
+    status: text('status').$type<'submitted' | 'approved' | 'rejected'>().notNull().default('submitted'),
+    decidedBy: uuid('decided_by'),
+    decisionReason: text('decision_reason'),
+    decidedAt: ts('decided_at'),
+    ...timestamps,
+  },
+  (t) => [index('coach_requests_coach_id_idx').on(t.coachId)],
+);
 
 /** Anonymous athlete feedback (FR-COA-08): no athlete id is stored with a response. */
-export const feedbackSurveys = pgTable('feedback_surveys', {
-  id: pk(),
-  coachId: uuid('coach_id')
-    .notNull()
-    .references(() => coaches.id, { onDelete: 'cascade' }),
-  term: text('term').notNull(),
-  opensOn: date('opens_on', { mode: 'string' }).notNull(),
-  closesOn: date('closes_on', { mode: 'string' }).notNull(),
-  ...timestamps,
-});
+export const feedbackSurveys = pgTable(
+  'feedback_surveys',
+  {
+    id: pk(),
+    coachId: uuid('coach_id')
+      .notNull()
+      .references(() => coaches.id, { onDelete: 'cascade' }),
+    term: text('term').notNull(),
+    opensOn: date('opens_on', { mode: 'string' }).notNull(),
+    closesOn: date('closes_on', { mode: 'string' }).notNull(),
+    ...timestamps,
+  },
+  (t) => [index('feedback_surveys_coach_id_idx').on(t.coachId)],
+);
 
-export const feedbackResponses = pgTable('feedback_responses', {
-  id: pk(),
-  surveyId: uuid('survey_id')
-    .notNull()
-    .references(() => feedbackSurveys.id, { onDelete: 'cascade' }),
-  scores: jsonb('scores').$type<Record<string, number>>().notNull(),
-  ...timestamps,
-});
+export const feedbackResponses = pgTable(
+  'feedback_responses',
+  {
+    id: pk(),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => feedbackSurveys.id, { onDelete: 'cascade' }),
+    scores: jsonb('scores').$type<Record<string, number>>().notNull(),
+    ...timestamps,
+  },
+  (t) => [index('feedback_responses_survey_id_idx').on(t.surveyId)],
+);
 
 /** Tracks which athletes already answered (separately from answers, to preserve anonymity). */
-export const feedbackParticipation = pgTable('feedback_participation', {
-  id: pk(),
-  surveyId: uuid('survey_id')
-    .notNull()
-    .references(() => feedbackSurveys.id, { onDelete: 'cascade' }),
-  athleteId: uuid('athlete_id').notNull(),
-  ...timestamps,
-});
+export const feedbackParticipation = pgTable(
+  'feedback_participation',
+  {
+    id: pk(),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => feedbackSurveys.id, { onDelete: 'cascade' }),
+    athleteId: uuid('athlete_id').notNull(),
+    ...timestamps,
+  },
+  (t) => [index('feedback_participation_survey_id_idx').on(t.surveyId)],
+);

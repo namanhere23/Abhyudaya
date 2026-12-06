@@ -92,7 +92,11 @@ export const bouts = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('bouts_athlete_idx').on(t.athleteId)],
+  (t) => [
+    index('bouts_opponent_athlete_id_idx').on(t.opponentAthleteId),
+    index('bouts_competition_id_idx').on(t.competitionId),
+    index('bouts_athlete_idx').on(t.athleteId),
+  ],
 );
 
 /** Glicko-2 ratings for head-to-head sports (FR-CMP-06). */
@@ -130,19 +134,23 @@ export interface ExtractedRow {
   corrected?: Record<string, unknown>;
 }
 
-export const extractionJobs = pgTable('extraction_jobs', {
-  id: pk(),
-  competitionId: uuid('competition_id')
-    .notNull()
-    .references(() => competitions.id, { onDelete: 'cascade' }),
-  fileId: uuid('file_id'),
-  fileName: text('file_name').notNull(),
-  status: text('status').$type<'queued' | 'extracted' | 'reviewing' | 'completed' | 'failed'>().notNull(),
-  extractor: text('extractor').notNull(),
-  rows: jsonb('rows').$type<ExtractedRow[]>().notNull().default([]),
-  error: text('error'),
-  createdBy: uuid('created_by'),
-  completedBy: uuid('completed_by'),
-  completedAt: ts('completed_at'),
-  ...timestamps,
-});
+export const extractionJobs = pgTable(
+  'extraction_jobs',
+  {
+    id: pk(),
+    competitionId: uuid('competition_id')
+      .notNull()
+      .references(() => competitions.id, { onDelete: 'cascade' }),
+    fileId: uuid('file_id'),
+    fileName: text('file_name').notNull(),
+    status: text('status').$type<'queued' | 'extracted' | 'reviewing' | 'completed' | 'failed'>().notNull(),
+    extractor: text('extractor').notNull(),
+    rows: jsonb('rows').$type<ExtractedRow[]>().notNull().default([]),
+    error: text('error'),
+    createdBy: uuid('created_by'),
+    completedBy: uuid('completed_by'),
+    completedAt: ts('completed_at'),
+    ...timestamps,
+  },
+  (t) => [index('extraction_jobs_competition_id_idx').on(t.competitionId)],
+);

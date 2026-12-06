@@ -104,7 +104,10 @@ export const personalRecords = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('pr_athlete_idx').on(t.athleteId, t.testCode)],
+  (t) => [
+    index('personal_records_result_id_idx').on(t.resultId),
+    index('pr_athlete_idx').on(t.athleteId, t.testCode),
+  ],
 );
 
 export const streaks = pgTable(
@@ -179,19 +182,23 @@ export const goals = pgTable(
   (t) => [index('goals_athlete_idx').on(t.athleteId)],
 );
 
-export const goalMilestones = pgTable('goal_milestones', {
-  id: pk(),
-  goalId: uuid('goal_id')
-    .notNull()
-    .references(() => goals.id, { onDelete: 'cascade' }),
-  titleEn: text('title_en').notNull(),
-  titleHi: text('title_hi'),
-  targetValue: doublePrecision('target_value'),
-  dueOn: date('due_on', { mode: 'string' }).notNull(),
-  achievedOn: date('achieved_on', { mode: 'string' }),
-  sortOrder: integer('sort_order').notNull().default(0),
-  ...timestamps,
-});
+export const goalMilestones = pgTable(
+  'goal_milestones',
+  {
+    id: pk(),
+    goalId: uuid('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    titleEn: text('title_en').notNull(),
+    titleHi: text('title_hi'),
+    targetValue: doublePrecision('target_value'),
+    dueOn: date('due_on', { mode: 'string' }).notNull(),
+    achievedOn: date('achieved_on', { mode: 'string' }),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index('goal_milestones_goal_id_idx').on(t.goalId)],
+);
 
 /* --------------------------------- Narratives (P18) --------------------------------- */
 
@@ -220,50 +227,62 @@ export const narratives = pgTable(
 
 /* ---------------------------------- Video (P18) ---------------------------------- */
 
-export const videoAssets = pgTable('video_assets', {
-  id: pk(),
-  athleteId: uuid('athlete_id')
-    .notNull()
-    .references(() => athletes.id, { onDelete: 'cascade' }),
-  resultId: uuid('result_id'),
-  fileId: uuid('file_id'),
-  testCode: text('test_code').notNull(),
-  frameRate: doublePrecision('frame_rate').notNull(),
-  durationMs: integer('duration_ms'),
-  uploadReason: text('upload_reason').$type<'verification' | 'sample' | 'review'>(),
-  retentionUntil: date('retention_until', { mode: 'string' }).notNull(),
-  consentCheckedAt: ts('consent_checked_at').notNull(),
-  deletedAt: ts('deleted_at'),
-  createdBy: uuid('created_by'),
-  ...timestamps,
-});
+export const videoAssets = pgTable(
+  'video_assets',
+  {
+    id: pk(),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    resultId: uuid('result_id'),
+    fileId: uuid('file_id'),
+    testCode: text('test_code').notNull(),
+    frameRate: doublePrecision('frame_rate').notNull(),
+    durationMs: integer('duration_ms'),
+    uploadReason: text('upload_reason').$type<'verification' | 'sample' | 'review'>(),
+    retentionUntil: date('retention_until', { mode: 'string' }).notNull(),
+    consentCheckedAt: ts('consent_checked_at').notNull(),
+    deletedAt: ts('deleted_at'),
+    createdBy: uuid('created_by'),
+    ...timestamps,
+  },
+  (t) => [index('video_assets_athlete_id_idx').on(t.athleteId)],
+);
 
-export const videoAnalyses = pgTable('video_analyses', {
-  id: pk(),
-  videoId: uuid('video_id').references(() => videoAssets.id, { onDelete: 'cascade' }),
-  athleteId: uuid('athlete_id').notNull(),
-  resultId: uuid('result_id'),
-  kind: text('kind').$type<'jump' | 'reps' | 'sprint'>().notNull(),
-  modelVersion: text('model_version').notNull(),
-  frameRate: doublePrecision('frame_rate').notNull(),
-  outputs: jsonb('outputs').$type<Record<string, unknown>>().notNull(),
-  confidence: doublePrecision('confidence').notNull(),
-  confirmedBy: uuid('confirmed_by'),
-  confirmedAt: ts('confirmed_at'),
-  ...timestamps,
-});
+export const videoAnalyses = pgTable(
+  'video_analyses',
+  {
+    id: pk(),
+    videoId: uuid('video_id').references(() => videoAssets.id, { onDelete: 'cascade' }),
+    athleteId: uuid('athlete_id').notNull(),
+    resultId: uuid('result_id'),
+    kind: text('kind').$type<'jump' | 'reps' | 'sprint'>().notNull(),
+    modelVersion: text('model_version').notNull(),
+    frameRate: doublePrecision('frame_rate').notNull(),
+    outputs: jsonb('outputs').$type<Record<string, unknown>>().notNull(),
+    confidence: doublePrecision('confidence').notNull(),
+    confirmedBy: uuid('confirmed_by'),
+    confirmedAt: ts('confirmed_at'),
+    ...timestamps,
+  },
+  (t) => [index('video_analyses_video_id_idx').on(t.videoId)],
+);
 
-export const videoAnnotations = pgTable('video_annotations', {
-  id: pk(),
-  videoId: uuid('video_id')
-    .notNull()
-    .references(() => videoAssets.id, { onDelete: 'cascade' }),
-  frame: integer('frame').notNull(),
-  kind: text('kind').$type<'line' | 'angle' | 'text'>().notNull(),
-  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
-  createdBy: uuid('created_by'),
-  ...timestamps,
-});
+export const videoAnnotations = pgTable(
+  'video_annotations',
+  {
+    id: pk(),
+    videoId: uuid('video_id')
+      .notNull()
+      .references(() => videoAssets.id, { onDelete: 'cascade' }),
+    frame: integer('frame').notNull(),
+    kind: text('kind').$type<'line' | 'angle' | 'text'>().notNull(),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+    createdBy: uuid('created_by'),
+    ...timestamps,
+  },
+  (t) => [index('video_annotations_video_id_idx').on(t.videoId)],
+);
 
 /* --------------------------------- Reports (P17) --------------------------------- */
 

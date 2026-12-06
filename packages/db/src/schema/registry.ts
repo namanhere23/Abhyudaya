@@ -109,32 +109,40 @@ export const facilityTypes = pgTable('facility_types', {
   ...timestamps,
 });
 
-export const facilities = pgTable('facilities', {
-  id: pk(),
-  institutionId: uuid('institution_id')
-    .notNull()
-    .references(() => institutions.id, { onDelete: 'cascade' }),
-  facilityTypeCode: text('facility_type_code')
-    .notNull()
-    .references(() => facilityTypes.code),
-  count: integer('count').notNull().default(1),
-  condition: text('condition').$type<FacilityCondition>().notNull(),
-  lastInspectedOn: date('last_inspected_on', { mode: 'string' }),
-  notes: text('notes'),
-  ...timestamps,
-});
+export const facilities = pgTable(
+  'facilities',
+  {
+    id: pk(),
+    institutionId: uuid('institution_id')
+      .notNull()
+      .references(() => institutions.id, { onDelete: 'cascade' }),
+    facilityTypeCode: text('facility_type_code')
+      .notNull()
+      .references(() => facilityTypes.code),
+    count: integer('count').notNull().default(1),
+    condition: text('condition').$type<FacilityCondition>().notNull(),
+    lastInspectedOn: date('last_inspected_on', { mode: 'string' }),
+    notes: text('notes'),
+    ...timestamps,
+  },
+  (t) => [index('facilities_institution_id_idx').on(t.institutionId)],
+);
 
-export const facilityInspections = pgTable('facility_inspections', {
-  id: pk(),
-  facilityId: uuid('facility_id')
-    .notNull()
-    .references(() => facilities.id, { onDelete: 'cascade' }),
-  inspectedOn: date('inspected_on', { mode: 'string' }).notNull(),
-  condition: text('condition').$type<FacilityCondition>().notNull(),
-  inspectorUserId: uuid('inspector_user_id'),
-  notes: text('notes'),
-  ...timestamps,
-});
+export const facilityInspections = pgTable(
+  'facility_inspections',
+  {
+    id: pk(),
+    facilityId: uuid('facility_id')
+      .notNull()
+      .references(() => facilities.id, { onDelete: 'cascade' }),
+    inspectedOn: date('inspected_on', { mode: 'string' }).notNull(),
+    condition: text('condition').$type<FacilityCondition>().notNull(),
+    inspectorUserId: uuid('inspector_user_id'),
+    notes: text('notes'),
+    ...timestamps,
+  },
+  (t) => [index('facility_inspections_facility_id_idx').on(t.facilityId)],
+);
 
 /** Facility Index configuration (PRD §15.9): required facilities and weights per sport. */
 export const facilityRequirements = pgTable(
@@ -190,6 +198,7 @@ export const athletes = pgTable(
     ...timestamps,
   },
   (t) => [
+    index('athletes_user_id_idx').on(t.userId),
     index('athletes_inst_idx').on(t.primaryInstitutionId),
     index('athletes_name_key_idx').on(t.nameKey),
     index('athletes_dob_idx').on(t.dateOfBirth),
@@ -213,7 +222,11 @@ export const guardians = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('guardians_athlete_idx').on(t.athleteId), index('guardians_phone_idx').on(t.phone)],
+  (t) => [
+    index('guardians_user_id_idx').on(t.userId),
+    index('guardians_athlete_idx').on(t.athleteId),
+    index('guardians_phone_idx').on(t.phone),
+  ],
 );
 
 export const coaches = pgTable(
@@ -243,7 +256,7 @@ export const coaches = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('coaches_inst_idx').on(t.primaryInstitutionId)],
+  (t) => [index('coaches_user_id_idx').on(t.userId), index('coaches_inst_idx').on(t.primaryInstitutionId)],
 );
 
 export const coachSports = pgTable(
@@ -260,18 +273,22 @@ export const coachSports = pgTable(
   (t) => [uniqueIndex('coach_sport_unique').on(t.coachId, t.sportId)],
 );
 
-export const coachQualifications = pgTable('coach_qualifications', {
-  id: pk(),
-  coachId: uuid('coach_id')
-    .notNull()
-    .references(() => coaches.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  issuer: text('issuer'),
-  year: integer('year'),
-  level: text('level'),
-  validUntil: date('valid_until', { mode: 'string' }),
-  ...timestamps,
-});
+export const coachQualifications = pgTable(
+  'coach_qualifications',
+  {
+    id: pk(),
+    coachId: uuid('coach_id')
+      .notNull()
+      .references(() => coaches.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    issuer: text('issuer'),
+    year: integer('year'),
+    level: text('level'),
+    validUntil: date('valid_until', { mode: 'string' }),
+    ...timestamps,
+  },
+  (t) => [index('coach_qualifications_coach_id_idx').on(t.coachId)],
+);
 
 export const squads = pgTable(
   'squads',
@@ -342,6 +359,7 @@ export const enrolments = pgTable(
     ...timestamps,
   },
   (t) => [
+    index('enrolments_institution_id_idx').on(t.institutionId),
     index('enrolments_athlete_idx').on(t.athleteId),
     index('enrolments_squad_idx').on(t.squadId),
     // FR-REG-04: at most one active primary enrolment per athlete and sport.
@@ -371,7 +389,7 @@ export const consents = pgTable(
     ...syncColumns(),
     ...timestamps,
   },
-  (t) => [index('consents_athlete_idx').on(t.athleteId)],
+  (t) => [index('consents_guardian_id_idx').on(t.guardianId), index('consents_athlete_idx').on(t.athleteId)],
 );
 
 export const duplicateDecisions = pgTable('duplicate_decisions', {
@@ -385,18 +403,22 @@ export const duplicateDecisions = pgTable('duplicate_decisions', {
   ...timestamps,
 });
 
-export const profileCorrections = pgTable('profile_corrections', {
-  id: pk(),
-  athleteId: uuid('athlete_id')
-    .notNull()
-    .references(() => athletes.id, { onDelete: 'cascade' }),
-  requestedByUserId: uuid('requested_by_user_id'),
-  field: text('field').notNull(),
-  oldValue: text('old_value'),
-  newValue: text('new_value').notNull(),
-  status: text('status').$type<'pending' | 'approved' | 'rejected'>().notNull().default('pending'),
-  decidedBy: uuid('decided_by'),
-  decisionReason: text('decision_reason'),
-  decidedAt: ts('decided_at'),
-  ...timestamps,
-});
+export const profileCorrections = pgTable(
+  'profile_corrections',
+  {
+    id: pk(),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    requestedByUserId: uuid('requested_by_user_id'),
+    field: text('field').notNull(),
+    oldValue: text('old_value'),
+    newValue: text('new_value').notNull(),
+    status: text('status').$type<'pending' | 'approved' | 'rejected'>().notNull().default('pending'),
+    decidedBy: uuid('decided_by'),
+    decisionReason: text('decision_reason'),
+    decidedAt: ts('decided_at'),
+    ...timestamps,
+  },
+  (t) => [index('profile_corrections_athlete_id_idx').on(t.athleteId)],
+);
