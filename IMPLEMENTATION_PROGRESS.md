@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 44.8% |
-| Phases completed | 8 / 20 |
-| Tasks completed | 81 / 181 |
-| Tasks in progress | 2 |
+| Overall completion | 47% |
+| Phases completed | 9 / 20 |
+| Tasks completed | 85 / 181 |
+| Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P09 — Assessments and test day |
-| Tests (last full run) | 308 passed / 0 failed (2026-12-07, P08 full suite) |
+| Current active phase | P10 — Analytics engine and four performance metrics |
+| Tests (last full run) | 351 passed / 0 failed (2026-12-07, P09 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -53,6 +53,7 @@
 | 2026-12-06 | P06 full suite | 179 | 0 | typecheck and lint clean; mobile 26 tests; offline record and sync verified in the Expo web build |
 | 2026-12-06 | P07 full suite | 254 | 0 | registry API, web screens, mobile scan and consent-aware attendance; two clean full runs |
 | 2026-12-07 | P08 full suite | 308 | 0 | 3 consecutive full runs; typecheck and lint clean; voice parser held-out 94/96 fields |
+| 2026-12-07 | P09 full suite | 351 | 0 | Test library versions, batteries, test days with station, result checks shared by web, phone and server, exceptional-result verification, due lists, bilingual score sheets, offline mobile test day |
 
 ## Phase log
 
@@ -66,6 +67,7 @@
 | P06 Mobile shell and offline sync | ✅ | 2026-12-06 | 2026-12-06 | 78f0cc8 |
 | P07 Registry and identity | ✅ | 2026-12-06 | 2026-12-06 | f82b561 |
 | P08 Training log and voice entry | ✅ | 2026-12-06 | 2026-12-07 | 6d24038 |
+| P09 Assessments and test day | ✅ | 2026-12-07 | 2026-12-07 | 5243f5e |
 
 ---
 
@@ -181,15 +183,15 @@
 | P09-T04 | Plausibility and outlier validation, append-only corrections | ✅ |
 | P09-T05 | Exceptional result hold and verification | ✅ |
 | P09-T06 | Schedules, due and overdue lists | ✅ |
-| P09-T07 | Printable score sheets and evidence photo | 🟦 |
-| P09-T08 | Web test library and test-day station | 🟦 |
-| P09-T09 | Mobile offline test day with instant feedback | ⬜ |
-| P09-T10 | Tests | ⬜ |
+| P09-T07 | Printable score sheets and evidence photo | ✅ |
+| P09-T08 | Web test library and test-day station | ✅ |
+| P09-T09 | Mobile offline test day with instant feedback | ✅ |
+| P09-T10 | Tests | ✅ |
 
 ### P10 — Analytics engine and four performance metrics
 | Task | Title | Status |
 | --- | --- | --- |
-| P10-T01 | LMS norms, percentiles, provisional labels, norm fitting | ⬜ |
+| P10-T01 | LMS norms, percentiles, provisional labels, norm fitting | 🟦 |
 | P10-T02 | Conditional progress, RCI, composite | ⬜ |
 | P10-T03 | Status classification with versioned thresholds | ⬜ |
 | P10-T04 | Strength/Power, Speed, Endurance, Agility/Mobility metric engine | ⬜ |
