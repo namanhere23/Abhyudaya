@@ -700,11 +700,17 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
           if (!tv.isGrowth && rng.chance(0.04)) continue; // occasional missing test
           let zNow = p.quality === 'growth' ? ath.z.growth : ath.z[p.quality] + ath.rate * years;
           // Planted stall: Asha's speed and power stop progressing for the last three cycles (App. C.3).
-          if (ath.plan === 'asha' && (p.quality === 'speed' || p.quality === 'power') && k >= cycles - 3) {
+          // Each cycle her z-score lands about 1.45 SD below what her previous one predicts (conditional
+          // progress, PRD §15.3, with the reference correlation of 0.7), with less measurement noise than
+          // usual, so the composite sits in the Stalled band whatever the demo scale.
+          const planted =
+            ath.plan === 'asha' && (p.quality === 'speed' || p.quality === 'power') && k >= cycles - 3;
+          if (planted) {
             const yearsAtStall = decimalAge(ath.start, cycleDates[cycles - 4]!);
-            zNow = ath.z[p.quality] + ath.rate * yearsAtStall - 0.25 * (k - (cycles - 4));
+            zNow = ath.z[p.quality] + ath.rate * yearsAtStall;
+            for (let j = cycles - 3; j <= k; j++) zNow = 0.7 * zNow - 1.45 * Math.sqrt(1 - 0.7 ** 2);
           }
-          const noise = rng.normal(0, tv.typicalError / p.sd);
+          const noise = rng.normal(0, tv.typicalError / p.sd) * (planted ? 0.4 : 1);
           const sign = tv.direction === 'lower' ? -1 : 1;
           let value = p.mean + sign * p.sd * (zNow + noise);
           if (code === 'HEIGHT') value += growthOffset(ath, date);
