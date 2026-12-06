@@ -50,6 +50,19 @@ export class ConsentService implements CaptureGate {
 
   /* --------------------------------- gate --------------------------------- */
 
+  /** A check for lists (rosters, test-day queues): may this kind be captured for an athlete with these purposes? */
+  async capturePredicate(
+    kind: CaptureKind,
+    ex: DbOrTx = this.db,
+  ): Promise<(purposes: readonly string[]) => boolean> {
+    const map = await this.config.get<Record<string, ConsentPurpose>>('consent.capture_purposes', ex);
+    const purpose = map[kind];
+    if (!purpose) return () => true;
+    const legalBasis = await this.config.get<ConsentPurpose[]>('consent.legal_basis_purposes', ex);
+    if (legalBasis.includes(purpose)) return () => true;
+    return (purposes) => purposes.includes(purpose);
+  }
+
   /** Throws `consent_required` unless the athlete's consent (or a Directorate legal basis) covers this capture. */
   async gate(athleteId: string, kind: CaptureKind, ex: DbOrTx = this.db): Promise<void> {
     const map = await this.config.get<Record<string, ConsentPurpose>>('consent.capture_purposes', ex);

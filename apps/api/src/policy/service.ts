@@ -3,7 +3,7 @@ import type { Role, ScopeLevel } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../lib/errors';
 import type { ConfigService } from '../modules/config/service';
-import { athleteScope, breakGlass, coachScope, institutionScope, squadScope } from './scope';
+import { athleteScope, breakGlass, coachScope, eventScope, institutionScope, squadScope } from './scope';
 import { levelRank, type AuthUser, type GrantRule } from './types';
 
 /**
@@ -78,6 +78,21 @@ export class PolicyService {
 
   async squadFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
     return squadScope(user, await this.require(user, capability, ex));
+  }
+
+  async eventFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
+    return eventScope(user, await this.require(user, capability, ex));
+  }
+
+  /** 404 when the assessment event is outside scope or deleted. */
+  async assertEvent(user: AuthUser, capability: string, eventId: string, ex: DbOrTx = this.db): Promise<void> {
+    const filter = await this.eventFilter(user, capability, ex);
+    const rows = await ex
+      .select({ id: s.assessmentEvents.id })
+      .from(s.assessmentEvents)
+      .where(and(eq(s.assessmentEvents.id, eventId), sql`${s.assessmentEvents.deletedAt} is null`, filter))
+      .limit(1);
+    if (!rows.length) throw new NotFoundError('Assessment event');
   }
 
   async assertSquad(

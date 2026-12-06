@@ -7,7 +7,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fast
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@khel/core';
 import type { Db } from '@khel/db';
-import { createDevAdapters, type Adapters } from './adapters';
+import { createDevAdapters, DiskFileStorage, MemoryFileStorage, type Adapters } from './adapters';
 import type { Env } from './env';
 import { TooManyRequestsError } from './lib/errors';
 import { TokenSigner } from './lib/tokens';
@@ -18,6 +18,8 @@ import { configRoutes } from './modules/config/routes';
 import { ConfigService } from './modules/config/service';
 import { usersRoutes } from './modules/users/routes';
 import { searchRoutes } from './modules/search/routes';
+import { FeedbackContext } from './modules/assessment/context';
+import { assessmentRoutes } from './modules/assessment/routes';
 import { AssessmentService } from './modules/assessment/service';
 import { syncRoutes } from './modules/sync/routes';
 import { SyncService } from './modules/sync/service';
@@ -77,14 +79,20 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     return payload;
   });
 
-  const adapters = opts.adapters ?? createDevAdapters((m) => app.log.info(m));
+  const given = opts.adapters ?? createDevAdapters((m) => app.log.info(m));
+  const adapters: Adapters = {
+    ...given,
+    storage:
+      given.storage ??
+      (env.FILE_STORAGE_DIR ? new DiskFileStorage(env.FILE_STORAGE_DIR) : new MemoryFileStorage()),
+  };
   const config = new ConfigService(db);
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);
   const audit = new AuditService(db);
   const policy = new PolicyService(db, config);
   const consent = new ConsentService(db, env, config, adapters);
   const training = new TrainingService(db, policy, audit, consent, config);
-  const assessment = new AssessmentService(policy, audit, consent);
+  const assessment = new AssessmentService(policy, audit, consent, new FeedbackContext(db, config));
   const services: Services = {
     db,
     env,
@@ -165,6 +173,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(syncRoutes);
       await api.register(registryRoutes);
       await api.register(trainingRoutes);
+      await api.register(assessmentRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

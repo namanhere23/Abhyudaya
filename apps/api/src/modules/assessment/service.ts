@@ -1,30 +1,47 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { daysBetween, istToday, plausibilityBand, scoreAttempts, type ResultPayload } from '@khel/core';
+import {
+  daysBetween,
+  decimalAge,
+  istToday,
+  resultFeedback,
+  scoreAttempts,
+  type ResultFeedback,
+  type ResultPayload,
+} from '@khel/core';
 import { schema as s } from '@khel/db';
 import { NotFoundError, RuleViolationError, ValidationError } from '../../lib/errors';
 import type { AuditService } from '../../plugins/audit';
 import type { CaptureGate } from '../registry/consent';
 import type { PolicyService } from '../../policy/service';
 import type { WriteContext, WriteOutcome } from '../training/service';
+import type { FeedbackContext } from './context';
 
 type ResultRow = typeof s.results.$inferSelect;
 
 /** Days a measurement date may run ahead of the server's date (device time zones, midnight entry). */
 const FUTURE_TOLERANCE_DAYS = 1;
 
+/** Outbox topic the analytics engine (P10) consumes to recompute an athlete's scores. */
+export const RECOMPUTE_TOPIC = 'analytics.recompute';
+
 /**
  * Test results (ASM). Measurements are append-only: a correction is a new row that supersedes the old one
  * (AGENTS.md §3). The server recomputes the recorded value from the attempts with the test's own scoring
- * rule, so a device cannot store a value its attempts do not support.
+ * rule, so a device cannot store a value its attempts do not support, and checks it with the same
+ * feedback rules the device showed the tester (FR-ASM-04, FR-ASM-05).
  */
 export class AssessmentService {
   constructor(
     private readonly policy: PolicyService,
     private readonly audit: AuditService,
     private readonly consent: CaptureGate,
+    private readonly context: FeedbackContext,
   ) {}
 
-  async recordResult(p: ResultPayload, ctx: WriteContext): Promise<WriteOutcome<ResultRow>> {
+  async recordResult(
+    p: ResultPayload,
+    ctx: WriteContext,
+  ): Promise<WriteOutcome<ResultRow> & { feedback?: ResultFeedback }> {
     const { user, tx } = ctx;
     const [existing] = await tx.select().from(s.results).where(eq(s.results.id, p.id));
     if (existing) {
@@ -53,6 +70,11 @@ export class AssessmentService {
       throw new RuleViolationError('method_not_allowed', `This test is not measured by ${p.method}`, [
         { path: 'method', message: `Allowed: ${test.methods.join(', ')}` },
       ]);
+    if (p.status !== 'valid' && p.status !== 'absent' && !p.statusReason?.trim())
+      throw new ValidationError('Say why the result is not valid', [
+        { path: 'statusReason', message: 'Required for injured or invalid' },
+      ]);
+    if (p.eventId) await this.assertEventOpen(p.eventId, ctx);
 
     const value =
       p.status === 'valid'
@@ -65,15 +87,40 @@ export class AssessmentService {
         { path: 'attempts', message: `At most ${test.attempts}` },
       ]);
 
+    let feedback: ResultFeedback | undefined;
     if (value !== null) {
-      const age = daysBetween(athlete.dob, p.measuredOn) / 365.25;
-      const band = plausibilityBand(test.plausibility, athlete.sex, age);
-      const outside = band && (value < band.min || value > band.max);
-      if (outside && !p.confirmedOutlier)
+      const settings = await this.context.settings(tx);
+      const exclude = p.supersedesId ? [p.supersedesId] : [];
+      const [previous, norms] = await Promise.all([
+        this.context.previous(p.athleteId, test.testCode, p.measuredOn, exclude, settings.handTiming, tx),
+        this.context.norms([test.testCode], tx),
+      ]);
+      feedback = resultFeedback({
+        test: { ...test, testCode: test.testCode },
+        value,
+        method: p.method,
+        age: decimalAge(athlete.dob, p.measuredOn),
+        sex: athlete.sex,
+        previous,
+        norms,
+        settings,
+      });
+      if (feedback.implausible && !p.confirmedOutlier)
         throw new RuleViolationError(
           'implausible',
-          `${value} ${test.unit} is outside the expected range ${band.min}–${band.max}. Re-check it, then confirm.`,
-          [{ path: 'attempts', message: `Expected ${band.min}–${band.max} ${test.unit}` }],
+          `${value} ${test.unit} is outside the expected range ${feedback.band!.min}–${feedback.band!.max}. Re-check it, then confirm.`,
+          [
+            {
+              path: 'attempts',
+              message: `Expected ${feedback.band!.min}–${feedback.band!.max} ${test.unit}`,
+            },
+          ],
+        );
+      if (feedback.bigChange && !p.confirmedOutlier)
+        throw new RuleViolationError(
+          'big_change',
+          `${value} ${test.unit} differs from the last result by ${Math.abs(feedback.changeTypicalErrors!)} typical errors. Re-check it, then confirm.`,
+          [{ path: 'attempts', message: `Change of ${feedback.change} ${test.unit}` }],
         );
     }
 
@@ -89,6 +136,7 @@ export class AssessmentService {
         );
     }
 
+    const exceptional = feedback?.exceptional ?? false;
     const [row] = await tx
       .insert(s.results)
       .values({
@@ -108,6 +156,7 @@ export class AssessmentService {
         statusReason: p.statusReason ?? null,
         supersedesId: p.supersedesId ?? null,
         confirmedOutlier: p.confirmedOutlier,
+        exceptional,
       })
       .returning();
     if (p.supersedesId)
@@ -115,6 +164,12 @@ export class AssessmentService {
         .update(s.results)
         .set({ superseded: true, updatedAt: new Date() })
         .where(and(eq(s.results.id, p.supersedesId), sql`not ${s.results.superseded}`));
+
+    // Analytics (P10) recomputes the athlete's scores from this outbox entry.
+    await tx.insert(s.outbox).values({
+      topic: RECOMPUTE_TOPIC,
+      payload: { athleteId: p.athleteId, testCode: test.testCode, resultId: p.id },
+    });
 
     await this.audit.append(
       {
@@ -131,11 +186,36 @@ export class AssessmentService {
           method: p.method,
           ...(p.supersedesId ? { supersedes: p.supersedesId } : {}),
           ...(p.confirmedOutlier ? { confirmedOutlier: true } : {}),
+          ...(exceptional ? { exceptional: true } : {}),
         },
         isDemo: ctx.isDemo,
       },
       tx,
     );
-    return { row: row!, created: true };
+    return { row: row!, created: true, feedback };
+  }
+
+  /** Results go into an event only while it is planned or in progress; the first one starts it. */
+  private async assertEventOpen(eventId: string, ctx: WriteContext) {
+    const [event] = await ctx.tx
+      .select({ status: s.assessmentEvents.status, heldOn: s.assessmentEvents.heldOn })
+      .from(s.assessmentEvents)
+      .where(and(eq(s.assessmentEvents.id, eventId), sql`${s.assessmentEvents.deletedAt} is null`));
+    if (!event) throw new NotFoundError('Assessment event');
+    if (event.status === 'submitted' || event.status === 'locked')
+      throw new RuleViolationError(
+        'event_closed',
+        'This test day has been submitted. Ask for it to be reopened to add or correct results.',
+      );
+    if (event.status === 'planned')
+      await ctx.tx
+        .update(s.assessmentEvents)
+        .set({
+          status: 'in_progress',
+          heldOn: event.heldOn ?? istToday(),
+          version: sql`${s.assessmentEvents.version} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(s.assessmentEvents.id, eventId));
   }
 }

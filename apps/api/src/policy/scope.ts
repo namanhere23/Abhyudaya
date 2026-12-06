@@ -69,6 +69,14 @@ export const coachSquads = (userId: string): SQL => sql`(
   where c.user_id = ${userId} and c.deleted_at is null
     and sc.valid_from <= current_date and (sc.valid_to is null or sc.valid_to >= current_date))`;
 
+/** Row filter for `assessment_events`: a coach's own squads' events, otherwise by the event's institution. */
+export function eventScope(user: AuthUser, rule: GrantRule): SQL {
+  const e = s.assessmentEvents;
+  if (rule === 'own' || rule === 'own_only') return sql`${e.squadId} in ${coachSquads(user.userId)}`;
+  if (rule === 'self') return FALSE;
+  return institutionInScope(user, rule, e.institutionId);
+}
+
 /** Row filter for `squads`: own squads for coaches, own enrolments for athletes/guardians, else by institution. */
 export function squadScope(user: AuthUser, rule: GrantRule): SQL {
   const q = s.squads;

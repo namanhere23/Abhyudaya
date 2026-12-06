@@ -109,6 +109,13 @@ describe('role × capability matrix (PRD §20.3)', () => {
     expect(await cap('coach', 'coach_dev.view')).toBe(200);
     expect(await cap('auditor', 'results.enter')).toBe(403);
     expect(await cap('mis_admin', 'config.manage')).toBe(200);
+    // Assessments: exceptional results are verified at district level and above; the library is the state's.
+    expect(await cap('district_officer', 'results.verify')).toBe(200);
+    expect(await cap('institution_head', 'results.verify')).toBe(403);
+    expect(await cap('coach', 'results.verify')).toBe(403);
+    expect(await cap('sports_scientist', 'tests.manage')).toBe(200);
+    expect(await cap('coach', 'tests.manage')).toBe(403);
+    expect(await cap('auditor', 'assessments.manage')).toBe(403);
   });
 
   it('a grant changed in the database takes effect after reload, without code changes', async () => {
