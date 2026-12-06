@@ -3,6 +3,12 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { SyncReadEntity } from '@khel/core';
 import { schema as s } from '@khel/db';
 
+/**
+ * Bump when a bucket gains or loses columns: the cursor fingerprint includes it, so devices pull their
+ * whole scope again once and every stored row has the new shape. 2: squads carry their timetable.
+ */
+export const BUCKET_SHAPE_VERSION = 2;
+
 /** The rows one user may hold on a device, as SQL sets built from the central policy filters. */
 export interface ScopeSets {
   /** Condition on `athletes` (scope + relationship + break-glass). */
@@ -66,6 +72,7 @@ export const BUCKETS: Bucket[] = [
       sportId: s.squads.sportId,
       name: s.squads.name,
       ageBand: s.squads.ageBand,
+      timetable: s.squads.timetable,
       active: s.squads.active,
       version: s.squads.version,
     },

@@ -175,5 +175,14 @@ export interface ReferenceTest {
 /** `GET /sync/reference`: what a device needs offline besides the user's rows. */
 export interface SyncReferencePack {
   tests: ReferenceTest[];
+  /** Active codes of the categories screens use offline, in display order. */
+  reasonCodes: ReferenceReasonCode[];
   settings: Record<string, unknown>;
+}
+
+export interface ReferenceReasonCode {
+  category: string;
+  code: string;
+  labelEn: string;
+  labelHi: string;
 }

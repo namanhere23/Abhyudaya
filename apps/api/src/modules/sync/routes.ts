@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   parseSignatureHeader,
@@ -28,6 +28,9 @@ const DEVICE_SETTINGS = [
   'auth.pin_max_attempts',
   'training.rpe_anchors',
 ] as const;
+
+/** Reason-code lists screens offer offline (attendance reasons, session types, injuries, voice parsing). */
+const DEVICE_REASON_CATEGORIES = ['absence_reason', 'session_type', 'body_area', 'injury_type'];
 
 export async function syncRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
@@ -93,10 +96,13 @@ export async function syncRoutes(app: FastifyInstance) {
   r.get('/sync/reference', {
     schema: {
       tags,
-      summary: 'Reference pack for offline work: current test versions and device settings',
+      summary: 'Reference pack for offline work: current test versions, reason codes and device settings',
       response: {
         200: z.object({
           tests: z.array(z.record(z.string(), z.unknown())),
+          reasonCodes: z.array(
+            z.object({ category: z.string(), code: z.string(), labelEn: z.string(), labelHi: z.string() }),
+          ),
           settings: z.record(z.string(), z.unknown()),
         }),
       },
@@ -135,7 +141,13 @@ export async function syncRoutes(app: FastifyInstance) {
         .orderBy(asc(v.sortOrder), asc(v.testCode));
       const settings: Record<string, unknown> = {};
       for (const key of DEVICE_SETTINGS) settings[key] = await config.get(key);
-      return { tests, settings };
+      const rc = s.reasonCodes;
+      const reasonCodes = await db
+        .select({ category: rc.category, code: rc.code, labelEn: rc.labelEn, labelHi: rc.labelHi })
+        .from(rc)
+        .where(and(eq(rc.active, true), inArray(rc.category, DEVICE_REASON_CATEGORIES)))
+        .orderBy(asc(rc.category), asc(rc.sortOrder));
+      return { tests, reasonCodes, settings };
     },
   });
 }

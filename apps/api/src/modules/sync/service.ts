@@ -22,7 +22,7 @@ import type { AuthUser } from '../../policy/types';
 import type { AssessmentService } from '../assessment/service';
 import type { ConfigService } from '../config/service';
 import type { TrainingService, WriteContext } from '../training/service';
-import { BUCKETS, type ScopeSets } from './buckets';
+import { BUCKET_SHAPE_VERSION, BUCKETS, type ScopeSets } from './buckets';
 
 interface Cursor {
   /** Last server sequence the device has applied. */
@@ -76,7 +76,9 @@ export class SyncService {
       (select coalesce(md5(string_agg(squads.id::text, ',' order by squads.id)), '') from squads where ${sets.squadWhere}) as q`);
     const row = (res as unknown as { rows: { n: number; a: string; q: string }[] }).rows[0]!;
     const value = createHash('sha256')
-      .update([user.positionId, user.role, user.scopeLevel, user.scopeId ?? '', row.a, row.q].join('|'))
+      .update(
+        [BUCKET_SHAPE_VERSION, user.positionId, user.role, user.scopeLevel, user.scopeId ?? '', row.a, row.q].join('|'),
+      )
       .digest('base64url')
       .slice(0, 22);
     return { value, athletes: Number(row.n) };

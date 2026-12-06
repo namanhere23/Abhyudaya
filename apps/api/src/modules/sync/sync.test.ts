@@ -8,6 +8,7 @@ import {
   type SyncPullResponse,
   type SyncPushRecord,
   type SyncPushResult,
+  type SyncReferencePack,
 } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { deviceSecret } from '../../lib/device-secret';
@@ -123,6 +124,9 @@ describe('GET /sync/pull', () => {
     ))
       expect(a.athleteIds).toContain(c.data!.athleteId);
     expect(changes.filter((c) => c.entity === 'squads').map((c) => c.id)).toEqual([a.squadId]);
+    // Squads carry their timetable, so the phone's Today screen works offline.
+    const squad = changes.find((c) => c.entity === 'squads')!;
+    expect(squad.data).toHaveProperty('timetable', expect.any(Array));
     expect(changes.some((c) => c.entity === 'training_sessions' && c.data!.squadId !== a.squadId)).toBe(
       false,
     );
@@ -407,8 +411,12 @@ describe('GET /sync/reference', () => {
     const a = await coachWithSquad();
     const res = await h.inject('GET', '/api/v1/sync/reference', { token: a.token });
     expect(res.statusCode).toBe(200);
-    const body = res.json() as { tests: { testCode: string }[]; settings: Record<string, unknown> };
+    const body = res.json() as SyncReferencePack;
     expect(body.tests.map((t) => t.testCode)).toContain('SPRINT_30M');
+    // Reason codes the phone shows and parses voice logs with offline.
+    const cats = new Set(body.reasonCodes.map((r) => r.category));
+    expect([...cats].sort()).toEqual(['absence_reason', 'body_area', 'injury_type', 'session_type']);
+    expect(body.reasonCodes).toContainEqual(expect.objectContaining({ category: 'body_area', code: 'ankle' }));
     expect(body.settings['sync.interval_minutes']).toBe(15);
     const again = await h.inject('GET', '/api/v1/sync/reference', {
       token: a.token,
