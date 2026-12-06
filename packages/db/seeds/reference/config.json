@@ -85,6 +85,12 @@
       "value": 7,
       "description": "Retests allowed within this many days"
     },
+    {
+      "key": "assessment.exceptional_values",
+      "category": "assessment",
+      "value": {},
+      "description": "Per test code, a value at or past which a result is exceptional whatever the norms say (for example a state record). Exceptional results wait for evidence and district verification [C]."
+    },
 
     {
       "key": "analytics.norms.min_n_final",

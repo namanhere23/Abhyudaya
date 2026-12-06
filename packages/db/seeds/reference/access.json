@@ -22,6 +22,25 @@
       "medical_staff": "inst",
       "test_admin": "inst"
     },
+    "results.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only"
+    },
+    "assessments.manage": {
+      "coach": "own",
+      "institution_head": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist"
+    },
+    "tests.manage": { "sports_scientist": "state", "mis_admin": "state" },
     "results.verify": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "athletes.view": {
       "coach": "own",
