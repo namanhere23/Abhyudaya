@@ -2,6 +2,20 @@
   "_note": "Permission matrix (PRD §20.3) extended with the platform's other capabilities. rule: own | inst | dist | div | state | self | read_only | own_only | approve | edit",
   "grants": {
     "training.record": { "coach": "own", "institution_head": "inst", "test_admin": "inst" },
+    "training.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only"
+    },
+    "training.approve": { "institution_head": "inst", "district_officer": "dist" },
+    "injuries.record": { "coach": "own", "institution_head": "inst", "medical_staff": "inst" },
     "results.enter": {
       "coach": "own",
       "institution_head": "inst",

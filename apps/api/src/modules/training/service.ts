@@ -1,14 +1,25 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { sessionLoad, type AttendancePayload, type TrainingSessionPayload } from '@khel/core';
-import { schema as s, type DbOrTx } from '@khel/db';
-import { NotFoundError, PreconditionFailedError, RuleViolationError } from '../../lib/errors';
+import {
+  isFutureSession,
+  istToday,
+  needsApproval,
+  sessionLoad,
+  type AttendancePayload,
+  type SessionSave,
+  type TrainingSessionPayload,
+} from '@khel/core';
+import { schema as s, type Db, type DbOrTx } from '@khel/db';
+import { uuidv7 } from '@khel/core';
+import { ForbiddenError, NotFoundError, PreconditionFailedError, RuleViolationError } from '../../lib/errors';
 import type { AuditService } from '../../plugins/audit';
+import type { ConfigService } from '../config/service';
 import type { CaptureGate } from '../registry/consent';
 import type { PolicyService } from '../../policy/service';
 import type { AuthUser } from '../../policy/types';
 
 type SessionRow = typeof s.trainingSessions.$inferSelect;
 type AttendanceRow = typeof s.attendance.$inferSelect;
+type Approval = SessionRow['approvalStatus'];
 
 export interface WriteContext {
   user: AuthUser;
@@ -25,21 +36,36 @@ export interface WriteOutcome<T> {
 }
 
 /**
- * Training log writes (TRN). Used by the REST routes (P08) and by offline sync, so a session recorded on a
- * phone in a field passes exactly the same checks as one typed into the web console.
+ * Training log writes (TRN). Used by the REST routes and by offline sync, so a session recorded on a phone in
+ * a field passes exactly the same checks as one typed into the web console.
+ *
+ * Late entries (FR-TRN-04): a session older than `training.late_entry_days`, or a change to one, is saved but
+ * waits as `pending` until the institution head approves it; summaries count only sessions that do not need
+ * approval or were approved. An approver's own late entry is approved as it is saved.
  */
 export class TrainingService {
   constructor(
+    private readonly db: Db,
     private readonly policy: PolicyService,
     private readonly audit: AuditService,
     private readonly consent: CaptureGate,
+    private readonly config: ConfigService,
+    private readonly now: () => Date = () => new Date(),
   ) {}
 
   async upsertSession(p: TrainingSessionPayload, ctx: WriteContext): Promise<WriteOutcome<SessionRow>> {
     const { user, tx } = ctx;
     await this.policy.assertSquad(user, 'training.record', p.squadId, tx);
+    const today = istToday(this.now());
+    if (isFutureSession(p.sessionDate, today))
+      throw new RuleViolationError(
+        'future_session',
+        'A session cannot be logged for a day that has not happened',
+        [{ path: 'sessionDate', message: 'Choose today or an earlier day' }],
+      );
     const load = sessionLoad(p.squadRpe, p.actualMinutes);
     const [existing] = await tx.select().from(s.trainingSessions).where(eq(s.trainingSessions.id, p.id));
+    const approval = await this.approvalFor(user, p.squadId, p.sessionDate, existing?.approvalStatus, tx);
 
     if (existing) {
       if (existing.deletedAt) throw new NotFoundError('Training session');
@@ -58,6 +84,7 @@ export class TrainingService {
           squadRpe: p.squadRpe,
           load,
           notes: p.notes ?? null,
+          ...approval,
           updatedAt: new Date(),
         })
         .where(eq(s.trainingSessions.id, p.id))
@@ -96,6 +123,7 @@ export class TrainingService {
         source: p.source,
         enteredBy: user.userId,
         deviceId: ctx.deviceId ?? null,
+        ...approval,
       })
       .returning();
     await this.audit.append(
@@ -106,7 +134,12 @@ export class TrainingService {
         objectType: 'training_session',
         objectId: p.id,
         deviceId: ctx.deviceId ?? null,
-        details: { squadId: p.squadId, sessionDate: p.sessionDate, load },
+        details: {
+          squadId: p.squadId,
+          sessionDate: p.sessionDate,
+          load,
+          approvalStatus: row!.approvalStatus,
+        },
         isDemo: ctx.isDemo,
       },
       tx,
@@ -116,12 +149,13 @@ export class TrainingService {
 
   /**
    * Attendance is last-writer-wins per (session, athlete) in server arrival order (ADR-0002). The value it
-   * replaced is kept in the audit event, so an overwritten mark can always be found.
+   * replaced is kept in the audit event, so an overwritten mark can always be found. A change to a session
+   * outside the late-entry window sends the session back for approval.
    */
   async upsertAttendance(p: AttendancePayload, ctx: WriteContext): Promise<WriteOutcome<AttendanceRow>> {
     const { user, tx } = ctx;
     const [session] = await tx
-      .select({ id: s.trainingSessions.id, squadId: s.trainingSessions.squadId })
+      .select()
       .from(s.trainingSessions)
       .where(and(eq(s.trainingSessions.id, p.sessionId), sql`${s.trainingSessions.deletedAt} is null`));
     if (!session) throw new NotFoundError('Training session');
@@ -145,6 +179,13 @@ export class TrainingService {
       .select()
       .from(s.attendance)
       .where(and(eq(s.attendance.sessionId, p.sessionId), eq(s.attendance.athleteId, p.athleteId)));
+    if (
+      before &&
+      before.status === p.status &&
+      before.reason === (p.reason ?? null) &&
+      before.rpe === (p.rpe ?? null)
+    )
+      return { row: before, created: false }; // unchanged: nothing to approve or audit
     const values = {
       status: p.status,
       reason: p.reason ?? null,
@@ -185,7 +226,107 @@ export class TrainingService {
       },
       tx,
     );
+    // A new mark made in the same save as a new session is covered by the session's own approval state.
+    const approval = await this.approvalFor(
+      user,
+      session.squadId,
+      session.sessionDate,
+      session.approvalStatus,
+      tx,
+    );
+    if (approval.approvalStatus !== session.approvalStatus)
+      await tx.update(s.trainingSessions).set(approval).where(eq(s.trainingSessions.id, session.id));
     return { row: row!, created: !before };
+  }
+
+  /**
+   * Saves a session and the marks that changed in one transaction (the web console and the REST API). Each
+   * mark passes the same checks as an offline one; if any fails, nothing is saved.
+   */
+  async saveSession(user: AuthUser, id: string, body: SessionSave): Promise<SessionRow> {
+    return this.db.transaction(async (tx) => {
+      const { marks, version, ...session } = body;
+      const ctx: WriteContext = { user, tx, baseVersion: version ?? null };
+      await this.upsertSession({ ...session, id }, ctx);
+      for (const [i, m] of marks.entries()) {
+        try {
+          await this.upsertAttendance({ id: uuidv7(), sessionId: id, ...m }, { user, tx });
+        } catch (err) {
+          if (err instanceof RuleViolationError)
+            throw new RuleViolationError(err.code, err.message, [
+              { path: `marks.${i}.athleteId`, message: err.message },
+            ]);
+          throw err;
+        }
+      }
+      const [row] = await tx.select().from(s.trainingSessions).where(eq(s.trainingSessions.id, id));
+      return row!;
+    });
+  }
+
+  /** The institution head (or district) approves or rejects a late entry (FR-TRN-04). */
+  async decide(
+    user: AuthUser,
+    id: string,
+    decision: 'approved' | 'rejected',
+    note: string | null,
+  ): Promise<SessionRow> {
+    return this.db.transaction(async (tx) => {
+      const [session] = await tx
+        .select()
+        .from(s.trainingSessions)
+        .where(and(eq(s.trainingSessions.id, id), sql`${s.trainingSessions.deletedAt} is null`));
+      if (!session) throw new NotFoundError('Training session');
+      await this.policy.assertSquad(user, 'training.approve', session.squadId, tx);
+      if (session.approvalStatus !== 'pending')
+        throw new RuleViolationError(
+          'not_pending',
+          'Only a session waiting for approval can be approved or rejected',
+        );
+      const [row] = await tx
+        .update(s.trainingSessions)
+        .set({ approvalStatus: decision, approvedBy: user.userId, updatedAt: new Date() })
+        .where(eq(s.trainingSessions.id, id))
+        .returning();
+      await this.audit.append(
+        {
+          actorUserId: user.userId,
+          actorRole: user.role,
+          action: `training_session.${decision === 'approved' ? 'approve' : 'reject'}`,
+          objectType: 'training_session',
+          objectId: id,
+          details: { note, sessionDate: session.sessionDate },
+        },
+        tx,
+      );
+      return row!;
+    });
+  }
+
+  /** Approval state for a write: unchanged inside the window; outside it, pending unless the writer may approve. */
+  private async approvalFor(
+    user: AuthUser,
+    squadId: string,
+    sessionDate: string,
+    current: Approval | undefined,
+    tx: DbOrTx,
+  ): Promise<{ approvalStatus: Approval; approvedBy?: string | null }> {
+    const days = await this.config.getNumber('training.late_entry_days', tx);
+    if (!needsApproval(sessionDate, istToday(this.now()), days))
+      return { approvalStatus: current ?? 'not_required' };
+    if (await this.mayApprove(user, squadId, tx))
+      return { approvalStatus: 'approved', approvedBy: user.userId };
+    return { approvalStatus: 'pending', approvedBy: null };
+  }
+
+  private async mayApprove(user: AuthUser, squadId: string, tx: DbOrTx): Promise<boolean> {
+    try {
+      await this.policy.assertSquad(user, 'training.approve', squadId, tx);
+      return true;
+    } catch (err) {
+      if (err instanceof ForbiddenError || err instanceof NotFoundError) return false;
+      throw err;
+    }
   }
 
   private async coachIdFor(user: AuthUser, tx: DbOrTx): Promise<string | null> {
@@ -204,5 +345,7 @@ const pick = (r: SessionRow) => ({
   squadRpe: r.squadRpe,
   load: r.load,
   typeTags: r.typeTags,
+  notes: r.notes,
+  approvalStatus: r.approvalStatus,
   version: r.version,
 });

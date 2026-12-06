@@ -25,6 +25,7 @@ import { TrainingService } from './modules/training/service';
 import { ConsentService } from './modules/registry/consent';
 import { QrService } from './modules/registry/qr';
 import { registryRoutes } from './modules/registry/routes';
+import { trainingRoutes } from './modules/training/routes';
 import { AuditService } from './plugins/audit';
 import { errorsPlugin } from './plugins/errors';
 import { requestHooksPlugin } from './plugins/request-hooks';
@@ -82,7 +83,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const audit = new AuditService(db);
   const policy = new PolicyService(db, config);
   const consent = new ConsentService(db, env, config, adapters);
-  const training = new TrainingService(policy, audit, consent);
+  const training = new TrainingService(db, policy, audit, consent, config);
   const assessment = new AssessmentService(policy, audit, consent);
   const services: Services = {
     db,
@@ -163,6 +164,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(searchRoutes);
       await api.register(syncRoutes);
       await api.register(registryRoutes);
+      await api.register(trainingRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

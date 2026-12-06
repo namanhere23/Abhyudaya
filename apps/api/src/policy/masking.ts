@@ -7,7 +7,7 @@ import type { AuthUser } from './types';
  */
 export const FIELD_RULES: Record<string, Record<string, string>> = {
   injury: { medicalNotes: 'medical.view' },
-  wellness: { notes: 'medical.view' },
+  wellness: { note: 'medical.view' },
   athlete: { phone: 'athletes.manage', address: 'athletes.manage', aadhaarLast4: 'athletes.manage' },
   guardian: { phone: 'athletes.manage', altPhone: 'athletes.manage' },
   coachSummary: { development: 'coach_dev.view', categoryRationale: 'coach_dev.view' },
