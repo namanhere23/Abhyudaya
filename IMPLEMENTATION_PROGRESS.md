@@ -8,10 +8,10 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 41.4% |
+| Overall completion | 44.8% |
 | Phases completed | 8 / 20 |
-| Tasks completed | 75 / 181 |
-| Tasks in progress | 1 |
+| Tasks completed | 81 / 181 |
+| Tasks in progress | 2 |
 | Tasks blocked | 0 |
 | Current active phase | P09 — Assessments and test day |
 | Tests (last full run) | 308 passed / 0 failed (2026-12-07, P08 full suite) |
@@ -175,14 +175,14 @@
 ### P09 — Assessments and test day
 | Task | Title | Status |
 | --- | --- | --- |
-| P09-T01 | Versioned test library | 🟦 |
-| P09-T02 | Batteries and auto-resolution | ⬜ |
-| P09-T03 | Events, conditions, attempts, scoring rules, method adjustment | ⬜ |
-| P09-T04 | Plausibility and outlier validation, append-only corrections | ⬜ |
-| P09-T05 | Exceptional result hold and verification | ⬜ |
-| P09-T06 | Schedules, due and overdue lists | ⬜ |
-| P09-T07 | Printable score sheets and evidence photo | ⬜ |
-| P09-T08 | Web test library and test-day station | ⬜ |
+| P09-T01 | Versioned test library | ✅ |
+| P09-T02 | Batteries and auto-resolution | ✅ |
+| P09-T03 | Events, conditions, attempts, scoring rules, method adjustment | ✅ |
+| P09-T04 | Plausibility and outlier validation, append-only corrections | ✅ |
+| P09-T05 | Exceptional result hold and verification | ✅ |
+| P09-T06 | Schedules, due and overdue lists | ✅ |
+| P09-T07 | Printable score sheets and evidence photo | 🟦 |
+| P09-T08 | Web test library and test-day station | 🟦 |
 | P09-T09 | Mobile offline test day with instant feedback | ⬜ |
 | P09-T10 | Tests | ⬜ |
 
