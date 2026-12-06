@@ -132,7 +132,8 @@
     "cantReach": "Can't reach the server. Check your connection and try again."
   },
   "sms": {
-    "otp": "Khel Pragati sign-in code: {{code}}. Valid for {{minutes}} minutes. Do not share it with anyone."
+    "otp": "Khel Pragati sign-in code: {{code}}. Valid for {{minutes}} minutes. Do not share it with anyone.",
+    "consentOtp": "Khel Pragati: code {{code}} confirms your consent for {{name}} to have sports data recorded. Valid {{minutes}} minutes. Share it only with the coach registering {{name}}."
   },
   "shell": {
     "skipToContent": "Skip to main content",
@@ -410,6 +411,34 @@
       "attempts_other": "{{count}} attempts",
       "lowerIsBetter": "Lower is better",
       "higherIsBetter": "Higher is better"
+    }
+  },
+  "import": {
+    "errors": {
+      "required": "required",
+      "too_long": "too long (at most {{max}} characters)",
+      "invalid_date": "not a valid date (use 14-03-2011)",
+      "future_date": "cannot be in the future",
+      "invalid_choice": "use one of: {{options}}",
+      "invalid_phone": "not a valid 10-digit mobile number",
+      "invalid_number": "use a whole number from {{min}} to {{max}}",
+      "invalid_timetable": "write sessions like Mon 06:00 90; Wed 16:30 75",
+      "invalid": "not valid ({{detail}})",
+      "unknown_institution": "no institution {{value}} in your area",
+      "unknown_sport": "no sport with code {{value}}",
+      "sport_not_offered": "the institution does not offer {{value}}",
+      "unknown_squad": "no squad named {{value}} for this institution and sport",
+      "squad_required": "choose one of your squads",
+      "unknown_district": "no district with LGD code {{value}}",
+      "unknown_athlete": "no athlete {{value}} in your area",
+      "unknown_coach": "no active coach {{value}} in your area",
+      "guardian_required": "a guardian is required for athletes under 18",
+      "possible_duplicate": "may already be registered as {{ids}}; register on the form to review",
+      "duplicate_in_file": "looks like the same person as row {{rows}}",
+      "coach_exists": "a coach with this mobile number is already registered",
+      "squad_exists": "a squad with this name already exists",
+      "guardian_exists": "this guardian is already recorded",
+      "active_enrolment_exists": "already has an active primary enrolment in this sport"
     }
   }
 }
