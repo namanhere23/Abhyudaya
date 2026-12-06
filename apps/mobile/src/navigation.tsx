@@ -1,0 +1,120 @@
+import { ActivityIndicator, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useApp } from './state/AppContext';
+import { SyncBanner } from './components/sync';
+import { AlertsScreen, AthletesScreen, TestsScreen } from './screens/ListScreens';
+import { MoreScreen } from './screens/MoreScreen';
+import { CreatePinScreen, UnlockScreen } from './screens/PinScreen';
+import { RecordSessionScreen } from './screens/RecordSessionScreen';
+import { SignInScreen } from './screens/SignInScreen';
+import { SyncScreen } from './screens/SyncScreen';
+import { TodayScreen } from './screens/TodayScreen';
+import { useTheme } from './theme/ThemeProvider';
+import { TOUCH, type } from './theme/tokens';
+
+/**
+ * App navigation (PRD §13.4): tabs Today · Alerts · Athletes · Tests · More, each a stack. New screens are
+ * registered here (append-only, AGENTS.md parallel-work rule).
+ */
+export type RootStack = {
+  Tabs: undefined;
+  RecordSession: { sessionId?: string };
+  Sync: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStack>();
+const Tab = createBottomTabNavigator();
+
+/** Tab icons as text glyphs: no icon font to load, readable at any size. */
+const GLYPH: Record<string, string> = { Today: '◉', Alerts: '!', Athletes: '☰', Tests: '⏱', More: '⋯' };
+
+function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const banner = () => <SyncBanner onOpen={() => navigation.navigate('Sync')} />;
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: c.surface },
+        headerTintColor: c.ink,
+        headerTitleStyle: { fontWeight: '700' },
+        tabBarActiveTintColor: c.action,
+        tabBarInactiveTintColor: c.inkMuted,
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: TOUCH + 12 },
+        tabBarLabelStyle: { fontSize: type.xs, fontWeight: '600' },
+        tabBarIcon: ({ color }) => (
+          <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color, fontSize: 18 }}>
+            {GLYPH[route.name]}
+          </Text>
+        ),
+      })}
+      screenLayout={({ children }) => (
+        <View style={{ flex: 1 }}>
+          {banner()}
+          {children}
+        </View>
+      )}
+    >
+      <Tab.Screen name="Today" options={{ title: t('nav.today') }}>
+        {() => <TodayScreen onRecord={(sessionId) => navigation.navigate('RecordSession', { sessionId })} />}
+      </Tab.Screen>
+      <Tab.Screen name="Alerts" component={AlertsScreen} options={{ title: t('nav.alerts') }} />
+      <Tab.Screen name="Athletes" component={AthletesScreen} options={{ title: t('nav.athletes') }} />
+      <Tab.Screen name="Tests" component={TestsScreen} options={{ title: t('nav.tests') }} />
+      <Tab.Screen name="More" options={{ title: t('nav.more') }}>
+        {() => <MoreScreen onOpenSync={() => navigation.navigate('Sync')} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+export function RootNavigation() {
+  const { t } = useTranslation();
+  const { phase } = useApp();
+  const { c, scheme } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme: Theme = {
+    ...base,
+    colors: { ...base.colors, primary: c.action, background: c.page, card: c.surface, text: c.ink, border: c.line },
+  };
+
+  if (phase === 'loading')
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page }}>
+        <ActivityIndicator color={c.action} accessibilityLabel={t('common.loading')} />
+      </View>
+    );
+
+  return (
+    <NavigationContainer theme={navTheme}>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: c.surface },
+          headerTintColor: c.ink,
+          contentStyle: { backgroundColor: c.page },
+        }}
+      >
+        {phase === 'signedOut' ? (
+          <Stack.Screen name="Tabs" component={SignInScreen} options={{ headerShown: false }} />
+        ) : phase === 'needsPin' ? (
+          <Stack.Screen name="Tabs" component={CreatePinScreen} options={{ headerShown: false }} />
+        ) : phase === 'locked' ? (
+          <Stack.Screen name="Tabs" component={UnlockScreen} options={{ headerShown: false }} />
+        ) : (
+          <>
+            <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+            <Stack.Screen name="RecordSession" options={{ title: t('mobile.session.title') }}>
+              {({ route, navigation }) => (
+                <RecordSessionScreen sessionId={route.params.sessionId} onDone={() => navigation.goBack()} />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="Sync" component={SyncScreen} options={{ title: t('mobile.sync.title') }} />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}

@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Khel Pragati",
+    "slug": "khel-pragati",
+    "scheme": "khelpragati",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f8fafc",
+    "primaryColor": "#172554",
+    "ios": { "bundleIdentifier": "in.gov.up.khelpragati", "supportsTablet": true },
+    "android": { "package": "in.gov.up.khelpragati", "softwareKeyboardLayoutMode": "pan" },
+    "web": { "bundler": "metro" },
+    "plugins": ["expo-sqlite", "expo-secure-store", "expo-status-bar", "expo-localization", "expo-font"]
+  }
+}
