@@ -52,8 +52,8 @@ Importable, fully tested utilities with no runtime dependencies beyond Zod.
 * `en.json` and `hi.json` have identical key sets.
 
 ## Completion checklist
-- [ ] T01 scaffold  - [ ] T02 codes  - [ ] T03 ids  - [ ] T04 schemas
-- [ ] T05 time utils  - [ ] T06 text utils  - [ ] T07 i18n  - [ ] T08 tests green
+- [x] T01 scaffold  - [x] T02 codes  - [x] T03 ids  - [x] T04 schemas
+- [x] T05 time utils  - [x] T06 text utils  - [x] T07 i18n  - [x] T08 tests green
 
 ## Known issues and next steps
 * Transliteration is rule-based; a dictionary-backed improvement can come later without API changes.

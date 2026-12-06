@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 4.4% |
-| Phases completed | 1 / 20 |
-| Tasks completed | 8 / 181 |
+| Overall completion | 8.8% |
+| Phases completed | 2 / 20 |
+| Tasks completed | 16 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P02 — Shared core and i18n |
-| Tests (last full run) | 4 passed / 0 failed (2026-12-06, P01 full suite) |
+| Current active phase | P03 — Database, migrations, seeds |
+| Tests (last full run) | 26 passed / 0 failed (2026-12-06, P02 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -29,12 +29,14 @@
 | Date | Scope | Passed | Failed | Notes |
 | --- | --- | --- | --- | --- |
 | 2026-12-06 | P01 full suite | 4 | 0 | progress reporter tests |
+| 2026-12-06 | P02 full suite | 26 | 0 | core ids/time/text/schemas, i18n parity |
 
 ## Phase log
 
 | Phase | Status | Started | Completed | Commit |
 | --- | --- | --- | --- | --- |
 | P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |
+| P02 Shared core and i18n | ✅ | 2026-12-06 | 2026-12-06 | see git log |
 
 ---
 
@@ -54,19 +56,18 @@
 ### P02 — Shared core and i18n
 | Task | Title | Status |
 | --- | --- | --- |
-| P02-T01 | packages/core scaffold | 🟦 |
-| P02-T02 | Role and status code types | ⬜ |
-| P02-T03 | UUIDv7 and permanent human IDs with Verhoeff check digit | ⬜ |
-| P02-T04 | Zod entity schemas | ⬜ |
-| P02-T05 | Date, age, IST, Indian number utilities, relative-age quarter | ⬜ |
-| P02-T06 | Transliteration-aware name normalisation and similarity | ⬜ |
-| P02-T07 | packages/i18n en/hi bundles and parity test | ⬜ |
-| P02-T08 | Unit tests | ⬜ |
-
+| P02-T01 | packages/core scaffold | ✅ |
+| P02-T02 | Role and status code types | ✅ |
+| P02-T03 | UUIDv7 and permanent human IDs with Verhoeff check digit | ✅ |
+| P02-T04 | Zod entity schemas | ✅ |
+| P02-T05 | Date, age, IST, Indian number utilities, relative-age quarter | ✅ |
+| P02-T06 | Transliteration-aware name normalisation and similarity | ✅ |
+| P02-T07 | packages/i18n en/hi bundles and parity test | ✅ |
+| P02-T08 | Unit tests | ✅ |
 ### P03 — Database, migrations, seeds
 | Task | Title | Status |
 | --- | --- | --- |
-| P03-T01 | Drizzle with PGlite/pg client factory | ⬜ |
+| P03-T01 | Drizzle with PGlite/pg client factory | 🟦 |
 | P03-T02 | Identity and governance schema | ⬜ |
 | P03-T03 | Registry schema | ⬜ |
 | P03-T04 | Training, assessment, video schema | ⬜ |
