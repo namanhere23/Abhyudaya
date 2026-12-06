@@ -4,7 +4,12 @@
  */
 export type EntityType = 'athlete' | 'coach' | 'institution' | 'squad';
 
-export const entityRoutes: Partial<Record<EntityType, (id: string) => string>> = {};
+export const entityRoutes: Partial<Record<EntityType, (id: string) => string>> = {
+  athlete: (id) => `/athletes/${id}`,
+  coach: (id) => `/coaches/${id}`,
+  institution: (id) => `/institutions/${id}`,
+  squad: (id) => `/squads/${id}`,
+};
 
 export function entityPath(type: EntityType, id: string): string | null {
   return entityRoutes[type]?.(id) ?? null;
