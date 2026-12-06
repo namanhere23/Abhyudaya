@@ -416,7 +416,9 @@ describe('GET /sync/reference', () => {
     // Reason codes the phone shows and parses voice logs with offline.
     const cats = new Set(body.reasonCodes.map((r) => r.category));
     expect([...cats].sort()).toEqual(['absence_reason', 'body_area', 'injury_type', 'session_type']);
-    expect(body.reasonCodes).toContainEqual(expect.objectContaining({ category: 'body_area', code: 'ankle' }));
+    expect(body.reasonCodes).toContainEqual(
+      expect.objectContaining({ category: 'body_area', code: 'ankle' }),
+    );
     expect(body.settings['sync.interval_minutes']).toBe(15);
     const again = await h.inject('GET', '/api/v1/sync/reference', {
       token: a.token,

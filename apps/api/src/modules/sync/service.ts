@@ -77,7 +77,15 @@ export class SyncService {
     const row = (res as unknown as { rows: { n: number; a: string; q: string }[] }).rows[0]!;
     const value = createHash('sha256')
       .update(
-        [BUCKET_SHAPE_VERSION, user.positionId, user.role, user.scopeLevel, user.scopeId ?? '', row.a, row.q].join('|'),
+        [
+          BUCKET_SHAPE_VERSION,
+          user.positionId,
+          user.role,
+          user.scopeLevel,
+          user.scopeId ?? '',
+          row.a,
+          row.q,
+        ].join('|'),
       )
       .digest('base64url')
       .slice(0, 22);
