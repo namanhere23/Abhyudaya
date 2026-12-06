@@ -5,10 +5,17 @@ import { useApp, useLive } from '../state/AppContext';
 import { SyncBadge } from '../components/sync';
 import { Button, Card, EmptyState, Row, Score, Screen, SectionTitle, T } from '../components/ui';
 import { fmtDate, todayIst } from '../lib/format';
+import { slotsOn } from '../lib/training';
 import { sessionsOn, squads } from '../offline/repos';
 import { space } from '../theme/tokens';
 
-export function TodayScreen({ onRecord }: { onRecord: (sessionId?: string) => void }) {
+export interface RecordParams {
+  sessionId?: string;
+  squadId?: string;
+  minutes?: number;
+}
+
+export function TodayScreen({ onRecord }: { onRecord: (params: RecordParams) => void }) {
   const { t, i18n } = useTranslation();
   const { session, status, online } = useApp();
   const today = todayIst();
@@ -43,7 +50,7 @@ export function TodayScreen({ onRecord }: { onRecord: (sessionId?: string) => vo
 
       {mySquads?.length ? (
         <>
-          <Button label={t('mobile.today.recordSession')} onPress={() => onRecord()} />
+          <Button label={t('mobile.today.recordSession')} onPress={() => onRecord({})} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             {mySquads.map((q) => (
               <Card key={q.id} style={{ flexGrow: 1, flexBasis: 150 }}>
@@ -54,6 +61,14 @@ export function TodayScreen({ onRecord }: { onRecord: (sessionId?: string) => vo
                 <T size="sm" tone="muted">
                   {t('mobile.today.squadMeta', { count: q.athleteCount, place: q.institutionName })}
                 </T>
+                {slotsOn(q.timetable, today).map((slot) => (
+                  <Button
+                    key={slot.start}
+                    variant="secondary"
+                    label={`${t('training.today.logSession')} · ${t('training.today.slot', { time: slot.start, minutes: slot.minutes })}`}
+                    onPress={() => onRecord({ squadId: q.id, minutes: slot.minutes })}
+                  />
+                ))}
               </Card>
             ))}
           </View>
@@ -69,7 +84,7 @@ export function TodayScreen({ onRecord }: { onRecord: (sessionId?: string) => vo
               title={squadName.get(s.squadId) ?? '—'}
               subtitle={`${t('mobile.today.minutesRpe', { minutes: s.actualMinutes, rpe: s.squadRpe })} · ${t('mobile.today.present', { present: s.present, total: s.marked })}`}
               right={<SyncBadge state={s.sync} />}
-              onPress={() => onRecord(s.id)}
+              onPress={() => onRecord({ sessionId: s.id })}
             />
           ))
         ) : (

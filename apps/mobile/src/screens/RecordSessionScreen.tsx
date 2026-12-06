@@ -1,11 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { allowsPurpose, ATTENDANCE_STATUSES, sessionLoad, trainingSessionPayloadSchema, uuidv7, type AttendanceStatus } from '@khel/core';
+import {
+  allowsPurpose,
+  applyVoiceDraft,
+  ATTENDANCE_STATUSES,
+  markForReason,
+  parseVoiceLog,
+  sessionLoad,
+  trainingSessionPayloadSchema,
+  uuidv7,
+  type AppliedDraft,
+  type AttendanceStatus,
+  type MarkState,
+  type VoiceDraft,
+} from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Badge, Button, Card, Chip, Field, Row, Screen, SectionTitle, T } from '../components/ui';
 import { displayName, fmtDate, fmtNumber, todayIst } from '../lib/format';
+import { codesOf, vocabularyFrom } from '../lib/training';
 import { attendanceFor, squadAthletes, squads, type Athlete, type Session } from '../offline/repos';
 import { useTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
@@ -15,26 +29,45 @@ const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i);
 /** Attendance is development monitoring: without that consent the server refuses the mark (FR-REG-08). */
 const canMark = (a: Athlete) => allowsPurpose(a.consentPurposes);
 
+const sameMark = (a: MarkState | undefined, b: MarkState | undefined) =>
+  !!a && !!b && a.status === b.status && (a.reason ?? null) === (b.reason ?? null);
+
 /**
  * Record (or edit) a training session and its attendance, entirely on the phone. Saving writes locally and
- * queues the changes; the sync engine sends them when there is a network.
+ * queues the changes; the sync engine sends them when there is a network. A spoken or typed log fills the
+ * form with the same parser the server uses, so voice entry works offline too (FR-TRN-08).
  */
-export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string; onDone: () => void }) {
+export function RecordSessionScreen({
+  sessionId,
+  squadId: initialSquad,
+  minutes: initialMinutes,
+  onDone,
+}: {
+  sessionId?: string;
+  squadId?: string;
+  minutes?: number;
+  onDone: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const { c } = useTheme();
-  const { store, afterWrite, setting } = useApp();
+  const { store, afterWrite, setting, reference } = useApp();
   const mySquads = useLive((s) => squads(s), []);
   const existing = useLive((s) => (sessionId ? s.get<Session>('training_sessions', sessionId) : Promise.resolve(null)), [sessionId]);
   const [squadId, setSquadId] = useState<string | null>(null);
   const [minutes, setMinutes] = useState('');
   const [rpe, setRpe] = useState<number | null>(null);
+  const [typeTags, setTypeTags] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
-  const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({});
+  const [marks, setMarks] = useState<Record<string, MarkState>>({});
+  const [loaded, setLoaded] = useState<Record<string, MarkState>>({});
   const [picking, setPicking] = useState<string | null>(null);
+  const [voiceText, setVoiceText] = useState('');
+  const [voice, setVoice] = useState<{ applied: AppliedDraft; draft: VoiceDraft } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [initialised, setInitialised] = useState(false);
+  const defaultsFor = useRef<string | null>(null);
 
   const squad = mySquads?.find((q) => q.id === squadId) ?? null;
   const roster = useLive((s) => (squadId ? squadAthletes(s, squadId) : Promise.resolve([])), [squadId]);
@@ -42,8 +75,11 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
     (acc, [v, en, hi]) => ({ ...acc, [v]: lang === 'hi' ? hi : en }),
     {},
   );
+  const sessionTypes = codesOf(reference, 'session_type');
+  const reasonCodes = codesOf(reference, 'absence_reason');
+  const label = (r: { labelEn: string; labelHi: string }) => (lang === 'hi' ? r.labelHi : r.labelEn);
 
-  // Fill the form once: from the session being edited, or the first squad for a new one.
+  // Fill the form once: from the session being edited, or the chosen (or first) squad for a new one.
   useEffect(() => {
     if (initialised || !mySquads || existing === undefined || !store) return;
     void (async () => {
@@ -51,21 +87,50 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
         setSquadId(existing.squadId);
         setMinutes(String(existing.actualMinutes));
         setRpe(existing.squadRpe);
+        setTypeTags(existing.typeTags ?? []);
         setNotes(existing.notes ?? '');
         const prior = await attendanceFor(store, existing.id);
-        setMarks(Object.fromEntries(prior.map((m) => [m.athleteId, m.status as AttendanceStatus])));
-      } else if (mySquads[0]) setSquadId(mySquads[0].id);
+        const byAthlete = Object.fromEntries(
+          prior.map((m) => [m.athleteId, { status: m.status as AttendanceStatus, reason: m.reason ?? null }]),
+        );
+        setMarks(byAthlete);
+        setLoaded(byAthlete);
+      } else {
+        const chosen = mySquads.find((q) => q.id === initialSquad) ?? mySquads[0];
+        if (chosen) setSquadId(chosen.id);
+        if (initialMinutes) setMinutes(String(initialMinutes));
+      }
       setInitialised(true);
     })();
-  }, [initialised, mySquads, existing, store]);
+  }, [initialised, mySquads, existing, store, initialSquad, initialMinutes]);
 
-  // New sessions start from the institution's attendance default (present or unmarked).
+  // New sessions start from the institution's attendance default (present or unmarked), once per squad.
   useEffect(() => {
-    if (!roster || existing || !squad) return;
-    setMarks(Object.fromEntries(squad.defaultPresent ? roster.filter(canMark).map((a) => [a.id, 'present' as const]) : []));
+    if (!roster || existing || !squad || defaultsFor.current === squad.id) return;
+    defaultsFor.current = squad.id;
+    setMarks(
+      Object.fromEntries(
+        squad.defaultPresent ? roster.filter(canMark).map((a) => [a.id, { status: 'present' as const, reason: null }]) : [],
+      ),
+    );
   }, [roster, squad, existing]);
 
   const load = useMemo(() => (rpe !== null && minutes ? sessionLoad(rpe, Number(minutes)) : null), [rpe, minutes]);
+
+  function fillFromVoice() {
+    const people = (roster ?? []).map((a) => ({ id: a.id, nameEn: a.nameEn, nameHi: a.nameHi, canRecord: canMark(a) }));
+    const draft = parseVoiceLog(voiceText, people, vocabularyFrom(reference));
+    const applied = applyVoiceDraft(
+      { actualMinutes: Number(minutes) || 0, squadRpe: rpe ?? 0, typeTags, marks },
+      draft,
+      people,
+    );
+    if (applied.filled.includes('minutes')) setMinutes(String(applied.state.actualMinutes));
+    if (applied.filled.includes('rpe')) setRpe(applied.state.squadRpe);
+    setTypeTags(applied.state.typeTags);
+    setMarks(applied.state.marks);
+    setVoice({ applied, draft });
+  }
 
   async function save() {
     if (!store || !squadId) return;
@@ -75,9 +140,9 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
       sessionDate: existing?.sessionDate ?? todayIst(),
       actualMinutes: Number(minutes),
       squadRpe: rpe ?? -1,
-      typeTags: [],
+      typeTags,
       notes: notes.trim() || null,
-      source: 'manual' as const,
+      source: voice ? ('voice' as const) : ('manual' as const),
     };
     const parsed = trainingSessionPayloadSchema.safeParse(payload);
     if (!parsed.success || !minutes) {
@@ -91,13 +156,17 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
     setSaving(true);
     try {
       await store.write('training_session', { ...parsed.data, load: sessionLoad(parsed.data.squadRpe, parsed.data.actualMinutes) });
-      const prior = existing ? await attendanceFor(store, existing.id) : [];
-      const before = new Map(prior.map((m) => [m.athleteId, m.status]));
       const markable = new Set((roster ?? []).filter(canMark).map((a) => a.id));
-      for (const [athleteId, status] of Object.entries(marks)) {
-        if (before.get(athleteId) === status) continue; // unchanged marks are not re-sent
+      for (const [athleteId, mark] of Object.entries(marks)) {
+        if (sameMark(loaded[athleteId], mark)) continue; // unchanged marks are not re-sent
         if (!markable.has(athleteId)) continue; // consent missing or withdrawn since the mark was made
-        await store.write('attendance', { id: uuidv7(), sessionId: parsed.data.id, athleteId, status });
+        await store.write('attendance', {
+          id: uuidv7(),
+          sessionId: parsed.data.id,
+          athleteId,
+          status: mark.status,
+          reason: mark.reason,
+        });
       }
       afterWrite();
       Alert.alert(t('mobile.session.title'), t('mobile.session.saved'));
@@ -108,6 +177,24 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
   }
 
   const statusLabel = (s: AttendanceStatus) => t(`mobile.attendance.${s}`);
+  const markLabel = (m: MarkState) => {
+    const code = reasonCodes.find((r) => r.code === (m.reason ?? m.status));
+    return code ? label(code) : statusLabel(m.status);
+  };
+  // Without codes from the server yet (an old reference pack), the sheet offers the statuses themselves.
+  const sheetOptions = reasonCodes.length
+    ? reasonCodes.map((r) => ({ key: r.code, text: label(r), mark: markForReason(r.code) }))
+    : ATTENDANCE_STATUSES.filter((s) => s !== 'present' && s !== 'absent').map((s) => ({
+        key: s,
+        text: statusLabel(s),
+        mark: { status: s, reason: null } as MarkState,
+      }));
+  const pickingName = picking ? displayName((roster ?? []).find((a) => a.id === picking) ?? { nameEn: '' }, lang) : '';
+  const personName = (id: string) => {
+    const a = (roster ?? []).find((x) => x.id === id);
+    return a ? displayName(a, lang) : id;
+  };
+  const presentNow = Object.values(marks).filter((m) => m.status === 'present').length;
 
   return (
     <Screen>
@@ -125,6 +212,68 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
       ) : squad ? (
         <T weight="600">{squad.name}</T>
       ) : null}
+
+      <Card>
+        <SectionTitle>{t('training.voice.title')}</SectionTitle>
+        <T size="sm" tone="muted">
+          {t('training.voice.intro')}
+        </T>
+        <Field label={t('training.voice.transcript')} value={voiceText} onChangeText={setVoiceText} multiline />
+        <Button
+          variant="secondary"
+          label={t('training.voice.parse')}
+          onPress={fillFromVoice}
+          disabled={!voiceText.trim() || !roster}
+        />
+        {voice ? (
+          <View accessibilityLiveRegion="polite" style={{ gap: space.xs }}>
+            {voice.applied.filled.length === 0 && voice.draft.ambiguous.length === 0 ? (
+              <T size="sm">{t('training.voice.notFound')}</T>
+            ) : (
+              <>
+                <T size="sm" weight="600">
+                  {t('training.voice.filledTitle')}
+                </T>
+                {voice.applied.filled.includes('minutes') ? (
+                  <T size="sm">{t('training.voice.filled.minutes', { value: voice.draft.minutes })}</T>
+                ) : null}
+                {voice.applied.filled.includes('rpe') ? (
+                  <T size="sm">{t('training.voice.filled.rpe', { value: voice.draft.rpe })}</T>
+                ) : null}
+                {voice.applied.filled.includes('typeTags') ? (
+                  <T size="sm">
+                    {t('training.voice.filled.typeTags', {
+                      value: voice.draft.typeTags
+                        .map((code) => {
+                          const hit = sessionTypes.find((r) => r.code === code);
+                          return hit ? label(hit) : code;
+                        })
+                        .join(', '),
+                    })}
+                  </T>
+                ) : null}
+                {voice.applied.filled.includes('marks') ? (
+                  <T size="sm">{t('training.voice.filled.marks', { count: voice.applied.marked.length })}</T>
+                ) : null}
+                {voice.applied.filled.includes('allPresent') ? <T size="sm">{t('training.voice.filled.allPresent')}</T> : null}
+              </>
+            )}
+            {voice.draft.ambiguous.map((a) => (
+              <T key={a.heard} size="sm">
+                {`${t('training.voice.ambiguous', { heard: a.heard })} ${a.athleteIds.map(personName).join(' / ')}`}
+              </T>
+            ))}
+            {voice.applied.blocked.map((id) => (
+              <T key={id} size="sm">{`${personName(id)}: ${t('training.roster.noConsent')}`}</T>
+            ))}
+            {voice.draft.presentCount !== null && voice.draft.presentCount !== presentNow ? (
+              <T size="sm" weight="600">
+                {t('training.voice.countCheck', { said: voice.draft.presentCount, marked: presentNow })}
+              </T>
+            ) : null}
+          </View>
+        ) : null}
+      </Card>
 
       <Field
         label={t('mobile.session.minutes')}
@@ -159,6 +308,24 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
         ) : null}
       </View>
 
+      {sessionTypes.length ? (
+        <View style={{ gap: space.sm }}>
+          <SectionTitle>{t('training.sessions.types')}</SectionTitle>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {sessionTypes.map((r) => (
+              <Chip
+                key={r.code}
+                label={label(r)}
+                selected={typeTags.includes(r.code)}
+                onPress={() =>
+                  setTypeTags((tags) => (tags.includes(r.code) ? tags.filter((x) => x !== r.code) : [...tags, r.code]))
+                }
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
+
       <Field label={`${t('mobile.session.notes')} (${t('common.optional')})`} value={notes} onChangeText={setNotes} multiline />
 
       <View style={{ gap: space.sm }}>
@@ -167,13 +334,24 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
           <Button
             variant="ghost"
             label={t('mobile.session.markAll')}
-            onPress={() => setMarks(Object.fromEntries((roster ?? []).filter(canMark).map((a) => [a.id, 'present' as const])))}
+            onPress={() =>
+              setMarks((m) => ({
+                ...m,
+                ...Object.fromEntries(
+                  (roster ?? [])
+                    .filter((a) => canMark(a) && !m[a.id])
+                    .map((a) => [a.id, { status: 'present' as const, reason: null }]),
+                ),
+              }))
+            }
           />
         </View>
         <Card style={{ padding: 0, gap: 0 }}>
           {(roster ?? []).map((a) => {
-            const status = marks[a.id];
+            const mark = marks[a.id];
+            const status = mark?.status;
             const name = displayName(a, lang);
+            const other = !!mark && status !== 'present' && status !== 'absent';
             return (
               <View key={a.id} style={{ paddingHorizontal: space.md }}>
                 <Row
@@ -189,22 +367,22 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
                         tone="good"
                         accessibilityLabel={t('mobile.session.athleteStatus', { name, status: statusLabel('present') })}
                         selected={status === 'present'}
-                        onPress={() => setMarks((m) => ({ ...m, [a.id]: 'present' }))}
+                        onPress={() => setMarks((m) => ({ ...m, [a.id]: { status: 'present', reason: null } }))}
                       />
                       <Chip
                         label="A"
                         tone="danger"
                         accessibilityLabel={t('mobile.session.athleteStatus', { name, status: statusLabel('absent') })}
                         selected={status === 'absent'}
-                        onPress={() => setMarks((m) => ({ ...m, [a.id]: 'absent' }))}
+                        onPress={() => setMarks((m) => ({ ...m, [a.id]: { status: 'absent', reason: null } }))}
                       />
                       <Chip
-                        label={status && status !== 'present' && status !== 'absent' ? statusLabel(status) : '…'}
+                        label={other ? markLabel(mark) : '…'}
                         accessibilityLabel={t('mobile.session.athleteStatus', {
                           name,
-                          status: status ? statusLabel(status) : '…',
+                          status: other ? markLabel(mark) : t('training.roster.more'),
                         })}
-                        selected={!!status && status !== 'present' && status !== 'absent'}
+                        selected={other}
                         onPress={() => setPicking(a.id)}
                       />
                     </View>
@@ -227,13 +405,16 @@ export function RecordSessionScreen({ sessionId, onDone }: { sessionId?: string;
           style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' }}
         >
           <View style={{ backgroundColor: c.surface, padding: space.lg, gap: space.sm }}>
-            {ATTENDANCE_STATUSES.map((s) => (
+            <T weight="600" role="header">
+              {t('training.roster.reasonFor', { name: pickingName })}
+            </T>
+            {sheetOptions.map((o) => (
               <Button
-                key={s}
-                variant={picking && marks[picking] === s ? 'primary' : 'secondary'}
-                label={statusLabel(s)}
+                key={o.key}
+                variant={picking && sameMark(marks[picking], o.mark) ? 'primary' : 'secondary'}
+                label={o.text}
                 onPress={() => {
-                  if (picking) setMarks((m) => ({ ...m, [picking]: s }));
+                  if (picking) setMarks((m) => ({ ...m, [picking]: o.mark }));
                   setPicking(null);
                 }}
               />

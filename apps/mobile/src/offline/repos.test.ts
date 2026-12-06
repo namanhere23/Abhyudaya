@@ -20,7 +20,7 @@ beforeEach(async () => {
   await store.applyPull(
     [
       up('institutions', { id: 'i1', name: 'Sports Hostel Lucknow', defaultPresent: false }, 1),
-      up('squads', { id: 'q1', institutionId: 'i1', name: 'U-14 Athletics', active: true }, 2),
+      up('squads', { id: 'q1', institutionId: 'i1', name: 'U-14 Athletics', active: true, timetable: [{ weekday: 1, start: '06:00', minutes: 90 }] }, 2),
       up('squads', { id: 'q2', institutionId: 'i1', name: 'Kabaddi', active: true }, 3),
       up('athletes', { id: 'a1', humanId: 'UP-1', nameEn: 'Ravi', status: 'active' }, 4),
       up('athletes', { id: 'a2', humanId: 'UP-2', nameEn: 'Asha', status: 'active' }, 5),
@@ -41,8 +41,8 @@ afterEach(() => driver.close());
 describe('offline repositories', () => {
   it('lists squads with institution, attendance default and active athletes only', async () => {
     expect(await squads(store)).toEqual([
-      expect.objectContaining({ id: 'q2', athleteCount: 0 }),
-      expect.objectContaining({ id: 'q1', institutionName: 'Sports Hostel Lucknow', defaultPresent: false, athleteCount: 2 }),
+      expect.objectContaining({ id: 'q2', athleteCount: 0, timetable: [] }),
+      expect.objectContaining({ id: 'q1', institutionName: 'Sports Hostel Lucknow', defaultPresent: false, athleteCount: 2, timetable: [{ weekday: 1, start: '06:00', minutes: 90 }] }),
     ]);
     expect((await squadAthletes(store, 'q1')).map((a) => a.nameEn)).toEqual(['Asha', 'Ravi']);
     expect((await athletes(store)).find((a) => a.id === 'a3')!.squadIds).toEqual([]);

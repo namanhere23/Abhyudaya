@@ -1,3 +1,4 @@
+import type { TimetableSlot } from '../lib/training';
 import type { OfflineStore, RecordSyncState } from './store';
 
 export interface Squad {
@@ -7,6 +8,8 @@ export interface Squad {
   institutionName: string;
   defaultPresent: boolean;
   athleteCount: number;
+  /** Weekly slots (weekday 0 = Sunday); empty until the phone has pulled squads with timetables. */
+  timetable: TimetableSlot[];
 }
 export interface Athlete {
   id: string;
@@ -28,6 +31,7 @@ export interface Session {
   actualMinutes: number;
   squadRpe: number;
   load?: number;
+  typeTags?: string[];
   notes?: string | null;
 }
 export interface Mark {
@@ -35,6 +39,7 @@ export interface Mark {
   sessionId: string;
   athleteId: string;
   status: string;
+  reason?: string | null;
 }
 
 type Row = Record<string, unknown>;
@@ -67,6 +72,7 @@ export async function squads(store: OfflineStore): Promise<Squad[]> {
         institutionName: String(i?.name ?? ''),
         defaultPresent: i?.defaultPresent !== false,
         athleteCount: enrolments.filter((e) => e.squadId === q.id && e.status === 'active').length,
+        timetable: Array.isArray(q.timetable) ? (q.timetable as TimetableSlot[]) : [],
       };
     })
     .sort(byName);

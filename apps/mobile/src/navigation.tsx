@@ -23,7 +23,8 @@ import { TOUCH, type } from './theme/tokens';
  */
 export type RootStack = {
   Tabs: undefined;
-  RecordSession: { sessionId?: string };
+  /** Edit `sessionId`, or start a new session (optionally for a timetabled slot of `squadId`). */
+  RecordSession: { sessionId?: string; squadId?: string; minutes?: number };
   Sync: undefined;
   Athlete: { id: string };
   Scan: undefined;
@@ -63,7 +64,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
       )}
     >
       <Tab.Screen name="Today" options={{ title: t('nav.today') }}>
-        {() => <TodayScreen onRecord={(sessionId) => navigation.navigate('RecordSession', { sessionId })} />}
+        {() => <TodayScreen onRecord={(params) => navigation.navigate('RecordSession', params)} />}
       </Tab.Screen>
       <Tab.Screen name="Alerts" component={AlertsScreen} options={{ title: t('nav.alerts') }} />
       <Tab.Screen name="Athletes" options={{ title: t('nav.athletes') }}>
@@ -119,7 +120,12 @@ export function RootNavigation() {
             <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
             <Stack.Screen name="RecordSession" options={{ title: t('mobile.session.title') }}>
               {({ route, navigation }) => (
-                <RecordSessionScreen sessionId={route.params.sessionId} onDone={() => navigation.goBack()} />
+                <RecordSessionScreen
+                  sessionId={route.params.sessionId}
+                  squadId={route.params.squadId}
+                  minutes={route.params.minutes}
+                  onDone={() => navigation.goBack()}
+                />
               )}
             </Stack.Screen>
             <Stack.Screen name="Sync" component={SyncScreen} options={{ title: t('mobile.sync.title') }} />

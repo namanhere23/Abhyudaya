@@ -107,6 +107,19 @@ describe('sync engine', () => {
     expect(await store.list('attendance')).toEqual([expect.objectContaining({ status: 'sick' })]);
   });
 
+  it('a session logged offline with type tags and a leave reason reaches the server as recorded', async () => {
+    server.offline = true;
+    const s1 = session({ typeTags: ['speed'], source: 'voice' });
+    await store.write('training_session', s1);
+    await store.write('attendance', { ...mark(s1.id, 'leave'), reason: 'exams' });
+    await expect(engine.sync()).rejects.toBeInstanceOf(FakeOffline);
+    expect(server.live('attendance')).toEqual([]);
+    server.offline = false;
+    await engine.sync();
+    expect(server.live('training_sessions')).toEqual([expect.objectContaining({ typeTags: ['speed'], source: 'voice' })]);
+    expect(server.live('attendance')).toEqual([expect.objectContaining({ status: 'leave', reason: 'exams' })]);
+  });
+
   it('results are append-only: a correction is a new record and the original stays', async () => {
     const original = {
       id: uuidv7(),
