@@ -1,0 +1,121 @@
+{
+  "_note": "SYNTHETIC population model for the demo generator only. Mean is interpolated linearly between ageLo and ageHi; sd is the between-athlete spread. Never used by analytics or production.",
+  "tests": {
+    "HEIGHT": { "ageLo": 9, "ageHi": 18, "M": [133, 172], "F": [132, 158], "sd": 6 },
+    "SITTING_HEIGHT": { "ageLo": 9, "ageHi": 18, "M": [70, 90], "F": [69, 84], "sd": 3 },
+    "WEIGHT": { "ageLo": 9, "ageHi": 18, "M": [28, 60], "F": [28, 50], "sd": 5 },
+    "SPRINT_50M": {
+      "ageLo": 9,
+      "ageHi": 18,
+      "M": [9.4, 6.9],
+      "F": [9.8, 8.2],
+      "sd": 0.55,
+      "quality": "speed"
+    },
+    "SPRINT_30M": {
+      "ageLo": 9,
+      "ageHi": 18,
+      "M": [6.0, 4.4],
+      "F": [6.2, 5.0],
+      "sd": 0.32,
+      "quality": "speed"
+    },
+    "SHUTTLE_6X10": {
+      "ageLo": 9,
+      "ageHi": 18,
+      "M": [19.2, 15.4],
+      "F": [20.2, 17.3],
+      "sd": 1.1,
+      "quality": "agility"
+    },
+    "BROAD_JUMP": { "ageLo": 9, "ageHi": 18, "M": [140, 228], "F": [128, 178], "sd": 17, "quality": "power" },
+    "MED_BALL_THROW": {
+      "ageLo": 9,
+      "ageHi": 18,
+      "M": [290, 660],
+      "F": [255, 440],
+      "sd": 55,
+      "quality": "power"
+    },
+    "PUSH_UPS": { "ageLo": 9, "ageHi": 18, "M": [13, 33], "F": [9, 19], "sd": 6, "quality": "upper" },
+    "CURL_UPS": { "ageLo": 9, "ageHi": 18, "M": [21, 46], "F": [19, 36], "sd": 8, "quality": "endurance" },
+    "SIT_REACH": {
+      "ageLo": 9,
+      "ageHi": 18,
+      "M": [22, 26],
+      "F": [25, 30],
+      "sd": 5.5,
+      "quality": "flexibility"
+    },
+    "RUN_600M": {
+      "ageLo": 9,
+      "ageHi": 14,
+      "M": [185, 145],
+      "F": [200, 170],
+      "sd": 18,
+      "quality": "endurance"
+    },
+    "RUN_800M": {
+      "ageLo": 14,
+      "ageHi": 18,
+      "M": [200, 176],
+      "F": [245, 228],
+      "sd": 20,
+      "quality": "endurance"
+    },
+    "CMJ_VIDEO": { "ageLo": 12, "ageHi": 18, "M": [27, 41], "F": [23, 30], "sd": 4.2, "quality": "power" },
+    "ILLINOIS_AGILITY": {
+      "ageLo": 10,
+      "ageHi": 18,
+      "M": [20.3, 16.4],
+      "F": [21.3, 18.6],
+      "sd": 1.0,
+      "quality": "agility"
+    },
+    "YOYO_IR1": {
+      "ageLo": 12,
+      "ageHi": 18,
+      "M": [620, 1450],
+      "F": [420, 820],
+      "sd": 200,
+      "quality": "endurance"
+    }
+  },
+  "eventFromTest": {
+    "ATH_100M": { "test": "SPRINT_50M", "a": 1.62, "b": 1.4 },
+    "ATH_200M": { "test": "SPRINT_50M", "a": 3.45, "b": 2.1 },
+    "ATH_800M": { "test": "RUN_800M", "a": 0.98, "b": 0 },
+    "ATH_LJ": { "test": "BROAD_JUMP", "a": 0.021, "b": 0.3 }
+  },
+  "districts": ["UP-LKO", "UP-BBK", "UP-VNS", "UP-CHD", "UP-MZP", "UP-SNB"],
+  "institutionTemplates": [
+    {
+      "type": "sports_hostel",
+      "name": "{d} Sports Hostel",
+      "nameHi": "{dh} क्रीड़ा छात्रावास",
+      "residential": true,
+      "sports": ["ATHLETICS", "WRESTLING", "HOCKEY"]
+    },
+    {
+      "type": "stadium",
+      "name": "{d} Regional Sports Stadium",
+      "nameHi": "{dh} क्षेत्रीय क्रीड़ा स्टेडियम",
+      "residential": false,
+      "sports": ["ATHLETICS", "KABADDI", "BOXING"]
+    },
+    {
+      "type": "khelo_india_centre",
+      "name": "Khelo India Centre, {d}",
+      "nameHi": "खेलो इंडिया केंद्र, {dh}",
+      "residential": false,
+      "sports": ["HOCKEY", "WEIGHTLIFTING"]
+    },
+    {
+      "type": "sports_college",
+      "name": "{d} Sports College",
+      "nameHi": "{dh} स्पोर्ट्स कॉलेज",
+      "residential": true,
+      "sports": ["ATHLETICS", "WRESTLING", "FOOTBALL"]
+    }
+  ]
+}
