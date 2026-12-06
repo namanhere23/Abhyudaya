@@ -1,9 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { i18n } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
 import { renderApp } from '../../test/render';
+
+// Compile the lazily loaded training pages once, before the timed tests: under the full parallel suite the
+// first on-demand compile otherwise eats most of a test's wait.
+beforeAll(async () => {
+  await import('./index');
+}, 60_000);
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
