@@ -90,6 +90,17 @@ export interface SessionDetail {
   canApprove: boolean;
 }
 
+export interface SquadRoster {
+  squadId: string;
+  name: string;
+  sportId: string;
+  institutionName: string;
+  timetable: TimetableSlot[];
+  lateEntryDays: number;
+  canEdit: boolean;
+  roster: RosterEntry[];
+}
+
 export interface SessionHistoryEntry {
   at: string;
   action: string;
@@ -245,6 +256,7 @@ export function trainingApi(c: ApiClient) {
         ),
       history: (id: string) => c.get<SessionHistoryEntry[]>(`/training/sessions/${id}/history`),
     },
+    squadRoster: (squadId: string) => c.get<SquadRoster>(`/training/squads/${squadId}/roster`),
     templates: (sportId?: string) => c.get<SessionTemplate[]>('/training/templates', { sportId }),
     summary: {
       athlete: (id: string) => c.get<AthleteTrainingSummary>(`/training/summary/athletes/${id}`),

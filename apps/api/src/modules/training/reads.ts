@@ -88,6 +88,30 @@ export class TrainingReads {
     };
   }
 
+  /** A squad and who can be marked, for logging a new session (templates are filtered by its sport). */
+  async squadRoster(user: AuthUser, squadId: string) {
+    await this.policy.assertSquad(user, 'training.view', squadId);
+    const [squad] = await this.db
+      .select({
+        squadId: s.squads.id,
+        name: s.squads.name,
+        sportId: s.squads.sportId,
+        institutionName: s.institutions.name,
+        timetable: s.squads.timetable,
+      })
+      .from(s.squads)
+      .innerJoin(s.institutions, eq(s.institutions.id, s.squads.institutionId))
+      .where(eq(s.squads.id, squadId));
+    if (!squad) throw new NotFoundError('Squad');
+    const lateDays = await this.config.getNumber('training.late_entry_days');
+    return {
+      ...squad,
+      lateEntryDays: lateDays,
+      canEdit: await this.may(user, 'training.record', squadId),
+      roster: await this.roster(squadId),
+    };
+  }
+
   /** Athletes of a squad who can be marked (active or on leave), plus anyone already marked for the session. */
   async roster(squadId: string, sessionId?: string) {
     const a = s.athletes;

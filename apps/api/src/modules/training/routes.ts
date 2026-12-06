@@ -20,6 +20,7 @@ import {
   injuryListItem,
   injuryView,
   institutionSummarySchema,
+  rosterEntry,
   sessionDetail,
   sessionRow,
   squadSummarySchema,
@@ -138,6 +139,29 @@ export async function trainingRoutes(app: FastifyInstance) {
     },
     config: { permission: 'training.view' },
     handler: async (req) => reads.history(req.user!, req.params.id),
+  });
+
+  r.get('/training/squads/:id/roster', {
+    schema: {
+      tags,
+      summary: 'A squad and the athletes who can be marked, for logging a new session',
+      params: idParams,
+      response: {
+        200: z.object({
+          squadId: z.uuid(),
+          name: z.string(),
+          sportId: z.uuid(),
+          institutionName: z.string(),
+          timetable: z.array(z.object({ weekday: z.number(), start: z.string(), minutes: z.number() })),
+          lateEntryDays: z.number(),
+          canEdit: z.boolean(),
+          roster: z.array(rosterEntry),
+        }),
+      },
+      security,
+    },
+    config: { permission: 'training.view' },
+    handler: async (req) => reads.squadRoster(req.user!, req.params.id),
   });
 
   r.get('/training/templates', {

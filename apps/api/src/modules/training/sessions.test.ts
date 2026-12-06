@@ -113,6 +113,22 @@ describe('sessions and attendance (FR-TRN-01…03)', () => {
     }
   });
 
+  it('gives the roster for a new session, with consent and edit rights', async () => {
+    const res = await h.inject('GET', `/api/v1/training/squads/${w.squadId}/roster`, {
+      token: w.coach.token,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json();
+    expect(body).toMatchObject({ squadId: w.squadId, canEdit: true, lateEntryDays: 7 });
+    expect(
+      body.roster.filter((r: { canRecord: boolean }) => r.canRecord).map((r: { id: string }) => r.id),
+    ).toEqual(expect.arrayContaining(w.athletes));
+    const head = (
+      await h.inject('GET', `/api/v1/training/squads/${w.squadId}/roster`, { token: w.head.token })
+    ).json();
+    expect(head.canEdit).toBe(true);
+  });
+
   it('serves session templates from the sport library', async () => {
     const res = await h.inject('GET', '/api/v1/training/templates', { token: w.coach.token });
     expect(res.statusCode).toBe(200);
