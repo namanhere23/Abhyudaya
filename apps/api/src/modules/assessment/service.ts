@@ -1,5 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { daysBetween, plausibilityBand, scoreAttempts, type ResultPayload } from '@khel/core';
+import { daysBetween, istToday, plausibilityBand, scoreAttempts, type ResultPayload } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { NotFoundError, RuleViolationError, ValidationError } from '../../lib/errors';
 import type { AuditService } from '../../plugins/audit';
@@ -44,7 +44,7 @@ export class AssessmentService {
     if (!athlete) throw new NotFoundError('Athlete');
     if (!test) throw new NotFoundError('Test');
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = istToday(); // the measurement day is an Indian calendar day
     if (daysBetween(today, p.measuredOn) > FUTURE_TOLERANCE_DAYS)
       throw new ValidationError('The measurement date is in the future', [
         { path: 'measuredOn', message: 'Use the date the test was done' },

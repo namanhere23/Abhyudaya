@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, eq, ne } from 'drizzle-orm';
+import { istToday } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { createHarness, type Harness } from '../../test/harness';
 import { institutionHead, newAthlete } from './fixtures.test-util';
@@ -46,7 +47,7 @@ describe('enrolments (FR-REG-05)', () => {
       body: {
         status: 'transferred',
         reasonCode: 'transferred',
-        effectiveOn: new Date().toISOString().slice(0, 10),
+        effectiveOn: istToday(),
         toInstitutionId: target!.id,
       },
     });
@@ -81,7 +82,7 @@ describe('enrolments (FR-REG-05)', () => {
     const a = await registered();
     const enrolmentId = (await profile(a.id)).enrolments[0].id;
     const url = `/api/v1/enrolments/${enrolmentId}/change`;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = istToday();
     expect(
       (await h.inject('POST', url, { token: head.token, body: { status: 'exited', effectiveOn: today } }))
         .statusCode,
@@ -110,7 +111,7 @@ describe('enrolments (FR-REG-05)', () => {
     const a = await registered();
     const enrolmentId = (await profile(a.id)).enrolments[0].id;
     const url = `/api/v1/enrolments/${enrolmentId}/change`;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = istToday();
     expect(
       (await h.inject('POST', url, { token: head.token, body: { status: 'on_leave', effectiveOn: today } }))
         .statusCode,
