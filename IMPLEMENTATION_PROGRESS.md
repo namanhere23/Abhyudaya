@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 25.4% |
-| Phases completed | 5 / 20 |
-| Tasks completed | 46 / 181 |
+| Overall completion | 29.8% |
+| Phases completed | 6 / 20 |
+| Tasks completed | 54 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P06 — Mobile shell and offline sync |
-| Tests (last full run) | 133 passed / 0 failed (2026-12-06, P05 full suite) |
+| Current active phase | P07 — Registry and identity |
+| Tests (last full run) | 179 passed / 0 failed (2026-12-06, P06 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -47,6 +47,7 @@
 | 2026-12-06 | P03 follow-up full suite | 43 | 0 | +2 DB tests (FK index rule, double demo seed) and a stronger reset test (populated plain-id tables, real records, audit log kept); typecheck + lint clean; CLI seed twice + reset verified at full scale. |
 | 2026-12-06 | P04 full suite | 94 | 0 | 44 API tests (auth flows, refresh reuse, devices/PIN, full role x capability matrix over HTTP, scope/relationship/break-glass, masking, audit chain tamper detection, idempotency, ETag, rate limit, config, user admin) + 7 api-client + 2 client-contract; real server checked with curl on full demo DB; typecheck + lint clean. |
 | 2026-12-06 | P05 full suite | 133 | 0 | 30 web tests (components, chart presets, guards, capability nav, Hindi toggle, OTP and official sign-in, settings editor, IndexedDB queue) + 3 search API + 1 CORS preflight + 5 core stats. Checked in Chrome against the real API on demo data at 375/768/1280 px; found and fixed a CORS bug blocking all browser PUT/PATCH/DELETE, a stale settings history and a misleading offline message. |
+| 2026-12-06 | P06 full suite | 179 | 0 | typecheck and lint clean; mobile 26 tests; offline record and sync verified in the Expo web build |
 
 ## Phase log
 
@@ -57,6 +58,7 @@
 | P03 Database, migrations, seeds | ✅ | 2026-12-06 | 2026-12-06 | f5ddfa4 |
 | P04 API platform | ✅ | 2026-12-06 | 2026-12-06 | 5b86f4c |
 | P05 Web shell and Khel UI | ✅ | 2026-12-06 | 2026-12-06 | bddfe86 |
+| P06 Mobile shell and offline sync | ✅ | 2026-12-06 | 2026-12-06 | 78f0cc8 |
 
 ---
 
@@ -126,19 +128,18 @@
 ### P06 — Mobile shell and offline sync
 | Task | Title | Status |
 | --- | --- | --- |
-| P06-T01 | Expo scaffold and navigation | ⬜ |
-| P06-T02 | Theme, components, outdoor contrast mode | ⬜ |
-| P06-T03 | OTP and PIN auth, secure storage | ⬜ |
-| P06-T04 | Local SQLite repositories | ⬜ |
-| P06-T05 | Sync engine: outbox, push, pull, conflicts, backoff | ⬜ |
-| P06-T06 | API sync module: scoped pull, idempotent push, tombstones | ⬜ |
-| P06-T07 | Offline banner, sync state, i18n | ⬜ |
-| P06-T08 | Tests | ⬜ |
-
+| P06-T01 | Expo scaffold and navigation | ✅ |
+| P06-T02 | Theme, components, outdoor contrast mode | ✅ |
+| P06-T03 | OTP and PIN auth, secure storage | ✅ |
+| P06-T04 | Local SQLite repositories | ✅ |
+| P06-T05 | Sync engine: outbox, push, pull, conflicts, backoff | ✅ |
+| P06-T06 | API sync module: scoped pull, idempotent push, tombstones | ✅ |
+| P06-T07 | Offline banner, sync state, i18n | ✅ |
+| P06-T08 | Tests | ✅ |
 ### P07 — Registry and identity
 | Task | Title | Status |
 | --- | --- | --- |
-| P07-T01 | Institutions, facilities, Facility Index | ⬜ |
+| P07-T01 | Institutions, facilities, Facility Index | 🟦 |
 | P07-T02 | Athlete registration and permanent State Athlete ID | ⬜ |
 | P07-T03 | Coach registration, permanent Coach ID, qualifications, assignments | ⬜ |
 | P07-T04 | Squads, enrolments, transfers, guardians | ⬜ |
