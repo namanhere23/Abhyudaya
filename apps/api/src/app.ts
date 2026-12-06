@@ -17,6 +17,7 @@ import { AuthService } from './modules/auth/service';
 import { configRoutes } from './modules/config/routes';
 import { ConfigService } from './modules/config/service';
 import { usersRoutes } from './modules/users/routes';
+import { searchRoutes } from './modules/search/routes';
 import { AuditService } from './plugins/audit';
 import { errorsPlugin } from './plugins/errors';
 import { requestHooksPlugin } from './plugins/request-hooks';
@@ -137,6 +138,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(usersRoutes);
       await api.register(configRoutes);
       await api.register(adminRoutes);
+      await api.register(searchRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
