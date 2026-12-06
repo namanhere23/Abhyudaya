@@ -1,0 +1,116 @@
+import type { OfflineStore, RecordSyncState } from './store';
+
+export interface Squad {
+  id: string;
+  name: string;
+  institutionId: string;
+  institutionName: string;
+  defaultPresent: boolean;
+  athleteCount: number;
+}
+export interface Athlete {
+  id: string;
+  humanId: string;
+  nameEn: string;
+  nameHi: string | null;
+  dateOfBirth: string;
+  sex: string;
+  status: string;
+}
+export interface Session {
+  id: string;
+  squadId: string;
+  sessionDate: string;
+  actualMinutes: number;
+  squadRpe: number;
+  load?: number;
+  notes?: string | null;
+}
+export interface Mark {
+  id: string;
+  sessionId: string;
+  athleteId: string;
+  status: string;
+}
+
+type Row = Record<string, unknown>;
+const byName = (a: { nameEn?: unknown; name?: unknown }, b: { nameEn?: unknown; name?: unknown }) =>
+  String(a.nameEn ?? a.name ?? '').localeCompare(String(b.nameEn ?? b.name ?? ''));
+
+async function activeAthleteIds(store: OfflineStore, squadId?: string): Promise<Set<string>> {
+  const enrolments = squadId
+    ? await store.list<Row>('enrolments', { field: 'squadId', equals: squadId })
+    : await store.list<Row>('enrolments');
+  return new Set(enrolments.filter((e) => e.status === 'active').map((e) => String(e.athleteId)));
+}
+
+/** Squads on this phone (a coach's own squads), with institution and active athlete count. */
+export async function squads(store: OfflineStore): Promise<Squad[]> {
+  const [rows, institutions, enrolments] = await Promise.all([
+    store.list<Row>('squads'),
+    store.list<Row>('institutions'),
+    store.list<Row>('enrolments'),
+  ]);
+  const inst = new Map(institutions.map((i) => [String(i.id), i]));
+  return rows
+    .filter((q) => q.active !== false)
+    .map((q) => {
+      const i = inst.get(String(q.institutionId));
+      return {
+        id: String(q.id),
+        name: String(q.name),
+        institutionId: String(q.institutionId),
+        institutionName: String(i?.name ?? ''),
+        defaultPresent: i?.defaultPresent !== false,
+        athleteCount: enrolments.filter((e) => e.squadId === q.id && e.status === 'active').length,
+      };
+    })
+    .sort(byName);
+}
+
+export async function squadAthletes(store: OfflineStore, squadId: string): Promise<Athlete[]> {
+  const ids = await activeAthleteIds(store, squadId);
+  const all = await store.list<Athlete>('athletes');
+  return all.filter((a) => ids.has(a.id)).sort(byName);
+}
+
+/** Every athlete on the phone, with the squads they are active in. */
+export async function athletes(store: OfflineStore): Promise<(Athlete & { squadIds: string[] })[]> {
+  const [all, enrolments] = await Promise.all([store.list<Athlete>('athletes'), store.list<Row>('enrolments')]);
+  return all
+    .filter((a) => a.status !== 'merged')
+    .map((a) => ({
+      ...a,
+      squadIds: enrolments
+        .filter((e) => e.athleteId === a.id && e.status === 'active')
+        .map((e) => String(e.squadId)),
+    }))
+    .sort(byName);
+}
+
+export interface SessionSummary extends Session {
+  present: number;
+  marked: number;
+  sync: RecordSyncState;
+}
+
+/** Sessions on a date with attendance counts and their sync state (for the per-record badge). */
+export async function sessionsOn(store: OfflineStore, date: string): Promise<SessionSummary[]> {
+  const sessions = (await store.list<Session>('training_sessions', { field: 'sessionDate', equals: date })).sort(
+    (a, b) => a.squadId.localeCompare(b.squadId),
+  );
+  return Promise.all(
+    sessions.map(async (s) => {
+      const marks = await store.list<Mark>('attendance', { field: 'sessionId', equals: s.id });
+      return {
+        ...s,
+        present: marks.filter((m) => m.status === 'present').length,
+        marked: marks.length,
+        sync: await store.syncStateOf('training_sessions', s.id),
+      };
+    }),
+  );
+}
+
+export const attendanceFor = (store: OfflineStore, sessionId: string) =>
+  store.list<Mark>('attendance', { field: 'sessionId', equals: sessionId });
