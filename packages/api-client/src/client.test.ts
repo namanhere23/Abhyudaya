@@ -125,4 +125,31 @@ describe('ApiClient', () => {
     await client.auth.logout();
     expect(store.get()).toBeNull();
   });
+
+  it('signs sync pushes when given a signer and reports an unchanged reference pack', async () => {
+    const { client, store, fetch } = setup((url, init) => {
+      if (url.endsWith('/sync/push')) return json(200, { results: [{ clientId: 'c1', status: 'accepted' }] });
+      const inm = (init.headers as Record<string, string>)['if-none-match'];
+      if (inm === 'W/"v1"') return new Response(null, { status: 304 });
+      return new Response(JSON.stringify({ tests: [], settings: {} }), {
+        status: 200,
+        headers: { 'content-type': 'application/json', etag: 'W/"v1"' },
+      });
+    });
+    store.set(tokens(1));
+    const sign = vi.fn(() => 't=1,v1=abc');
+    const results = await client.sync.push(
+      [{ clientId: 'c1', entity: 'attendance', op: 'upsert', payload: {} }],
+      sign,
+    );
+    expect(results[0]!.status).toBe('accepted');
+    expect(sign).toHaveBeenCalledWith({ batch: [expect.objectContaining({ clientId: 'c1' })] });
+    expect((fetch.mock.calls[0]![1]!.headers as Record<string, string>)['x-khel-signature']).toBe(
+      't=1,v1=abc',
+    );
+
+    const first = await client.sync.reference();
+    expect(first).toEqual({ notModified: false, data: { tests: [], settings: {} }, etag: 'W/"v1"' });
+    expect(await client.sync.reference('W/"v1"')).toEqual({ notModified: true });
+  });
 });

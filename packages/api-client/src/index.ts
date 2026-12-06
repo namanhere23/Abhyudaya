@@ -1,4 +1,13 @@
-import type { MeResponse, Problem, TokenResponse } from '@khel/core';
+import {
+  SYNC_SIGNATURE_HEADER,
+  type MeResponse,
+  type Problem,
+  type SyncPullResponse,
+  type SyncPushRecord,
+  type SyncPushResponse,
+  type SyncReferencePack,
+  type TokenResponse,
+} from '@khel/core';
 
 export interface StoredTokens {
   accessToken: string;
@@ -130,7 +139,8 @@ export class ApiClient {
     }
   }
 
-  async request<T>(method: string, path: string, o: RequestOptions = {}): Promise<T> {
+  /** Sends a request, renewing the access token once on 401. */
+  private async exchange(method: string, path: string, o: RequestOptions): Promise<Response> {
     const useAuth = o.auth !== false;
     let tokens = useAuth ? await this.opts.store.get() : null;
     let res = await this.send(method, path, o, tokens?.accessToken ?? null);
@@ -140,7 +150,11 @@ export class ApiClient {
         res = await this.send(method, path, o, tokens?.accessToken ?? null);
       }
     }
-    return this.parse<T>(res);
+    return res;
+  }
+
+  async request<T>(method: string, path: string, o: RequestOptions = {}): Promise<T> {
+    return this.parse<T>(await this.exchange(method, path, o));
   }
 
   private async parse<T>(res: Response): Promise<T> {
@@ -238,6 +252,30 @@ export class ApiClient {
       this.keep(await this.post<TokenResponse>('/auth/demo/login', { positionId }, { auth: false })),
     setPin: (pin: string) => this.put<void>('/auth/pin', { pin }),
     verifyPin: (pin: string) => this.post<{ valid: boolean }>('/auth/pin/verify', { pin }),
+  };
+
+  /* ------------------------------ offline sync ------------------------------ */
+  readonly sync = {
+    pull: (cursor?: string, limit?: number) => this.get<SyncPullResponse>('/sync/pull', { cursor, limit }),
+    /** `sign` adds the device signature (mobile); the web PWA has no device key and sends none. */
+    push: async (batch: SyncPushRecord[], sign?: (body: unknown) => string) => {
+      const body = { batch };
+      const headers: Record<string, string> = sign ? { [SYNC_SIGNATURE_HEADER]: sign(body) } : {};
+      return (await this.post<SyncPushResponse>('/sync/push', body, { headers })).results;
+    },
+    /** Reference pack; `notModified` when the device's copy (by ETag) is current. */
+    reference: async (
+      etag?: string | null,
+    ): Promise<
+      { notModified: true } | { notModified: false; data: SyncReferencePack; etag: string | null }
+    > => {
+      const res = await this.exchange('GET', '/sync/reference', {
+        headers: etag ? { 'if-none-match': etag } : {},
+      });
+      if (res.status === 304) return { notModified: true };
+      const data = await this.parse<SyncReferencePack>(res);
+      return { notModified: false, data, etag: res.headers.get('etag') };
+    },
   };
 }
 
