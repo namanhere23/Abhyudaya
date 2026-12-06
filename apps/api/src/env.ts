@@ -15,6 +15,8 @@ export const envSchema = z.object({
   JWT_ISSUER: z.string().default('khel-pragati'),
   /** Signs ID-card QR codes (FR-REG-02). Separate from JWT_SECRET so cards survive a token-key rotation. */
   QR_SIGNING_SECRET: z.string().min(16, 'QR_SIGNING_SECRET must be at least 16 characters').default('dev-only-qr-signing-secret'),
+  /** Directory for uploaded files (evidence photos). Empty keeps them in memory: tests and quick demos only. */
+  FILE_STORAGE_DIR: z.string().default(''),
   DEMO_MODE: bool.default(false),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   RATE_LIMIT_MAX: z.coerce.number().int().default(600),
@@ -30,6 +32,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
   if (parsed.data.NODE_ENV === 'production') {
     if (parsed.data.DEMO_MODE) throw new Error('DEMO_MODE must not be enabled in production');
+    if (!parsed.data.FILE_STORAGE_DIR) throw new Error('Set FILE_STORAGE_DIR for production');
     if (/change-me/i.test(parsed.data.JWT_SECRET)) throw new Error('Set a real JWT_SECRET for production');
     if (/change-me|dev-only/i.test(parsed.data.QR_SIGNING_SECRET))
       throw new Error('Set a real QR_SIGNING_SECRET for production');

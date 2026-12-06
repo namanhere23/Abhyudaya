@@ -1,3 +1,7 @@
+import type { FileStorage } from './storage';
+
+export * from './storage';
+
 /**
  * Outbound channels sit behind interfaces so tests and development never send real messages
  * (AGENTS.md §1). Production adapters (SMS gateway, WhatsApp BSP, push) are added in P13.
@@ -30,6 +34,8 @@ export class MemorySmsAdapter implements SmsAdapter {
 
 export interface Adapters {
   sms: SmsAdapter;
+  /** File storage; when absent the app uses FILE_STORAGE_DIR, or memory when that is not set. */
+  storage?: FileStorage;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({
