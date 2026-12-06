@@ -8,6 +8,7 @@ import {
   type SyncReferencePack,
   type TokenResponse,
 } from '@khel/core';
+import { registryApi, type RegistryApi } from './registry';
 
 export interface StoredTokens {
   accessToken: string;
@@ -193,6 +194,17 @@ export class ApiClient {
     return t;
   }
 
+  /** A binary or text download (ID card SVG, import template) as raw bytes. */
+  async download(path: string, query?: RequestOptions['query']): Promise<ArrayBuffer> {
+    const res = await this.exchange('GET', path, { query, headers: { accept: '*/*' } });
+    if (!res.ok) {
+      const text = await res.text();
+      const body: unknown = text ? safeJson(text) : null;
+      throw new ApiError(res.status, isProblem(body) ? body : null);
+    }
+    return res.arrayBuffer();
+  }
+
   get<T>(path: string, query?: RequestOptions['query'], o: Omit<RequestOptions, 'query'> = {}) {
     return this.request<T>('GET', path, { ...o, query });
   }
@@ -254,6 +266,9 @@ export class ApiClient {
     verifyPin: (pin: string) => this.post<{ valid: boolean }>('/auth/pin/verify', { pin }),
   };
 
+  /* -------------------------------- registry -------------------------------- */
+  readonly registry: RegistryApi = registryApi(this);
+
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
     pull: (cursor?: string, limit?: number) => this.get<SyncPullResponse>('/sync/pull', { cursor, limit }),
@@ -290,3 +305,5 @@ function safeJson(text: string): unknown {
 function isProblem(v: unknown): v is Problem {
   return typeof v === 'object' && v !== null && 'status' in v && 'title' in v;
 }
+
+export * from './registry';

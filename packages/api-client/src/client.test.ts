@@ -153,3 +153,57 @@ describe('ApiClient', () => {
     expect(await client.sync.reference('W/"v1"')).toEqual({ notModified: true });
   });
 });
+
+describe('registry calls', () => {
+  it('builds list queries, dropping empty filters', async () => {
+    const { client, store, fetch } = setup(() => json(200, { items: [], total: 0, nextCursor: null }));
+    store.set(tokens(1));
+    await client.registry.athletes.list({ q: 'Priya', sex: 'F', squadId: undefined, ageMin: 12, limit: 25 });
+    expect(fetch.mock.calls[0]![0]).toBe('http://api.test/api/v1/athletes?q=Priya&sex=F&ageMin=12&limit=25');
+    await client.registry.coaches.list({ active: false, qualification: 'NIS Diploma' });
+    expect(fetch.mock.calls[1]![0]).toBe(
+      'http://api.test/api/v1/coaches?active=false&qualification=NIS%20Diploma',
+    );
+  });
+
+  it('downloads an ID card as text and surfaces a problem as ApiError', async () => {
+    const { client, store } = setup((url) =>
+      url.endsWith('/ok/card.svg')
+        ? new Response('<svg>UPA-26-000001-5</svg>', {
+            status: 200,
+            headers: { 'content-type': 'image/svg+xml' },
+          })
+        : new Response(JSON.stringify({ type: 'x', title: 'Not found', status: 404, errorId: 'e' }), {
+            status: 404,
+          }),
+    );
+    store.set(tokens(1));
+    await expect(client.registry.athletes.cardSvg('ok')).resolves.toContain('UPA-26-000001-5');
+    await expect(client.registry.athletes.cardSvg('missing')).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('exposes the rule code of a refused registration', async () => {
+    const { client, store } = setup(() =>
+      json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
+    );
+    store.set(tokens(1));
+    const err = await client.registry.athletes.create({} as never).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).problem?.code).toBe('possible_duplicate');
+  });
+
+  it('sends import files as base64 JSON with the partial-import flag', async () => {
+    const { client, store, fetch } = setup(() =>
+      json(200, { kind: 'athletes', created: 1, skipped: 0, records: [] }),
+    );
+    store.set(tokens(1));
+    await client.registry.import.commit('athletes', { filename: 'a.csv', contentBase64: 'YQ==' }, true);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/v1/registry/import/athletes/commit');
+    expect(JSON.parse(init!.body as string)).toEqual({
+      filename: 'a.csv',
+      contentBase64: 'YQ==',
+      acceptPartial: true,
+    });
+  });
+});
