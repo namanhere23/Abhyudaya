@@ -20,3 +20,7 @@ export * from './training/late-entry';
 export * from './training/wellness';
 export * from './training/voice-parser';
 export * from './training/session-draft';
+export * from './assessment/norms';
+export * from './assessment/battery';
+export * from './assessment/validation';
+export * from './assessment/schedule';

@@ -73,7 +73,10 @@ export const resultPayloadSchema = z.object({
   statusReason: z.string().max(500).nullable().optional(),
   /** A correction: the result this one replaces (append-only, PRD FR-ASM). */
   supersedesId: z.uuid().nullable().optional(),
-  /** The tester re-checked a value outside the plausibility band and confirms it. */
+  /**
+   * The tester re-checked an unusual value and confirms it: outside the plausibility band, or a change from
+   * the last result of more than the configured number of typical errors (FR-ASM-04).
+   */
   confirmedOutlier: z.boolean().default(false),
 });
 export type ResultPayload = z.infer<typeof resultPayloadSchema>;
