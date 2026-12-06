@@ -24,3 +24,4 @@ export * from './assessment/norms';
 export * from './assessment/battery';
 export * from './assessment/validation';
 export * from './assessment/schedule';
+export * from './analytics';
