@@ -6,8 +6,9 @@ import { schema as s } from '@khel/db';
 /**
  * Bump when a bucket gains or loses columns: the cursor fingerprint includes it, so devices pull their
  * whole scope again once and every stored row has the new shape. 2: squads carry their timetable.
+ * 3: progress status and metric scores (P10), so a device that synced before the first analytics run gets them.
  */
-export const BUCKET_SHAPE_VERSION = 2;
+export const BUCKET_SHAPE_VERSION = 3;
 
 /** The rows one user may hold on a device, as SQL sets built from the central policy filters. */
 export interface ScopeSets {
@@ -232,5 +233,38 @@ export const BUCKETS: Bucket[] = [
       version: s.results.version,
     },
     where: (x) => sql`${s.results.athleteId} in ${athleteIds(x)}`,
+  },
+  {
+    entity: 'progress_status',
+    table: s.progressStatus,
+    ...sync(s.progressStatus),
+    columns: {
+      id: s.progressStatus.id,
+      athleteId: s.progressStatus.athleteId,
+      cycleEnd: s.progressStatus.cycleEnd,
+      compositeC: s.progressStatus.compositeC,
+      status: s.progressStatus.status,
+      reasons: s.progressStatus.reasons,
+      ruleVersion: s.progressStatus.ruleVersion,
+      isLatest: s.progressStatus.isLatest,
+      version: s.progressStatus.version,
+    },
+    where: (x) => sql`${s.progressStatus.athleteId} in ${athleteIds(x)}`,
+  },
+  {
+    entity: 'metric_scores',
+    table: s.metricScores,
+    ...sync(s.metricScores),
+    columns: {
+      id: s.metricScores.id,
+      athleteId: s.metricScores.athleteId,
+      metricCode: s.metricScores.metricCode,
+      asOf: s.metricScores.asOf,
+      score: s.metricScores.score,
+      coverage: s.metricScores.coverage,
+      band: s.metricScores.band,
+      version: s.metricScores.version,
+    },
+    where: (x) => sql`${s.metricScores.athleteId} in ${athleteIds(x)}`,
   },
 ];

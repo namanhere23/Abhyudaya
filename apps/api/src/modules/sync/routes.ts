@@ -34,6 +34,7 @@ const DEVICE_SETTINGS = [
   'assessment.exceptional_percentile',
   'assessment.hand_timing_adjustment_s',
   'assessment.exceptional_values',
+  'metrics.bands',
 ] as const;
 
 /** Reason-code lists screens offer offline (attendance reasons, session types, injuries, voice parsing). */
@@ -114,6 +115,17 @@ export async function syncRoutes(app: FastifyInstance) {
             z.object({ category: z.string(), code: z.string(), labelEn: z.string(), labelHi: z.string() }),
           ),
           settings: z.record(z.string(), z.unknown()),
+          normVersion: z.string().nullable(),
+          metrics: z.array(
+            z.object({
+              code: z.string(),
+              nameEn: z.string(),
+              nameHi: z.string(),
+              icon: z.string(),
+              colorToken: z.string(),
+              displayOrder: z.number(),
+            }),
+          ),
         }),
       },
       security,
@@ -172,7 +184,25 @@ export async function syncRoutes(app: FastifyInstance) {
         tests: b.tests,
       }));
       const norms = await new FeedbackContext(db, config).norms(tests.map((t) => t.testCode));
-      return { tests, batteries, norms, reasonCodes, settings };
+      const [active] = await db
+        .select({ code: s.normVersions.code })
+        .from(s.normVersions)
+        .where(eq(s.normVersions.isActive, true))
+        .limit(1);
+      const md = s.metricDefinitions;
+      const metrics = await db
+        .select({
+          code: md.code,
+          nameEn: md.nameEn,
+          nameHi: md.nameHi,
+          icon: md.icon,
+          colorToken: md.colorToken,
+          displayOrder: md.displayOrder,
+        })
+        .from(md)
+        .where(eq(md.active, true))
+        .orderBy(asc(md.displayOrder));
+      return { tests, batteries, norms, reasonCodes, settings, normVersion: active?.code ?? null, metrics };
     },
   });
 }
