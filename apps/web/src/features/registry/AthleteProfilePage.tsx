@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -11,6 +12,9 @@ import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { ConsentSection, EnrolmentsSection, GuardiansSection, IdCardSection } from './athlete-sections';
 import { ConsentBadge, pick, useLang } from './shared';
+
+// P08: attendance, load and wellness, loaded only when the tab opens.
+const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
 
 /** Athlete profile (registry view): identity, guardians, enrolment history, consent and ID card. */
 export function AthleteProfilePage() {
@@ -103,6 +107,19 @@ export function AthleteProfilePage() {
             label: t('registry.consent.title'),
             content: <ConsentSection athlete={a} canManage={consent} />,
           },
+          ...(can('training.view') !== undefined
+            ? [
+                {
+                  value: 'training',
+                  label: t('training.summary.title'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <AthleteTrainingTab athleteId={a.id} humanId={a.humanId} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
           {
             value: 'card',
             label: t('registry.tabs.card'),

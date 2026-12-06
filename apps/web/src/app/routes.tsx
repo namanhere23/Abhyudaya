@@ -5,7 +5,11 @@
  */
 import { lazy, type ReactNode } from 'react';
 import {
+  Activity,
   Building2,
+  CalendarCheck,
+  ClipboardList,
+  HeartPulse,
   House,
   Palette,
   SlidersHorizontal,
@@ -32,6 +36,16 @@ const InstitutionsPage = lazy(() => registry().then((m) => ({ default: m.Institu
 const InstitutionPage = lazy(() => registry().then((m) => ({ default: m.InstitutionPage })));
 const SquadPage = lazy(() => registry().then((m) => ({ default: m.SquadPage })));
 const ImportPage = lazy(() => registry().then((m) => ({ default: m.ImportPage })));
+
+// P08 training
+const training = () => import('../features/training');
+const TodayPage = lazy(() => training().then((m) => ({ default: m.TodayPage })));
+const SessionsPage = lazy(() => training().then((m) => ({ default: m.SessionsPage })));
+const NewSessionPage = lazy(() => training().then((m) => ({ default: m.NewSessionPage })));
+const SessionPage = lazy(() => training().then((m) => ({ default: m.SessionPage })));
+const SquadTrainingPage = lazy(() => training().then((m) => ({ default: m.SquadTrainingPage })));
+const InjuriesPage = lazy(() => training().then((m) => ({ default: m.InjuriesPage })));
+const WellnessPage = lazy(() => training().then((m) => ({ default: m.WellnessPage })));
 
 export interface FeatureRoute {
   path: string;
@@ -77,6 +91,34 @@ export const featureRoutes: FeatureRoute[] = [
   { path: '/institutions/:id', element: <InstitutionPage />, anyOf: ['institutions.view'] },
   { path: '/squads/:id', element: <SquadPage />, anyOf: ['athletes.view'] },
   { path: '/registry/import', element: <ImportPage />, anyOf: ['athletes.manage', 'coaches.manage'] },
+  // P08 training
+  {
+    path: '/today',
+    element: <TodayPage />,
+    anyOf: ['training.record'],
+    nav: { labelKey: 'nav.today', icon: CalendarCheck, order: 5, primary: true },
+  },
+  {
+    path: '/training',
+    element: <SessionsPage />,
+    anyOf: ['training.view'],
+    nav: { labelKey: 'nav.training', icon: ClipboardList, order: 40 },
+  },
+  { path: '/training/sessions/new', element: <NewSessionPage />, anyOf: ['training.record'] },
+  { path: '/training/sessions/:id', element: <SessionPage />, anyOf: ['training.view'] },
+  { path: '/training/squads/:id', element: <SquadTrainingPage />, anyOf: ['training.view'] },
+  {
+    path: '/training/injuries',
+    element: <InjuriesPage />,
+    anyOf: ['injuries.record', 'medical.view'],
+    nav: { labelKey: 'nav.injuries', icon: Activity, order: 42 },
+  },
+  {
+    path: '/training/wellness',
+    element: <WellnessPage />,
+    anyOf: ['wellness.submit', 'medical.view'],
+    nav: { labelKey: 'nav.wellness', icon: HeartPulse, order: 44 },
+  },
   {
     path: '/admin/settings',
     element: <SettingsPage />,

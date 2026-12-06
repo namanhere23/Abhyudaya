@@ -1,0 +1,277 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import {
+  ApiError,
+  NetworkError,
+  type RosterEntry,
+  type SessionDetail,
+  type SquadRoster,
+} from '@khel/api-client';
+import { changedMarks, needsApproval, type MarkState, type SessionSave } from '@khel/core';
+import { Button } from '../../components/ui/Button';
+import { Card, CardBody, CardHeader } from '../../components/ui/Card';
+import { useToast } from '../../components/ui/Toast';
+import { cn } from '../../lib/cn';
+import { fmtDate, fmtNumber } from '../../lib/format';
+import { offlineQueue } from '../../lib/offline-queue';
+import { useSession } from '../../lib/session';
+import { SelectField, TextField, TextAreaField } from '../registry/form';
+import { pick, problemFields, todayIso, useLang } from '../registry/shared';
+import { RosterGrid } from './RosterGrid';
+import { RpeScale } from './RpeScale';
+import { SessionSide } from './SessionSide';
+import { ApprovalBadge, useCodes, useVocabulary } from './shared';
+import { VoicePanel } from './VoicePanel';
+
+export interface SessionFormValues {
+  sessionDate: string;
+  startTime: string;
+  actualMinutes: number;
+  squadRpe: number;
+  typeTags: string[];
+  notes: string;
+  marks: Record<string, MarkState>;
+}
+
+/** The session and its attendance, saved together; offline saves wait in the device queue. */
+export function SessionForm({
+  id,
+  squad,
+  roster,
+  session,
+  initial,
+  canEdit,
+  onSaved,
+}: {
+  id: string;
+  squad: SquadRoster;
+  roster: RosterEntry[];
+  session?: SessionDetail;
+  initial: SessionFormValues;
+  canEdit: boolean;
+  onSaved?: () => void;
+}) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { client } = useSession();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [v, setV] = useState(initial);
+  const [usedVoice, setUsedVoice] = useState(false);
+  const vocab = useVocabulary(canEdit);
+  const types = useCodes('session_type');
+  const templates = useQuery({
+    queryKey: ['training', 'templates', squad.sportId],
+    queryFn: () => client.training.templates(squad.sportId),
+    enabled: canEdit && !session,
+    staleTime: 30 * 60_000,
+  });
+  const late = needsApproval(v.sessionDate, todayIso(), squad.lateEntryDays);
+  const set = <K extends keyof SessionFormValues>(k: K, val: SessionFormValues[K]) =>
+    setV((x) => ({ ...x, [k]: val }));
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const body: SessionSave = {
+        squadId: squad.squadId,
+        sessionDate: v.sessionDate,
+        startTime: v.startTime || null,
+        actualMinutes: v.actualMinutes,
+        squadRpe: v.squadRpe,
+        typeTags: v.typeTags,
+        notes: v.notes.trim() || null,
+        source: usedVoice ? 'voice' : 'manual',
+        marks: changedMarks(initial.marks, v.marks).map((m) => ({ ...m, rpe: null })),
+        version: session?.version,
+      };
+      try {
+        return { queued: false, res: await client.training.sessions.save(id, body) };
+      } catch (err) {
+        if (!(err instanceof NetworkError)) throw err;
+        await offlineQueue.enqueue({
+          method: 'PUT',
+          path: `/training/sessions/${id}`,
+          body,
+          idempotencyKey: `${id}:${session?.version ?? 0}`,
+          label: `${squad.name} · ${fmtDate(v.sessionDate)}`,
+        });
+        return { queued: true, res: null };
+      }
+    },
+    onSuccess: async ({ queued, res }) => {
+      if (queued) toast({ message: t('training.sessions.queued'), tone: 'info' });
+      else if (res?.approvalStatus === 'pending')
+        toast({ message: t('training.sessions.savedPending', { days: squad.lateEntryDays }), tone: 'info' });
+      else toast({ message: t('training.sessions.saved'), tone: 'success' });
+      await qc.invalidateQueries({ queryKey: ['training'] });
+      if (!queued) onSaved?.();
+    },
+  });
+  const errs = problemFields(save.error);
+  const stale = save.error instanceof ApiError && save.error.status === 412;
+  const load = Math.round(v.actualMinutes * v.squadRpe);
+
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex flex-col gap-5">
+        {session && (
+          <header className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {t('training.sessions.editTitle', { date: fmtDate(session.sessionDate) })}
+            </h1>
+            <ApprovalBadge status={session.approvalStatus} />
+          </header>
+        )}
+        {!canEdit && <p className="text-ink-muted">{t('training.sessions.readOnly')}</p>}
+        <Card>
+          <CardBody className="flex flex-col gap-4">
+            {canEdit && !session && (templates.data?.length ?? 0) > 0 && (
+              <SelectField
+                label={t('training.sessions.template')}
+                value=""
+                placeholder={t('training.sessions.templateNone')}
+                onChange={(tid) => {
+                  const tpl = templates.data?.find((x) => x.id === tid);
+                  if (tpl)
+                    setV((x) => ({
+                      ...x,
+                      actualMinutes: tpl.defaultMinutes,
+                      squadRpe: tpl.defaultRpe,
+                      typeTags: tpl.typeTags,
+                    }));
+                }}
+                options={(templates.data ?? []).map((x) => ({
+                  value: x.id,
+                  label: pick(lang, x.name, x.nameHi),
+                }))}
+              />
+            )}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <TextField
+                label={t('training.sessions.date')}
+                type="date"
+                value={v.sessionDate}
+                onChange={(d) => set('sessionDate', d)}
+                error={errs.sessionDate}
+                required
+              />
+              <TextField
+                label={t('training.sessions.start')}
+                type="time"
+                value={v.startTime}
+                onChange={(s) => set('startTime', s)}
+                error={errs.startTime}
+              />
+              <TextField
+                label={t('training.sessions.minutes')}
+                type="number"
+                inputMode="numeric"
+                value={String(v.actualMinutes)}
+                onChange={(m) => set('actualMinutes', Math.max(0, Math.round(Number(m) || 0)))}
+                error={errs.actualMinutes}
+                required
+              />
+            </div>
+            {late && canEdit && (
+              <p role="note" className="rounded-[var(--radius-input)] bg-insight-soft px-3 py-2 text-sm">
+                {t('training.sessions.late', { days: squad.lateEntryDays })}
+              </p>
+            )}
+            <RpeScale
+              label={t('training.sessions.rpe')}
+              value={v.squadRpe}
+              onChange={(r) => set('squadRpe', r)}
+              anchors={vocab.data?.rpeAnchors ?? []}
+              disabled={!canEdit}
+            />
+            <p className="text-sm text-ink-muted tabular">
+              {t('training.sessions.load', { load: fmtNumber(load) })} · {t('training.sessions.loadHint')}
+            </p>
+            <fieldset>
+              <legend className="text-sm font-medium">{t('training.sessions.types')}</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {types.map((c) => {
+                  const on = v.typeTags.includes(c.code);
+                  return (
+                    <button
+                      key={c.code}
+                      type="button"
+                      aria-pressed={on}
+                      disabled={!canEdit}
+                      onClick={() =>
+                        set('typeTags', on ? v.typeTags.filter((x) => x !== c.code) : [...v.typeTags, c.code])
+                      }
+                      className={cn(
+                        'h-9 rounded-full border px-3 text-sm',
+                        on
+                          ? 'border-transparent bg-action text-action-ink'
+                          : 'border-line-strong hover:bg-sunken',
+                      )}
+                    >
+                      {pick(lang, c.labelEn, c.labelHi)}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <TextAreaField
+              label={t('training.sessions.notes')}
+              value={v.notes}
+              onChange={(text) => set('notes', text)}
+              rows={2}
+              disabled={!canEdit}
+            />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title={t('training.roster.title')} />
+          <CardBody>
+            <RosterGrid
+              roster={roster}
+              marks={v.marks}
+              onChange={(m) => set('marks', m)}
+              readOnly={!canEdit}
+            />
+          </CardBody>
+        </Card>
+        {canEdit && (
+          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-3">
+            <Button size="lg" loading={save.isPending} onClick={() => save.mutate()}>
+              {t('training.sessions.save')}
+            </Button>
+            {save.isError && (
+              <p role="alert" className="text-sm text-danger">
+                {stale ? t('training.sessions.stale') : (Object.values(errs)[0] ?? save.error.message)}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col gap-5">
+        {canEdit && (
+          <Card>
+            <CardBody>
+              <VoicePanel
+                squadId={squad.squadId}
+                roster={roster}
+                vocabulary={vocab.data}
+                state={{
+                  actualMinutes: v.actualMinutes,
+                  squadRpe: v.squadRpe,
+                  typeTags: v.typeTags,
+                  marks: v.marks,
+                }}
+                onApply={(applied) => {
+                  setV((x) => ({ ...x, ...applied.state }));
+                  setUsedVoice(true);
+                }}
+              />
+            </CardBody>
+          </Card>
+        )}
+        {session && <SessionSide session={session} />}
+      </div>
+    </div>
+  );
+}

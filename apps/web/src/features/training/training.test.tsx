@@ -1,0 +1,297 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { i18n } from '../../lib/i18n';
+import { fakeApi, meFor } from '../../test/fake-api';
+import { renderApp } from '../../test/render';
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+});
+
+const SQUAD_ID = '0190a000-0000-7000-8000-0000000000a1';
+const SESSION_ID = '0190a000-0000-7000-8000-0000000000f1';
+const ASHA = '0190a000-0000-7000-8000-0000000000e1';
+const RAVI = '0190a000-0000-7000-8000-0000000000e2';
+const NEHA = '0190a000-0000-7000-8000-0000000000e3';
+
+const ROSTER = [
+  {
+    id: ASHA,
+    humanId: 'UPA-26-000001-1',
+    nameEn: 'Asha Verma',
+    nameHi: 'आशा वर्मा',
+    onLeave: false,
+    canRecord: true,
+    mark: { status: 'present', reason: null, rpe: null },
+  },
+  {
+    id: RAVI,
+    humanId: 'UPA-26-000002-2',
+    nameEn: 'Ravi Kumar',
+    nameHi: 'रवि कुमार',
+    onLeave: false,
+    canRecord: true,
+    mark: null,
+  },
+  {
+    id: NEHA,
+    humanId: 'UPA-26-000003-3',
+    nameEn: 'Neha Singh',
+    nameHi: 'नेहा सिंह',
+    onLeave: false,
+    canRecord: false,
+    mark: null,
+  },
+];
+const code = (c: string, en: string, hi: string) => ({ code: c, labelEn: en, labelHi: hi });
+const LOOKUPS = {
+  sports: [],
+  divisions: [],
+  districts: [],
+  blocks: [],
+  facilityTypes: [],
+  reasonCodes: {
+    absence_reason: [code('sick', 'Sick', 'बीमार'), code('exams', 'Exams', 'परीक्षा')],
+    session_type: [code('technical', 'Technical', 'तकनीकी'), code('speed', 'Speed', 'गति')],
+  },
+  consentNotice: null,
+  institutionTypes: [],
+  employmentTypes: [],
+  facilityConditions: [],
+  consentPurposes: [],
+  consentMethods: [],
+};
+const VOCAB = {
+  sessionTypes: [['technical', 'Technical', 'तकनीकी']],
+  absenceReasons: [['sick', 'Sick', 'बीमार']],
+  bodyAreas: [],
+  rpeAnchors: [
+    [0, 'Rest', 'आराम'],
+    [2, 'Easy', 'आसान'],
+    [4, 'Moderate', 'मध्यम'],
+    [6, 'Hard', 'कठिन'],
+    [8, 'Very hard', 'बहुत कठिन'],
+    [10, 'Maximal', 'अधिकतम'],
+  ],
+};
+const SQUAD = {
+  squadId: SQUAD_ID,
+  name: 'U14 Morning',
+  sportId: '0190a000-0000-7000-8000-0000000000c1',
+  institutionName: 'Sports Hostel Lucknow',
+  timetable: [],
+  lateEntryDays: 7,
+  canEdit: true,
+  roster: ROSTER.map((r) => ({ ...r, mark: null })),
+};
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+const SESSION = {
+  id: SESSION_ID,
+  squadId: SQUAD_ID,
+  squadName: 'U14 Morning',
+  sessionDate: today,
+  startTime: '06:00',
+  plannedMinutes: 120,
+  actualMinutes: 90,
+  typeTags: ['technical'],
+  squadRpe: 6,
+  load: 540,
+  notes: null,
+  source: 'manual',
+  approvalStatus: 'not_required',
+  version: 3,
+  roster: ROSTER,
+  late: false,
+  canEdit: true,
+  canApprove: false,
+};
+
+function server(extra: Parameters<typeof fakeApi>[0] = {}, caps: Record<string, string> = {}) {
+  return fakeApi(
+    {
+      'GET /health': () => ({ status: 200, body: { status: 'ok', version: 't', demo: false } }),
+      'GET /me': () => ({
+        status: 200,
+        body: meFor('coach', {
+          'training.view': 'own',
+          'training.record': 'own',
+          'athletes.view': 'own',
+          ...caps,
+        }),
+      }),
+      'GET /registry/lookups': () => ({ status: 200, body: LOOKUPS }),
+      'GET /training/voice/vocabulary': () => ({ status: 200, body: VOCAB }),
+      [`GET /training/squads/${SQUAD_ID}/roster`]: () => ({ status: 200, body: SQUAD }),
+      [`GET /training/sessions/${SESSION_ID}`]: () => ({ status: 200, body: SESSION }),
+      [`GET /training/sessions/${SESSION_ID}/history`]: () => ({ status: 200, body: [] }),
+      [`PUT /training/sessions/${SESSION_ID}`]: () => ({
+        status: 200,
+        body: { id: SESSION_ID, version: 4, approvalStatus: 'not_required', load: 540 },
+      }),
+      ...extra,
+    },
+    { signedIn: true },
+  );
+}
+
+const rowOf = async (name: string) => within(await screen.findByRole('group', { name }));
+
+describe('session attendance', () => {
+  it('toggles marks, records a reason from the sheet, and saves only what changed', async () => {
+    const api = server();
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+
+    // Asha is already present; Neha has no consent and cannot be marked.
+    expect((await rowOf('Asha Verma')).getByRole('button', { name: 'Present' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.queryByRole('group', { name: 'Neha Singh' })).not.toBeInTheDocument();
+    expect(screen.getByText('No consent to record')).toBeInTheDocument();
+
+    await user.click((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Other reason' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Why was Ravi Kumar not training?' });
+    await user.click(within(sheet).getByRole('button', { name: 'Exams' }));
+    expect(await screen.findByText(/On leave · Exams/)).toBeInTheDocument();
+    expect(screen.getByText('1 present · 1 away · 0 not marked')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(await screen.findByText('Session saved')).toBeInTheDocument();
+    const put = api.calls.find((c) => c.method === 'PUT');
+    expect(put?.body).toMatchObject({
+      squadId: SQUAD_ID,
+      version: 3,
+      marks: [{ athleteId: RAVI, status: 'leave', reason: 'exams', rpe: null }],
+    });
+  });
+
+  it('marks everyone not yet marked present, leaving hand-set marks alone', async () => {
+    const api = server();
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Mark everyone present' }));
+    expect((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Present' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('2 present · 0 away · 0 not marked')).toBeInTheDocument();
+  });
+
+  it('shows the effort scale with Hindi anchor words in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    renderApp(server().client, `/training/sessions/${SESSION_ID}`);
+    const scale = await screen.findByRole('radiogroup', { name: 'सत्र की मेहनत (RPE)' });
+    expect(await within(scale).findByRole('radio', { name: '6 – कठिन' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(await within(scale).findByText('बहुत कठिन')).toBeInTheDocument();
+    expect(within(scale).getByRole('radio', { name: '7 – कठिन' })).toBeInTheDocument();
+  });
+});
+
+describe('voice entry', () => {
+  it('fills the form from a spoken log and lists what it filled, without saving', async () => {
+    const api = server({
+      'POST /training/voice/parse': () => ({
+        status: 200,
+        body: {
+          minutes: 75,
+          rpe: 8,
+          typeTags: ['speed'],
+          allPresent: true,
+          presentCount: null,
+          absentCount: null,
+          marks: [{ athleteId: ASHA, status: 'sick', reason: null, heard: 'Asha bimar' }],
+          injuries: [],
+          ambiguous: [],
+          filled: [],
+          parser: 'rules',
+        },
+      }),
+    });
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByLabelText('What was said'),
+      'aaj 75 minute speed, sab present, Asha bimar',
+    );
+    await user.click(screen.getByRole('button', { name: 'Fill the form' }));
+
+    expect(await screen.findByText('Minutes: 75')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Minutes/)).toHaveValue(75);
+    expect(screen.getByRole('button', { name: 'Speed' })).toHaveAttribute('aria-pressed', 'true');
+    expect((await rowOf('Asha Verma')).getByRole('button', { name: 'Other reason' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Present' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+});
+
+describe('Today and approvals', () => {
+  it('lists timetabled slots with a link to log the session, and follow-ups waiting', async () => {
+    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+    const api = server({
+      'GET /training/today': () => ({
+        status: 200,
+        body: {
+          date: today,
+          squads: [
+            {
+              id: SQUAD_ID,
+              name: 'U14 Morning',
+              institutionName: 'Sports Hostel Lucknow',
+              athleteCount: 3,
+              scheduled: [{ weekday, start: '06:00', minutes: 90 }],
+              sessions: [],
+            },
+          ],
+          tasks: { pendingApprovals: 0, openInjuries: 2, wellnessFlags: 0 },
+        },
+      }),
+    });
+    renderApp(api.client, '/today');
+    expect(await screen.findByText('06:00 · 90 min')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log session' })).toHaveAttribute(
+      'href',
+      `/training/sessions/new?squad=${SQUAD_ID}&date=${today}&start=06:00&minutes=90`,
+    );
+    expect(screen.getByRole('link', { name: '2 athletes with an open injury' })).toHaveAttribute(
+      'href',
+      '/training/injuries',
+    );
+  });
+
+  it('lets an approver approve a late entry with a note', async () => {
+    const api = server(
+      {
+        [`GET /training/sessions/${SESSION_ID}`]: () => ({
+          status: 200,
+          body: { ...SESSION, approvalStatus: 'pending', late: true, canApprove: true },
+        }),
+        [`POST /training/sessions/${SESSION_ID}/decision`]: () => ({
+          status: 200,
+          body: { id: SESSION_ID, approvalStatus: 'approved', version: 4 },
+        }),
+      },
+      { 'training.approve': 'inst' },
+    );
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    expect(await screen.findByText('Waiting for approval')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Note (optional)'), 'Register checked');
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('Late entry approved')).toBeInTheDocument();
+    expect(api.calls.find((c) => c.path.endsWith('/decision'))?.body).toEqual({
+      decision: 'approved',
+      note: 'Register checked',
+    });
+  });
+});
