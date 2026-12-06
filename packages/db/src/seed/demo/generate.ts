@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import {
   addDays,
+  consentStatusOf,
   decimalAge,
   formatHumanId,
   isMinor,
@@ -17,6 +18,7 @@ import {
   searchText,
   uuidv7,
   type AttendanceStatus,
+  type ConsentPurpose,
   type FacilityCondition,
   type Sex,
 } from '@khel/core';
@@ -537,7 +539,6 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
           homeDistrictId: demoDistricts.find((d) => d.code === sq.institution.districtCode)!.id,
           school: rng.chance(0.7) ? 'Government Inter College' : null,
           schoolClass: String(Math.min(12, Math.max(5, Math.floor(ageNow) - 5))),
-          consentStatus: 'full',
           primaryInstitutionId: sq.institution.id,
           primarySportId: sportBy.get(sq.sportCode)!.id,
           trainingStartedOn: isoDate(addDays(start, -rng.int(0, plan === 'kavya' ? 200 : 900))),
@@ -579,13 +580,18 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
             userId: gUser,
           });
         }
+        const purposes: ConsentPurpose[] = rng.chance(0.85)
+          ? ['development_monitoring', 'video', 'guardian_messages']
+          : ['development_monitoring', 'guardian_messages'];
+        const athleteRow = athleteRows.at(-1)!;
+        if (athleteRow.id !== id) throw new Error('demo seed: athlete row out of order');
+        athleteRow.consentPurposes = purposes;
+        athleteRow.consentStatus = consentStatusOf(purposes, true);
         consentRows.push({
           athleteId: id,
           guardianId: isMinor(dob, today) ? guardianId : null,
           noticeVersion: '2026-v1',
-          purposes: rng.chance(0.85)
-            ? ['development_monitoring', 'video', 'guardian_messages']
-            : ['development_monitoring', 'guardian_messages'],
+          purposes,
           method: 'paper_guardian_otp',
           otpVerifiedAt: new Date(`${start}T05:30:00Z`),
           givenAt: new Date(`${start}T05:30:00Z`),

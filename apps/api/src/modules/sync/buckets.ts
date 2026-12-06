@@ -119,6 +119,7 @@ export const BUCKETS: Bucket[] = [
       primaryInstitutionId: s.athletes.primaryInstitutionId,
       primarySportId: s.athletes.primarySportId,
       consentStatus: s.athletes.consentStatus,
+      consentPurposes: s.athletes.consentPurposes,
       status: s.athletes.status,
       version: s.athletes.version,
     },

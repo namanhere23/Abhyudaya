@@ -1,0 +1,1 @@
+ALTER TABLE "athletes" ADD COLUMN "consent_purposes" jsonb DEFAULT '[]'::jsonb NOT NULL;

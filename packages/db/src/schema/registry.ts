@@ -186,6 +186,8 @@ export const athletes = pgTable(
       .$type<'none' | 'core' | 'full' | 'withdrawn'>()
       .notNull()
       .default('none'),
+    /** Purposes in force (derived from `consents`), so devices can block capture offline (FR-REG-08). */
+    consentPurposes: jsonb('consent_purposes').$type<ConsentPurpose[]>().notNull().default([]),
     primaryInstitutionId: uuid('primary_institution_id').references(() => institutions.id),
     primarySportId: uuid('primary_sport_id').references(() => sports.id),
     trainingStartedOn: date('training_started_on', { mode: 'string' }),
