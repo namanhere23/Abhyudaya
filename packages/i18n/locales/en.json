@@ -68,7 +68,9 @@
     "facilities": "Facilities",
     "admin": "Administration",
     "more": "More",
-    "portal": "My progress"
+    "portal": "My progress",
+    "injuries": "Injuries",
+    "wellness": "Wellness"
   },
   "roles": {
     "coach": "Coach",
@@ -734,6 +736,236 @@
       "commit_other": "Import {{count}} rows",
       "fixOrAccept": "Fix the rows with problems, or agree to skip them.",
       "done": "Imported {{created}} records; skipped {{skipped}} rows."
+    }
+  },
+  "training": {
+    "today": {
+      "title": "Today",
+      "intro": "Your squads' sessions for {{date}}, and what needs your attention.",
+      "noSquads": "No squads are assigned to you yet. Ask your institution head to assign a squad.",
+      "slot": "{{time}} · {{minutes}} min",
+      "notScheduled": "No session on the timetable today",
+      "logged": "{{present}} of {{marked}} present",
+      "logSession": "Log session",
+      "openSession": "Open session",
+      "athletes_one": "{{count}} athlete",
+      "athletes_other": "{{count}} athletes",
+      "squadSummary": "Attendance and load",
+      "tasks": "Needs attention",
+      "pendingApprovals_one": "{{count}} late entry to approve",
+      "pendingApprovals_other": "{{count}} late entries to approve",
+      "openInjuries_one": "{{count}} athlete with an open injury",
+      "openInjuries_other": "{{count}} athletes with an open injury",
+      "wellnessFlags_one": "{{count}} wellness check-in to follow up",
+      "wellnessFlags_other": "{{count}} wellness check-ins to follow up",
+      "allClear": "Nothing is waiting for you."
+    },
+    "sessions": {
+      "title": "Training sessions",
+      "intro": "Sessions in your scope, newest first. Late entries wait for approval before they count.",
+      "newTitle": "Log a session",
+      "editTitle": "Session on {{date}}",
+      "squad": "Squad",
+      "date": "Date",
+      "start": "Start time",
+      "minutes": "Minutes",
+      "rpe": "Session effort (RPE)",
+      "rpeHint": "How hard the session was for the squad, 0 to 10.",
+      "types": "Session type",
+      "notes": "Notes",
+      "template": "Start from a template",
+      "templateNone": "No template",
+      "save": "Save session",
+      "saved": "Session saved",
+      "savedPending": "Session saved. It is older than {{days}} days, so it waits for approval before it counts.",
+      "queued": "Saved on this device. It will be sent when you are back online.",
+      "late": "This session is older than {{days}} days. Saving it sends it for approval.",
+      "load": "Load {{load}}",
+      "loadHint": "Effort × minutes",
+      "history": "Change history",
+      "historyEmpty": "No changes recorded yet.",
+      "empty": "No sessions match these filters.",
+      "new": "Log session",
+      "marked": "{{present}} / {{marked}}",
+      "present": "Present",
+      "chooseSquad": "Choose a squad to log a session for.",
+      "readOnly": "You can view this session but not change it.",
+      "stale": "Someone else changed this session. Reload it to see their changes, then save again."
+    },
+    "approval": {
+      "label": "Approval",
+      "status": {
+        "not_required": "On time",
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Note (optional)",
+      "approved": "Late entry approved",
+      "rejected": "Late entry rejected",
+      "pendingIntro": "This late entry does not count in summaries until it is approved."
+    },
+    "roster": {
+      "title": "Attendance",
+      "allPresent": "Mark everyone present",
+      "clear": "Clear marks",
+      "presentShort": "P",
+      "absentShort": "A",
+      "more": "Other reason",
+      "reasonFor": "Why was {{name}} not training?",
+      "reasonNote": "Details (optional)",
+      "noConsent": "No consent to record",
+      "onLeave": "On leave",
+      "count": "{{present}} present · {{absent}} away · {{unmarked}} not marked",
+      "empty": "No athletes are enrolled in this squad.",
+      "rpeOwn": "Own effort"
+    },
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "leave": "On leave",
+      "sick": "Sick",
+      "injured": "Injured",
+      "competition": "At a competition",
+      "unexplained": "No reason given"
+    },
+    "rpe": {
+      "scale": "Effort scale",
+      "value": "{{value}} – {{label}}"
+    },
+    "voice": {
+      "title": "Speak the session",
+      "intro": "Say it in Hindi, Hinglish or English, for example: “Aaj 90 minute technical, sab present the, Ravi absent tha.” You check everything before it is saved.",
+      "start": "Start speaking",
+      "stop": "Stop",
+      "listening": "Listening…",
+      "unsupported": "This browser cannot listen. Type the log, or use your keyboard's microphone.",
+      "transcript": "What was said",
+      "parse": "Fill the form",
+      "filledTitle": "Filled from what you said",
+      "filled": {
+        "minutes": "Minutes: {{value}}",
+        "rpe": "Effort: {{value}}",
+        "typeTags": "Session type: {{value}}",
+        "allPresent": "Everyone else present",
+        "marks_one": "{{count}} athlete marked",
+        "marks_other": "{{count}} athletes marked"
+      },
+      "ambiguous": "Who did you mean by “{{heard}}”?",
+      "notFound": "Nothing in that could be used. Try saying the minutes, the session type and who was absent.",
+      "injury": "Injury mentioned for {{name}}: {{area}}. Record it under Injuries.",
+      "countCheck": "You said {{said}} present, but {{marked}} are marked present. Check the roster."
+    },
+    "summary": {
+      "title": "Training",
+      "last4": "Last 4 weeks",
+      "season": "This season (from {{from}})",
+      "attendance": "Attendance",
+      "sessions": "Sessions",
+      "minutes": "Minutes",
+      "streak": "Absences in a row",
+      "flagged": "Flagged for absence",
+      "flag": {
+        "streak": "Absent several sessions in a row",
+        "rate": "Attendance below the expected rate"
+      },
+      "noFlag": "Attendance is fine",
+      "loadTitle": "Weekly training load, last 12 weeks",
+      "loadDefinition": "Load is the session effort (RPE, 0–10) multiplied by the minutes trained, added up for each week. Only sessions the athlete attended count; late entries count once approved.",
+      "loadSeries": "Load",
+      "week": "Week of",
+      "rateDefinition": "Attended sessions ÷ (attended + unexplained absences). Leave, illness, injury and competitions are excused and do not lower the rate.",
+      "byAthlete": "Attendance by athlete",
+      "weeks": "Last {{count}} weeks",
+      "noData": "No training has been logged in this period."
+    },
+    "injuries": {
+      "title": "Injuries",
+      "intro": "Open injuries limit what athletes train and are left out of progress checks. Medical notes are visible to medical staff only.",
+      "record": "Record injury",
+      "athlete": "Athlete",
+      "bodyArea": "Body area",
+      "type": "Type",
+      "impact": "Training allowed",
+      "impactValue": {
+        "full": "Full training",
+        "modified": "Modified training",
+        "none": "No training"
+      },
+      "occurredOn": "Date of injury",
+      "expectedReturn": "Expected return",
+      "returnedOn": "Returned on",
+      "markReturned": "Mark returned",
+      "medicalNotes": "Medical notes",
+      "medicalHidden": "Medical notes are visible to medical staff only.",
+      "open": "Open",
+      "closed": "Returned",
+      "show": {
+        "open": "Open",
+        "all": "All"
+      },
+      "empty": "No injuries recorded.",
+      "saved": "Injury recorded",
+      "updated": "Injury updated"
+    },
+    "wellness": {
+      "title": "Wellness",
+      "intro": "Daily check-ins on a 1–5 scale, where 5 is best. A very low answer or a low total asks the coach to check in.",
+      "submit": "Submit check-in",
+      "newCheckin": "New check-in",
+      "items": {
+        "sleep": "Sleep",
+        "fatigue": "Energy",
+        "soreness": "Muscle soreness",
+        "stress": "Stress",
+        "mood": "Mood"
+      },
+      "scale": {
+        "1": "Very poor",
+        "3": "OK",
+        "5": "Very good"
+      },
+      "note": "Anything to add (optional)",
+      "noteHidden": "The note is visible to medical staff only.",
+      "flagged": "Needs a check-in",
+      "flagItems": "Low: {{items}}",
+      "total": "Total {{total}} / 25",
+      "followUp": "Mark as followed up",
+      "followedUp": "Followed up",
+      "flagsTitle": "Check-ins to follow up",
+      "flagsEmpty": "No check-ins need following up.",
+      "history": "Recent check-ins",
+      "historyEmpty": "No check-ins in the last four weeks.",
+      "saved": "Check-in saved",
+      "savedFlag": "Check-in saved. It has been flagged for the coach to follow up."
+    },
+    "history": {
+      "training_session": {
+        "create": "Session logged",
+        "update": "Session changed",
+        "approve": "Late entry approved",
+        "reject": "Late entry rejected"
+      },
+      "attendance": {
+        "create": "Marked",
+        "update": "Mark changed"
+      },
+      "by": "by {{name}}",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "fields": {
+        "status": "Status",
+        "actualMinutes": "Minutes",
+        "squadRpe": "Effort",
+        "sessionDate": "Date",
+        "typeTags": "Type",
+        "reason": "Reason",
+        "approvalStatus": "Approval",
+        "notes": "Notes",
+        "startTime": "Start",
+        "rpe": "Own effort"
+      }
     }
   }
 }
