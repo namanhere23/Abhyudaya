@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatHumanId } from '../ids/human-id';
-import { activePurposes, consentStatusOf } from './consent';
+import { activePurposes, allowsPurpose, consentStatusOf } from './consent';
 import { parseCsv, toCsv } from './csv';
 import { facilityIndex, type ConditionScores } from './facility-index';
 import { formatQrPayload, parseQrPayload } from './qr';
@@ -82,6 +82,16 @@ describe('consent', () => {
     records[1]!.withdrawnPurposes = ['development_monitoring'] as never[];
     expect(consentStatusOf(activePurposes(records), true)).toBe('withdrawn');
     expect(consentStatusOf(activePurposes([]), false)).toBe('none');
+  });
+});
+
+describe('purpose check on devices', () => {
+  it('allows monitoring only when development_monitoring is in force', () => {
+    expect(allowsPurpose(['development_monitoring', 'video'])).toBe(true);
+    expect(allowsPurpose(['video'])).toBe(false);
+    expect(allowsPurpose([])).toBe(false);
+    expect(allowsPurpose(undefined)).toBe(false);
+    expect(allowsPurpose(['development_monitoring'], 'video')).toBe(false);
   });
 });
 

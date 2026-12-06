@@ -30,3 +30,15 @@ export function consentStatusOf(active: ConsentPurpose[], hasRecord: boolean): C
   if (!active.includes(CORE_PURPOSE)) return 'withdrawn';
   return CONSENT_PURPOSES.every((p) => active.includes(p)) ? 'full' : 'core';
 }
+
+/**
+ * Whether a purpose is in force for an athlete, from the purposes list synced to devices. Training,
+ * attendance and tests need {@link CORE_PURPOSE}; the device checks this before recording so the server's
+ * consent gate never has to reject a coach's offline work.
+ */
+export function allowsPurpose(
+  purposes: readonly string[] | null | undefined,
+  purpose: ConsentPurpose = CORE_PURPOSE,
+): boolean {
+  return !!purposes?.includes(purpose);
+}
