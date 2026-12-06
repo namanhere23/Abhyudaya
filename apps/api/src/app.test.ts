@@ -83,4 +83,26 @@ describe('platform', () => {
     }
     expect(doc.components.securitySchemes.bearer.scheme).toBe('bearer');
   });
+
+  it('lets the web console send every write method across origins (CORS preflight)', async () => {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      const res = await h.app.inject({
+        method: 'OPTIONS',
+        url: '/api/v1/admin/config/x',
+        headers: {
+          origin: h.env.CORS_ORIGINS.split(',')[0]!,
+          'access-control-request-method': method,
+          'access-control-request-headers': 'authorization,content-type,idempotency-key',
+        },
+      });
+      expect(res.statusCode, method).toBe(204);
+      expect(
+        String(res.headers['access-control-allow-methods'])
+          .split(',')
+          .map((m) => m.trim()),
+        method,
+      ).toContain(method);
+      expect(String(res.headers['access-control-allow-headers'])).toContain('idempotency-key');
+    }
+  });
 });

@@ -89,7 +89,10 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await app.register(cors, {
     origin: env.CORS_ORIGINS.split(',').map((o) => o.trim()),
     credentials: true,
-    exposedHeaders: ['etag', 'x-request-id', 'retry-after'],
+    // The plugin's default is GET, HEAD and POST only, which silently blocks browser PUT/PATCH/DELETE.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['authorization', 'content-type', 'idempotency-key', 'if-none-match', 'accept-language'],
+    exposedHeaders: ['etag', 'x-request-id', 'retry-after', 'idempotent-replay'],
   });
   await app.register(securityPlugin);
   await app.register(rateLimit, {
