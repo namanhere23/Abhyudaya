@@ -1,6 +1,7 @@
-import { ATTENDANCE_STATUSES, type AttendanceStatus } from '../codes';
+import type { AttendanceStatus } from '../codes';
 import { jaroWinkler } from '../text/similarity';
 import { foldLatin, phoneticToken, transliterate } from '../text/transliterate';
+import { markForReason } from './session-draft';
 
 /**
  * Rule-based parser for spoken session logs in Hindi, Hinglish and English (PRD FR-TRN-08). It turns a
@@ -378,12 +379,7 @@ function statusIn(
   for (const [status, forms] of STATUS_WORDS)
     if (ws.some((w) => forms.has(w))) return { status, reason: null };
   const [code] = labelsIn(ws, vocab.absenceReasons);
-  if (code) {
-    const asStatus = (ATTENDANCE_STATUSES as readonly string[]).includes(code)
-      ? (code as AttendanceStatus)
-      : null;
-    return asStatus ? { status: asStatus, reason: null } : { status: 'leave', reason: code };
-  }
+  if (code) return markForReason(code);
   // "Asha aayi", "Mohit present": said explicitly, so it is not inherited from the clause before.
   if (ws.some((w) => ARRIVED.has(w) || PRESENT.has(w))) return { status: 'present', reason: null };
   return null;
