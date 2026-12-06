@@ -41,6 +41,7 @@
       "district_officer": "dist"
     },
     "tests.manage": { "sports_scientist": "state", "mis_admin": "state" },
+    "analytics.run": { "sports_scientist": "state", "mis_admin": "state" },
     "results.verify": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "athletes.view": {
       "coach": "own",

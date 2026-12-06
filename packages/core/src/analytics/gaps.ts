@@ -35,7 +35,7 @@ export interface Gap {
   percent: number;
 }
 
-export function gapTo(current: number, target: BenchmarkLevel, direction: Direction): Gap {
+export function gapTo(current: number, target: BenchmarkLevel, _direction?: Direction): Gap {
   const units = Math.abs(target.value - current);
   return {
     level: target.level,

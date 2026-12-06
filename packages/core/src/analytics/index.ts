@@ -5,3 +5,4 @@ export * from './metrics';
 export * from './gaps';
 export * from './maturity';
 export * from './quality';
+export * from './athlete';

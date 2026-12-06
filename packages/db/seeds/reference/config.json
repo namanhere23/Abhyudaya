@@ -222,6 +222,36 @@
       },
       "description": "How provisional benchmarks are derived until the technical committee sets them [C]"
     },
+    {
+      "key": "benchmarks.projection",
+      "category": "metrics",
+      "value": { "spread": 0.25, "maxYears": 8 },
+      "description": "Projected time to the next benchmark: range around the expected rate, and the longest projection shown"
+    },
+    {
+      "key": "analytics.cycles",
+      "category": "analytics",
+      "value": { "gapDays": 21 },
+      "description": "Assessment dates closer than this many days belong to the same cycle"
+    },
+    {
+      "key": "analytics.dq.period",
+      "category": "analytics",
+      "value": { "days": 90, "timelyDays": 7, "minDigitN": 50, "minIdenticalN": 5 },
+      "description": "Data Quality Score period, on-time entry limit and minimum sample sizes for the integrity checks"
+    },
+    {
+      "key": "analytics.relative_age_cutoff",
+      "category": "analytics",
+      "value": "01-01",
+      "description": "Age-group cut-off date (MM-DD) for relative-age quarters"
+    },
+    {
+      "key": "analytics.injury_excluded_impacts",
+      "category": "analytics",
+      "value": ["modified", "none"],
+      "description": "Results measured during an injury with these training impacts are left out of progress and reliable-fall checks"
+    },
 
     {
       "key": "alerts.quiet_hours",
