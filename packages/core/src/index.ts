@@ -6,3 +6,4 @@ export * from './time';
 export * from './text/transliterate';
 export * from './text/similarity';
 export * from './schemas';
+export * from './stats/charts';
