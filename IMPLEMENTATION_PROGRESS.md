@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 8.8% |
-| Phases completed | 2 / 20 |
-| Tasks completed | 16 / 181 |
-| Tasks in progress | 1 |
+| Overall completion | 13.8% |
+| Phases completed | 3 / 20 |
+| Tasks completed | 25 / 181 |
+| Tasks in progress | 0 |
 | Tasks blocked | 0 |
-| Current active phase | P03 — Database, migrations, seeds |
-| Tests (last full run) | 26 passed / 0 failed (2026-12-06, P02 full suite) |
+| Current active phase | P04 — API platform |
+| Tests (last full run) | 41 passed / 0 failed (2026-12-06, P03 full suite) |
 | Last updated | 2026-12-06 |
 <!-- SUMMARY:END -->
 
@@ -22,7 +22,9 @@
 
 | ID | Phase | Issue | Status |
 | --- | --- | --- | --- |
-| — | — | None yet | — |
+| I-01 | P03 | ~60 foreign-key columns have no index (e.g. `facilities.institution_id`, `bouts.opponent_athlete_id`). Fine at demo scale; add indexes as each module's queries land (P07+). | Open |
+| I-02 | P03 | Demo attendance covers 16 weeks by default (assessments cover ~16 months); PRD App. C asks for 18 months of history. Raise `attendanceWeeks` once P17 dashboards need it — full seed time is 28 s today. | Open |
+| I-03 | P03 | Planted analytics outcomes (stalled/declining status, DQ score drop, talent flag) can only be asserted once the P10 engine exists; P03 tests assert the raw planted data only. | Open |
 
 ## Test results log
 
@@ -30,6 +32,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-06 | P01 full suite | 4 | 0 | progress reporter tests |
 | 2026-12-06 | P02 full suite | 26 | 0 | core ids/time/text/schemas, i18n parity |
+| 2026-12-06 | P03 full suite | 41 | 0 | 15 new DB tests (migrations, sync trigger, reference idempotency, mapping weights, demo determinism, planted cases, reset, constraints); full demo seeds 1,188 athletes / ~158k rows in 28 s on PGlite; typecheck + lint clean. Paused after P03 at user request. |
 
 ## Phase log
 
@@ -37,6 +40,7 @@
 | --- | --- | --- | --- | --- |
 | P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |
 | P02 Shared core and i18n | ✅ | 2026-12-06 | 2026-12-06 | see git log |
+| P03 Database, migrations, seeds | ✅ | 2026-12-06 | 2026-12-06 | f5ddfa4 |
 
 ---
 
@@ -67,16 +71,15 @@
 ### P03 — Database, migrations, seeds
 | Task | Title | Status |
 | --- | --- | --- |
-| P03-T01 | Drizzle with PGlite/pg client factory | 🟦 |
-| P03-T02 | Identity and governance schema | ⬜ |
-| P03-T03 | Registry schema | ⬜ |
-| P03-T04 | Training, assessment, video schema | ⬜ |
-| P03-T05 | Competition, analytics, alerts, talent, coaching, gamification, narrative, report, outbox, sync schema | ⬜ |
-| P03-T06 | Migrations, runner, test DB helper | ⬜ |
-| P03-T07 | Reference seed loader and data files | ⬜ |
-| P03-T08 | Deterministic demo data generator and reset | ⬜ |
-| P03-T09 | Database tests | ⬜ |
-
+| P03-T01 | Drizzle with PGlite/pg client factory | ✅ |
+| P03-T02 | Identity and governance schema | ✅ |
+| P03-T03 | Registry schema | ✅ |
+| P03-T04 | Training, assessment, video schema | ✅ |
+| P03-T05 | Competition, analytics, alerts, talent, coaching, gamification, narrative, report, outbox, sync schema | ✅ |
+| P03-T06 | Migrations, runner, test DB helper | ✅ |
+| P03-T07 | Reference seed loader and data files | ✅ |
+| P03-T08 | Deterministic demo data generator and reset | ✅ |
+| P03-T09 | Database tests | ✅ |
 ### P04 — API platform
 | Task | Title | Status |
 | --- | --- | --- |

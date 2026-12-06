@@ -62,10 +62,14 @@ two minutes.
 * Demo data contains every planted case from PRD Appendix C.3.
 
 ## Completion checklist
-- [ ] T01 client  - [ ] T02 identity/governance  - [ ] T03 registry  - [ ] T04 training/assessment/video
-- [ ] T05 remaining schemas  - [ ] T06 migrations + helpers  - [ ] T07 reference seed
-- [ ] T08 demo seed + reset  - [ ] T09 tests green
+- [x] T01 client  - [x] T02 identity/governance  - [x] T03 registry  - [x] T04 training/assessment/video
+- [x] T05 remaining schemas  - [x] T06 migrations + helpers  - [x] T07 reference seed
+- [x] T08 demo seed + reset  - [x] T09 tests green
 
 ## Known issues and next steps
 * Month partitioning of attendance/results (PRD §16.7) is documented for production Postgres; PGlite runs
   unpartitioned. Next: Phase 04 API platform.
+* Result: 15 DB tests green (41 across the repo); full-scale demo seed = 1,188 athletes, 63k results,
+  94k attendance rows in ~28 s on PGlite; reset removes demo rows only in < 1 s.
+* Open issues I-01 (unindexed FKs), I-02 (demo attendance window), I-03 (planted analytics outcomes are
+  verified in P10) — see IMPLEMENTATION_PROGRESS.md.
