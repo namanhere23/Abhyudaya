@@ -7,3 +7,5 @@ export * from './text/transliterate';
 export * from './text/similarity';
 export * from './schemas';
 export * from './stats/charts';
+export * from './sync/canonical';
+export * from './scoring/attempts';

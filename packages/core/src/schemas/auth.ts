@@ -67,6 +67,8 @@ export const tokenResponseSchema = z.object({
   refreshToken: z.string(),
   expiresIn: z.number().int(),
   deviceId: z.uuid().nullable(),
+  /** Returned once, at sign-in on a mobile device: the key it signs sync pushes with (ADR-0002). */
+  deviceSecret: z.string().optional(),
   user: userSummarySchema,
   position: positionSummarySchema,
   positions: z.array(positionSummarySchema),
