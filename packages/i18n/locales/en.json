@@ -70,7 +70,11 @@
     "more": "More",
     "portal": "My progress",
     "injuries": "Injuries",
-    "wellness": "Wellness"
+    "wellness": "Wellness",
+    "testDays": "Test days",
+    "testLibrary": "Test library",
+    "verification": "Verification",
+    "assessmentsDue": "Assessments due"
   },
   "roles": {
     "coach": "Coach",
@@ -443,6 +447,19 @@
       "find": "Find athlete",
       "notOnPhone": "{{id}} is not in your squads on this phone.",
       "invalid": "This is not a Khel Pragati athlete card or ID. Check the number."
+    },
+    "testDay": {
+      "title": "Test day",
+      "squad": "Squad",
+      "test": "Test",
+      "event": "Test day",
+      "noEvent": "No planned test day: results are saved without one",
+      "athletes": "Athletes",
+      "done": "Done",
+      "start": "Start testing",
+      "saved": "Saved on this phone. It will sync when there is a network.",
+      "noSquads": "Your squads load with the first sync.",
+      "noTests": "Test batteries load with the first sync."
     }
   },
   "import": {
@@ -966,6 +983,234 @@
         "startTime": "Start",
         "rpe": "Own effort"
       }
+    }
+  },
+  "assessment": {
+    "events": {
+      "title": "Test days",
+      "intro": "Plan test days, run the station and submit the results. Every value is checked as you enter it.",
+      "new": "Plan a test day",
+      "empty": "No test days match these filters.",
+      "date": "Date",
+      "who": "Who is tested",
+      "wholeInstitution": "Whole institution",
+      "status": "Status",
+      "results": "Results",
+      "held": "Held",
+      "open": "Open station",
+      "allStatuses": "All"
+    },
+    "status": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "submitted": "Submitted",
+      "locked": "Locked"
+    },
+    "action": {
+      "start": "Start test day",
+      "submit": "Submit results",
+      "lock": "Lock",
+      "reopen": "Reopen",
+      "confirmSubmit": "Submit this test day? Results can no longer be added or corrected unless it is reopened.",
+      "done": {
+        "start": "Test day started",
+        "submit": "Test day submitted",
+        "lock": "Test day locked",
+        "reopen": "Test day reopened"
+      }
+    },
+    "plan": {
+      "title": "Plan a test day",
+      "institution": "Institution",
+      "squad": "Squad",
+      "squadHint": "Leave empty to test every athlete of the institution.",
+      "date": "Date",
+      "battery": "Battery",
+      "batteryAuto": "Each athlete's own battery (by age, sex and sport)",
+      "name": "Name (optional)",
+      "surface": "Surface",
+      "indoor": "Indoors",
+      "temperature": "Temperature (°C)",
+      "timing": "Timing method",
+      "create": "Plan test day",
+      "created": "Test day planned"
+    },
+    "conditions": {
+      "title": "Conditions",
+      "edit": "Edit conditions",
+      "saved": "Conditions saved",
+      "stale": "Someone else changed this test day. Reload it, then save again.",
+      "none": "Not recorded"
+    },
+    "method": {
+      "manual": "Manual",
+      "hand_timed": "Stopwatch",
+      "electronic": "Electronic timing",
+      "video": "Video"
+    },
+    "station": {
+      "title": "Station",
+      "test": "Test",
+      "protocol": "Protocol",
+      "equipment": "Equipment: {{value}}",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "rule": {
+        "best": "The best attempt counts",
+        "mean": "The mean of the attempts counts",
+        "last": "The last attempt counts"
+      },
+      "unit": "Unit: {{unit}}",
+      "lowerBetter": "Lower is better",
+      "higherBetter": "Higher is better",
+      "queue": "Athletes",
+      "queueDone": "{{done}} of {{total}} done",
+      "find": "Find by ID or name",
+      "findHint": "Type or scan the ID card number.",
+      "notFound": "Nobody on this test day matches “{{q}}”.",
+      "noConsent": "No consent: do not test",
+      "attempt": "Attempt {{n}}",
+      "counts": "Counts: {{value}} {{unit}}",
+      "method": "Method",
+      "save": "Save and next",
+      "saved": "Saved {{name}}: {{value}}",
+      "savedStatus": "Saved {{name}}: {{status}}",
+      "resultStatus": {
+        "valid": "Measured",
+        "absent": "Absent",
+        "injured": "Injured",
+        "invalid": "Invalid"
+      },
+      "reason": "Reason",
+      "correct": "Correct this result",
+      "correcting": "You are correcting the saved result. The old value stays in the history.",
+      "nothingToTest": "No athlete on this test day takes this test.",
+      "closed": "This test day is submitted. Reopen it to add or correct results.",
+      "readOnly": "You can see the results but not enter them.",
+      "keypad": "Number pad",
+      "clear": "Clear",
+      "backspace": "Delete last digit",
+      "next": "Next athlete",
+      "pick": "Choose an athlete from the list."
+    },
+    "stopwatch": {
+      "title": "Stopwatch",
+      "start": "Start",
+      "stop": "Stop",
+      "lap": "Lap",
+      "reset": "Reset",
+      "use": "Use {{value}} s",
+      "laps": "Laps"
+    },
+    "check": {
+      "band": "Expected {{min}}–{{max}} {{unit}}",
+      "outside": "Outside the expected range. Re-check the value.",
+      "change": "{{change}} {{unit}} since last time ({{te}} typical errors)",
+      "first": "First result for this test",
+      "bigChange": "A big change since last time. Re-check before saving.",
+      "percentile": "{{value}}th percentile for age and sex",
+      "provisional": "provisional norms",
+      "noNorms": "No norms yet for this age and sex",
+      "exceptional": "Exceptional result: it waits for evidence and district verification before it counts for selection.",
+      "confirm": "I re-checked this value and it is correct",
+      "adjusted": "Stopwatch {{raw}} s counts as {{value}} s electronic"
+    },
+    "review": {
+      "title": "Review",
+      "missing": "Not done",
+      "held": "Held for verification",
+      "notInBattery": "Not in this athlete's battery"
+    },
+    "sheets": {
+      "print": "Print score sheets",
+      "photo": "Attach sheet photo",
+      "photoDone": "Sheet photo attached",
+      "viewPhoto": "View sheet photo"
+    },
+    "due": {
+      "title": "Assessments due",
+      "intro": "Athletes due for the core battery, which repeats every {{min}}–{{max}} days. Overdue past {{alert}} days raises an alert.",
+      "state": {
+        "never": "Never assessed",
+        "not_due": "Not due",
+        "due": "Due",
+        "overdue": "Overdue",
+        "alert": "Overdue (alert)"
+      },
+      "last": "Last assessed",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "dueFrom": "Due from",
+      "empty": "Nobody is due.",
+      "show": "Show",
+      "attention": "Needing attention"
+    },
+    "verify": {
+      "title": "Exceptional results",
+      "intro": "A result past the exceptional threshold counts for selection only after evidence is attached and the district verifies it.",
+      "empty": "No exceptional results are waiting.",
+      "attach": "Attach evidence",
+      "attached": "Evidence attached",
+      "view": "View evidence",
+      "verify": "Verify",
+      "reject": "Reject",
+      "done": {
+        "verified": "Result verified",
+        "rejected": "Result rejected"
+      },
+      "note": "Note (optional)",
+      "file": "Photo or scan (up to 4 MB)",
+      "tooLarge": "The file is larger than 4 MB. Take a smaller photo.",
+      "state": {
+        "unverified": "Waiting for evidence",
+        "evidence_attached": "Waiting for district verification",
+        "verified": "Verified",
+        "rejected": "Rejected"
+      }
+    },
+    "library": {
+      "title": "Test library",
+      "intro": "Every test with its protocol, attempts, scoring rule and plausible ranges. Editing a test makes a new version; results keep the version they were measured with.",
+      "version": "Version {{n}}",
+      "edit": "Edit test",
+      "save": "Save as new version",
+      "saved": "Saved as version {{n}}",
+      "reason": "Reason for the change",
+      "versions": "Versions",
+      "used_one": "{{count}} result",
+      "used_other": "{{count}} results",
+      "from": "From {{date}}",
+      "quality": "Quality measured",
+      "typicalError": "Typical error",
+      "bands": "Plausible ranges",
+      "bandSex": "Sex",
+      "bandAll": "All",
+      "ageFrom": "Age from",
+      "ageTo": "Age to",
+      "min": "Lowest",
+      "max": "Highest",
+      "addBand": "Add range",
+      "removeBand": "Remove range",
+      "batteries": "Batteries",
+      "allSports": "All sports",
+      "ages": "Ages {{min}}–{{max}}",
+      "attempts": "Attempts",
+      "scoring": "Scoring",
+      "methods": "Methods",
+      "nameEn": "Name (English)",
+      "nameHi": "Name (Hindi)",
+      "protocolEn": "Protocol (English)",
+      "protocolHi": "Protocol (Hindi)",
+      "equipment": "Equipment",
+      "growth": "Growth measurement"
+    },
+    "results": {
+      "title": "Tests",
+      "empty": "No test results yet.",
+      "value": "Result",
+      "date": "Date",
+      "corrected": "Corrected",
+      "history": "Corrected values stay in the history, struck through."
     }
   }
 }
