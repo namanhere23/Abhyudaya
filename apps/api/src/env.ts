@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+const bool = z
+  .union([z.boolean(), z.string()])
+  .transform((v) => (typeof v === 'boolean' ? v : ['1', 'true', 'yes', 'on'].includes(v.toLowerCase())));
+
+/** Server configuration from environment variables only (secrets never live in code or the DB). */
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().default(4000),
+  HOST: z.string().default('0.0.0.0'),
+  DATABASE_URL: z.string().optional(),
+  PGLITE_DIR: z.string().default('.data/pglite'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_ISSUER: z.string().default('khel-pragati'),
+  DEMO_MODE: bool.default(false),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  RATE_LIMIT_MAX: z.coerce.number().int().default(600),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+});
+export type Env = z.infer<typeof envSchema>;
+
+export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Invalid environment: ${issues}`);
+  }
+  if (parsed.data.NODE_ENV === 'production') {
+    if (parsed.data.DEMO_MODE) throw new Error('DEMO_MODE must not be enabled in production');
+    if (/change-me/i.test(parsed.data.JWT_SECRET)) throw new Error('Set a real JWT_SECRET for production');
+  }
+  return parsed.data;
+}

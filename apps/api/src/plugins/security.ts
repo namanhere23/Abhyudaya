@@ -1,0 +1,42 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import fp from 'fastify-plugin';
+import { UnauthorizedError } from '../lib/errors';
+import { AUTHENTICATED, PUBLIC } from '../policy/types';
+
+export const API_PREFIX = '/api/v1';
+
+/**
+ * Authentication (bearer JWT) and authorisation enforcement. Every /api/v1 route must declare
+ * `config.permission`; registering one without it fails at startup (PRD §20, AGENTS.md §3).
+ */
+export const securityPlugin = fp(async (app: FastifyInstance) => {
+  app.decorateRequest('user', null);
+  app.decorateRequest('grantRule', null);
+  app.decorateRequest('auditContext', null as unknown as FastifyRequest['auditContext']); // set per request in onRequest
+  app.decorateRequest('idempotencyKey', null);
+
+  app.addHook('onRoute', (route) => {
+    if (!route.url.startsWith(API_PREFIX)) return;
+    const permission = route.config?.permission;
+    if (!permission)
+      throw new Error(`Route ${String(route.method)} ${route.url} must declare config.permission`);
+  });
+
+  app.addHook('onRequest', async (req) => {
+    req.auditContext = {};
+    const header = req.headers.authorization;
+    if (!header) return;
+    const [scheme, token] = header.split(' ');
+    if (scheme?.toLowerCase() !== 'bearer' || !token) throw new UnauthorizedError('Use a Bearer token');
+    req.user = await app.services.tokens.verify(token);
+  });
+
+  // preValidation: an unauthorised caller gets 401/403 before any input validation feedback.
+  app.addHook('preValidation', async (req) => {
+    const permission = req.routeOptions.config?.permission;
+    if (!permission || permission === PUBLIC) return;
+    if (!req.user) throw new UnauthorizedError();
+    if (permission === AUTHENTICATED) return;
+    req.grantRule = await app.services.policy.require(req.user, permission);
+  });
+});

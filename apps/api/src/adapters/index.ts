@@ -1,0 +1,37 @@
+/**
+ * Outbound channels sit behind interfaces so tests and development never send real messages
+ * (AGENTS.md §1). Production adapters (SMS gateway, WhatsApp BSP, push) are added in P13.
+ */
+export interface SmsMessage {
+  to: string;
+  text: string;
+  template: string;
+  at: Date;
+}
+
+export interface SmsAdapter {
+  readonly name: string;
+  send(to: string, template: string, text: string): Promise<void>;
+}
+
+/** Development / test adapter: keeps messages in memory and logs them. */
+export class MemorySmsAdapter implements SmsAdapter {
+  readonly name = 'memory';
+  readonly sent: SmsMessage[] = [];
+  constructor(private readonly log?: (msg: string) => void) {}
+  async send(to: string, template: string, text: string): Promise<void> {
+    this.sent.push({ to, template, text, at: new Date() });
+    this.log?.(`[sms:${template}] → ${to.slice(0, 2)}******${to.slice(-2)}`);
+  }
+  last(to: string): SmsMessage | undefined {
+    return [...this.sent].reverse().find((m) => m.to === to);
+  }
+}
+
+export interface Adapters {
+  sms: SmsAdapter;
+}
+
+export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({
+  sms: new MemorySmsAdapter(log),
+});

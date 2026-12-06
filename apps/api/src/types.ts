@@ -1,0 +1,48 @@
+import type { Db } from '@khel/db';
+import type { Adapters } from './adapters';
+import type { Env } from './env';
+import type { TokenSigner } from './lib/tokens';
+import type { AuthService } from './modules/auth/service';
+import type { ConfigService } from './modules/config/service';
+import type { AuditService } from './plugins/audit';
+import type { PolicyService } from './policy/service';
+import type { AuthUser, GrantRule } from './policy/types';
+
+export interface Services {
+  db: Db;
+  env: Env;
+  adapters: Adapters;
+  config: ConfigService;
+  policy: PolicyService;
+  audit: AuditService;
+  tokens: TokenSigner;
+  auth: AuthService;
+}
+
+export interface RouteAuditConfig {
+  /** Object type recorded in the audit event (defaults to the first path segment). */
+  object?: string;
+  /** Action name (defaults to "<METHOD> <route>"). */
+  action?: string;
+  /** Audit successful reads too (sensitive views, FR-ADM-03). */
+  sensitive?: boolean;
+}
+
+declare module 'fastify' {
+  interface FastifyContextConfig {
+    /** Capability, or 'public' / 'authenticated'. Mandatory on every /api/v1 route. */
+    permission?: string;
+    audit?: RouteAuditConfig | false;
+  }
+  interface FastifyInstance {
+    services: Services;
+  }
+  interface FastifyRequest {
+    user: AuthUser | null;
+    /** Rule of the route's capability for the current user (own, inst, dist, …). */
+    grantRule: GrantRule | null;
+    /** Filled by handlers so the audit hook can record what was created/changed. */
+    auditContext: { objectId?: string; details?: Record<string, unknown> };
+    idempotencyKey: string | null;
+  }
+}

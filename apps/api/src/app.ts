@@ -1,0 +1,143 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import { sql } from 'drizzle-orm';
+import { uuidv7 } from '@khel/core';
+import type { Db } from '@khel/db';
+import { createDevAdapters, type Adapters } from './adapters';
+import type { Env } from './env';
+import { TooManyRequestsError } from './lib/errors';
+import { TokenSigner } from './lib/tokens';
+import { adminRoutes } from './modules/admin/routes';
+import { authRoutes } from './modules/auth/routes';
+import { AuthService } from './modules/auth/service';
+import { configRoutes } from './modules/config/routes';
+import { ConfigService } from './modules/config/service';
+import { usersRoutes } from './modules/users/routes';
+import { AuditService } from './plugins/audit';
+import { errorsPlugin } from './plugins/errors';
+import { requestHooksPlugin } from './plugins/request-hooks';
+import { API_PREFIX, securityPlugin } from './plugins/security';
+import { PolicyService } from './policy/service';
+import { PUBLIC } from './policy/types';
+import type { Services } from './types';
+import './types';
+
+export const API_VERSION = '0.4.0';
+
+export interface BuildAppOptions {
+  db: Db;
+  env: Env;
+  adapters?: Adapters;
+  /** Extra route plugins registered under /api/v1 (tests, later phases). */
+  modules?: ((app: FastifyInstance) => Promise<void>)[];
+}
+
+/**
+ * The one backend for web and mobile (AGENTS.md §1). Modules register under /api/v1; every route
+ * declares a permission, every error is a problem document, every write is audited.
+ */
+export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> {
+  const { db, env } = opts;
+  const app = Fastify({
+    logger:
+      env.LOG_LEVEL === 'silent'
+        ? false
+        : {
+            level: env.LOG_LEVEL,
+            redact: [
+              'req.headers.authorization',
+              'req.body.password',
+              'req.body.code',
+              'req.body.pin',
+              'req.body.refreshToken',
+            ],
+          },
+    genReqId: () => uuidv7(),
+    requestIdHeader: 'x-request-id',
+    trustProxy: true,
+    bodyLimit: 1_048_576,
+  });
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  app.addHook('onSend', async (req, reply, payload) => {
+    reply.header('x-request-id', req.id);
+    return payload;
+  });
+
+  const adapters = opts.adapters ?? createDevAdapters((m) => app.log.info(m));
+  const config = new ConfigService(db);
+  const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);
+  const audit = new AuditService(db);
+  const policy = new PolicyService(db, config);
+  const services: Services = {
+    db,
+    env,
+    adapters,
+    config,
+    tokens,
+    audit,
+    policy,
+    auth: new AuthService(db, env, config, adapters, tokens, audit),
+  };
+  app.decorate('services', services);
+
+  await app.register(errorsPlugin);
+  await app.register(cors, {
+    origin: env.CORS_ORIGINS.split(',').map((o) => o.trim()),
+    credentials: true,
+    exposedHeaders: ['etag', 'x-request-id', 'retry-after'],
+  });
+  await app.register(securityPlugin);
+  await app.register(rateLimit, {
+    global: true,
+    hook: 'preHandler',
+    max: env.RATE_LIMIT_MAX,
+    timeWindow: '1 minute',
+    keyGenerator: (req) => req.user?.userId ?? req.ip,
+    errorResponseBuilder: (_req, ctx) => new TooManyRequestsError(Math.ceil(ctx.ttl / 1000)),
+  });
+  await app.register(requestHooksPlugin);
+
+  await app.register(swagger, {
+    openapi: {
+      openapi: '3.1.0',
+      info: {
+        title: 'Khel Pragati API',
+        version: API_VERSION,
+        description:
+          'One REST API for the Khel Pragati web console and mobile app. Errors are RFC 9457 problem details.',
+      },
+      servers: [{ url: '/' }],
+      components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
+    },
+    transform: jsonSchemaTransform,
+  });
+  await app.register(swaggerUi, { routePrefix: '/docs' });
+
+  app.get('/health', { schema: { hide: true } }, async () => ({ status: 'ok' }));
+
+  await app.register(
+    async (api) => {
+      api.get('/health', {
+        schema: { tags: ['system'], summary: 'Liveness and database check' },
+        config: { permission: PUBLIC },
+        handler: async () => {
+          await db.execute(sql`select 1`);
+          return { status: 'ok', version: API_VERSION, demo: env.DEMO_MODE };
+        },
+      });
+      await api.register(authRoutes);
+      await api.register(usersRoutes);
+      await api.register(configRoutes);
+      await api.register(adminRoutes);
+      for (const mod of opts.modules ?? []) await api.register(mod);
+    },
+    { prefix: API_PREFIX },
+  );
+
+  return app;
+}
