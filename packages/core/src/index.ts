@@ -9,3 +9,8 @@ export * from './schemas';
 export * from './stats/charts';
 export * from './sync/canonical';
 export * from './scoring/attempts';
+export * from './registry/facility-index';
+export * from './registry/duplicates';
+export * from './registry/qr';
+export * from './registry/consent';
+export * from './registry/csv';

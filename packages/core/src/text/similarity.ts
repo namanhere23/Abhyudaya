@@ -39,13 +39,37 @@ export function jaroWinkler(a: string, b: string, prefixScale = 0.1): number {
  * so "Kumar Ram" ≈ "राम कुमार".
  */
 export function nameSimilarity(a: string, b: string): number {
-  const ta = phoneticKey(a).split(' ').filter(Boolean);
-  const tb = phoneticKey(b).split(' ').filter(Boolean);
-  if (!ta.length || !tb.length) return 0;
+  return tokenSimilarity(nameTokens(a), nameTokens(b));
+}
+
+/** Phonetic tokens of a name, for callers that compare one name against many. */
+export const nameTokens = (name: string): string[] => phoneticKey(name).split(' ').filter(Boolean);
+
+/** Similarity of two pre-tokenised names (see `nameTokens`). */
+export function tokenSimilarity(ta: string[], tb: string[]): number {
+  const aligned = alignTokens(ta, tb);
+  if (!aligned) return 0;
+  return mean(aligned.sims) * aligned.coveragePenalty;
+}
+
+/**
+ * Stricter similarity for duplicate detection: the mean blended with the weakest aligned token, so a shared
+ * surname cannot hide a different first name ("Anjali Nishad" vs "Kajal Nishad" are sisters, not one girl).
+ */
+export function strictTokenSimilarity(ta: string[], tb: string[]): number {
+  const aligned = alignTokens(ta, tb);
+  if (!aligned) return 0;
+  return ((mean(aligned.sims) + Math.min(...aligned.sims)) / 2) * aligned.coveragePenalty;
+}
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/** Best order-insensitive alignment of the shorter name's tokens onto the longer name's. */
+function alignTokens(ta: string[], tb: string[]): { sims: number[]; coveragePenalty: number } | null {
+  if (!ta.length || !tb.length) return null;
   const [short, long] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
   const used = new Set<number>();
-  let total = 0;
-  for (const s of short) {
+  const sims = short.map((s) => {
     let best = 0;
     let bestIdx = -1;
     long.forEach((l, idx) => {
@@ -57,9 +81,8 @@ export function nameSimilarity(a: string, b: string): number {
       }
     });
     if (bestIdx >= 0) used.add(bestIdx);
-    total += best;
-  }
+    return best;
+  });
   // Penalise missing tokens lightly (middle names are often omitted).
-  const coverage = short.length / long.length;
-  return (total / short.length) * (0.85 + 0.15 * coverage);
+  return { sims, coveragePenalty: 0.85 + 0.15 * (short.length / long.length) };
 }

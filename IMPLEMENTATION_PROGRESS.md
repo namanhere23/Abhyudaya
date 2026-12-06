@@ -140,12 +140,12 @@
 | Task | Title | Status |
 | --- | --- | --- |
 | P07-T01 | Institutions, facilities, Facility Index | 🟦 |
-| P07-T02 | Athlete registration and permanent State Athlete ID | ⬜ |
+| P07-T02 | Athlete registration and permanent State Athlete ID | 🟦 |
 | P07-T03 | Coach registration, permanent Coach ID, qualifications, assignments | ⬜ |
 | P07-T04 | Squads, enrolments, transfers, guardians | ⬜ |
 | P07-T05 | Consent capture, withdrawal, gating | ⬜ |
 | P07-T06 | QR codes and bilingual ID cards | ⬜ |
-| P07-T07 | Duplicate detection, merge and override | ⬜ |
+| P07-T07 | Duplicate detection, merge and override | 🟦 |
 | P07-T08 | Bulk CSV/XLSX import with dry run | ⬜ |
 | P07-T09 | Filter-based athlete and coach search | ⬜ |
 | P07-T10 | Web registry screens | ⬜ |

@@ -469,6 +469,50 @@
       "category": "auth",
       "value": 5,
       "description": "Wrong app-PIN tries before the phone must sign in again with an SMS code"
+    },
+    {
+      "key": "registry.facility_condition_scores",
+      "category": "registry",
+      "value": { "good": 1, "fair": 0.6, "poor": 0.3, "unavailable": 0 },
+      "description": "Share of a facility's value kept in each condition, for the Facility Index (PRD 15.9)"
+    },
+    {
+      "key": "registry.duplicate",
+      "category": "registry",
+      "value": {
+        "threshold": 6,
+        "name": [[0.95, 4], [0.9, 3], [0.86, 1]],
+        "nameElse": -4,
+        "dob": { "exact": 4, "near": 2, "sameYear": 0, "else": -3 },
+        "phone": { "match": 5, "mismatch": -1 },
+        "district": { "match": 1, "mismatch": -1 },
+        "sexMismatch": -3
+      },
+      "description": "Duplicate athlete detection: points for agreeing or differing name, date of birth, phone, district and sex; pairs at or above the threshold need a merge or an override"
+    },
+    {
+      "key": "consent.capture_purposes",
+      "category": "privacy",
+      "value": {
+        "attendance": "development_monitoring",
+        "result": "development_monitoring",
+        "competition_result": "development_monitoring",
+        "wellness": "development_monitoring",
+        "video": "video"
+      },
+      "description": "Consent purpose each kind of capture needs; without it only registration data is kept (FR-REG-08)"
+    },
+    {
+      "key": "consent.legal_basis_purposes",
+      "category": "privacy",
+      "value": [],
+      "description": "Purposes the Directorate covers by another legal basis, so capture needs no consent record for them [C]"
+    },
+    {
+      "key": "registry.import_max_rows",
+      "category": "registry",
+      "value": 5000,
+      "description": "Largest file accepted by bulk import"
     }
   ]
 }
