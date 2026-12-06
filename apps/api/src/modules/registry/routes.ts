@@ -17,6 +17,7 @@ import { todayIst } from './common';
 import type { ConsentService } from './consent';
 import { DuplicateService } from './duplicates';
 import { EnrolmentService } from './enrolments';
+import { importRoutes } from './import/routes';
 import { InstitutionService } from './institutions';
 import { placeRoutes } from './places.routes';
 import { lookupsSchema } from './schemas';
@@ -147,4 +148,5 @@ export async function registryRoutes(app: FastifyInstance) {
 
   await athleteRoutes(app, svc);
   await placeRoutes(app, svc);
+  await importRoutes(app, svc);
 }
