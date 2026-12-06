@@ -1,0 +1,140 @@
+{
+  "_note": "The four headline performance metrics, their test mappings and focus-area rules. Within any age, applicable weights per metric sum to 1; the engine re-normalises over tests actually measured.",
+  "definitions": [
+    {
+      "code": "strength_power",
+      "nameEn": "Strength / Power",
+      "nameHi": "शक्ति / पावर",
+      "descriptionEn": "How explosively and forcefully the athlete can move: jumps, throws and upper-body strength.",
+      "descriptionHi": "खिलाड़ी कितनी विस्फोटक शक्ति से गति कर सकता है: कूद, फेंक और ऊपरी शरीर की ताकत।",
+      "icon": "zap",
+      "colorToken": "chart-1",
+      "minCoverage": 0.5,
+      "displayOrder": 1
+    },
+    {
+      "code": "speed",
+      "nameEn": "Speed",
+      "nameHi": "गति",
+      "descriptionEn": "Acceleration and straight-line sprint speed.",
+      "descriptionHi": "त्वरण और सीधी दौड़ की गति।",
+      "icon": "gauge",
+      "colorToken": "chart-2",
+      "minCoverage": 0.5,
+      "displayOrder": 2
+    },
+    {
+      "code": "endurance",
+      "nameEn": "Endurance",
+      "nameHi": "सहनशक्ति",
+      "descriptionEn": "Aerobic capacity and the ability to repeat efforts, from middle-distance runs, Yo-Yo and core endurance.",
+      "descriptionHi": "एरोबिक क्षमता और प्रयास दोहराने की क्षमता — मध्यम दूरी दौड़, यो-यो और कोर सहनशक्ति से।",
+      "icon": "heart-pulse",
+      "colorToken": "chart-3",
+      "minCoverage": 0.5,
+      "displayOrder": 3
+    },
+    {
+      "code": "agility_mobility",
+      "nameEn": "Agility / Mobility",
+      "nameHi": "चपलता / गतिशीलता",
+      "descriptionEn": "Changing direction quickly and moving through a full range of motion.",
+      "descriptionHi": "तेज़ी से दिशा बदलना और पूरी गति-सीमा में चलना।",
+      "icon": "move",
+      "colorToken": "chart-4",
+      "minCoverage": 0.5,
+      "displayOrder": 4
+    }
+  ],
+  "mappings": [
+    { "metric": "strength_power", "test": "BROAD_JUMP", "weight": 0.35 },
+    { "metric": "strength_power", "test": "CMJ_VIDEO", "weight": 0.25 },
+    { "metric": "strength_power", "test": "MED_BALL_THROW", "weight": 0.25 },
+    { "metric": "strength_power", "test": "PUSH_UPS", "weight": 0.15 },
+    { "metric": "speed", "test": "SPRINT_50M", "weight": 0.6 },
+    { "metric": "speed", "test": "SPRINT_30M", "weight": 0.4 },
+    { "metric": "endurance", "test": "RUN_600M", "weight": 0.6, "ageMin": 0, "ageMax": 13.99 },
+    { "metric": "endurance", "test": "RUN_800M", "weight": 0.6, "ageMin": 14, "ageMax": 99 },
+    { "metric": "endurance", "test": "YOYO_IR1", "weight": 0.25 },
+    { "metric": "endurance", "test": "CURL_UPS", "weight": 0.15 },
+    { "metric": "agility_mobility", "test": "SHUTTLE_6X10", "weight": 0.5 },
+    { "metric": "agility_mobility", "test": "ILLINOIS_AGILITY", "weight": 0.25 },
+    { "metric": "agility_mobility", "test": "SIT_REACH", "weight": 0.25 }
+  ],
+  "focusAreaRules": [
+    {
+      "code": "LOWER_POWER_ACCEL",
+      "sport": "ATHLETICS",
+      "condition": {
+        "all": [
+          { "fact": "metric.strength_power.score", "op": "<", "value": 40 },
+          { "fact": "metric.speed.score", "op": "<", "value": 50 }
+        ]
+      },
+      "focusEn": "Lower-body power and acceleration work",
+      "focusHi": "निचले शरीर की शक्ति और त्वरण अभ्यास",
+      "rationale": "Low jump percentile with slow acceleration points to limited force production (PRD §15.5 example)."
+    },
+    {
+      "code": "SPRINT_MECHANICS",
+      "sport": "ATHLETICS",
+      "condition": { "fact": "metric.speed.score", "op": "<", "value": 40 },
+      "focusEn": "Sprint mechanics and maximum-velocity drills",
+      "focusHi": "स्प्रिंट तकनीक और अधिकतम गति अभ्यास",
+      "rationale": "Speed below the 40th percentile for age and sex."
+    },
+    {
+      "code": "AEROBIC_BASE",
+      "sport": null,
+      "condition": { "fact": "metric.endurance.score", "op": "<", "value": 35 },
+      "focusEn": "Aerobic base: continuous runs and interval work",
+      "focusHi": "एरोबिक आधार: लगातार दौड़ और अंतराल अभ्यास",
+      "rationale": "Endurance below the 35th percentile limits training tolerance in every sport."
+    },
+    {
+      "code": "CHANGE_OF_DIRECTION",
+      "sport": null,
+      "condition": { "fact": "metric.agility_mobility.score", "op": "<", "value": 40 },
+      "focusEn": "Change-of-direction drills and mobility",
+      "focusHi": "दिशा-परिवर्तन अभ्यास और गतिशीलता",
+      "rationale": "Agility/mobility below the 40th percentile."
+    },
+    {
+      "code": "HIP_MOBILITY",
+      "sport": null,
+      "condition": { "fact": "test.SIT_REACH.percentile", "op": "<", "value": 25 },
+      "focusEn": "Hamstring and hip mobility routine",
+      "focusHi": "हैमस्ट्रिंग और कूल्हे की गतिशीलता दिनचर्या",
+      "rationale": "Sit-and-reach below the 25th percentile."
+    },
+    {
+      "code": "UPPER_STRENGTH",
+      "sport": null,
+      "condition": {
+        "all": [
+          { "fact": "test.PUSH_UPS.percentile", "op": "<", "value": 30 },
+          { "fact": "test.MED_BALL_THROW.percentile", "op": "<", "value": 40 }
+        ]
+      },
+      "focusEn": "Upper-body strength and throwing power",
+      "focusHi": "ऊपरी शरीर की ताकत और फेंकने की शक्ति",
+      "rationale": "Both push-ups and medicine-ball throw are low."
+    },
+    {
+      "code": "CORE_ENDURANCE",
+      "sport": null,
+      "condition": { "fact": "test.CURL_UPS.percentile", "op": "<", "value": 30 },
+      "focusEn": "Core endurance circuit",
+      "focusHi": "कोर सहनशक्ति सर्किट",
+      "rationale": "Partial curl-ups below the 30th percentile."
+    },
+    {
+      "code": "WORK_CAPACITY",
+      "sport": "WRESTLING",
+      "condition": { "fact": "metric.endurance.score", "op": "<", "value": 45 },
+      "focusEn": "Sport-specific work-capacity circuits",
+      "focusHi": "खेल-विशिष्ट कार्य क्षमता सर्किट",
+      "rationale": "Bouts demand repeated high-intensity efforts."
+    }
+  ]
+}

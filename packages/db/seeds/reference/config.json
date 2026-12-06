@@ -1,0 +1,432 @@
+{
+  "_note": "Every threshold, weight and business rule. Values marked [A]/[C] in the PRD are initial assumptions for the technical committee to confirm.",
+  "settings": [
+    { "key": "auth.otp_ttl_seconds", "category": "auth", "value": 300, "description": "OTP validity" },
+    {
+      "key": "auth.otp_max_attempts",
+      "category": "auth",
+      "value": 5,
+      "description": "Wrong OTP attempts before the code is invalidated"
+    },
+    {
+      "key": "auth.access_token_minutes",
+      "category": "auth",
+      "value": 15,
+      "description": "Access-token lifetime (PRD §20.1)"
+    },
+    {
+      "key": "auth.refresh_token_days",
+      "category": "auth",
+      "value": 30,
+      "description": "Refresh-token lifetime; device OTP again after this"
+    },
+    { "key": "auth.web_idle_minutes", "category": "auth", "value": 30, "description": "Web idle timeout" },
+    { "key": "auth.app_lock_minutes", "category": "auth", "value": 15, "description": "Mobile app re-lock" },
+    {
+      "key": "auth.break_glass_hours",
+      "category": "auth",
+      "value": 24,
+      "description": "Break-glass access duration"
+    },
+
+    {
+      "key": "training.late_entry_days",
+      "category": "training",
+      "value": 7,
+      "description": "Entries older than this need institution-head approval (FR-TRN-04)"
+    },
+    {
+      "key": "training.rpe_anchors",
+      "category": "training",
+      "value": [
+        [0, "Rest", "आराम"],
+        [2, "Easy", "आसान"],
+        [4, "Moderate", "मध्यम"],
+        [6, "Hard", "कठिन"],
+        [8, "Very hard", "बहुत कठिन"],
+        [10, "Maximal", "अधिकतम"]
+      ],
+      "description": "Effort scale anchor words"
+    },
+    {
+      "key": "training.wellness_red_flag",
+      "category": "training",
+      "value": { "anyItemAtMost": 1, "sumAtMost": 12 },
+      "description": "Wellness check-in red flag rule (FR-TRN-07)"
+    },
+
+    {
+      "key": "assessment.interval_days",
+      "category": "assessment",
+      "value": { "min": 56, "max": 84 },
+      "description": "Core battery interval (8–12 weeks)"
+    },
+    {
+      "key": "assessment.outlier_typical_errors",
+      "category": "assessment",
+      "value": 3,
+      "description": "Change from last result needing confirmation (FR-ASM-03)"
+    },
+    {
+      "key": "assessment.exceptional_percentile",
+      "category": "assessment",
+      "value": 99,
+      "description": "Results above this percentile are held for verification (FR-ASM-07)"
+    },
+    {
+      "key": "assessment.hand_timing_adjustment_s",
+      "category": "assessment",
+      "value": { "SPRINT_50M": 0.24, "SPRINT_30M": 0.24, "SHUTTLE_6X10": 0.2, "ILLINOIS_AGILITY": 0.2 },
+      "description": "Seconds added to hand times to approximate electronic timing [C]"
+    },
+    {
+      "key": "assessment.retest_window_days",
+      "category": "assessment",
+      "value": 7,
+      "description": "Retests allowed within this many days"
+    },
+
+    {
+      "key": "analytics.norms.min_n_final",
+      "category": "analytics",
+      "value": 50,
+      "description": "Athletes per age/sex band before norms stop being provisional"
+    },
+    {
+      "key": "analytics.progress.r",
+      "category": "analytics",
+      "value": { "default": 0.7, "byTest": {} },
+      "description": "Correlation of z-scores across a cycle (conditional progress)"
+    },
+    {
+      "key": "analytics.composite_weights",
+      "category": "analytics",
+      "value": {
+        "default": {
+          "SPRINT_50M": 0.2,
+          "BROAD_JUMP": 0.2,
+          "SHUTTLE_6X10": 0.15,
+          "RUN_600M": 0.15,
+          "RUN_800M": 0.15,
+          "MED_BALL_THROW": 0.1,
+          "PUSH_UPS": 0.1,
+          "SIT_REACH": 0.1
+        },
+        "ATHLETICS": {
+          "SPRINT_30M": 0.25,
+          "SPRINT_50M": 0.25,
+          "BROAD_JUMP": 0.2,
+          "CMJ_VIDEO": 0.15,
+          "RUN_800M": 0.15,
+          "RUN_600M": 0.15
+        },
+        "HOCKEY": {
+          "SPRINT_30M": 0.2,
+          "ILLINOIS_AGILITY": 0.25,
+          "YOYO_IR1": 0.25,
+          "RUN_600M": 0.25,
+          "BROAD_JUMP": 0.15,
+          "SHUTTLE_6X10": 0.15
+        }
+      },
+      "description": "Goal-test weights for composite progress per sport (re-normalised over measured tests)"
+    },
+    {
+      "key": "analytics.status.thresholds",
+      "category": "analytics",
+      "value": {
+        "ruleVersion": "status-v1",
+        "decliningC": -1.5,
+        "decliningRci": -1.96,
+        "stalledC": -1.0,
+        "stalledPrevC": -0.5,
+        "watchLow": -1.0,
+        "watchHigh": -0.5,
+        "minAttendance": 0.6,
+        "minAssessments": 2,
+        "windowDays": 365,
+        "latestMaxAgeDays": 150,
+        "noImprovementDays": 180,
+        "rciThreshold": 1.96
+      },
+      "description": "Status classification rules (PRD §15.4)"
+    },
+    {
+      "key": "analytics.dq.weights",
+      "category": "analytics",
+      "value": { "completeness": 0.3, "timeliness": 0.25, "validity": 0.25, "verification": 0.2 },
+      "description": "Data Quality Score weights (PRD §15.10)"
+    },
+    {
+      "key": "analytics.dq.checks",
+      "category": "analytics",
+      "value": {
+        "improvementTypicalErrors": 5,
+        "improvementWindowDays": 28,
+        "digitPreferenceP": 0.01,
+        "identicalValueShare": 0.5
+      },
+      "description": "Integrity check parameters"
+    },
+    {
+      "key": "analytics.maturity",
+      "category": "analytics",
+      "value": {
+        "ageMin": 8,
+        "ageMax": 18,
+        "errorYears": 0.5,
+        "ageAtPhv": { "F": { "early": 11.0, "late": 12.6 }, "M": { "early": 13.0, "late": 14.6 } }
+      },
+      "description": "Maturity offset validity range and early/late categories by age at PHV"
+    },
+
+    {
+      "key": "metrics.bands",
+      "category": "metrics",
+      "value": [
+        { "min": 0, "code": "developing", "en": "Developing", "hi": "विकासशील" },
+        { "min": 25, "code": "building", "en": "Building", "hi": "निर्माणाधीन" },
+        { "min": 50, "code": "strong", "en": "Strong", "hi": "मज़बूत" },
+        { "min": 75, "code": "excellent", "en": "Excellent", "hi": "उत्कृष्ट" },
+        { "min": 90, "code": "elite", "en": "Elite", "hi": "विशिष्ट" }
+      ],
+      "description": "Score bands for the four performance metrics"
+    },
+    {
+      "key": "metrics.trend_cycles",
+      "category": "metrics",
+      "value": 3,
+      "description": "Assessment cycles used for the improvement trend"
+    },
+    {
+      "key": "benchmarks.policy",
+      "category": "metrics",
+      "value": {
+        "testLevels": [
+          { "level": "district", "order": 1, "percentile": 75 },
+          { "level": "state", "order": 2, "percentile": 90 },
+          { "level": "national", "order": 3, "percentile": 97 }
+        ],
+        "metricLevels": [
+          { "level": "district", "order": 1, "score": 60 },
+          { "level": "state", "order": 2, "score": 75 },
+          { "level": "national", "order": 3, "score": 90 }
+        ],
+        "ageCategories": [12, 14, 16, 18, 21]
+      },
+      "description": "How provisional benchmarks are derived until the technical committee sets them [C]"
+    },
+
+    {
+      "key": "alerts.quiet_hours",
+      "category": "alerts",
+      "value": { "startHour": 21, "endHour": 7 },
+      "description": "No SMS/WhatsApp in this IST window (FR-ALR-06)"
+    },
+    {
+      "key": "alerts.escalation_ladder",
+      "category": "alerts",
+      "value": ["coach", "institution_head", "district_officer", "division_officer", "directorate"],
+      "description": "Escalation order on missed deadlines"
+    },
+    {
+      "key": "alerts.max_snooze_days",
+      "category": "alerts",
+      "value": 30,
+      "description": "Longest allowed snooze"
+    },
+    {
+      "key": "alerts.escalation_check_minutes",
+      "category": "alerts",
+      "value": 15,
+      "description": "Escalation job frequency"
+    },
+
+    {
+      "key": "talent.weights",
+      "category": "talent",
+      "value": { "performance": 0.4, "progress": 0.3, "competition": 0.3 },
+      "description": "Talent signal component weights (PRD §15.6)"
+    },
+    {
+      "key": "talent.flags",
+      "category": "talent",
+      "value": {
+        "lowerBoundPercentile": 85,
+        "fastLearnerTrainingAgeYears": 2,
+        "fastLearnerTopPercent": 10,
+        "lateDeveloperYears": 1,
+        "lateDeveloperPercentile": 75,
+        "bootstrapSamples": 200
+      },
+      "description": "Watchlist flag rules"
+    },
+    {
+      "key": "talent.nomination_ack_days",
+      "category": "talent",
+      "value": 14,
+      "description": "District acknowledgement deadline for nominations"
+    },
+    {
+      "key": "talent.panel_access_days",
+      "category": "talent",
+      "value": 21,
+      "description": "Default selection-panel access duration"
+    },
+
+    {
+      "key": "coaching.thresholds",
+      "category": "coaching",
+      "value": {
+        "minAthletes": 8,
+        "minExposureMonths": 6,
+        "interval": 0.8,
+        "probabilityThreshold": 0.9,
+        "modelVersion": "cdi-eb-v1"
+      },
+      "description": "Coach summary / index minimum data and category rules (PRD §15.8)"
+    },
+    {
+      "key": "coaching.notes_window_days",
+      "category": "coaching",
+      "value": 7,
+      "description": "Coach comment window before a review is shared upward"
+    },
+    {
+      "key": "coaching.feedback",
+      "category": "coaching",
+      "value": {
+        "minResponses": 5,
+        "minAge": 12,
+        "items": [
+          [
+            "explains",
+            "My coach explains what to practise and why",
+            "मेरे कोच समझाते हैं कि क्या और क्यों अभ्यास करना है"
+          ],
+          ["respect", "My coach treats everyone with respect", "मेरे कोच सबके साथ सम्मान से पेश आते हैं"],
+          ["feedback", "I get useful feedback on my progress", "मुझे अपनी प्रगति पर उपयोगी सलाह मिलती है"],
+          ["safe", "I feel safe at training", "मैं प्रशिक्षण में सुरक्षित महसूस करता/करती हूँ"],
+          ["enjoy", "I enjoy training", "मुझे प्रशिक्षण में आनंद आता है"]
+        ]
+      },
+      "description": "Anonymous athlete feedback survey (FR-COA-08)"
+    },
+
+    {
+      "key": "gamification.xp",
+      "category": "gamification",
+      "value": {
+        "athlete": {
+          "session_attended": 5,
+          "assessment_completed": 25,
+          "personal_record": 40,
+          "goal_achieved": 100,
+          "medal_gold": 150,
+          "medal_silver": 100,
+          "medal_bronze": 75
+        },
+        "coach": {
+          "session_logged": 3,
+          "event_submitted": 20,
+          "case_on_time": 15,
+          "athlete_pr": 5,
+          "athlete_benchmark": 30
+        }
+      },
+      "description": "Experience points per event"
+    },
+    {
+      "key": "gamification.coach_leaderboard_visibility",
+      "category": "gamification",
+      "value": "officials_and_self",
+      "description": "officials_and_self (default) or all — see decision D5"
+    },
+    {
+      "key": "gamification.athlete_name_display",
+      "category": "gamification",
+      "value": "initials",
+      "description": "How other athletes' names appear on athlete-facing leaderboards: initials | names"
+    },
+    {
+      "key": "gamification.season_start",
+      "category": "gamification",
+      "value": "04-01",
+      "description": "Season start month-day for season leaderboards and repeatable badges"
+    },
+
+    {
+      "key": "privacy.dpr_deadline_days",
+      "category": "privacy",
+      "value": { "access": 30, "correction": 30, "erasure": 30, "nomination": 30 },
+      "description": "Data-principal request deadlines [C]"
+    },
+    {
+      "key": "privacy.grievance_deadline_days",
+      "category": "privacy",
+      "value": 15,
+      "description": "Grievance resolution deadline"
+    },
+    {
+      "key": "privacy.export_max_rows_without_approval",
+      "category": "privacy",
+      "value": 1000,
+      "description": "Athlete rows above which exports need Directorate approval"
+    },
+    {
+      "key": "privacy.withdrawal_effect_hours",
+      "category": "privacy",
+      "value": 24,
+      "description": "Consent withdrawal must take effect within this many hours"
+    },
+    {
+      "key": "video.retention",
+      "category": "video",
+      "value": { "deviceDays": 30, "serverDays": 365 },
+      "description": "Video retention (FR-VID-04)"
+    },
+    {
+      "key": "video.min_fps",
+      "category": "video",
+      "value": { "jump": 120, "reps": 30, "sprint": 60 },
+      "description": "Minimum frame rates per analysis"
+    },
+    {
+      "key": "trials.prospect_retention_days",
+      "category": "trials",
+      "value": 365,
+      "description": "Non-selected prospect retention without talent-pool opt-in"
+    },
+
+    {
+      "key": "narratives.enabled",
+      "category": "narratives",
+      "value": true,
+      "description": "AI-drafted summaries switched on"
+    },
+    {
+      "key": "narratives.max_words",
+      "category": "narratives",
+      "value": 120,
+      "description": "Athlete summary word limit (FR-NAR-01)"
+    },
+    {
+      "key": "feature.video_measurement",
+      "category": "features",
+      "value": true,
+      "description": "Default for the per-institution video feature flag"
+    },
+    {
+      "key": "feature.whatsapp",
+      "category": "features",
+      "value": false,
+      "description": "Send WhatsApp messages when a provider is configured"
+    },
+    {
+      "key": "ui.default_language",
+      "category": "ui",
+      "value": "en",
+      "description": "Default language for new users"
+    }
+  ]
+}

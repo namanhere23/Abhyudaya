@@ -1,0 +1,207 @@
+{
+  "_note": "Alert rules (FR-ALR-01/02), reason-code master data and the consent notice. All editable in the admin console.",
+  "alertRules": [
+    {
+      "type": "stalled",
+      "severity": "high",
+      "ownerRole": "coach",
+      "deadlineDays": 7,
+      "params": {},
+      "nameEn": "Stalled progress",
+      "nameHi": "प्रगति रुकी",
+      "definitionEn": "Composite progress is well below what is expected for the athlete's age and baseline for consecutive cycles, with attendance at or above the minimum.",
+      "definitionHi": "लगातार चक्रों में संयुक्त प्रगति उम्र और शुरुआती स्तर के अनुसार अपेक्षा से काफ़ी कम है, जबकि उपस्थिति न्यूनतम से ऊपर है।"
+    },
+    {
+      "type": "declining",
+      "severity": "critical",
+      "ownerRole": "coach",
+      "deadlineDays": 7,
+      "params": {},
+      "nameEn": "Declining performance",
+      "nameHi": "प्रदर्शन में गिरावट",
+      "definitionEn": "Composite progress is far below expected and at least one goal test shows a reliable fall, outside injury periods.",
+      "definitionHi": "संयुक्त प्रगति अपेक्षा से बहुत कम है और कम से कम एक लक्ष्य टेस्ट में विश्वसनीय गिरावट है (चोट की अवधि छोड़कर)।"
+    },
+    {
+      "type": "absence",
+      "severity": "medium",
+      "ownerRole": "coach",
+      "deadlineDays": 3,
+      "params": { "streak": 3, "rate4wMin": 0.6 },
+      "nameEn": "Absence streak or attendance drop",
+      "nameHi": "लगातार अनुपस्थिति या उपस्थिति में गिरावट",
+      "definitionEn": "Absent from the configured number of consecutive sessions, or 4-week attendance below the minimum.",
+      "definitionHi": "तय संख्या में लगातार सत्रों से अनुपस्थित, या 4 सप्ताह की उपस्थिति न्यूनतम से कम।"
+    },
+    {
+      "type": "assessment_overdue",
+      "severity": "medium",
+      "ownerRole": "institution_head",
+      "deadlineDays": 14,
+      "params": { "days": 100 },
+      "nameEn": "Assessment overdue",
+      "nameHi": "मूल्यांकन बकाया",
+      "definitionEn": "No core battery assessment for longer than the configured number of days.",
+      "definitionHi": "तय दिनों से अधिक समय से कोर बैटरी मूल्यांकन नहीं हुआ।"
+    },
+    {
+      "type": "exceptional_verification",
+      "severity": "medium",
+      "ownerRole": "district_officer",
+      "deadlineDays": 7,
+      "params": {},
+      "nameEn": "Exceptional result awaiting verification",
+      "nameHi": "असाधारण परिणाम सत्यापन हेतु लंबित",
+      "definitionEn": "A result above the exceptional threshold needs evidence and district verification before it is used for talent signals.",
+      "definitionHi": "असाधारण सीमा से ऊपर के परिणाम को प्रतिभा संकेतों में उपयोग से पहले साक्ष्य और ज़िला सत्यापन चाहिए।"
+    },
+    {
+      "type": "data_quality",
+      "severity": "low",
+      "ownerRole": "district_officer",
+      "deadlineDays": 7,
+      "params": { "scoreMin": 70 },
+      "nameEn": "Data-quality issue",
+      "nameHi": "डेटा गुणवत्ता समस्या",
+      "definitionEn": "An institution's Data Quality Score fell below the minimum or a high-severity integrity check failed.",
+      "definitionHi": "किसी संस्थान का डेटा गुणवत्ता स्कोर न्यूनतम से नीचे गया या उच्च गंभीरता की जाँच विफल हुई।"
+    },
+    {
+      "type": "emerging_talent",
+      "severity": "low",
+      "ownerRole": "district_officer",
+      "deadlineDays": 30,
+      "params": {},
+      "nameEn": "Emerging talent",
+      "nameHi": "उभरती प्रतिभा",
+      "definitionEn": "The talent signal's lower bound reached the watchlist threshold (screening aid only).",
+      "definitionHi": "प्रतिभा संकेत की निचली सीमा वॉचलिस्ट सीमा तक पहुँची (केवल स्क्रीनिंग सहायता)।"
+    },
+    {
+      "type": "bmi_concern",
+      "severity": "medium",
+      "ownerRole": "coach",
+      "deadlineDays": 7,
+      "params": { "zLow": -2, "zHigh": 2 },
+      "nameEn": "Weight or BMI-for-age concern",
+      "nameHi": "वज़न या उम्र के अनुसार बीएमआई चिंता",
+      "definitionEn": "BMI-for-age outside the configured range of the WHO growth reference — a prompt to check in, not a diagnosis.",
+      "definitionHi": "उम्र के अनुसार बीएमआई WHO संदर्भ की तय सीमा से बाहर — बात करने का संकेत, निदान नहीं।"
+    },
+    {
+      "type": "injury_overdue",
+      "severity": "medium",
+      "ownerRole": "coach",
+      "deadlineDays": 7,
+      "params": { "graceDays": 3 },
+      "nameEn": "Injury past expected return",
+      "nameHi": "चोट से वापसी की तिथि बीत गई",
+      "definitionEn": "An injury is still open after its expected return date plus the grace period.",
+      "definitionHi": "अपेक्षित वापसी तिथि और छूट अवधि के बाद भी चोट खुली है।"
+    }
+  ],
+  "reasonCodes": {
+    "absence_reason": [
+      ["sick", "Sick", "बीमार"],
+      ["injured", "Injured", "घायल"],
+      ["competition", "At competition", "प्रतियोगिता में"],
+      ["leave", "On leave", "छुट्टी पर"],
+      ["exams", "Exams", "परीक्षा"],
+      ["unexplained", "Unexplained", "कारण अज्ञात"]
+    ],
+    "exit_reason": [
+      ["completed", "Completed programme", "कार्यक्रम पूरा"],
+      ["transferred", "Transferred", "स्थानांतरित"],
+      ["selected_higher", "Selected to a higher centre", "उच्च केंद्र में चयन"],
+      ["dropped_out", "Dropped out", "छोड़ दिया"],
+      ["medical", "Medical reasons", "चिकित्सा कारण"],
+      ["relocated", "Family relocated", "परिवार स्थानांतरित"],
+      ["disciplinary", "Disciplinary", "अनुशासनात्मक"]
+    ],
+    "intervention_type": [
+      ["training_change", "Training change", "प्रशिक्षण में बदलाव"],
+      ["technique", "Technique work", "तकनीक पर काम"],
+      ["load_recovery", "Load or recovery change", "भार या रिकवरी में बदलाव"],
+      ["medical_referral", "Medical referral", "चिकित्सा रेफ़रल"],
+      ["counselling", "Counselling or welfare", "परामर्श या कल्याण"],
+      ["nutrition", "Nutrition referral", "पोषण रेफ़रल"],
+      ["equipment", "Equipment", "उपकरण"],
+      ["extra_coaching", "Extra coaching", "अतिरिक्त कोचिंग"],
+      ["competition_plan", "Competition plan change", "प्रतियोगिता योजना में बदलाव"],
+      ["other", "Other", "अन्य"]
+    ],
+    "case_outcome": [
+      ["recovered", "Recovered", "सुधर गया"],
+      ["improved", "Improved", "बेहतर हुआ"],
+      ["no_change", "No change", "कोई बदलाव नहीं"],
+      ["referred", "Referred onward", "आगे भेजा गया"],
+      ["exited", "Athlete exited", "खिलाड़ी चला गया"],
+      ["data_corrected", "Data corrected", "डेटा सुधारा गया"]
+    ],
+    "dismiss_reason": [
+      ["false_alarm", "False alarm", "ग़लत अलर्ट"],
+      ["known_context", "Known context", "ज्ञात परिस्थिति"],
+      ["injury", "Injury explains it", "चोट के कारण"],
+      ["data_error", "Data error", "डेटा त्रुटि"],
+      ["duplicate", "Duplicate", "दोहराव"]
+    ],
+    "snooze_reason": [
+      ["growth_spurt", "Growth spurt", "तेज़ वृद्धि का दौर"],
+      ["competition_period", "Competition period", "प्रतियोगिता अवधि"],
+      ["exams", "Exams", "परीक्षा"],
+      ["injury_recovery", "Injury recovery", "चोट से उबरना"],
+      ["other", "Other", "अन्य"]
+    ],
+    "injury_type": [
+      ["sprain", "Sprain", "मोच"],
+      ["strain", "Strain", "खिंचाव"],
+      ["fracture", "Fracture", "फ्रैक्चर"],
+      ["contusion", "Contusion", "चोट/नील"],
+      ["tendinopathy", "Tendon pain", "कंडरा दर्द"],
+      ["illness", "Illness", "बीमारी"],
+      ["other", "Other", "अन्य"]
+    ],
+    "body_area": [
+      ["ankle", "Ankle", "टखना"],
+      ["knee", "Knee", "घुटना"],
+      ["hamstring", "Hamstring", "हैमस्ट्रिंग"],
+      ["quadriceps", "Thigh (front)", "जाँघ (आगे)"],
+      ["groin", "Groin", "कमर का निचला भाग"],
+      ["back", "Back", "पीठ"],
+      ["shoulder", "Shoulder", "कंधा"],
+      ["wrist_hand", "Wrist / hand", "कलाई / हाथ"],
+      ["head", "Head", "सिर"],
+      ["other", "Other", "अन्य"]
+    ],
+    "session_type": [
+      ["technical", "Technical", "तकनीकी"],
+      ["tactical", "Tactical", "रणनीतिक"],
+      ["speed", "Speed", "गति"],
+      ["strength", "Strength", "शक्ति"],
+      ["endurance", "Endurance", "सहनशक्ति"],
+      ["recovery", "Recovery", "रिकवरी"],
+      ["competition", "Competition", "प्रतियोगिता"]
+    ],
+    "grievance_category": [
+      ["data_error", "Data error", "डेटा त्रुटि"],
+      ["unfair_decision", "Unfair decision", "अनुचित निर्णय"],
+      ["privacy", "Privacy", "गोपनीयता"],
+      ["safeguarding", "Safeguarding", "सुरक्षा"],
+      ["other", "Other", "अन्य"]
+    ],
+    "duplicate_override": [
+      ["different_person", "Confirmed different person", "अलग व्यक्ति की पुष्टि"],
+      ["twins", "Twins / siblings", "जुड़वाँ / भाई-बहन"],
+      ["other", "Other", "अन्य"]
+    ]
+  },
+  "consentNotice": {
+    "version": "2026-v1",
+    "effectiveFrom": "2026-01-01",
+    "titleEn": "How Khel Pragati uses your child's sports data",
+    "titleHi": "खेल प्रगति आपके बच्चे के खेल डेटा का उपयोग कैसे करता है",
+    "bodyEn": "The Directorate of Sports, Uttar Pradesh records training attendance, fitness test results and competition results to monitor development and support your child. You choose the purposes: development monitoring (required to use the platform), video measurement, sharing with SAI or federations, and messages to you. You can withdraw any purpose at any time from the guardian view or by contacting the institution; withdrawal takes effect within 24 hours. You may request access, correction or erasure and raise grievances.",
+    "bodyHi": "खेल निदेशालय, उत्तर प्रदेश प्रशिक्षण उपस्थिति, फ़िटनेस टेस्ट और प्रतियोगिता परिणाम दर्ज करता है ताकि आपके बच्चे के विकास पर नज़र रखी जा सके और उसे सहायता मिले। आप उद्देश्य चुनते हैं: विकास निगरानी (प्लेटफ़ॉर्म के उपयोग हेतु आवश्यक), वीडियो माप, SAI या महासंघों के साथ साझा करना, और आपको संदेश। आप किसी भी उद्देश्य की सहमति अभिभावक दृश्य से या संस्थान से संपर्क कर कभी भी वापस ले सकते हैं; यह 24 घंटे में लागू होगा। आप पहुँच, सुधार या हटाने का अनुरोध और शिकायत कर सकते हैं।"
+  }
+}

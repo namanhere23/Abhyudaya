@@ -1,0 +1,467 @@
+{
+  "_note": "Sports, competition events, facility types/requirements and session templates. Editable in the admin console; priority sports per PRD §29.1 [C].",
+  "sports": [
+    {
+      "code": "ATHLETICS",
+      "name": "Athletics",
+      "nameHi": "एथलेटिक्स",
+      "category": "individual",
+      "priority": true,
+      "headToHead": false,
+      "icon": "timer"
+    },
+    {
+      "code": "WRESTLING",
+      "name": "Wrestling",
+      "nameHi": "कुश्ती",
+      "category": "combat",
+      "priority": true,
+      "headToHead": true,
+      "icon": "swords"
+    },
+    {
+      "code": "HOCKEY",
+      "name": "Hockey",
+      "nameHi": "हॉकी",
+      "category": "team",
+      "priority": true,
+      "headToHead": false,
+      "icon": "goal"
+    },
+    {
+      "code": "BOXING",
+      "name": "Boxing",
+      "nameHi": "मुक्केबाज़ी",
+      "category": "combat",
+      "priority": true,
+      "headToHead": true,
+      "icon": "shield"
+    },
+    {
+      "code": "WEIGHTLIFTING",
+      "name": "Weightlifting",
+      "nameHi": "भारोत्तोलन",
+      "category": "individual",
+      "priority": true,
+      "headToHead": false,
+      "icon": "dumbbell"
+    },
+    {
+      "code": "KABADDI",
+      "name": "Kabaddi",
+      "nameHi": "कबड्डी",
+      "category": "team",
+      "priority": true,
+      "headToHead": false,
+      "icon": "users"
+    },
+    {
+      "code": "FOOTBALL",
+      "name": "Football",
+      "nameHi": "फ़ुटबॉल",
+      "category": "team",
+      "priority": false,
+      "headToHead": false,
+      "icon": "circle"
+    },
+    {
+      "code": "BADMINTON",
+      "name": "Badminton",
+      "nameHi": "बैडमिंटन",
+      "category": "racket",
+      "priority": false,
+      "headToHead": true,
+      "icon": "feather"
+    },
+    {
+      "code": "VOLLEYBALL",
+      "name": "Volleyball",
+      "nameHi": "वॉलीबॉल",
+      "category": "team",
+      "priority": false,
+      "headToHead": false,
+      "icon": "volleyball"
+    },
+    {
+      "code": "ARCHERY",
+      "name": "Archery",
+      "nameHi": "तीरंदाज़ी",
+      "category": "individual",
+      "priority": false,
+      "headToHead": false,
+      "icon": "target"
+    },
+    {
+      "code": "JUDO",
+      "name": "Judo",
+      "nameHi": "जूडो",
+      "category": "combat",
+      "priority": false,
+      "headToHead": true,
+      "icon": "hand"
+    },
+    {
+      "code": "SWIMMING",
+      "name": "Swimming",
+      "nameHi": "तैराकी",
+      "category": "individual",
+      "priority": false,
+      "headToHead": false,
+      "icon": "waves"
+    }
+  ],
+  "events": [
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_100M",
+      "name": "100 m",
+      "nameHi": "100 मीटर",
+      "unit": "s",
+      "direction": "lower",
+      "group": "sprints"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_200M",
+      "name": "200 m",
+      "nameHi": "200 मीटर",
+      "unit": "s",
+      "direction": "lower",
+      "group": "sprints"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_400M",
+      "name": "400 m",
+      "nameHi": "400 मीटर",
+      "unit": "s",
+      "direction": "lower",
+      "group": "sprints"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_800M",
+      "name": "800 m",
+      "nameHi": "800 मीटर",
+      "unit": "s",
+      "direction": "lower",
+      "group": "middle"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_1500M",
+      "name": "1500 m",
+      "nameHi": "1500 मीटर",
+      "unit": "s",
+      "direction": "lower",
+      "group": "middle"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_LJ",
+      "name": "Long jump",
+      "nameHi": "लंबी कूद",
+      "unit": "m",
+      "direction": "higher",
+      "group": "jumps"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_HJ",
+      "name": "High jump",
+      "nameHi": "ऊँची कूद",
+      "unit": "m",
+      "direction": "higher",
+      "group": "jumps"
+    },
+    {
+      "sport": "ATHLETICS",
+      "code": "ATH_SP",
+      "name": "Shot put",
+      "nameHi": "गोला फेंक",
+      "unit": "m",
+      "direction": "higher",
+      "group": "throws"
+    },
+    {
+      "sport": "SWIMMING",
+      "code": "SWM_50FR",
+      "name": "50 m freestyle",
+      "nameHi": "50 मीटर फ़्रीस्टाइल",
+      "unit": "s",
+      "direction": "lower",
+      "group": "sprint"
+    },
+    {
+      "sport": "WEIGHTLIFTING",
+      "code": "WL_TOTAL",
+      "name": "Total (snatch + clean & jerk)",
+      "nameHi": "कुल (स्नैच + क्लीन एंड जर्क)",
+      "unit": "kg",
+      "direction": "higher",
+      "group": "total"
+    },
+    {
+      "sport": "ARCHERY",
+      "code": "ARC_RECURVE_70M",
+      "name": "Recurve 70 m",
+      "nameHi": "रिकर्व 70 मीटर",
+      "unit": "points",
+      "direction": "higher",
+      "group": "recurve"
+    },
+    {
+      "sport": "WRESTLING",
+      "code": "WR_FREESTYLE",
+      "name": "Freestyle (weight category)",
+      "nameHi": "फ़्रीस्टाइल (भार वर्ग)",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "bouts"
+    },
+    {
+      "sport": "BOXING",
+      "code": "BOX_BOUTS",
+      "name": "Bouts (weight category)",
+      "nameHi": "मुकाबले (भार वर्ग)",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "bouts"
+    },
+    {
+      "sport": "JUDO",
+      "code": "JUD_BOUTS",
+      "name": "Bouts (weight category)",
+      "nameHi": "मुकाबले (भार वर्ग)",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "bouts"
+    },
+    {
+      "sport": "BADMINTON",
+      "code": "BAD_SINGLES",
+      "name": "Singles",
+      "nameHi": "एकल",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "singles"
+    },
+    {
+      "sport": "HOCKEY",
+      "code": "HOC_TEAM",
+      "name": "Team tournament",
+      "nameHi": "टीम प्रतियोगिता",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "team"
+    },
+    {
+      "sport": "KABADDI",
+      "code": "KAB_TEAM",
+      "name": "Team tournament",
+      "nameHi": "टीम प्रतियोगिता",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "team"
+    },
+    {
+      "sport": "FOOTBALL",
+      "code": "FB_TEAM",
+      "name": "Team tournament",
+      "nameHi": "टीम प्रतियोगिता",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "team"
+    },
+    {
+      "sport": "VOLLEYBALL",
+      "code": "VB_TEAM",
+      "name": "Team tournament",
+      "nameHi": "टीम प्रतियोगिता",
+      "unit": "rank",
+      "direction": "lower",
+      "group": "team"
+    }
+  ],
+  "facilityTypes": [
+    { "code": "athletics_track", "name": "Athletics track", "nameHi": "एथलेटिक्स ट्रैक", "category": "field" },
+    { "code": "jump_pit", "name": "Jump pit", "nameHi": "कूद गड्ढा", "category": "field" },
+    { "code": "throwing_circle", "name": "Throwing circle", "nameHi": "थ्रोइंग सर्कल", "category": "field" },
+    { "code": "gym", "name": "Strength gym", "nameHi": "व्यायामशाला", "category": "support" },
+    {
+      "code": "timing_gates",
+      "name": "Electronic timing gates",
+      "nameHi": "इलेक्ट्रॉनिक टाइमिंग गेट",
+      "category": "equipment"
+    },
+    {
+      "code": "video_kit",
+      "name": "Video kit (120 fps phone + tripod)",
+      "nameHi": "वीडियो किट (120 fps फ़ोन + ट्राइपॉड)",
+      "category": "equipment"
+    },
+    { "code": "hockey_turf", "name": "Hockey turf", "nameHi": "हॉकी टर्फ़", "category": "field" },
+    { "code": "football_field", "name": "Football field", "nameHi": "फ़ुटबॉल मैदान", "category": "field" },
+    { "code": "wrestling_mat", "name": "Wrestling mat", "nameHi": "कुश्ती मैट", "category": "hall" },
+    { "code": "boxing_ring", "name": "Boxing ring", "nameHi": "बॉक्सिंग रिंग", "category": "hall" },
+    {
+      "code": "weightlifting_platform",
+      "name": "Weightlifting platform",
+      "nameHi": "भारोत्तोलन प्लेटफ़ॉर्म",
+      "category": "hall"
+    },
+    { "code": "kabaddi_court", "name": "Kabaddi court", "nameHi": "कबड्डी कोर्ट", "category": "field" },
+    { "code": "badminton_court", "name": "Badminton court", "nameHi": "बैडमिंटन कोर्ट", "category": "hall" },
+    { "code": "volleyball_court", "name": "Volleyball court", "nameHi": "वॉलीबॉल कोर्ट", "category": "field" },
+    { "code": "archery_range", "name": "Archery range", "nameHi": "तीरंदाज़ी रेंज", "category": "field" },
+    { "code": "judo_mat", "name": "Judo mat", "nameHi": "जूडो मैट", "category": "hall" },
+    { "code": "swimming_pool", "name": "Swimming pool", "nameHi": "तरणताल", "category": "field" },
+    {
+      "code": "medical_room",
+      "name": "Medical / physio room",
+      "nameHi": "चिकित्सा / फ़िज़ियो कक्ष",
+      "category": "support"
+    },
+    { "code": "hostel", "name": "Residential hostel", "nameHi": "छात्रावास", "category": "support" }
+  ],
+  "facilityRequirements": {
+    "ATHLETICS": {
+      "athletics_track": 0.35,
+      "jump_pit": 0.15,
+      "throwing_circle": 0.1,
+      "gym": 0.2,
+      "timing_gates": 0.1,
+      "medical_room": 0.1
+    },
+    "WRESTLING": { "wrestling_mat": 0.5, "gym": 0.3, "medical_room": 0.2 },
+    "HOCKEY": { "hockey_turf": 0.5, "gym": 0.25, "medical_room": 0.15, "video_kit": 0.1 },
+    "BOXING": { "boxing_ring": 0.45, "gym": 0.35, "medical_room": 0.2 },
+    "WEIGHTLIFTING": { "weightlifting_platform": 0.55, "gym": 0.25, "medical_room": 0.2 },
+    "KABADDI": { "kabaddi_court": 0.55, "gym": 0.25, "medical_room": 0.2 },
+    "FOOTBALL": { "football_field": 0.5, "gym": 0.25, "medical_room": 0.15, "video_kit": 0.1 },
+    "BADMINTON": { "badminton_court": 0.6, "gym": 0.25, "medical_room": 0.15 },
+    "VOLLEYBALL": { "volleyball_court": 0.6, "gym": 0.25, "medical_room": 0.15 },
+    "ARCHERY": { "archery_range": 0.7, "gym": 0.15, "medical_room": 0.15 },
+    "JUDO": { "judo_mat": 0.55, "gym": 0.3, "medical_room": 0.15 },
+    "SWIMMING": { "swimming_pool": 0.7, "gym": 0.15, "medical_room": 0.15 }
+  },
+  "sessionTemplates": [
+    {
+      "code": "GEN_SPEED_ACCEL",
+      "sport": null,
+      "name": "Speed: acceleration",
+      "nameHi": "गति: त्वरण",
+      "tags": ["speed"],
+      "minutes": 75,
+      "rpe": 7
+    },
+    {
+      "code": "GEN_STRENGTH",
+      "sport": null,
+      "name": "Strength: gym",
+      "nameHi": "शक्ति: जिम",
+      "tags": ["strength"],
+      "minutes": 60,
+      "rpe": 7
+    },
+    {
+      "code": "GEN_ENDURANCE",
+      "sport": null,
+      "name": "Endurance: intervals",
+      "nameHi": "सहनशक्ति: अंतराल",
+      "tags": ["endurance"],
+      "minutes": 60,
+      "rpe": 7
+    },
+    {
+      "code": "GEN_TECHNICAL",
+      "sport": null,
+      "name": "Technical skills",
+      "nameHi": "तकनीकी कौशल",
+      "tags": ["technical"],
+      "minutes": 90,
+      "rpe": 5
+    },
+    {
+      "code": "GEN_TACTICAL",
+      "sport": null,
+      "name": "Tactics and game play",
+      "nameHi": "रणनीति और खेल अभ्यास",
+      "tags": ["tactical"],
+      "minutes": 90,
+      "rpe": 6
+    },
+    {
+      "code": "GEN_RECOVERY",
+      "sport": null,
+      "name": "Recovery and mobility",
+      "nameHi": "रिकवरी और गतिशीलता",
+      "tags": ["recovery"],
+      "minutes": 45,
+      "rpe": 2
+    },
+    {
+      "code": "GEN_COMPETITION",
+      "sport": null,
+      "name": "Match / competition practice",
+      "nameHi": "मैच / प्रतियोगिता अभ्यास",
+      "tags": ["competition"],
+      "minutes": 90,
+      "rpe": 8
+    },
+    {
+      "code": "ATH_SPRINT_DRILLS",
+      "sport": "ATHLETICS",
+      "name": "Sprint drills and starts",
+      "nameHi": "स्प्रिंट ड्रिल और स्टार्ट",
+      "tags": ["speed", "technical"],
+      "minutes": 90,
+      "rpe": 7
+    },
+    {
+      "code": "WR_MAT_WORK",
+      "sport": "WRESTLING",
+      "name": "Mat work and live wrestling",
+      "nameHi": "मैट अभ्यास और लाइव कुश्ती",
+      "tags": ["technical", "competition"],
+      "minutes": 120,
+      "rpe": 8
+    },
+    {
+      "code": "HOC_SKILLS",
+      "sport": "HOCKEY",
+      "name": "Stick skills and small-sided games",
+      "nameHi": "स्टिक कौशल और छोटे खेल",
+      "tags": ["technical", "tactical"],
+      "minutes": 100,
+      "rpe": 6
+    },
+    {
+      "code": "BOX_PADS",
+      "sport": "BOXING",
+      "name": "Pad work and sparring",
+      "nameHi": "पैड अभ्यास और स्पारिंग",
+      "tags": ["technical", "competition"],
+      "minutes": 90,
+      "rpe": 8
+    },
+    {
+      "code": "WL_TECHNIQUE",
+      "sport": "WEIGHTLIFTING",
+      "name": "Snatch and clean technique",
+      "nameHi": "स्नैच और क्लीन तकनीक",
+      "tags": ["technical", "strength"],
+      "minutes": 120,
+      "rpe": 7
+    },
+    {
+      "code": "KAB_RAIDS",
+      "sport": "KABADDI",
+      "name": "Raiding and defence drills",
+      "nameHi": "रेड और रक्षा अभ्यास",
+      "tags": ["technical", "tactical"],
+      "minutes": 90,
+      "rpe": 7
+    }
+  ]
+}

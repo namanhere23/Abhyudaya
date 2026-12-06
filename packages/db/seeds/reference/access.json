@@ -1,0 +1,167 @@
+{
+  "_note": "Permission matrix (PRD §20.3) extended with the platform's other capabilities. rule: own | inst | dist | div | state | self | read_only | own_only | approve | edit",
+  "grants": {
+    "training.record": { "coach": "own", "institution_head": "inst", "test_admin": "inst" },
+    "results.enter": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst"
+    },
+    "results.verify": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
+    "athletes.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only",
+      "athlete": "self",
+      "guardian": "self"
+    },
+    "athletes.manage": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "mis_admin": "state"
+    },
+    "medical.view": { "medical_staff": "inst" },
+    "coach_dev.view": {
+      "coach": "own_only",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "auditor": "read_only"
+    },
+    "coaches.view": {
+      "coach": "own_only",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only"
+    },
+    "coaches.manage": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
+    "institutions.view": {
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only"
+    },
+    "institutions.manage": { "district_officer": "dist", "mis_admin": "state" },
+    "cases.manage": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state"
+    },
+    "talent.nominate": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state"
+    },
+    "talent.review": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
+    "selection.manage": { "directorate": "state", "division_officer": "div" },
+    "selection.panel": { "panel_member": "own", "directorate": "state" },
+    "trials.manage": { "district_officer": "dist", "directorate": "state" },
+    "competitions.manage": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state"
+    },
+    "data.export": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "mis_admin": "state"
+    },
+    "dashboards.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only"
+    },
+    "reports.generate": {
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "mis_admin": "state"
+    },
+    "dq.workbench": {
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "mis_admin": "state"
+    },
+    "config.manage": { "directorate": "approve", "mis_admin": "edit" },
+    "users.manage": {
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "mis_admin": "state"
+    },
+    "audit.view": { "directorate": "state", "mis_admin": "state", "auditor": "state" },
+    "dpr.handle": { "directorate": "state", "mis_admin": "state" },
+    "grievances.handle": { "district_officer": "dist", "directorate": "state", "mis_admin": "state" },
+    "grievances.submit": {
+      "coach": "own",
+      "institution_head": "inst",
+      "athlete": "self",
+      "guardian": "self",
+      "district_officer": "dist"
+    },
+    "consent.manage": {
+      "coach": "own",
+      "institution_head": "inst",
+      "guardian": "self",
+      "mis_admin": "state"
+    },
+    "portal.view": { "athlete": "self", "guardian": "self" },
+    "wellness.submit": { "athlete": "self", "coach": "own" },
+    "gamification.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "athlete": "self",
+      "guardian": "self"
+    },
+    "narratives.approve": { "coach": "own", "institution_head": "inst", "district_officer": "dist" },
+    "video.capture": { "coach": "own", "test_admin": "inst", "institution_head": "inst" },
+    "video.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "directorate": "state",
+      "sports_scientist": "state"
+    },
+    "goals.manage": { "coach": "own", "institution_head": "inst", "athlete": "self" },
+    "facilities.manage": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
+    "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" }
+  }
+}
