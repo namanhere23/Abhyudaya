@@ -2,8 +2,11 @@ import type { Db } from '@khel/db';
 import type { Adapters } from './adapters';
 import type { Env } from './env';
 import type { TokenSigner } from './lib/tokens';
+import type { AssessmentService } from './modules/assessment/service';
 import type { AuthService } from './modules/auth/service';
 import type { ConfigService } from './modules/config/service';
+import type { SyncService } from './modules/sync/service';
+import type { TrainingService } from './modules/training/service';
 import type { AuditService } from './plugins/audit';
 import type { PolicyService } from './policy/service';
 import type { AuthUser, GrantRule } from './policy/types';
@@ -17,6 +20,9 @@ export interface Services {
   audit: AuditService;
   tokens: TokenSigner;
   auth: AuthService;
+  training: TrainingService;
+  assessment: AssessmentService;
+  sync: SyncService;
 }
 
 export interface RouteAuditConfig {

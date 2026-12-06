@@ -1,3 +1,4 @@
+import { deviceSecret } from '../../lib/device-secret';
 import { and, asc, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import type { PositionSummary, TokenResponse, UserSummary } from '@khel/core';
 import { schema as s, verifyPassword, type Db } from '@khel/db';
@@ -259,6 +260,8 @@ export class AuthService {
           : 'Your account has no active position. Contact your administrator.',
       );
     const response = await this.issue(user, position, positions, deviceId, crypto.randomUUID());
+    if (deviceId && method !== 'switch_position')
+      response.deviceSecret = deviceSecret(this.env.JWT_SECRET, deviceId);
     await this.db.update(s.users).set({ lastLoginAt: new Date() }).where(eq(s.users.id, user.id));
     await this.audit.append({
       actorUserId: user.id,

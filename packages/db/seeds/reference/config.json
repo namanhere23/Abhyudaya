@@ -427,6 +427,42 @@
       "category": "ui",
       "value": "en",
       "description": "Default language for new users"
+    },
+    {
+      "key": "sync.pull_page_size",
+      "category": "sync",
+      "value": 500,
+      "description": "Rows per offline-sync pull page"
+    },
+    {
+      "key": "sync.push_batch_max",
+      "category": "sync",
+      "value": 200,
+      "description": "Most records a device sends in one push"
+    },
+    {
+      "key": "sync.max_offline_athletes",
+      "category": "sync",
+      "value": 3000,
+      "description": "Largest athlete scope a device may hold offline; wider roles work online"
+    },
+    {
+      "key": "sync.signature_max_skew_seconds",
+      "category": "sync",
+      "value": 300,
+      "description": "Allowed clock difference for a signed device push"
+    },
+    {
+      "key": "sync.interval_minutes",
+      "category": "sync",
+      "value": 15,
+      "description": "How often the app syncs while open"
+    },
+    {
+      "key": "sync.retry_max_minutes",
+      "category": "sync",
+      "value": 30,
+      "description": "Longest wait between failed sync attempts (exponential back-off)"
     }
   ]
 }
