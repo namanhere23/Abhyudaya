@@ -18,6 +18,8 @@ export const problemSchema = z.object({
   title: z.string(),
   status: z.number().int(),
   detail: z.string().optional(),
+  /** Stable code of the business rule that refused a write (422), e.g. `possible_duplicate`. */
+  code: z.string().optional(),
   errorId: z.string(),
   errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
 });
