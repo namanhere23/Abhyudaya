@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiClient, ApiError, MemoryTokenStore, NetworkError } from './index';
+
+const json = (status: number, body: unknown) =>
+  new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+
+function setup(handler: (url: string, init: RequestInit) => Response | Promise<Response>) {
+  const store = new MemoryTokenStore();
+  const fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) =>
+    handler(String(url), init ?? {}),
+  );
+  const onSessionExpired = vi.fn();
+  const client = new ApiClient({
+    baseUrl: 'http://api.test/',
+    store,
+    fetch: fetch as unknown as typeof globalThis.fetch,
+    onSessionExpired,
+    language: () => 'hi',
+  });
+  return { client, store, fetch, onSessionExpired };
+}
+
+const tokens = (n: number) => ({
+  accessToken: `access-${n}`,
+  refreshToken: `refresh-${n}-${'x'.repeat(20)}`,
+});
+
+describe('ApiClient', () => {
+  it('sends the bearer token, language and JSON body to /api/v1', async () => {
+    const { client, store, fetch } = setup(() => json(200, { ok: true }));
+    store.set(tokens(1));
+    await client.post('/things', { a: 1 }, { idempotencyKey: 'key-123456' });
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/v1/things');
+    const headers = init!.headers as Record<string, string>;
+    expect(headers.authorization).toBe('Bearer access-1');
+    expect(headers['accept-language']).toBe('hi');
+    expect(headers['idempotency-key']).toBe('key-123456');
+    expect(init!.body).toBe('{"a":1}');
+  });
+
+  it('refreshes once on 401 and retries with the new token', async () => {
+    const { client, store, fetch } = setup((url, init) => {
+      if (url.endsWith('/auth/refresh')) return json(200, { ...tokens(2), expiresIn: 900 });
+      const auth = (init.headers as Record<string, string>).authorization;
+      return auth === 'Bearer access-2'
+        ? json(200, { id: 'me' })
+        : json(401, { type: '/problems/unauthorized', title: 'Not signed in', status: 401, errorId: 'e' });
+    });
+    store.set(tokens(1));
+    await expect(client.get('/me')).resolves.toEqual({ id: 'me' });
+    expect(store.get()).toEqual(tokens(2));
+    expect(fetch.mock.calls.map(([u]) => String(u).replace('http://api.test/api/v1', ''))).toEqual([
+      '/me',
+      '/auth/refresh',
+      '/me',
+    ]);
+  });
+
+  it('shares a single refresh between concurrent requests', async () => {
+    let refreshes = 0;
+    const { client, store } = setup(async (url, init) => {
+      if (url.endsWith('/auth/refresh')) {
+        refreshes++;
+        await new Promise((r) => setTimeout(r, 10));
+        return json(200, { ...tokens(2), expiresIn: 900 });
+      }
+      const auth = (init.headers as Record<string, string>).authorization;
+      return auth === 'Bearer access-2' ? json(200, { url }) : json(401, null);
+    });
+    store.set(tokens(1));
+    await Promise.all([client.get('/a'), client.get('/b'), client.get('/c')]);
+    expect(refreshes).toBe(1);
+  });
+
+  it('clears the session and notifies when refresh is refused', async () => {
+    const { client, store, onSessionExpired } = setup((url) =>
+      url.endsWith('/auth/refresh')
+        ? json(401, { type: '/problems/unauthorized', title: 'Not signed in', status: 401, errorId: 'e' })
+        : json(401, { type: '/problems/unauthorized', title: 'Not signed in', status: 401, errorId: 'e' }),
+    );
+    store.set(tokens(1));
+    const err = await client.get('/me').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(401);
+    expect(store.get()).toBeNull();
+    expect(onSessionExpired).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the session when offline and raises a NetworkError', async () => {
+    const { client, store } = setup(() => {
+      throw new TypeError('fetch failed');
+    });
+    store.set(tokens(1));
+    await expect(client.get('/me')).rejects.toBeInstanceOf(NetworkError);
+    expect(store.get()).toEqual(tokens(1));
+  });
+
+  it('exposes problem details and field errors for forms', async () => {
+    const { client } = setup(() =>
+      json(400, {
+        type: '/problems/validation',
+        title: 'Invalid request',
+        status: 400,
+        errorId: 'e1',
+        errors: [{ path: 'body.phone', message: 'Enter a valid 10-digit mobile number' }],
+      }),
+    );
+    const err = (await client.auth.requestOtp('12').catch((e: unknown) => e)) as ApiError;
+    expect(err.problem?.errorId).toBe('e1');
+    expect(err.fieldErrors).toEqual({ 'body.phone': 'Enter a valid 10-digit mobile number' });
+  });
+
+  it('stores tokens after sign-in and forgets them on logout', async () => {
+    const { client, store } = setup((url) =>
+      url.endsWith('/auth/logout')
+        ? new Response(null, { status: 204 })
+        : json(200, { ...tokens(5), expiresIn: 900 }),
+    );
+    await client.auth.verifyOtp({ phone: '9000000001', code: '123456' });
+    expect(store.get()).toEqual(tokens(5));
+    await client.auth.logout();
+    expect(store.get()).toBeNull();
+  });
+});

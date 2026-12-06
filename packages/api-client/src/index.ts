@@ -1,0 +1,249 @@
+import type { MeResponse, Problem, TokenResponse } from '@khel/core';
+
+export interface StoredTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+/** Where the client keeps tokens: memory/localStorage on web, SecureStore on mobile. */
+export interface TokenStore {
+  get(): StoredTokens | null | Promise<StoredTokens | null>;
+  set(tokens: StoredTokens | null): void | Promise<void>;
+}
+
+export class MemoryTokenStore implements TokenStore {
+  private tokens: StoredTokens | null = null;
+  get() {
+    return this.tokens;
+  }
+  set(t: StoredTokens | null) {
+    this.tokens = t;
+  }
+}
+
+/** An API failure carrying the server's RFC 9457 problem document. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly problem: Problem | null,
+  ) {
+    super(problem?.detail ?? problem?.title ?? `Request failed (${status})`);
+    this.name = 'ApiError';
+  }
+  /** Field errors keyed by path (e.g. "body.phone") for forms. */
+  get fieldErrors(): Record<string, string> {
+    return Object.fromEntries((this.problem?.errors ?? []).map((e) => [e.path, e.message]));
+  }
+}
+
+/** The request could not reach the server (offline, DNS, timeout). Mobile queues writes on this. */
+export class NetworkError extends Error {
+  constructor(override readonly cause: unknown) {
+    super('Cannot reach the server');
+    this.name = 'NetworkError';
+  }
+}
+
+export interface ClientOptions {
+  baseUrl: string;
+  store: TokenStore;
+  fetch?: typeof fetch;
+  /** Called when the session cannot be renewed (show the sign-in screen). */
+  onSessionExpired?: () => void;
+  language?: () => 'en' | 'hi';
+}
+
+export interface RequestOptions {
+  body?: unknown;
+  query?: Record<string, string | number | boolean | undefined | null>;
+  headers?: Record<string, string>;
+  /** Makes a POST safe to retry (PRD §16.4). */
+  idempotencyKey?: string;
+  /** Send the bearer token (default true). */
+  auth?: boolean;
+  signal?: AbortSignal;
+}
+
+export type LoginResult =
+  | (TokenResponse & { otpRequired: false })
+  | { otpRequired: true; challengeId: string; expiresIn: number; demoCode?: string };
+
+export interface DemoPersona {
+  positionId: string;
+  title: string;
+  titleHi: string | null;
+  role: string;
+  displayName: string;
+  displayNameHi: string | null;
+}
+
+/**
+ * Typed HTTP client for the Khel Pragati API, shared by web and mobile (AGENTS.md §1). On a 401 it renews
+ * the session once (one refresh shared by concurrent requests) and retries.
+ */
+export class ApiClient {
+  private refreshing: Promise<boolean> | null = null;
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(private readonly opts: ClientOptions) {
+    this.fetchImpl = opts.fetch ?? ((...args) => globalThis.fetch(...args));
+  }
+
+  private url(path: string, query?: RequestOptions['query']): string {
+    const base = this.opts.baseUrl.replace(/\/$/, '');
+    const qs = query
+      ? Object.entries(query)
+          .filter(([, v]) => v !== undefined && v !== null && v !== '')
+          .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+          .join('&')
+      : '';
+    return `${base}/api/v1${path}${qs ? `?${qs}` : ''}`;
+  }
+
+  private async send(
+    method: string,
+    path: string,
+    o: RequestOptions,
+    token: string | null,
+  ): Promise<Response> {
+    const headers: Record<string, string> = { accept: 'application/json', ...o.headers };
+    if (o.body !== undefined) headers['content-type'] = 'application/json';
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (o.idempotencyKey) headers['idempotency-key'] = o.idempotencyKey;
+    const lang = this.opts.language?.();
+    if (lang) headers['accept-language'] = lang;
+    try {
+      return await this.fetchImpl(this.url(path, o.query), {
+        method,
+        headers,
+        body: o.body === undefined ? undefined : JSON.stringify(o.body),
+        signal: o.signal,
+      });
+    } catch (err) {
+      if ((err as { name?: string }).name === 'AbortError') throw err;
+      throw new NetworkError(err);
+    }
+  }
+
+  async request<T>(method: string, path: string, o: RequestOptions = {}): Promise<T> {
+    const useAuth = o.auth !== false;
+    let tokens = useAuth ? await this.opts.store.get() : null;
+    let res = await this.send(method, path, o, tokens?.accessToken ?? null);
+    if (res.status === 401 && useAuth && tokens?.refreshToken) {
+      if (await this.renew(tokens.refreshToken)) {
+        tokens = await this.opts.store.get();
+        res = await this.send(method, path, o, tokens?.accessToken ?? null);
+      }
+    }
+    return this.parse<T>(res);
+  }
+
+  private async parse<T>(res: Response): Promise<T> {
+    if (res.status === 204 || res.status === 304) return undefined as T;
+    const text = await res.text();
+    const body: unknown = text ? safeJson(text) : null;
+    if (!res.ok) throw new ApiError(res.status, isProblem(body) ? body : null);
+    return body as T;
+  }
+
+  /** Exchanges the refresh token once, even when many requests fail with 401 at the same time. */
+  private renew(refreshToken: string): Promise<boolean> {
+    if (!this.refreshing) {
+      this.refreshing = (async () => {
+        try {
+          const res = await this.send('POST', '/auth/refresh', { body: { refreshToken } }, null);
+          if (!res.ok) throw new ApiError(res.status, null);
+          const t = (await res.json()) as TokenResponse;
+          await this.opts.store.set({ accessToken: t.accessToken, refreshToken: t.refreshToken });
+          return true;
+        } catch (err) {
+          if (err instanceof NetworkError) return false; // keep tokens: offline is not signed out
+          await this.opts.store.set(null);
+          this.opts.onSessionExpired?.();
+          return false;
+        } finally {
+          this.refreshing = null;
+        }
+      })();
+    }
+    return this.refreshing;
+  }
+
+  private async keep(t: TokenResponse): Promise<TokenResponse> {
+    await this.opts.store.set({ accessToken: t.accessToken, refreshToken: t.refreshToken });
+    return t;
+  }
+
+  get<T>(path: string, query?: RequestOptions['query'], o: Omit<RequestOptions, 'query'> = {}) {
+    return this.request<T>('GET', path, { ...o, query });
+  }
+  post<T>(path: string, body?: unknown, o: RequestOptions = {}) {
+    return this.request<T>('POST', path, { ...o, body });
+  }
+  put<T>(path: string, body?: unknown, o: RequestOptions = {}) {
+    return this.request<T>('PUT', path, { ...o, body });
+  }
+  patch<T>(path: string, body?: unknown, o: RequestOptions = {}) {
+    return this.request<T>('PATCH', path, { ...o, body });
+  }
+  delete<T>(path: string, o: RequestOptions = {}) {
+    return this.request<T>('DELETE', path, o);
+  }
+
+  /* --------------------------------- auth --------------------------------- */
+  readonly auth = {
+    requestOtp: (phone: string) =>
+      this.post<{ sent: boolean; expiresIn: number; demoCode?: string }>(
+        '/auth/otp/request',
+        { phone },
+        { auth: false },
+      ),
+    verifyOtp: async (input: {
+      phone: string;
+      code: string;
+      platform?: 'web' | 'android' | 'ios';
+      deviceName?: string;
+      positionId?: string;
+    }) => this.keep(await this.post<TokenResponse>('/auth/otp/verify', input, { auth: false })),
+    login: async (input: {
+      login: string;
+      password: string;
+      platform?: 'web' | 'android' | 'ios';
+      deviceName?: string;
+    }) => {
+      const r = await this.post<LoginResult>('/auth/login', input, { auth: false });
+      if (!r.otpRequired) await this.keep(r);
+      return r;
+    },
+    loginOtp: async (input: { challengeId: string; code: string; positionId?: string }) =>
+      this.keep(await this.post<TokenResponse>('/auth/login/otp', input, { auth: false })),
+    switchPosition: async (positionId: string) =>
+      this.keep(await this.post<TokenResponse>('/auth/switch-position', { positionId })),
+    logout: async () => {
+      const t = await this.opts.store.get();
+      try {
+        await this.post<void>('/auth/logout', t ? { refreshToken: t.refreshToken } : {}, { auth: false });
+      } finally {
+        await this.opts.store.set(null);
+      }
+    },
+    me: () => this.get<MeResponse>('/me'),
+    demoPersonas: () => this.get<DemoPersona[]>('/auth/demo/personas', undefined, { auth: false }),
+    demoLogin: async (positionId: string) =>
+      this.keep(await this.post<TokenResponse>('/auth/demo/login', { positionId }, { auth: false })),
+    setPin: (pin: string) => this.put<void>('/auth/pin', { pin }),
+    verifyPin: (pin: string) => this.post<{ valid: boolean }>('/auth/pin/verify', { pin }),
+  };
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function isProblem(v: unknown): v is Problem {
+  return typeof v === 'object' && v !== null && 'status' in v && 'title' in v;
+}
