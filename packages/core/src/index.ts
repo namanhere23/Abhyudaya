@@ -26,3 +26,4 @@ export * from './assessment/validation';
 export * from './assessment/schedule';
 export * from './analytics';
 export * from './goals';
+export * from './competition';
