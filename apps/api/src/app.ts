@@ -31,6 +31,12 @@ import { FeedbackContext } from './modules/assessment/context';
 import { assessmentRoutes } from './modules/assessment/routes';
 import { analyticsRoutes } from './modules/analytics/routes';
 import { competitionRoutes } from './modules/competition/routes';
+import { alertRoutes } from './modules/alerts/routes';
+import { AlertEngine } from './modules/alerts/engine';
+import { CaseService } from './modules/alerts/cases';
+import { NotificationService } from './modules/notifications/service';
+import { notificationRoutes } from './modules/notifications/routes';
+import { EscalationJob } from './jobs/escalation';
 import { CompetitionResults } from './modules/competition/results';
 import { athleteInsightsRoutes } from './modules/athlete-insights/routes';
 import { AssessmentService } from './modules/assessment/service';
@@ -115,6 +121,11 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const training = new TrainingService(db, policy, audit, consent, config);
   const assessment = new AssessmentService(policy, audit, consent, new FeedbackContext(db, config));
   const competition = new CompetitionResults(db, policy, audit, consent, config, adapters.storage!);
+  const notifications = new NotificationService(db, config, {
+    sms: adapters.sms,
+    push: adapters.push!,
+    whatsapp: adapters.whatsapp!,
+  });
   const services: Services = {
     db,
     env,
@@ -131,6 +142,10 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     sync: new SyncService(db, policy, config, training, assessment, competition),
     analyticsRunner: new AnalyticsRunner(db, config, env.DEMO_MODE),
     competition,
+    notifications,
+    alerts: new AlertEngine(db, config, notifications),
+    cases: new CaseService(db, policy, config),
+    escalation: new EscalationJob(db, config, notifications),
   };
   app.decorate('services', services);
 
@@ -201,6 +216,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(analyticsRoutes);
       await api.register(athleteInsightsRoutes);
       await api.register(competitionRoutes);
+      await api.register(alertRoutes);
+      await api.register(notificationRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

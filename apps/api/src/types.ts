@@ -14,6 +14,10 @@ import type { AnalyticsRunner } from './jobs/analytics/runner';
 import type { PolicyService } from './policy/service';
 import type { AuthUser, GrantRule } from './policy/types';
 import type { CompetitionResults } from './modules/competition/results';
+import type { AlertEngine } from './modules/alerts/engine';
+import type { CaseService } from './modules/alerts/cases';
+import type { NotificationService } from './modules/notifications/service';
+import type { EscalationJob } from './jobs/escalation';
 
 export interface Services {
   db: Db;
@@ -31,6 +35,10 @@ export interface Services {
   sync: SyncService;
   analyticsRunner: AnalyticsRunner;
   competition: CompetitionResults;
+  notifications: NotificationService;
+  alerts: AlertEngine;
+  cases: CaseService;
+  escalation: EscalationJob;
 }
 
 export interface RouteAuditConfig {

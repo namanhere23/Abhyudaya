@@ -1,8 +1,18 @@
 import { and, desc, eq, gte } from 'drizzle-orm';
 import { istToday } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
+import type { AlertEngine } from '../modules/alerts/engine';
 import type { ConfigService } from '../modules/config/service';
+import type { NotificationService } from '../modules/notifications/service';
 import type { AnalyticsRunner } from './analytics/runner';
+import type { EscalationJob } from './escalation';
+
+/** Alert and notification work run in the same tick (P13). */
+export interface AlertJobs {
+  engine: AlertEngine;
+  escalation: EscalationJob;
+  notifications: NotificationService;
+}
 
 export interface SchedulerLog {
   info(msg: string): void;
@@ -17,12 +27,15 @@ export interface SchedulerLog {
 export class Scheduler {
   private timer: NodeJS.Timeout | null = null;
   private busy = false;
+  private lastEscalation = 0;
+  private lastEvaluated: string | null = null;
 
   constructor(
     private readonly db: Db,
     private readonly config: ConfigService,
     private readonly analytics: AnalyticsRunner,
     private readonly log: SchedulerLog,
+    private readonly alerts?: AlertJobs,
   ) {}
 
   async start(): Promise<void> {
@@ -51,9 +64,54 @@ export class Scheduler {
       }
     } catch (err) {
       this.log.error(err, 'analytics scheduler tick failed');
+    }
+    try {
+      if (this.alerts) await this.alertTick(this.alerts, now);
+    } catch (err) {
+      this.log.error(err, 'alerts scheduler tick failed');
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * Alerts: consume analytics status changes; once a day, after the day's full analytics run, evaluate every
+   * rule; escalate overdue cases on their own interval; deliver due messages and the daily digest.
+   */
+  private async alertTick(a: AlertJobs, now: Date): Promise<void> {
+    const out = await a.engine.processOutbox(now);
+    if (out.processed)
+      this.log.info(
+        `alerts: ${out.opened} case(s) opened, ${out.closed} closed from ${out.processed} events`,
+      );
+    const today = istToday(now);
+    if (this.lastEvaluated !== today && (await this.fullRunOn(today))) {
+      const summary = await a.engine.evaluate({ now });
+      this.lastEvaluated = today;
+      const opened = Object.values(summary.types).reduce((n, t) => n + t.opened, 0);
+      this.log.info(`alerts: daily evaluation opened ${opened} case(s)`);
+    }
+    const minutes = await this.config.get<number>('alerts.escalation_check_minutes');
+    if (now.getTime() - this.lastEscalation >= minutes * 60_000) {
+      const e = await a.escalation.run(now);
+      this.lastEscalation = now.getTime();
+      if (e.escalated + e.reminded + e.followUps)
+        this.log.info(
+          `alerts: escalated ${e.escalated}, reminded ${e.reminded}, follow-ups due ${e.followUps}`,
+        );
+    }
+    await a.notifications.dispatch(now);
+    await a.notifications.digest(now);
+  }
+
+  private async fullRunOn(day: string): Promise<boolean> {
+    const runs = await this.db
+      .select({ startedAt: s.analyticsRuns.startedAt })
+      .from(s.analyticsRuns)
+      .where(and(eq(s.analyticsRuns.kind, 'full'), eq(s.analyticsRuns.status, 'completed')))
+      .orderBy(desc(s.analyticsRuns.startedAt))
+      .limit(1);
+    return !!runs[0] && istToday(runs[0].startedAt) === day;
   }
 
   /** Due when no full run has completed today (IST) and the nightly hour has passed, or never ran at all. */
