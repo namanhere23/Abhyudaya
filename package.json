@@ -22,7 +22,9 @@
     "db:seed": "pnpm --filter @khel/db seed:reference",
     "db:seed:demo": "pnpm --filter @khel/db seed:demo",
     "db:reset-demo": "pnpm --filter @khel/db reset:demo",
-    "progress": "node scripts/progress.mjs"
+    "progress": "node scripts/progress.mjs",
+    "security:secrets": "node scripts/secrets-scan.mjs",
+    "security:audit": "pnpm audit --prod"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
