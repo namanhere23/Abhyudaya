@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DatedMark } from '../training/attendance';
-import { checkCaseTransition, isOpenCase } from './cases';
+import { checkCaseTransition, isOpenCase, sortCaseInbox } from './cases';
 import { inQuietHours, releaseAt } from './delivery';
 import { isOverdue, nextEscalationRole } from './escalation';
 import {
@@ -185,5 +185,16 @@ describe('alert triggers', () => {
     });
     expect(dataQualityTrigger(82, 0, { scoreMin: 70 })).toBeNull();
     expect(dataQualityTrigger(null, 0, { scoreMin: 70 })).toBeNull();
+  });
+});
+
+describe('inbox order', () => {
+  it('puts overdue cases first, then the soonest deadline', () => {
+    const rows = sortCaseInbox([
+      { id: 'a', overdue: false, deadlineAt: '2026-12-20T00:00:00.000Z' },
+      { id: 'b', overdue: false, deadlineAt: '2026-12-10T00:00:00.000Z' },
+      { id: 'c', overdue: true, deadlineAt: '2026-12-25T00:00:00.000Z' },
+    ]);
+    expect(rows.map((r) => r.id)).toEqual(['c', 'b', 'a']);
   });
 });

@@ -9,6 +9,13 @@ export const OPEN_CASE_STATES: readonly CaseState[] = [
 ];
 export const isOpenCase = (s: CaseState): boolean => OPEN_CASE_STATES.includes(s);
 
+/** Inbox order on every screen: overdue cases first, then the soonest deadline (ISO strings sort as dates). */
+export function sortCaseInbox<T extends { overdue: boolean; deadlineAt: string }>(rows: readonly T[]): T[] {
+  return [...rows].sort(
+    (a, b) => Number(b.overdue) - Number(a.overdue) || a.deadlineAt.localeCompare(b.deadlineAt),
+  );
+}
+
 /**
  * Case workflow (PRD FR-ALR-04): New → Acknowledged → Action planned → Follow-up due → Resolved, with
  * Dismissed reachable from any open state. A follow-up that shows no change can go back to Action planned.

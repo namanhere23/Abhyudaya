@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
-import type { CaseSummary } from '@khel/api-client';
+import { sortCaseInbox } from '@khel/core';
 import { Card } from '../../components/ui/Card';
 import { Checkbox, Field, Select } from '../../components/ui/fields';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
@@ -12,12 +12,8 @@ import { PageHeader, pick, useLang } from '../registry/shared';
 import { CasePanel } from './CasePanel';
 import { CaseStateBadge, Deadline, subjectName } from './shared';
 
-/** Open cases soonest deadline first; overdue ones stay on top whatever else is sorted. */
-export function sortInbox(rows: CaseSummary[]): CaseSummary[] {
-  return [...rows].sort(
-    (a, b) => Number(b.overdue) - Number(a.overdue) || a.deadlineAt.localeCompare(b.deadlineAt),
-  );
-}
+/** Open cases: overdue first, then the soonest deadline (shared with the phone). */
+export const sortInbox = sortCaseInbox;
 
 /** The case inbox (PRD S9): a list on the left and the chosen case beside it (alone on a phone). */
 export function InboxPage() {
