@@ -513,9 +513,15 @@ export class DashboardService {
     const [events, inspection] = await Promise.all([
       rowsOf<{ id: string; name: string; on: string; status: string }>(
         this.db,
-        sql`select id, name, coalesce(held_on, scheduled_on)::text "on", status from assessment_events
-          where institution_id = ${id} and deleted_at is null and coalesce(held_on, scheduled_on) >= ${today}::date
-          order by coalesce(held_on, scheduled_on) limit 5`,
+        // The name is optional when a test day is planned: fall back to the squad, then the institution.
+        sql`select e.id, coalesce(e.name, sq.name, i.name) "name",
+            coalesce(e.held_on, e.scheduled_on)::text "on", e.status
+          from assessment_events e
+          join institutions i on i.id = e.institution_id
+          left join squads sq on sq.id = e.squad_id
+          where e.institution_id = ${id} and e.deleted_at is null
+            and coalesce(e.held_on, e.scheduled_on) >= ${today}::date
+          order by coalesce(e.held_on, e.scheduled_on) limit 5`,
       ),
       this.config.get<{ intervalDays: number }>('facilities.inspection'),
     ]);

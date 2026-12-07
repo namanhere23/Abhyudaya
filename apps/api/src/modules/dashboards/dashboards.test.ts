@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { istToday, periodOf, previousPeriod } from '@khel/core';
+import { istToday, periodOf, previousPeriod, uuidv7 } from '@khel/core';
 import { createHarness, type Harness } from '../../test/harness';
 
 let h: Harness;
@@ -178,6 +178,34 @@ describe('district, institution and squad views and scope (P17-T02, T03)', () =>
     const tested = s.kpis.find((k) => k.code === 'test_coverage')!.value;
     if (total) expect(s.institution!.untested).toBe(Math.round(total * (1 - tested!)));
     expect(s.kpis.map((k) => k.code)).toContain('facility_index');
+  }, 60_000);
+
+  it('lists a coming test day planned without a name under its squad or institution name', async () => {
+    const today = istToday();
+    const [sq] = await rows<{ id: string; name: string }>(
+      sql`select id, name from squads where institution_id = ${head.scopeId} limit 1`,
+    );
+    const [inst] = await rows<{ name: string }>(
+      sql`select name from institutions where id = ${head.scopeId}`,
+    );
+    const [bySquad] = await rows<{ id: string }>(sql`
+      insert into assessment_events (id, institution_id, squad_id, scheduled_on)
+      values (${uuidv7()}, ${head.scopeId}, ${sq!.id}, ${today}::date) returning id`);
+    const [whole] = await rows<{ id: string }>(sql`
+      insert into assessment_events (id, institution_id, scheduled_on)
+      values (${uuidv7()}, ${head.scopeId}, ${today}::date) returning id`);
+    try {
+      const res = await inject('GET', '/dashboards/summary', head.token);
+      expect(res.statusCode, res.body).toBe(200);
+      const events = (res.json() as { institution: { upcomingEvents: { id: string; name: string }[] } })
+        .institution.upcomingEvents;
+      expect(events.find((e) => e.id === bySquad!.id)?.name).toBe(sq!.name);
+      expect(events.find((e) => e.id === whole!.id)?.name).toBe(inst!.name);
+    } finally {
+      await h.handle.db.execute(
+        sql`delete from assessment_events where id in (${bySquad!.id}, ${whole!.id})`,
+      );
+    }
   }, 60_000);
 
   it('a coach sees only their own squads, athlete by athlete', async () => {
