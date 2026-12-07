@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 70.7% |
-| Phases completed | 14 / 20 |
-| Tasks completed | 128 / 181 |
+| Overall completion | 75.1% |
+| Phases completed | 15 / 20 |
+| Tasks completed | 136 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P15 — Coach development and coach dashboard |
-| Tests (last full run) | 541 passed / 0 failed (2026-12-07, P14 full suite) |
+| Current active phase | P16 — Gamification for athletes and coaches |
+| Tests (last full run) | 579 passed / 0 failed (2026-12-07, P15 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -59,6 +59,7 @@
 | 2026-12-07 | P12 full suite | 469 | 0 | Calendar, results, verification, bouts, Glicko-2, normalisation, AI sheet extraction; web + mobile |
 | 2026-12-07 | P13 full suite | 509 | 0 | Rule engine with one open case per subject and type, routing and escalation, quiet-hours delivery with opt-outs and digest, web inbox and rule admin, mobile inbox with offline cache |
 | 2026-12-07 | P14 full suite | 541 | 0 | 72 files; typecheck and lint clean; 32 new tests (core 9, api 14, api-client 1, web 4, mobile 4) |
+| 2026-12-07 | P15 full suite | 579 | 0 | 77 files; typecheck and lint clean; coach index, funnel, plans, requests, anonymous survey, web and phone |
 
 ## Phase log
 
@@ -78,6 +79,7 @@
 | P12 Competitions and result extraction | ✅ | 2026-12-07 | 2026-12-07 | 19406b2 |
 | P13 Alerts, cases, interventions, notifications | ✅ | 2026-12-07 | 2026-12-07 | 81a6b08 |
 | P14 Talent pipeline, selection and trials | ✅ | 2026-12-07 | 2026-12-07 | 4708533 |
+| P15 Coach development and coach dashboard | ✅ | 2026-12-07 | 2026-12-07 | 9e0468a |
 
 ---
 
@@ -264,19 +266,19 @@
 ### P15 — Coach development and coach dashboard
 | Task | Title | Status |
 | --- | --- | --- |
-| P15-T01 | Coach profile aggregate | 🟦 |
-| P15-T02 | Descriptive summary with 80% interval | ⬜ |
-| P15-T03 | Context-adjusted Coach Development Index | ⬜ |
-| P15-T04 | Context notes, plans, requests, feedback survey | ⬜ |
-| P15-T05 | Funnel data and anonymous self-position | ⬜ |
-| P15-T06 | Web coach dashboard, profile, review, search | ⬜ |
-| P15-T07 | Mobile own review | ⬜ |
-| P15-T08 | Tests including visibility rules | ⬜ |
+| P15-T01 | Coach profile aggregate | ✅ |
+| P15-T02 | Descriptive summary with 80% interval | ✅ |
+| P15-T03 | Context-adjusted Coach Development Index | ✅ |
+| P15-T04 | Context notes, plans, requests, feedback survey | ✅ |
+| P15-T05 | Funnel data and anonymous self-position | ✅ |
+| P15-T06 | Web coach dashboard, profile, review, search | ✅ |
+| P15-T07 | Mobile own review | ✅ |
+| P15-T08 | Tests including visibility rules | ✅ |
 
 ### P16 — Gamification for athletes and coaches
 | Task | Title | Status |
 | --- | --- | --- |
-| P16-T01 | Badge and milestone rule engine | ⬜ |
+| P16-T01 | Badge and milestone rule engine | 🟦 |
 | P16-T02 | Personal records, levels, streaks | ⬜ |
 | P16-T03 | Leaderboards with category filters and fairness safeguards | ⬜ |
 | P16-T04 | Record and benchmark distance insights | ⬜ |
