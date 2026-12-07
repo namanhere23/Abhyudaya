@@ -379,3 +379,22 @@ export function monthsBetween(from: string, to: string): number {
   const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
   return Math.max(0, days / 30.4375);
 }
+
+/**
+ * Sessions a squad timetable schedules in (from, to] (ISO dates): one per timetable entry on a matching
+ * weekday (0 = Sunday). The denominator of the coach's session-logging rate (FR-COA-01).
+ */
+export function scheduledSessions(
+  timetable: readonly { weekday: number }[],
+  from: string,
+  to: string,
+): number {
+  if (!timetable.length || to <= from) return 0;
+  const perWeekday = new Array<number>(7).fill(0);
+  for (const t of timetable) perWeekday[t.weekday] = (perWeekday[t.weekday] ?? 0) + 1;
+  let n = 0;
+  const end = Date.parse(`${to}T00:00:00Z`);
+  for (let d = Date.parse(`${from}T00:00:00Z`) + 86_400_000; d <= end; d += 86_400_000)
+    n += perWeekday[new Date(d).getUTCDay()]!;
+  return n;
+}

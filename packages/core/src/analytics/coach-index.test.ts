@@ -7,6 +7,7 @@ import {
   intervalZ,
   monthsBetween,
   recentPeriodEnds,
+  scheduledSessions,
   type CoachObservation,
 } from './coach-index';
 import { seededRandom } from './talent';
@@ -190,5 +191,10 @@ describe('funnel, survey and periods', () => {
     expect(recentPeriodEnds('2026-12-31', ['03-31', '09-30'], 2)).toEqual(['2026-09-30', '2026-03-31']);
     expect(monthsBetween('2026-01-01', '2026-07-02')).toBeCloseTo(5.98, 1);
     expect(monthsBetween('2026-07-02', '2026-01-01')).toBe(0);
+    // 2026-12-07 is a Monday: (Mon 30 Nov, Mon 7 Dec] holds Tue–Sun and Monday 7 Dec.
+    expect(
+      scheduledSessions([{ weekday: 1 }, { weekday: 3 }, { weekday: 3 }], '2026-11-30', '2026-12-07'),
+    ).toBe(3);
+    expect(scheduledSessions([], '2026-11-30', '2026-12-07')).toBe(0);
   });
 });
