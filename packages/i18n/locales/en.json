@@ -84,7 +84,8 @@
     "coaching": "Coach development",
     "myDevelopment": "My development",
     "coachRequests": "Coach requests",
-    "coachFeedback": "Coach feedback"
+    "coachFeedback": "Coach feedback",
+    "dashboard": "Dashboard"
   },
   "roles": {
     "coach": "Coach",
@@ -2787,6 +2788,364 @@
     "decision": {
       "approved": "approved",
       "rejected": "rejected"
+    }
+  },
+  "dash": {
+    "title": "Dashboard",
+    "intro": "{{place}}: this period against the one before.",
+    "period": "Period",
+    "month": "Month",
+    "quarter": "Quarter",
+    "quarterLabel": "Q{{q}} {{year}}",
+    "previous": "Previous period: {{value}}",
+    "noPrevious": "No figure for the previous period",
+    "dataAsOf": "Data as of {{date}}",
+    "noData": "Not enough data",
+    "notComputed": "Not computed yet",
+    "trend": {
+      "better": "Better than the previous period",
+      "worse": "Worse than the previous period",
+      "same": "Same as the previous period"
+    },
+    "level": {
+      "state": "State",
+      "division": "Division",
+      "district": "District",
+      "institution": "Institution",
+      "squad": "Squad",
+      "athlete": "Athlete"
+    },
+    "children": {
+      "division": "Divisions",
+      "district": "Districts",
+      "institution": "Institutions",
+      "squad": "Squads",
+      "athlete": "Athletes"
+    },
+    "col": {
+      "name": "Name",
+      "athletes": "Athletes",
+      "testCoverage": "Tested",
+      "attendance": "Attendance",
+      "stalled": "Stalled or declining",
+      "openCases": "Open cases",
+      "dqScore": "Data quality",
+      "facilityIndex": "Facility Index",
+      "status": "Status"
+    },
+    "open": "Open {{name}}",
+    "funnel": {
+      "title": "Stalled or declining athletes by {{level}}",
+      "definition": "Each point is one {{level}}: the share of its athletes with a status who are stalled or declining, against how many athletes have a status. Points outside the dashed lines differ by more than chance explains; small units vary more.",
+      "n": "Athletes with a status",
+      "rate": "Stalled or declining (%)",
+      "position": "Position",
+      "above": "Above the limits",
+      "within": "Within the limits",
+      "below": "Below the limits",
+      "empty": "Too few athletes with a status to compare."
+    },
+    "trends": {
+      "title": "Last {{count}} periods",
+      "coverage": "Tested",
+      "stalled": "Stalled or declining",
+      "attendance": "Attendance",
+      "caseOnTime": "Cases closed on time",
+      "category": "Period",
+      "definition": "Each period's figures as they stood at its end."
+    },
+    "pipeline": {
+      "title": "Talent pipeline",
+      "definition": "Athletes in this place at each stage now: with a talent signal, on the watchlist, invited to trials, nominated and selected.",
+      "category": "Stage",
+      "count": "Athletes"
+    },
+    "raq": {
+      "title": "Birth quarter of athletes",
+      "definition": "Many more athletes born early in the selection year than late suggests the relative-age effect is shaping who is picked.",
+      "category": "Quarter",
+      "count": "Athletes",
+      "q": "Q{{n}}"
+    },
+    "status": {
+      "title": "Progress status",
+      "none": "No status yet",
+      "category": "Status",
+      "count": "Athletes"
+    },
+    "deadlines": {
+      "title": "Case deadlines",
+      "closed": "Closed in the period",
+      "onTime": "Closed on time",
+      "open": "Open at the end",
+      "overdue": "Overdue now"
+    },
+    "metrics": {
+      "title": "Average metric scores",
+      "category": "Metric",
+      "mean": "Mean score"
+    },
+    "map": {
+      "title": "Districts by {{measure}}",
+      "measure": {
+        "testCoverage": "test coverage",
+        "stalledRate": "stalled or declining"
+      },
+      "showTable": "Show as table",
+      "showMap": "Show as map",
+      "legend": "Classes",
+      "noValue": "No data",
+      "note": "Dots mark district headquarters; official boundaries will replace them once supplied.",
+      "district": "District",
+      "value": "Value",
+      "athletes": "Athletes",
+      "choose": "Measure"
+    },
+    "institution": {
+      "title": "This institution",
+      "untested": "Athletes not tested recently",
+      "events": "Coming test days",
+      "noEvents": "No test days scheduled.",
+      "facilities": "Facilities",
+      "index": "Facility Index",
+      "poor": "Poor or not usable",
+      "due": "Inspections due",
+      "missing": "Missing for its sports",
+      "report": "Monthly report"
+    },
+    "views": {
+      "save": "Save view",
+      "name": "Name",
+      "makeDefault": "Open this view first",
+      "saved": "View saved",
+      "title": "Saved views",
+      "none": "No saved views yet.",
+      "delete": "Delete {{name}}",
+      "open": "Open"
+    },
+    "export": {
+      "action": "Export table",
+      "ready": "Export ready",
+      "pending": "Export sent to the Directorate for approval"
+    }
+  },
+  "facilities": {
+    "title": "Facilities",
+    "intro": "Facility Index, condition and inspections for institutions in your scope.",
+    "summary": {
+      "institutions": "Institutions",
+      "meanIndex": "Mean Facility Index",
+      "items": "Items recorded",
+      "poor": "Poor or not usable",
+      "due": "Inspections due",
+      "requests": "Open equipment requests"
+    },
+    "dueHint": "An inspection is due {{days}} days after the last one.",
+    "trend": "Mean Facility Index by month",
+    "trendDefinition": "The index each month from the conditions recorded at inspections up to then; counts are today's.",
+    "conditionMix": "Condition of items",
+    "condition": "Condition",
+    "count": "Items",
+    "col": {
+      "institution": "Institution",
+      "district": "District",
+      "index": "Index",
+      "due": "Due",
+      "poor": "Poor",
+      "requests": "Requests",
+      "type": "Facility",
+      "count": "Count",
+      "condition": "Condition",
+      "lastInspected": "Last inspected",
+      "missing": "Missing for its sports"
+    },
+    "due": "Due",
+    "notInspected": "Never",
+    "inspect": "Record inspection",
+    "history": "History",
+    "noHistory": "No inspections recorded.",
+    "show": "Show items",
+    "hide": "Hide items",
+    "form": {
+      "title": "Inspection: {{facility}}",
+      "inspectedOn": "Inspected on",
+      "condition": "Condition",
+      "notes": "Notes",
+      "save": "Save inspection"
+    },
+    "saved": "Inspection saved",
+    "empty": "No institutions in your scope."
+  },
+  "dq": {
+    "title": "Data quality",
+    "intro": "Checks that flag results needing a second look, and each institution's Data Quality Score.",
+    "tabs": {
+      "issues": "Issues",
+      "verification": "Verification",
+      "scores": "Scores"
+    },
+    "filter": {
+      "status": "Status",
+      "severity": "Severity",
+      "kind": "Check",
+      "all": "All"
+    },
+    "status": {
+      "open": "Open",
+      "resolved": "Corrected",
+      "dismissed": "Closed"
+    },
+    "severity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "kind": {
+      "digit_preference": "Rounded values",
+      "identical_values": "Identical values",
+      "implausible_improvement": "Implausible improvement"
+    },
+    "kindHelp": {
+      "digit_preference": "Last digits of a test's results are far from evenly spread, which happens when times or distances are rounded or guessed.",
+      "identical_values": "Most athletes on one test day share the same value, which suggests copied entries.",
+      "implausible_improvement": "An athlete improved by much more than the test's typical error in a short time."
+    },
+    "detail": {
+      "test": "Test",
+      "value": "Value",
+      "share": "Share with that value",
+      "n": "Results",
+      "previous": "Previous",
+      "days": "Days apart",
+      "typicalErrors": "Typical errors gained",
+      "pValue": "p-value",
+      "athlete": "Athlete",
+      "institution": "Institution"
+    },
+    "action": {
+      "verified": "Value is genuine",
+      "corrected": "Corrected",
+      "dismissed": "Dismiss",
+      "retest_requested": "Request retest"
+    },
+    "actionHelp": {
+      "verified": "Closes the issue; later runs will not raise it again.",
+      "corrected": "Closes the issue; it opens again if the problem comes back.",
+      "dismissed": "Closes the issue without a change.",
+      "retest_requested": "Keeps the issue open and asks the institution head for a retest."
+    },
+    "act": "Act on issue",
+    "note": "Note",
+    "notePlaceholder": "What you checked and found",
+    "record": "Record",
+    "done": "Saved",
+    "outcome": "Outcome: {{outcome}}",
+    "empty": "No issues match these filters.",
+    "total": "{{count}} issues",
+    "more": "Show more",
+    "verification": {
+      "intro": "Exceptional results wait for verification in their own queues.",
+      "assessments": "Assessment results",
+      "competitions": "Competition results",
+      "backlog": "Results waiting in your scope: {{count}}",
+      "open": "Open queue"
+    },
+    "scores": {
+      "title": "Institution Data Quality Scores",
+      "mean": "Mean score",
+      "institution": "Institution",
+      "district": "District",
+      "score": "Score",
+      "period": "Period ending",
+      "history": "Recent scores",
+      "empty": "No scores yet. They are computed by the analytics run.",
+      "components": "Components"
+    }
+  },
+  "reportCentre": {
+    "title": "Reports and exports",
+    "intro": "Standard reports as bilingual PDFs, schedules that email them, and watermarked exports.",
+    "tabs": {
+      "generate": "New report",
+      "reports": "My reports",
+      "schedules": "Schedules",
+      "exports": "Exports",
+      "approvals": "Approvals"
+    },
+    "kind": "Report",
+    "subject": {
+      "institution": "Institution",
+      "district": "District",
+      "athlete": "Athlete",
+      "coach": "Coach",
+      "choose": "Choose…",
+      "search": "Search by name or ID"
+    },
+    "period": "Period",
+    "periodHint": "Leave empty for the last complete period.",
+    "language": "Language",
+    "generate": "Generate report",
+    "generated": "Report ready",
+    "download": "Download",
+    "col": {
+      "kind": "Report",
+      "subject": "About",
+      "period": "Period",
+      "status": "Status",
+      "created": "Created"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Generating",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "scheduled": "Scheduled",
+    "noReports": "No reports yet.",
+    "schedule": {
+      "add": "Add schedule",
+      "recipients": "Email addresses",
+      "recipientsHint": "Separate addresses with commas.",
+      "save": "Save schedule",
+      "saved": "Schedule saved",
+      "stop": "Stop",
+      "stopped": "Schedule stopped",
+      "none": "No schedules yet.",
+      "frequency": {
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "weekly": "Weekly"
+      },
+      "when": "Sent after each period ends."
+    },
+    "export": {
+      "new": "New export",
+      "dataset": "Data",
+      "format": "Format",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "reason": "Reason",
+      "reasonHint": "Needed for large athlete exports, which the Directorate approves.",
+      "request": "Export",
+      "requested": "Export requested",
+      "rows": "Athletes",
+      "status": {
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "ready": "Downloaded"
+      },
+      "none": "No exports yet.",
+      "filters": "Filters",
+      "note": "Files carry your name, position and the time on every page or first line."
+    },
+    "approvals": {
+      "none": "Nothing waiting for approval.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Note",
+      "requestedBy": "Requested by",
+      "done": "Decision recorded"
     }
   }
 }
