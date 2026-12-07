@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../locales/en.json';
 import hi from '../locales/hi.json';
-import { flatten, placeholders, translate } from './index';
+import { flatten, periodLabel, placeholders, translate } from './index';
 
 describe('i18n bundles', () => {
   const fe = flatten(en);
@@ -27,5 +27,15 @@ describe('i18n bundles', () => {
     expect(translate('en', 'common.items', { count: 1 })).toBe('1 item');
     expect(translate('en', 'common.items', { count: 3 })).toBe('3 items');
     expect(translate('hi', 'missing.key')).toBe('missing.key');
+  });
+});
+
+describe('periodLabel', () => {
+  it('names months and quarters in either language', () => {
+    expect(periodLabel('en', '2026-11')).toBe('November 2026');
+    expect(periodLabel('en', '2026-Q3')).toBe('Q3 2026');
+    expect(periodLabel('hi', '2026-Q3')).toBe('तिमाही 3 2026');
+    expect(periodLabel('hi', '2026-11')).toContain('2026');
+    expect(periodLabel('en', 'bad')).toBe('bad');
   });
 });

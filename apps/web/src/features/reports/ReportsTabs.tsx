@@ -113,7 +113,7 @@ export function GenerateTab() {
                 <option value="">—</option>
                 {periods.map((p) => (
                   <option key={p.key} value={p.key}>
-                    {periodLabel(p, lang, t)}
+                    {periodLabel(p, lang)}
                   </option>
                 ))}
               </Select>

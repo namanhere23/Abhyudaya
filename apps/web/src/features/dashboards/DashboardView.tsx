@@ -63,7 +63,7 @@ export function DashboardView({ target, compact = false }: { target: DashboardTa
       </div>
       <KpiGrid
         kpis={s.kpis}
-        previousLabel={`${t('dash.period')}: ${periodLabel(s.period, lang, t)} · ${fmtDateTime(s.generatedAt)}`}
+        previousLabel={`${t('dash.period')}: ${periodLabel(s.period, lang)} · ${fmtDateTime(s.generatedAt)}`}
       />
       <ChildrenSection summary={s} />
       {!compact && (
@@ -128,7 +128,7 @@ function Toolbar({
               .filter((p) => p.kind === 'month')
               .map((p) => (
                 <option key={p.key} value={p.key}>
-                  {periodLabel(p, lang, t)}
+                  {periodLabel(p, lang)}
                 </option>
               ))}
           </optgroup>
@@ -137,7 +137,7 @@ function Toolbar({
               .filter((p) => p.kind === 'quarter')
               .map((p) => (
                 <option key={p.key} value={p.key}>
-                  {periodLabel(p, lang, t)}
+                  {periodLabel(p, lang)}
                 </option>
               ))}
           </optgroup>
@@ -166,7 +166,7 @@ function Toolbar({
             open={saving}
             onOpenChange={setSaving}
             path={dashboardUrl(summary.node.level, summary.node.id, summary.period.key)}
-            suggested={`${pick(lang, summary.node.name, summary.node.nameHi)} · ${periodLabel(summary.period, lang, t)}`}
+            suggested={`${pick(lang, summary.node.name, summary.node.nameHi)} · ${periodLabel(summary.period, lang)}`}
           />
         </>
       )}

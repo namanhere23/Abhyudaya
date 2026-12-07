@@ -1,7 +1,14 @@
-import type { TFunction } from 'i18next';
-import { istToday, periodOf, periodSeries, previousPeriod, type Period } from '@khel/core';
+import { periodLabel as sharedPeriodLabel } from '@khel/i18n';
+import {
+  formatKpi,
+  formatKpiChange,
+  istToday,
+  periodOf,
+  periodSeries,
+  previousPeriod,
+  type Period,
+} from '@khel/core';
 import type { KpiTile, NodeLevel } from '@khel/api-client';
-import { fmtNumber } from '../../lib/format';
 
 /** A shareable dashboard address: level, node and period live in the URL (FR-DSH-07). */
 export function dashboardUrl(level: NodeLevel, id: string | null, period?: string): string {
@@ -18,35 +25,16 @@ export function periodOptions(today = istToday(), months = 12, quarters = 6): Pe
   return [...m, ...q];
 }
 
-export function periodLabel(p: Pick<Period, 'kind' | 'key'>, lang: 'en' | 'hi', t: TFunction): string {
-  if (p.kind === 'quarter') {
-    const [year, q] = p.key.split('-Q');
-    return t('dash.quarterLabel', { q, year });
-  }
-  const d = new Date(`${p.key}-01T00:00:00Z`);
-  return new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
+export function periodLabel(p: Pick<Period, 'key'>, lang: 'en' | 'hi'): string {
+  return sharedPeriodLabel(lang, p.key);
 }
 
 export const lastMonth = (today = istToday()) => previousPeriod(periodOf('month', today));
 
-/** A KPI value in its unit: shares as whole percentages, counts with Indian grouping. */
-export function kpiValue(unit: string, v: number | null): string {
-  if (v === null) return '—';
-  if (unit === 'percent') return `${Math.round(v * 100)}%`;
-  return fmtNumber(v, unit === 'count' ? 0 : unit === 'score' ? 1 : 0);
-}
+/** A KPI value in its unit (shared with the phone through @khel/core). */
+export const kpiValue = (unit: string, v: number | null): string => formatKpi(unit, v);
 
-export function kpiDelta(k: KpiTile): string | undefined {
-  if (k.change === null) return undefined;
-  const sign = k.change > 0 ? '+' : k.change < 0 ? '−' : '±';
-  const abs = Math.abs(k.change);
-  if (k.unit === 'percent') return `${sign}${Math.round(abs * 100)} pt`;
-  return `${sign}${fmtNumber(abs, k.unit === 'count' ? 0 : 1)}`;
-}
+export const kpiDelta = (k: KpiTile): string | undefined => formatKpiChange(k.unit, k.change);
 
 export const pct = (v: number | null | undefined) =>
   v === null || v === undefined ? '—' : `${Math.round(v * 100)}%`;

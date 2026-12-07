@@ -147,9 +147,7 @@ export function TrendSection({ summary }: { summary: DashboardSummary }) {
     (p: ChartPalette) =>
       lineSpec(
         {
-          categories: summary.trends.map((x) =>
-            periodLabel({ kind: summary.period.kind, key: x.period }, lang, t),
-          ),
+          categories: summary.trends.map((x) => periodLabel({ key: x.period }, lang)),
           series: [
             { name: t('dash.trends.coverage'), values: summary.trends.map((x) => pct1(x.testCoverage)) },
             { name: t('dash.trends.stalled'), values: summary.trends.map((x) => pct1(x.stalledRate)) },

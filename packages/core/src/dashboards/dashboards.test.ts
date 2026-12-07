@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatKpi,
+  formatKpiChange,
   classOf,
   clipPeriod,
   compareKpi,
@@ -113,5 +115,22 @@ describe('exports', () => {
       [{ n: 'Asha', v: 1.5 }],
     );
     expect(csv).toBe('# W\r\nName,Value\r\nAsha,1.5\r\n');
+  });
+});
+
+describe('KPI display', () => {
+  it('formats values by unit with Indian grouping', () => {
+    expect(formatKpi('percent', 0.824)).toBe('82%');
+    expect(formatKpi('count', 123456)).toBe('1,23,456');
+    expect(formatKpi('score', 61.26)).toBe('61.3');
+    expect(formatKpi('index', null)).toBe('—');
+  });
+
+  it('formats changes with a sign, in points for shares', () => {
+    expect(formatKpiChange('percent', 0.12)).toBe('+12 pt');
+    expect(formatKpiChange('percent', -0.05)).toBe('−5 pt');
+    expect(formatKpiChange('count', 0)).toBe('±0');
+    expect(formatKpiChange('score', -1.54)).toBe('−1.5');
+    expect(formatKpiChange('count', null)).toBeUndefined();
   });
 });

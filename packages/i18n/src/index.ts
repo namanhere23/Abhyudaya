@@ -41,3 +41,15 @@ export function translate(lang: Lang, key: string, params: Record<string, string
 }
 
 export const t = translate;
+
+/** A reporting period's name: "November 2026" / "नवंबर 2026" for a month key, "Q3 2026" for a quarter key. */
+export function periodLabel(lang: Lang, key: string): string {
+  const q = /^(\d{4})-Q([1-4])$/.exec(key);
+  if (q) return translate(lang, 'dash.quarterLabel', { q: q[2]!, year: q[1]! });
+  if (!/^\d{4}-\d{2}$/.test(key)) return key;
+  return new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${key}-01T00:00:00Z`));
+}
