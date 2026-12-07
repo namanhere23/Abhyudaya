@@ -539,3 +539,57 @@ export function histogramSpec(
     },
   };
 }
+
+/* ------------------------------ reference lines ------------------------------ */
+/**
+ * Adds labelled horizontal reference lines (benchmark levels, status thresholds) and an optional shaded
+ * range to the first series of a line chart. Lines are dashed and recessive; their values also go into
+ * the table view so nothing is chart-only.
+ */
+export function withReferenceLines(
+  spec: ChartSpec,
+  lines: { value: number; label: string }[],
+  p: ChartPalette,
+  area?: { from: number; to: number; label: string },
+): ChartSpec {
+  const option = spec.option as { series?: Record<string, unknown>[] };
+  const [first, ...rest] = option.series ?? [];
+  if (!first) return spec;
+  const series = [
+    {
+      ...first,
+      markLine: {
+        silent: true,
+        symbol: 'none',
+        lineStyle: { type: 'dashed', color: p.reference, width: 1 },
+        label: { formatter: '{b}', position: 'insideEndTop', color: p.muted, fontSize: 11 },
+        data: lines.map((l) => ({ name: l.label, yAxis: l.value })),
+      },
+      ...(area
+        ? {
+            markArea: {
+              silent: true,
+              itemStyle: { color: p.band },
+              label: { show: true, position: 'insideTopLeft', color: p.muted, fontSize: 11 },
+              data: [[{ name: area.label, yAxis: area.from }, { yAxis: area.to }]],
+            },
+          }
+        : {}),
+    },
+    ...rest,
+  ];
+  return {
+    ...spec,
+    option: { ...spec.option, series },
+    table: {
+      columns: spec.table.columns,
+      rows: [
+        ...spec.table.rows,
+        ...lines.map((l) => {
+          const [cat, ...vals] = spec.table.columns;
+          return { [cat!.key]: l.label, ...Object.fromEntries(vals.map((c) => [c.key, l.value])) };
+        }),
+      ],
+    },
+  };
+}

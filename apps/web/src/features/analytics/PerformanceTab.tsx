@@ -121,7 +121,7 @@ function StatusCard({ a }: { a: AthleteAnalytics }) {
   );
 }
 
-function MetricCard({ athleteId, m }: { athleteId: string; m: MetricSummary }) {
+export function MetricCard({ athleteId, m }: { athleteId: string; m: MetricSummary }) {
   const { t } = useTranslation();
   const lang = useLang();
   const [open, setOpen] = useState(false);
@@ -218,7 +218,7 @@ function TestsCard({ tests }: { tests: TestScore[] }) {
   );
 }
 
-function FocusCard({ a }: { a: AthleteAnalytics }) {
+export function FocusCard({ a }: { a: AthleteAnalytics }) {
   const { t } = useTranslation();
   const lang = useLang();
   const factName = (fact: string) => {

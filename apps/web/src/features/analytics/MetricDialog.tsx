@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { MetricSummary } from '@khel/api-client';
 import { Chart } from '../../components/charts/Chart';
-import { lineSpec, type ChartPalette } from '../../components/charts/presets';
+import { lineSpec, withReferenceLines, type ChartPalette } from '../../components/charts/presets';
 import { Dialog } from '../../components/ui/overlays';
 import { ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDate } from '../../lib/format';
@@ -33,18 +33,35 @@ export function MetricDialog({
   });
   const name = pick(lang, metric.nameEn, metric.nameHi);
   const history = useMemo(() => q.data?.history ?? [], [q.data]);
+  const levels = useMemo(() => q.data?.levels ?? [], [q.data]);
+  // Benchmark levels as dashed lines, so the history reads against the targets (brief: benchmark comparison).
   const build = useCallback(
     (p: ChartPalette) =>
-      lineSpec(
-        {
-          categories: history.map((h) => fmtDate(h.asOf)),
-          series: [{ name, values: history.map((h) => h.score) }],
-          labels: { category: t('analytics.cycle') },
-        },
+      withReferenceLines(
+        lineSpec(
+          {
+            categories: history.map((h) => fmtDate(h.asOf)),
+            series: [{ name, values: history.map((h) => h.score) }],
+            labels: { category: t('analytics.cycle') },
+          },
+          p,
+        ),
+        levels.map((l) => ({
+          value: l.score,
+          label: t('profile.metricDetail.level', {
+            level: t(`analytics.levels.${l.level}`, { defaultValue: l.level }),
+            score: l.score,
+          }),
+        })),
         p,
       ),
-    [history, name, t],
+    [history, levels, name, t],
   );
+  const changes = history.slice(1).map((h, i) => ({
+    asOf: h.asOf,
+    score: h.score,
+    change: h.score !== null && history[i]!.score !== null ? h.score - history[i]!.score! : null,
+  }));
   const ex = q.data?.explanation;
   return (
     <Dialog
@@ -68,6 +85,33 @@ export function MetricDialog({
               height={220}
               exportName={`metric-${metric.code}`}
             />
+          )}
+          {changes.length > 0 && (
+            <section aria-labelledby={`change-${metric.code}`}>
+              <h3 id={`change-${metric.code}`} className="mb-1 font-semibold text-ink">
+                {t('profile.metricDetail.changeTitle')}
+              </h3>
+              <table className="w-full max-w-md">
+                <thead className="text-xs text-ink-muted">
+                  <tr>
+                    <th className="py-1 text-start font-medium">{t('analytics.cycle')}</th>
+                    <th className="py-1 text-end font-medium">{t('analytics.score')}</th>
+                    <th className="py-1 text-end font-medium">{t('profile.metricDetail.change')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {changes.map((c) => (
+                    <tr key={c.asOf}>
+                      <td className="py-1 tabular">{fmtDate(c.asOf)}</td>
+                      <td className="py-1 text-end tabular">{fmt(c.score, 0)}</td>
+                      <td className="py-1 text-end tabular">
+                        {c.change === null ? '—' : `${c.change > 0 ? '+' : ''}${fmt(c.change)}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
           )}
           {ex && (
             <>
