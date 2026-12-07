@@ -16,10 +16,11 @@ const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
   { key: 'reports', nav: 'nav.reports', anyOf: ['reports.generate', 'dashboards.view'] },
   { key: 'portal', nav: 'nav.portal', anyOf: ['portal.view'] },
   { key: 'my-development', nav: 'nav.myDevelopment', anyOf: ['coach_dev.self'] },
+  { key: 'video', nav: 'nav.video', anyOf: ['video.capture'] },
 ];
 
 /** Modules that have a phone screen; the rest are on the web console for now. */
-const ON_PHONE = new Set(['competitions', 'talent', 'my-development', 'gamification', 'dashboard']);
+const ON_PHONE = new Set(['competitions', 'talent', 'my-development', 'gamification', 'dashboard', 'video']);
 
 export function MoreScreen({
   onOpenSync,

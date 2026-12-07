@@ -21,6 +21,7 @@ import { TalentScreen } from './screens/TalentScreen';
 import { CoachReviewScreen } from './screens/CoachReviewScreen';
 import { AchievementsScreen } from './screens/gamification/AchievementsScreen';
 import { SummaryScreen, type SummaryTarget } from './screens/dashboards/SummaryScreen';
+import { VideoCaptureScreen } from './screens/video/VideoCaptureScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -41,6 +42,7 @@ export type RootStack = {
   CoachReview: undefined;
   Achievements: undefined;
   Dashboard: SummaryTarget | undefined;
+  VideoCapture: { athleteId?: string } | undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -101,6 +103,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
               if (key === 'my-development') navigation.navigate('CoachReview');
               if (key === 'gamification') navigation.navigate('Achievements');
               if (key === 'dashboard') navigation.navigate('Dashboard');
+              if (key === 'video') navigation.navigate('VideoCapture');
             }}
           />
         )}
@@ -186,6 +189,9 @@ export function RootNavigation() {
                   onOpenAthlete={(id) => navigation.navigate('Athlete', { id })}
                 />
               )}
+            </Stack.Screen>
+            <Stack.Screen name="VideoCapture" options={{ title: t('mobileVideo.title') }}>
+              {({ route }) => <VideoCaptureScreen athleteId={route.params?.athleteId} />}
             </Stack.Screen>
           </>
         )}
