@@ -20,7 +20,15 @@ const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
 ];
 
 /** Modules that have a phone screen; the rest are on the web console for now. */
-const ON_PHONE = new Set(['competitions', 'talent', 'my-development', 'gamification', 'dashboard', 'video']);
+const ON_PHONE = new Set([
+  'competitions',
+  'talent',
+  'my-development',
+  'gamification',
+  'dashboard',
+  'video',
+  'portal',
+]);
 
 export function MoreScreen({
   onOpenSync,
