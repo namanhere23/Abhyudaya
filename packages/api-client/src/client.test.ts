@@ -263,6 +263,28 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads the watchlist, nominates, runs selections with masked comparison and records trials', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.talent.watchlist({ minSignal: 70, flag: 'high_signal' });
+    await client.talent.nominations.create({ athleteId: 'a1', reason: 'Quick learner' });
+    await client.talent.review('a1', { action: 'invite', reason: 'Strong sprint results' });
+    await client.selections.get('s1', true);
+    await client.selections.compare('s1', ['c1', 'c2']);
+    await client.selections.decide('s1', 'c1', { decision: 'selected', reason: 'Best evidence' });
+    await client.selections.removePanelMember('s1', 'p1');
+    await client.trials.recordResults('t1', 'p1', { SPRINT_50M: 8.1 });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/talent/watchlist?minSignal=70&flag=high_signal', 'GET'],
+      ['http://api.test/api/v1/talent/nominations', 'POST'],
+      ['http://api.test/api/v1/talent/athletes/a1/actions', 'POST'],
+      ['http://api.test/api/v1/selections/s1?unmask=true', 'GET'],
+      ['http://api.test/api/v1/selections/s1/compare?ids=c1%2Cc2', 'GET'],
+      ['http://api.test/api/v1/selections/s1/candidates/c1/decision', 'POST'],
+      ['http://api.test/api/v1/selections/s1/panel/p1', 'DELETE'],
+      ['http://api.test/api/v1/trials/t1/prospects/p1/results', 'PUT'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
