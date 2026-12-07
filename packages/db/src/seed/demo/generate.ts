@@ -190,6 +190,16 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
       'Sports Scientist, Directorate',
       'खेल वैज्ञानिक, निदेशालय',
     );
+    // A selection-panel member (a retired coach): added to a selection's panel for a limited time (P14).
+    official(
+      '9000000009',
+      { en: 'Rajendra Prasad Dubey', hi: 'राजेन्द्र प्रसाद दुबे' },
+      'panel_member',
+      'state',
+      null,
+      'Selection Panel Member',
+      'चयन पैनल सदस्य',
+    );
 
     const demoDivisionIds = [...new Set(demoDistricts.map((d) => d.divisionId))];
     demoDivisionIds.forEach((divId, i) => {
