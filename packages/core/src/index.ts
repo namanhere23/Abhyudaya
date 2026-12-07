@@ -29,3 +29,4 @@ export * from './goals';
 export * from './competition';
 export * from './alerts';
 export * from './gamification';
+export * from './dashboards';
