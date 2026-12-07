@@ -191,15 +191,15 @@
 ### P10 — Analytics engine and four performance metrics
 | Task | Title | Status |
 | --- | --- | --- |
-| P10-T01 | LMS norms, percentiles, provisional labels, norm fitting | 🟦 |
-| P10-T02 | Conditional progress, RCI, composite | ⬜ |
-| P10-T03 | Status classification with versioned thresholds | ⬜ |
-| P10-T04 | Strength/Power, Speed, Endurance, Agility/Mobility metric engine | ⬜ |
-| P10-T05 | Benchmarks, gaps, time-to-target, focus-area rules | ⬜ |
-| P10-T06 | Maturity offset, relative age, maturity-adjusted percentiles | ⬜ |
-| P10-T07 | Data-quality checks and Institution DQ score | ⬜ |
-| P10-T08 | Analytics run job, recompute on correction, provenance | ⬜ |
-| P10-T09 | Analytics API and "How was this calculated?" | ⬜ |
+| P10-T01 | LMS norms, percentiles, provisional labels, norm fitting | ✅ |
+| P10-T02 | Conditional progress, RCI, composite | ✅ |
+| P10-T03 | Status classification with versioned thresholds | ✅ |
+| P10-T04 | Strength/Power, Speed, Endurance, Agility/Mobility metric engine | ✅ |
+| P10-T05 | Benchmarks, gaps, time-to-target, focus-area rules | ✅ |
+| P10-T06 | Maturity offset, relative age, maturity-adjusted percentiles | ✅ |
+| P10-T07 | Data-quality checks and Institution DQ score | ✅ |
+| P10-T08 | Analytics run job, recompute on correction, provenance | ✅ |
+| P10-T09 | Analytics API and "How was this calculated?" | 🟦 |
 | P10-T10 | Golden-value and parity tests | ⬜ |
 
 ### P11 — Athlete profile, dashboard, goals and roadmap

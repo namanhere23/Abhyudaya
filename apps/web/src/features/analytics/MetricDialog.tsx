@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { MetricSummary } from '@khel/api-client';
@@ -32,7 +32,7 @@ export function MetricDialog({
     enabled: open,
   });
   const name = pick(lang, metric.nameEn, metric.nameHi);
-  const history = q.data?.history ?? [];
+  const history = useMemo(() => q.data?.history ?? [], [q.data]);
   const build = useCallback(
     (p: ChartPalette) =>
       lineSpec(
