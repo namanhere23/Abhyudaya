@@ -1,18 +1,20 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Bell, Check, ChevronDown, LogOut, MonitorPlay, Users } from 'lucide-react';
 import type { Lang } from '@khel/i18n';
 import type { PositionSummary } from '@khel/core';
 import { Popover } from '../../components/ui/overlays';
 import { Avatar } from '../../components/ui/misc';
 import { Switch } from '../../components/ui/fields';
-import { EmptyState } from '../../components/ui/states';
 import { useToast } from '../../components/ui/Toast';
 import { IconButton } from '../../components/ui/Button';
 import { setLanguage } from '../../lib/i18n';
 import { THEMES, type Theme } from '../../lib/preferences';
 import { useSession } from '../../lib/session';
 import { cn } from '../../lib/cn';
+import { NotificationList } from '../../features/alerts/NotificationsPage';
 import { GlobalSearch } from './GlobalSearch';
 import { PersonaDialog } from './PersonaDialog';
 
@@ -32,6 +34,14 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   const { me, client, signedIn, signOut } = useSession();
   const toast = useToast();
   const [personas, setPersonas] = useState(false);
+  // Same query as the bell's list, so opening it costs nothing; refreshed every minute.
+  const inbox = useQuery({
+    queryKey: ['alerts', 'notifications', 8],
+    queryFn: () => client.notifications.list({ limit: 8 }),
+    enabled: !!me,
+    refetchInterval: 60_000,
+  });
+  const unread = inbox.data?.unread ?? 0;
   if (!me) return null;
   const lang = i18n.language;
   const userName = lang === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
@@ -98,15 +108,31 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
 
       <Popover
         trigger={
-          <IconButton label={t('common.notifications')}>
+          <IconButton
+            label={
+              unread
+                ? `${t('common.notifications')}: ${t('alerts.notifications.unread', { count: unread })}`
+                : t('common.notifications')
+            }
+            className="relative"
+          >
             <Bell aria-hidden className="size-5" />
+            {unread > 0 && (
+              <span
+                aria-hidden
+                className="absolute -end-0.5 -top-0.5 min-w-4 rounded-full bg-action px-1 text-[10px] leading-4 font-semibold text-action-ink tabular"
+              >
+                {unread > 9 ? '9+' : unread}
+              </span>
+            )}
           </IconButton>
         }
         className="w-80"
       >
-        <EmptyState title={t('common.notifications')} className="py-6">
-          {t('shell.notificationsEmpty')}
-        </EmptyState>
+        <NotificationList limit={8} compact />
+        <Link to="/notifications" className="mt-2 block text-sm font-medium text-action hover:underline">
+          {t('alerts.notifications.viewAll')}
+        </Link>
       </Popover>
 
       <Popover

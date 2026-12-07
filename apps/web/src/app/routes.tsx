@@ -7,6 +7,7 @@ import { lazy, type ReactNode } from 'react';
 import {
   Activity,
   BadgeCheck,
+  BellRing,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -18,6 +19,7 @@ import {
   House,
   Palette,
   ShieldCheck,
+  SirenIcon,
   SlidersHorizontal,
   Trophy,
   UserRound,
@@ -69,6 +71,11 @@ const CompetitionsPage = lazy(() => competitions().then((m) => ({ default: m.Com
 const CompetitionPage = lazy(() => competitions().then((m) => ({ default: m.CompetitionPage })));
 const ExtractionPage = lazy(() => competitions().then((m) => ({ default: m.ExtractionPage })));
 const CompetitionQueuePage = lazy(() => competitions().then((m) => ({ default: m.VerificationQueuePage })));
+// P13 alerts and notifications
+const alerts = () => import('../features/alerts');
+const InboxPage = lazy(() => alerts().then((m) => ({ default: m.InboxPage })));
+const NotificationsPage = lazy(() => alerts().then((m) => ({ default: m.NotificationsPage })));
+const AlertRulesPage = lazy(() => alerts().then((m) => ({ default: m.AlertRulesPage })));
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -190,6 +197,21 @@ export const featureRoutes: FeatureRoute[] = [
     path: '/competitions/:id/extractions/:jobId',
     element: <ExtractionPage />,
     anyOf: ['competitions.manage'],
+  },
+  // P13 alerts and notifications
+  {
+    path: '/alerts',
+    element: <InboxPage />,
+    anyOf: ['cases.manage'],
+    nav: { labelKey: 'nav.alerts', icon: BellRing, order: 3, primary: true },
+  },
+  { path: '/alerts/:id', element: <InboxPage />, anyOf: ['cases.manage'] },
+  { path: '/notifications', element: <NotificationsPage /> },
+  {
+    path: '/admin/alert-rules',
+    element: <AlertRulesPage />,
+    anyOf: ['config.manage'],
+    nav: { labelKey: 'nav.alertRules', icon: SirenIcon, order: 905, group: 'admin' },
   },
   {
     path: '/admin/analytics',

@@ -76,7 +76,9 @@
     "verification": "Verification",
     "assessmentsDue": "Assessments due",
     "analyticsRuns": "Analytics runs",
-    "competitionVerification": "Competition results to verify"
+    "competitionVerification": "Competition results to verify",
+    "notifications": "Notifications",
+    "alertRules": "Alert rules"
   },
   "roles": {
     "coach": "Coach",
@@ -1678,6 +1680,162 @@
       "bmi_low": "BMI {{bmi}} is below the expected range for age (z {{z}}). Check in with the athlete; this is not a diagnosis.",
       "bmi_high": "BMI {{bmi}} is above the expected range for age (z {{z}}). Check in with the athlete; this is not a diagnosis.",
       "injury_overdue": "Still injured {{days}} days after the expected return date."
+    },
+    "title": "Alerts",
+    "intro": "Cases that need you, soonest deadline first. Each case says why it was raised and what has been done.",
+    "filters": {
+      "state": "Show",
+      "open": "Open",
+      "closed": "Closed",
+      "type": "Alert type",
+      "allTypes": "All types",
+      "mine": "Only cases I own"
+    },
+    "empty": "No open cases. When an athlete or institution needs attention, it will appear here.",
+    "emptyClosed": "No closed cases yet.",
+    "pickCase": "Choose a case to see why it was raised and act on it.",
+    "cols": {
+      "subject": "Athlete or institution",
+      "type": "Alert",
+      "deadline": "Deadline",
+      "owner": "Owner",
+      "state": "Step"
+    },
+    "state": {
+      "new": "New",
+      "acknowledged": "Acknowledged",
+      "action_planned": "Action planned",
+      "follow_up_due": "Follow-up due",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "severity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "overdue": "Overdue",
+    "due": "Due {{date}}",
+    "snoozedUntil": "Snoozed until {{date}}",
+    "repeats_one": "Fired again {{count}} time while open",
+    "repeats_other": "Fired again {{count}} times while open",
+    "escalated": "Escalated {{level}} level(s)",
+    "ownerNone": "No owner found",
+    "why": "Why this was raised",
+    "definition": "How this alert works",
+    "evidence": "Evidence",
+    "ruleVersion": "Rule version {{version}}",
+    "timeline": "Timeline",
+    "interventions": "Interventions",
+    "noInterventions": "No interventions planned yet.",
+    "followUpOn": "Follow-up assessment {{date}}",
+    "dueOn": "Due {{date}}",
+    "interventionStatus": {
+      "planned": "Planned",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "markDone": "Mark done",
+    "event": {
+      "opened": "Case opened",
+      "transition": "Moved to {{state}}",
+      "intervention": "Intervention planned",
+      "intervention_updated": "Intervention updated",
+      "snoozed": "Snoozed until {{until}}",
+      "escalated": "Escalated to {{role}}",
+      "deadline_missed": "Deadline missed at the top of the ladder",
+      "auto_closed": "Closed after a data correction",
+      "rated": "Usefulness rated"
+    },
+    "by": "by {{name}}",
+    "actions": {
+      "acknowledge": "Acknowledge",
+      "plan": "Plan an intervention",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss",
+      "snooze": "Snooze",
+      "reopenPlan": "Plan another action"
+    },
+    "resolveDialog": {
+      "title": "Resolve this case",
+      "outcome": "Outcome",
+      "recoveredNeedsFollowUp": "\"Recovered\" needs a follow-up assessment recorded after the case opened.",
+      "note": "Note (optional)"
+    },
+    "dismissDialog": {
+      "title": "Dismiss this case",
+      "reason": "Reason",
+      "note": "Note (optional)"
+    },
+    "snoozeDialog": {
+      "title": "Snooze this case",
+      "until": "Snooze until",
+      "untilHint": "At most {{days}} days ahead. Escalation waits until then.",
+      "reason": "Reason",
+      "note": "Note (optional)"
+    },
+    "planDialog": {
+      "title": "Plan an intervention",
+      "type": "What will be done",
+      "dueOn": "Do it by",
+      "followUpOn": "Follow-up assessment on",
+      "followUpHint": "On this date the case moves to \"Follow-up due\".",
+      "notes": "Notes"
+    },
+    "chooseOne": "Choose one",
+    "saved": "Case updated",
+    "planned": "Intervention planned",
+    "conflict": "Someone else changed this case. It has been reloaded; try again.",
+    "rate": {
+      "title": "Was this alert useful?",
+      "useful": "Useful",
+      "notUseful": "Not useful",
+      "reason": "Why was it not useful?",
+      "thanks": "Thanks. Ratings tune the alert rules.",
+      "rated": "You rated this alert: {{rating}}"
+    },
+    "openProfile": "Open athlete profile",
+    "rules": {
+      "title": "Alert rules",
+      "intro": "Thresholds, owners and deadlines for each alert. Precision comes from how owners rated closed cases.",
+      "cols": {
+        "rule": "Alert",
+        "owner": "First owner",
+        "deadline": "Deadline",
+        "params": "Thresholds",
+        "open": "Open",
+        "precision": "Precision",
+        "enabled": "On"
+      },
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "noRatings": "No ratings yet",
+      "precisionOf": "{{percent}}% useful ({{useful}} of {{total}})",
+      "edit": "Change",
+      "editTitle": "Change {{name}}",
+      "reason": "Why are you changing it?",
+      "simulate": "Try on the last quarter",
+      "simulation": "With these thresholds the last {{days}} days would have raised {{proposed}} alerts for {{subjects}} subjects (now: {{current}}).",
+      "saved": "Rule saved as version {{version}}",
+      "evaluate": "Run rules now",
+      "evaluated_one": "{{count}} new case opened",
+      "evaluated_other": "{{count}} new cases opened"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Messages about your cases. The in-app inbox always receives them; choose the other channels below.",
+      "empty": "You're all caught up.",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread",
+      "markAllRead": "Mark all read",
+      "viewAll": "All notifications",
+      "preferences": "Channels",
+      "push": "Push notifications on the app",
+      "sms": "SMS (held during quiet hours)",
+      "whatsapp": "WhatsApp (held during quiet hours)",
+      "digest": "Daily summary of open cases",
+      "saved": "Preferences saved"
     }
   },
   "notify": {
