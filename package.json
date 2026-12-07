@@ -24,7 +24,8 @@
     "db:reset-demo": "pnpm --filter @khel/db reset:demo",
     "progress": "node scripts/progress.mjs",
     "security:secrets": "node scripts/secrets-scan.mjs",
-    "security:audit": "pnpm audit --prod"
+    "security:audit": "pnpm audit --prod",
+    "perf:bundle": "pnpm --filter @khel/web build && node scripts/bundle-budget.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
