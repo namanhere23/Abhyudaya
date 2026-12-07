@@ -424,3 +424,30 @@ describe('narrative and video calls', () => {
     expect(fetch.mock.calls[4]![0]).toBe('http://api.test/api/v1/videos/v1/analyses/a1/confirm');
   });
 });
+
+describe('portal, governance and admin calls', () => {
+  it('withdraws consent, files requests and grievances, and edits master data and flags', async () => {
+    const { client, store, fetch } = setup(() => json(200, {}));
+    store.set(tokens(1));
+    const url = (i: number) => fetch.mock.calls[i]![0];
+    const sent = (i: number) => fetch.mock.calls[i]![1]!;
+    await client.portal.withdrawConsent('a1', ['video']);
+    expect(url(0)).toBe('http://api.test/api/v1/portal/athletes/a1/consents/withdraw');
+    expect(JSON.parse(String(sent(0).body))).toEqual({ purposes: ['video'] });
+    await client.governance.requests.file({ kind: 'correction', athleteId: 'a1', details: 'Wrong surname' });
+    expect(url(1)).toBe('http://api.test/api/v1/privacy/requests');
+    await client.governance.consents({ purpose: 'video', withdrawn: false });
+    expect(url(2)).toBe('http://api.test/api/v1/privacy/consents?purpose=video&withdrawn=false');
+    await client.governance.grievances.resolve('g1', 'Fixed');
+    expect(url(3)).toBe('http://api.test/api/v1/grievances/g1/resolve');
+    await client.admin.master.update('benchmarks', 'b1', { value: 2 }, 'Revised');
+    expect(url(4)).toBe('http://api.test/api/v1/admin/master/benchmarks/b1');
+    expect(sent(4).method).toBe('PATCH');
+    expect(JSON.parse(String(sent(4).body))).toEqual({ values: { value: 2 }, reason: 'Revised' });
+    await client.admin.flags.set('video_measurement', 'i1', null, 'Back to default');
+    expect(url(5)).toBe('http://api.test/api/v1/admin/flags/video_measurement/institutions/i1');
+    expect(sent(5).method).toBe('PUT');
+    await client.admin.audit.search({ action: 'consent.', from: '2026-12-01' });
+    expect(url(6)).toBe('http://api.test/api/v1/admin/audit?action=consent.&from=2026-12-01');
+  });
+});

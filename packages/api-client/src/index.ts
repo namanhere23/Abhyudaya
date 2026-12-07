@@ -27,6 +27,14 @@ import { coachingApi, type CoachingApi } from './coaching';
 import { gamificationApi, type GamificationApi } from './gamification';
 import { dashboardsApi, type DashboardsApi } from './dashboards';
 import { narrativesApi, videoApi, type NarrativesApi, type VideoApi } from './media';
+import {
+  adminApi,
+  governanceApi,
+  portalApi,
+  type AdminApi,
+  type GovernanceApi,
+  type PortalApi,
+} from './governance';
 
 export interface StoredTokens {
   accessToken: string;
@@ -303,6 +311,9 @@ export class ApiClient {
   readonly dashboards: DashboardsApi = dashboardsApi(this);
   readonly narratives: NarrativesApi = narrativesApi(this);
   readonly video: VideoApi = videoApi(this);
+  readonly portal: PortalApi = portalApi(this);
+  readonly governance: GovernanceApi = governanceApi(this);
+  readonly admin: AdminApi = adminApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -353,3 +364,4 @@ export * from './coaching';
 export * from './gamification';
 export * from './dashboards';
 export * from './media';
+export * from './governance';
