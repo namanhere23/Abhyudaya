@@ -791,6 +791,15 @@
       "description": "Exports (FR-DSH-05): athlete rows above which an export needs the Directorate's approval, and the largest export"
     },
     {
+      "key": "exports.full",
+      "category": "dashboards",
+      "value": {
+        "excludeTables": ["otp_codes", "refresh_tokens", "idempotency_keys", "sync_receipts"],
+        "excludeColumns": { "users": ["password_hash"], "devices": ["secret_hash", "pin_hash", "push_token"] }
+      },
+      "description": "Full data export (FR-INT-06): tables and columns that hold secrets and are never exported"
+    },
+    {
       "key": "facilities.inspection",
       "category": "registry",
       "value": { "intervalDays": 180 },
