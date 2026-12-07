@@ -2187,7 +2187,14 @@
       "nominate": "Nominate an athlete",
       "pickAthlete": "Athlete",
       "offline": "Nominations need a connection.",
-      "empty": "None of your athletes is on the watchlist yet."
+      "empty": "None of your athletes is on the watchlist yet.",
+      "offlineCopy": "Offline: showing the watchlist as of {{time}}. Nominations need a connection.",
+      "offlineNever": "Offline, and this phone has not loaded the watchlist yet. Connect to see it.",
+      "search": "Find an athlete",
+      "sent": "Nomination sent to the district",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "pickFirst": "Choose an athlete first"
     }
   }
 }
