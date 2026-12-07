@@ -234,6 +234,8 @@ export async function placeRoutes(app: FastifyInstance, svc: RegistryServices) {
         qualification: z.string().trim().max(80).optional(),
         employmentType: z.enum(EMPLOYMENT_TYPES).optional(),
         experienceMin: z.coerce.number().int().min(0).max(60).optional(),
+        /** Officials only: the coach's latest shared development category (P15). */
+        category: z.enum(['above', 'as_expected', 'below', 'insufficient']).optional(),
         active: flag,
         limit: listLimit,
         cursor: z.string().max(40).optional(),
@@ -242,7 +244,13 @@ export async function placeRoutes(app: FastifyInstance, svc: RegistryServices) {
       security,
     },
     config: { permission: 'coaches.view' },
-    handler: async (req) => coaches.list(req.user!, req.query),
+    handler: async (req) => {
+      const { category, ...q } = req.query;
+      const ids = category
+        ? await app.services.coachReviews.coachIdsWithCategory(req.user!, category)
+        : undefined;
+      return coaches.list(req.user!, { ...q, ids });
+    },
   });
 
   r.post('/coaches', {

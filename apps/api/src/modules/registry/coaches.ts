@@ -29,6 +29,8 @@ export interface CoachListQuery {
   employmentType?: EmploymentType;
   experienceMin?: number;
   active?: boolean;
+  /** Only these coaches (the coaching module's category filter). */
+  ids?: string[];
   limit: number;
   cursor?: string;
 }
@@ -71,6 +73,7 @@ export class CoachService {
       );
     if (q.employmentType) where.push(eq(c.employmentType, q.employmentType));
     if (q.experienceMin !== undefined) where.push(sql`${c.experienceYears} >= ${q.experienceMin}`);
+    if (q.ids) where.push(q.ids.length ? inArray(c.id, q.ids) : sql`false`);
     const offset = decodeOffset(q.cursor);
     const [rows, totals] = await Promise.all([
       this.db
