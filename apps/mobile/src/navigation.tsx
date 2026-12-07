@@ -19,6 +19,7 @@ import { TodayScreen } from './screens/TodayScreen';
 import { CompetitionEntryScreen } from './screens/CompetitionEntryScreen';
 import { TalentScreen } from './screens/TalentScreen';
 import { CoachReviewScreen } from './screens/CoachReviewScreen';
+import { AchievementsScreen } from './screens/gamification/AchievementsScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -37,6 +38,7 @@ export type RootStack = {
   CompetitionEntry: undefined;
   Talent: undefined;
   CoachReview: undefined;
+  Achievements: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -95,6 +97,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
               if (key === 'competitions') navigation.navigate('CompetitionEntry');
               if (key === 'talent') navigation.navigate('Talent');
               if (key === 'my-development') navigation.navigate('CoachReview');
+              if (key === 'gamification') navigation.navigate('Achievements');
             }}
           />
         )}
@@ -166,6 +169,11 @@ export function RootNavigation() {
               name="CoachReview"
               component={CoachReviewScreen}
               options={{ title: t('coaching.mobile.title') }}
+            />
+            <Stack.Screen
+              name="Achievements"
+              component={AchievementsScreen}
+              options={{ title: t('gamification.mobile.title') }}
             />
           </>
         )}
