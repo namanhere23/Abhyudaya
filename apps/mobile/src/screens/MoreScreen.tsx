@@ -10,14 +10,15 @@ import { space } from '../theme/tokens';
 const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
   { key: 'competitions', nav: 'nav.competitions', anyOf: ['competitions.manage'] },
   { key: 'talent', nav: 'nav.talent', anyOf: ['talent.review', 'talent.nominate'] },
-  { key: 'coach-review', nav: 'nav.coaches', anyOf: ['coach_dev.view'] },
+  { key: 'coach-review', nav: 'nav.coaching', anyOf: ['coach_dev.manage'] },
   { key: 'gamification', nav: 'nav.gamification', anyOf: ['gamification.view'] },
   { key: 'reports', nav: 'nav.reports', anyOf: ['reports.generate', 'dashboards.view'] },
   { key: 'portal', nav: 'nav.portal', anyOf: ['portal.view'] },
+  { key: 'my-development', nav: 'nav.myDevelopment', anyOf: ['coach_dev.self'] },
 ];
 
 /** Modules that have a phone screen; the rest are on the web console for now. */
-const ON_PHONE = new Set(['competitions', 'talent']);
+const ON_PHONE = new Set(['competitions', 'talent', 'my-development']);
 
 export function MoreScreen({
   onOpenSync,

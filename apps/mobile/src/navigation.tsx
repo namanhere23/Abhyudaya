@@ -18,6 +18,7 @@ import { TestDayScreen } from './screens/TestDayScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { CompetitionEntryScreen } from './screens/CompetitionEntryScreen';
 import { TalentScreen } from './screens/TalentScreen';
+import { CoachReviewScreen } from './screens/CoachReviewScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -35,6 +36,7 @@ export type RootStack = {
   TestDay: undefined;
   CompetitionEntry: undefined;
   Talent: undefined;
+  CoachReview: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -92,6 +94,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
             onOpenModule={(key) => {
               if (key === 'competitions') navigation.navigate('CompetitionEntry');
               if (key === 'talent') navigation.navigate('Talent');
+              if (key === 'my-development') navigation.navigate('CoachReview');
             }}
           />
         )}
@@ -159,6 +162,11 @@ export function RootNavigation() {
               options={{ title: t('mobile.competition.competitions') }}
             />
             <Stack.Screen name="Talent" component={TalentScreen} options={{ title: t('talent.mobile.title') }} />
+            <Stack.Screen
+              name="CoachReview"
+              component={CoachReviewScreen}
+              options={{ title: t('coaching.mobile.title') }}
+            />
           </>
         )}
       </Stack.Navigator>
