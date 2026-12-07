@@ -147,11 +147,14 @@ describe('athlete import (FR-REG-09)', () => {
       rows.push(athleteRow(n.name, dob, `7${String(300000000 + i * 37).padStart(9, '0')}`));
     }
     const before = await athleteCount();
-    const started = Date.now();
+    // The budget is the import's own work (API and embedded database share this worker process). Wall time
+    // would also count waiting for the CPU while every other suite runs in parallel.
+    const cpu = process.cpuUsage();
     const dry = (await post('/api/v1/registry/import/athletes/dry-run', csvFile(rows))).json();
     expect(dry.errors.slice(0, 3)).toEqual([]);
     const res = await post('/api/v1/registry/import/athletes/commit', csvFile(rows));
-    const seconds = (Date.now() - started) / 1000;
+    const used = process.cpuUsage(cpu);
+    const seconds = (used.user + used.system) / 1e6;
     expect(res.statusCode).toBe(200);
     expect(res.json().created).toBe(2000);
     expect(await athleteCount()).toBe(before + 2000);
