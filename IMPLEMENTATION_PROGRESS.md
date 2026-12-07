@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 79.6% |
-| Phases completed | 16 / 20 |
-| Tasks completed | 144 / 181 |
+| Overall completion | 85.1% |
+| Phases completed | 17 / 20 |
+| Tasks completed | 154 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P17 — Dashboards, reports, facilities, data quality |
-| Tests (last full run) | 613 passed / 0 failed (2026-12-07, P16 full suite) |
+| Current active phase | P18 — AI narratives and video analysis |
+| Tests (last full run) | 671 passed / 0 failed (2026-12-07, P17 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -61,6 +61,7 @@
 | 2026-12-07 | P14 full suite | 541 | 0 | 72 files; typecheck and lint clean; 32 new tests (core 9, api 14, api-client 1, web 4, mobile 4) |
 | 2026-12-07 | P15 full suite | 579 | 0 | 77 files; typecheck and lint clean; coach index, funnel, plans, requests, anonymous survey, web and phone |
 | 2026-12-07 | P16 full suite | 613 | 0 | 81 files; typecheck and lint clean; +34 tests (core 10, api 13, client 1, web 6, mobile 4) |
+| 2026-12-07 | P17 full suite | 671 | 0 | Role dashboards (web and phone), facility monitoring, data-quality workbench, scheduled bilingual PDF reports, watermarked exports with Directorate approval; typecheck and lint clean |
 
 ## Phase log
 
@@ -82,6 +83,7 @@
 | P14 Talent pipeline, selection and trials | ✅ | 2026-12-07 | 2026-12-07 | 4708533 |
 | P15 Coach development and coach dashboard | ✅ | 2026-12-07 | 2026-12-07 | 9e0468a |
 | P16 Gamification for athletes and coaches | ✅ | 2026-12-07 | 2026-12-07 | 0f34124 |
+| P17 Dashboards, reports, facilities, data quality | ✅ | 2026-12-07 | 2026-12-07 | 0f4f9e1 |
 
 ---
 
@@ -292,21 +294,21 @@
 ### P17 — Dashboards, reports, facilities, data quality
 | Task | Title | Status |
 | --- | --- | --- |
-| P17-T01 | Aggregation API | 🟦 |
-| P17-T02 | Institution dashboard | ⬜ |
-| P17-T03 | District and state dashboards | ⬜ |
-| P17-T04 | Facility monitoring | ⬜ |
-| P17-T05 | Data-quality workbench | ⬜ |
-| P17-T06 | Reports, schedules, PDF | ⬜ |
-| P17-T07 | Watermarked, audited exports | ⬜ |
-| P17-T08 | Saved views | ⬜ |
-| P17-T09 | Mobile summaries | ⬜ |
-| P17-T10 | Tests | ⬜ |
+| P17-T01 | Aggregation API | ✅ |
+| P17-T02 | Institution dashboard | ✅ |
+| P17-T03 | District and state dashboards | ✅ |
+| P17-T04 | Facility monitoring | ✅ |
+| P17-T05 | Data-quality workbench | ✅ |
+| P17-T06 | Reports, schedules, PDF | ✅ |
+| P17-T07 | Watermarked, audited exports | ✅ |
+| P17-T08 | Saved views | ✅ |
+| P17-T09 | Mobile summaries | ✅ |
+| P17-T10 | Tests | ✅ |
 
 ### P18 — AI narratives and video analysis
 | Task | Title | Status |
 | --- | --- | --- |
-| P18-T01 | LLM adapter, pseudonymisation, grounding, fallback | ⬜ |
+| P18-T01 | LLM adapter, pseudonymisation, grounding, fallback | 🟦 |
 | P18-T02 | Athlete summaries with approval | ⬜ |
 | P18-T03 | Report narratives | ⬜ |
 | P18-T04 | Video jump height | ⬜ |
