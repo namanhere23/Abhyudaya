@@ -69,8 +69,9 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
           <button
             type="button"
             className="hidden h-10 max-w-64 items-center gap-2 rounded-[var(--radius-input)] px-2.5 text-start hover:bg-sunken lg:flex"
-            aria-label={t('shell.switchPosition')}
           >
+            {/* The visible "Acting as …" stays part of the name (WCAG 2.5.3); the action is said first. */}
+            <span className="sr-only">{t('shell.switchPosition')}:</span>
             <span className="min-w-0">
               <span className="block text-xs text-ink-muted">{t('shell.actingAs')}</span>
               <span className="block truncate text-sm font-medium text-ink">
@@ -137,7 +138,9 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
 
       <Popover
         trigger={
-          <button type="button" aria-label={`${t('common.profile')}: ${userName}`} className="rounded-full">
+          <button type="button" className="rounded-full">
+            {/* Named by hidden text, not aria-label, so the initials shown are not a mismatched label. */}
+            <span className="sr-only">{`${t('common.profile')}: ${userName}`}</span>
             <Avatar name={me.user.displayName} />
           </button>
         }

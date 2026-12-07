@@ -7,6 +7,8 @@ import { renderWithProviders } from '../../test/render';
 import { StatusChip } from './StatusChip';
 import { useToast } from './Toast';
 import { PercentileBar } from '../data/PercentileBar';
+import { useState } from 'react';
+import { Dialog } from './overlays';
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
@@ -83,5 +85,37 @@ describe('Toast', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('Dialog', () => {
+  function Opener() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open details
+        </button>
+        <Dialog open={open} onOpenChange={setOpen} title="Details">
+          <button type="button">Inside</button>
+        </Dialog>
+      </>
+    );
+  }
+
+  it('keeps focus inside while open and gives it back to the opener on Escape', async () => {
+    renderWithProviders(<Opener />);
+    const user = userEvent.setup();
+    const opener = screen.getByRole('button', { name: 'Open details' });
+    opener.focus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'Details' });
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
   });
 });

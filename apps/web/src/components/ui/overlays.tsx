@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Dialog as RDialog, Popover as RPopover, Tooltip as RTooltip } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { CircleHelp, X } from 'lucide-react';
@@ -7,6 +7,27 @@ import { cn } from '../../lib/cn';
 const overlay =
   'fixed inset-0 z-40 bg-[var(--overlay)] data-[state=open]:animate-[kp-fade_var(--motion-base)_var(--ease-out)]';
 const raised = 'border border-line bg-raised text-ink shadow-[var(--shadow-overlay)]';
+
+/**
+ * Focus returns to whatever opened the overlay when it closes (WCAG 2.4.3). Radix does this only for its
+ * own Trigger; our overlays are opened from ordinary buttons, so the opener is remembered here. It is read
+ * in a layout effect, before Radix moves focus into the overlay.
+ */
+function useReturnFocus(open: boolean) {
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open && document.activeElement instanceof HTMLElement && document.activeElement !== document.body)
+      opener.current = document.activeElement;
+  }, [open]);
+  return (e: Event) => {
+    const el = opener.current;
+    opener.current = null;
+    if (el?.isConnected) {
+      e.preventDefault();
+      el.focus();
+    }
+  };
+}
 
 export function Dialog({
   open,
@@ -27,11 +48,13 @@ export function Dialog({
 }) {
   const { t } = useTranslation();
   const width = size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-2xl' : 'max-w-lg';
+  const returnFocus = useReturnFocus(open);
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
         <RDialog.Overlay className={overlay} />
         <RDialog.Content
+          onCloseAutoFocus={returnFocus}
           className={cn(
             'fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-card)]',
             raised,
@@ -81,11 +104,13 @@ export function Drawer({
   side?: 'start' | 'end';
 }) {
   const { t } = useTranslation();
+  const returnFocus = useReturnFocus(open);
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
         <RDialog.Overlay className={overlay} />
         <RDialog.Content
+          onCloseAutoFocus={returnFocus}
           className={cn(
             'fixed top-0 bottom-0 z-50 flex w-full max-w-md flex-col',
             raised,

@@ -59,7 +59,7 @@ export function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-10 w-full max-w-md items-center gap-2 rounded-[var(--radius-input)] border border-line bg-sunken px-3 text-start text-sm text-ink-subtle hover:border-line-strong"
+        className="flex h-10 w-full max-w-md items-center gap-2 rounded-[var(--radius-input)] border border-line bg-sunken px-3 text-start text-sm text-ink-muted hover:border-line-strong"
       >
         <Search aria-hidden className="size-4 shrink-0" />
         <span className="hidden truncate sm:inline">{t('shell.searchPlaceholder')}</span>
