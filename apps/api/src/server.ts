@@ -25,6 +25,7 @@ async function main() {
     trials,
     coachReviewRunner,
     gamificationRunner,
+    reports,
   } = app.services;
   const scheduler = new Scheduler(
     handle.db,
@@ -35,6 +36,7 @@ async function main() {
     { runner: talentRunner, nominations, trials },
     coachReviewRunner,
     gamificationRunner,
+    reports,
   );
   const shutdown = async () => {
     scheduler.stop();

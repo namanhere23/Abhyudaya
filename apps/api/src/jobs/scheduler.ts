@@ -6,6 +6,7 @@ import type { CoachReviewRunner } from '../modules/coaching/runner';
 import type { GamificationRunner } from '../modules/gamification/runner';
 import type { ConfigService } from '../modules/config/service';
 import type { NotificationService } from '../modules/notifications/service';
+import type { ReportService } from '../modules/reports/service';
 import type { Nominations } from '../modules/talent/nominations';
 import type { TalentRunner } from '../modules/talent/signals';
 import type { Trials } from '../modules/talent/trials';
@@ -44,6 +45,7 @@ export class Scheduler {
   private lastTalentDay: string | null = null;
   private lastCoachingDay: string | null = null;
   private lastGamificationDay: string | null = null;
+  private lastReportsCheck = 0;
 
   constructor(
     private readonly db: Db,
@@ -54,6 +56,7 @@ export class Scheduler {
     private readonly talent?: TalentJobs,
     private readonly coaching?: CoachReviewRunner,
     private readonly gamification?: GamificationRunner,
+    private readonly reports?: ReportService,
   ) {}
 
   async start(): Promise<void> {
@@ -102,6 +105,11 @@ export class Scheduler {
       if (this.gamification) await this.gamificationTick(this.gamification, now);
     } catch (err) {
       this.log.error(err, 'gamification scheduler tick failed');
+    }
+    try {
+      if (this.reports) await this.reportsTick(this.reports, now);
+    } catch (err) {
+      this.log.error(err, 'reports scheduler tick failed');
     } finally {
       this.busy = false;
     }
@@ -214,5 +222,16 @@ export class Scheduler {
     if (running) return false;
     const istHour = new Date(now.getTime() + 330 * 60_000).getUTCHours();
     return istHour >= nightlyHourIst;
+  }
+
+  /** Scheduled reports (FR-DSH-04): checked every quarter of an hour; each schedule runs once per period. */
+  private async reportsTick(reports: ReportService, now: Date): Promise<void> {
+    if (now.getTime() - this.lastReportsCheck < 15 * 60_000) return;
+    this.lastReportsCheck = now.getTime();
+    const r = await reports.tick(now);
+    if (r.generated || r.failed || r.skipped)
+      this.log.info(
+        `reports: ${r.generated} generated, ${r.emailed} emailed, ${r.failed} failed, ${r.skipped} skipped`,
+      );
   }
 }
