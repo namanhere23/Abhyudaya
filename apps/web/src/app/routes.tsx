@@ -6,6 +6,7 @@
 import { lazy, type ReactNode } from 'react';
 import {
   Activity,
+  Archive,
   BadgeCheck,
   BellRing,
   Building2,
@@ -16,16 +17,22 @@ import {
   ClipboardCheck,
   ClipboardList,
   Cpu,
+  FileSearch,
   FlaskConical,
+  Flag,
   Gavel,
   GraduationCap,
   HandHelping,
+  HeartHandshake,
   HeartPulse,
   Medal,
   House,
   Inbox,
   LayoutDashboard,
+  Library,
+  LockKeyhole,
   MessageSquareHeart,
+  MessageSquareWarning,
   Palette,
   ScrollText,
   ShieldCheck,
@@ -35,6 +42,7 @@ import {
   Timer,
   Trophy,
   Warehouse,
+  UserCog,
   UserRound,
   Users,
   type LucideIcon,
@@ -129,6 +137,18 @@ const ReportNarrativesPage = lazy(() =>
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
 );
+
+// P19 portal, privacy and administration
+const PortalPage = lazy(() => import('../features/portal').then((m) => ({ default: m.PortalPage })));
+const governance = () => import('../features/governance');
+const GrievancesPage = lazy(() => governance().then((m) => ({ default: m.GrievancesPage })));
+const PrivacyPage = lazy(() => governance().then((m) => ({ default: m.PrivacyPage })));
+const admin = () => import('../features/admin');
+const UsersPage = lazy(() => admin().then((m) => ({ default: m.UsersPage })));
+const MasterDataPage = lazy(() => admin().then((m) => ({ default: m.MasterDataPage })));
+const FlagsPage = lazy(() => admin().then((m) => ({ default: m.FlagsPage })));
+const AuditPage = lazy(() => admin().then((m) => ({ default: m.AuditPage })));
+const DataExportPage = lazy(() => admin().then((m) => ({ default: m.DataExportPage })));
 
 export interface FeatureRoute {
   path: string;
@@ -376,6 +396,55 @@ export const featureRoutes: FeatureRoute[] = [
     element: <ReportNarrativesPage />,
     anyOf: ['narratives.approve'],
     nav: { labelKey: 'nav.narratives', icon: ScrollText, order: 75 },
+  },
+  // P19 portal, privacy and administration
+  {
+    path: '/portal',
+    element: <PortalPage />,
+    anyOf: ['portal.view'],
+    nav: { labelKey: 'nav.portal', icon: HeartHandshake, order: 1, primary: true },
+  },
+  {
+    path: '/grievances',
+    element: <GrievancesPage />,
+    anyOf: ['grievances.handle'],
+    nav: { labelKey: 'nav.grievances', icon: MessageSquareWarning, order: 76 },
+  },
+  {
+    path: '/privacy',
+    element: <PrivacyPage />,
+    anyOf: ['dpr.handle', 'consent.manage'],
+    nav: { labelKey: 'nav.privacy', icon: LockKeyhole, order: 77 },
+  },
+  {
+    path: '/admin/users',
+    element: <UsersPage />,
+    anyOf: ['users.manage'],
+    nav: { labelKey: 'nav.users', icon: UserCog, order: 901, group: 'admin' },
+  },
+  {
+    path: '/admin/master-data',
+    element: <MasterDataPage />,
+    anyOf: ['config.manage'],
+    nav: { labelKey: 'nav.masterData', icon: Library, order: 902, group: 'admin' },
+  },
+  {
+    path: '/admin/flags',
+    element: <FlagsPage />,
+    anyOf: ['config.manage'],
+    nav: { labelKey: 'nav.flags', icon: Flag, order: 903, group: 'admin' },
+  },
+  {
+    path: '/admin/audit',
+    element: <AuditPage />,
+    anyOf: ['audit.view'],
+    nav: { labelKey: 'nav.audit', icon: FileSearch, order: 906, group: 'admin' },
+  },
+  {
+    path: '/admin/export',
+    element: <DataExportPage />,
+    anyOf: ['config.manage'],
+    nav: { labelKey: 'nav.dataExport', icon: Archive, order: 907, group: 'admin' },
   },
 ];
 
