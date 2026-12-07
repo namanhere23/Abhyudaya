@@ -107,22 +107,25 @@ export const insightsView = z.object({
   ),
 });
 
-export const definitionsView = z.array(
-  z.object({
-    code: z.string(),
-    subjectType: subject,
-    nameEn: z.string(),
-    nameHi: z.string(),
-    descriptionEn: z.string(),
-    descriptionHi: z.string(),
-    measure: z.enum(['test', 'metric', 'improvement', 'xp', 'coach_index']),
-    measureCode: z.string().nullable(),
-    scopeLevels: z.array(z.string()),
-    period: z.enum(['season', 'quarter', 'all_time']),
-    minParticipants: z.number(),
-    verifiedOnly: z.boolean(),
-  }),
-);
+export const definitionsView = z.object({
+  ageCategories: z.array(z.string()),
+  boards: z.array(
+    z.object({
+      code: z.string(),
+      subjectType: subject,
+      nameEn: z.string(),
+      nameHi: z.string(),
+      descriptionEn: z.string(),
+      descriptionHi: z.string(),
+      measure: z.enum(['test', 'metric', 'improvement', 'xp', 'coach_index']),
+      measureCode: z.string().nullable(),
+      scopeLevels: z.array(z.string()),
+      period: z.enum(['season', 'quarter', 'all_time']),
+      minParticipants: z.number(),
+      verifiedOnly: z.boolean(),
+    }),
+  ),
+});
 
 export const boardParams = z.object({ code: z.string().min(1).max(60) });
 export const boardQuery = z.object({

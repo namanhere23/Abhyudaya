@@ -163,7 +163,7 @@ export function gamificationApi(c: ApiClient) {
     profile: (type: GamSubject, id: string) => c.get<GamProfile>(`/gamification/${type}/${id}`),
     markSeen: (type: GamSubject, id: string) => c.post<{ seen: number }>(`/gamification/${type}/${id}/seen`),
     insights: (athleteId: string) => c.get<GamInsights>(`/gamification/athletes/${athleteId}/insights`),
-    boards: () => c.get<BoardDefinition[]>('/leaderboards'),
+    boards: () => c.get<{ boards: BoardDefinition[]; ageCategories: string[] }>('/leaderboards'),
     board: (code: string, q: BoardQuery = {}) => c.get<Board>(`/leaderboards/${code}`, { ...q }),
   };
 }

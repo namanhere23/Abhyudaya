@@ -172,9 +172,10 @@ describe('profiles (P16-T02, T05)', () => {
 
 describe('leaderboards (P16-T03, PRD §10.7)', () => {
   it('lists athlete boards to athletes and coach boards to staff', async () => {
-    const mine = (await inject('GET', '/leaderboards', athlete.token)).json();
+    const { boards: mine, ageCategories } = (await inject('GET', '/leaderboards', athlete.token)).json();
+    expect(ageCategories).toEqual(['U12', 'U14', 'U16', 'U18', 'U21', 'OPEN']);
     expect(mine.every((d: { subjectType: string }) => d.subjectType === 'athlete')).toBe(true);
-    const staff = (await inject('GET', '/leaderboards', district.token)).json();
+    const staff = (await inject('GET', '/leaderboards', district.token)).json().boards;
     expect(staff.some((d: { subjectType: string }) => d.subjectType === 'coach')).toBe(true);
   });
 

@@ -69,13 +69,19 @@ export class Leaderboards {
     private readonly config: ConfigService,
   ) {}
 
+  /** The boards the user can open, and the configured age categories a staff viewer picks from. */
   async definitions(user: AuthUser) {
+    const policy = await this.config.get<{ ageCategories: number[] }>('benchmarks.policy');
+    const ageCategories = [...policy.ageCategories]
+      .sort((a, b) => a - b)
+      .map((l) => ageCategoryAt(l - 1, policy.ageCategories))
+      .concat(ageCategoryAt(Number.MAX_SAFE_INTEGER, policy.ageCategories));
     const rows = await this.db
       .select()
       .from(s.leaderboardDefinitions)
       .where(eq(s.leaderboardDefinitions.active, true))
       .orderBy(s.leaderboardDefinitions.sortOrder);
-    return rows
+    const boards = rows
       .filter((d) => d.subjectType === 'athlete' || !isAthleteViewer(user))
       .map((d) => ({
         code: d.code,
@@ -91,6 +97,7 @@ export class Leaderboards {
         minParticipants: d.minParticipants,
         verifiedOnly: d.verifiedOnly,
       }));
+    return { boards, ageCategories };
   }
 
   /** Where the viewer belongs: their athlete record, coach record, institution and district. */
