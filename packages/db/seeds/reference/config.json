@@ -396,6 +396,20 @@
       "value": "04-01",
       "description": "Season start month-day for season leaderboards and repeatable badges"
     },
+    {
+      "key": "gamification.engine",
+      "category": "gamification",
+      "value": {
+        "improvementThreshold": 0,
+        "attendanceWindowDays": 28,
+        "loggingWeeksLookback": 26,
+        "recordScopes": ["institution", "district", "state"],
+        "recordMinEntrants": 3,
+        "boardTop": 20,
+        "quarterMonths": 3
+      },
+      "description": "Gamification run (P16): composite c counted as an improving cycle, attendance window for the 4-week facts, weeks searched for full logging, scopes and minimum entrants for platform records, rows shown on a board, and the length of a quarter board"
+    },
 
     {
       "key": "privacy.dpr_deadline_days",
