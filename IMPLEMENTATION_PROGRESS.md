@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 75.1% |
-| Phases completed | 15 / 20 |
-| Tasks completed | 136 / 181 |
+| Overall completion | 79.6% |
+| Phases completed | 16 / 20 |
+| Tasks completed | 144 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P16 — Gamification for athletes and coaches |
-| Tests (last full run) | 579 passed / 0 failed (2026-12-07, P15 full suite) |
+| Current active phase | P17 — Dashboards, reports, facilities, data quality |
+| Tests (last full run) | 613 passed / 0 failed (2026-12-07, P16 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -60,6 +60,7 @@
 | 2026-12-07 | P13 full suite | 509 | 0 | Rule engine with one open case per subject and type, routing and escalation, quiet-hours delivery with opt-outs and digest, web inbox and rule admin, mobile inbox with offline cache |
 | 2026-12-07 | P14 full suite | 541 | 0 | 72 files; typecheck and lint clean; 32 new tests (core 9, api 14, api-client 1, web 4, mobile 4) |
 | 2026-12-07 | P15 full suite | 579 | 0 | 77 files; typecheck and lint clean; coach index, funnel, plans, requests, anonymous survey, web and phone |
+| 2026-12-07 | P16 full suite | 613 | 0 | 81 files; typecheck and lint clean; +34 tests (core 10, api 13, client 1, web 6, mobile 4) |
 
 ## Phase log
 
@@ -80,6 +81,7 @@
 | P13 Alerts, cases, interventions, notifications | ✅ | 2026-12-07 | 2026-12-07 | 81a6b08 |
 | P14 Talent pipeline, selection and trials | ✅ | 2026-12-07 | 2026-12-07 | 4708533 |
 | P15 Coach development and coach dashboard | ✅ | 2026-12-07 | 2026-12-07 | 9e0468a |
+| P16 Gamification for athletes and coaches | ✅ | 2026-12-07 | 2026-12-07 | 0f34124 |
 
 ---
 
@@ -278,19 +280,19 @@
 ### P16 — Gamification for athletes and coaches
 | Task | Title | Status |
 | --- | --- | --- |
-| P16-T01 | Badge and milestone rule engine | 🟦 |
-| P16-T02 | Personal records, levels, streaks | ⬜ |
-| P16-T03 | Leaderboards with category filters and fairness safeguards | ⬜ |
-| P16-T04 | Record and benchmark distance insights | ⬜ |
-| P16-T05 | Coach achievements, milestones, badges, leaderboard | ⬜ |
-| P16-T06 | Web gamification hub | ⬜ |
-| P16-T07 | Mobile gamification | ⬜ |
-| P16-T08 | Tests | ⬜ |
+| P16-T01 | Badge and milestone rule engine | ✅ |
+| P16-T02 | Personal records, levels, streaks | ✅ |
+| P16-T03 | Leaderboards with category filters and fairness safeguards | ✅ |
+| P16-T04 | Record and benchmark distance insights | ✅ |
+| P16-T05 | Coach achievements, milestones, badges, leaderboard | ✅ |
+| P16-T06 | Web gamification hub | ✅ |
+| P16-T07 | Mobile gamification | ✅ |
+| P16-T08 | Tests | ✅ |
 
 ### P17 — Dashboards, reports, facilities, data quality
 | Task | Title | Status |
 | --- | --- | --- |
-| P17-T01 | Aggregation API | ⬜ |
+| P17-T01 | Aggregation API | 🟦 |
 | P17-T02 | Institution dashboard | ⬜ |
 | P17-T03 | District and state dashboards | ⬜ |
 | P17-T04 | Facility monitoring | ⬜ |
