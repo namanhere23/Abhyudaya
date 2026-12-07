@@ -31,6 +31,7 @@ import type { SavedViews } from './modules/dashboards/saved-views';
 import type { FacilityMonitor } from './modules/facilities/service';
 import type { DataQualityService } from './modules/data-quality/service';
 import type { ReportService } from './modules/reports/service';
+import type { ExportService } from './modules/exports/service';
 import type { CoachReviewRunner } from './modules/coaching/runner';
 import type { CoachReviews } from './modules/coaching/reviews';
 import type { CoachProfile } from './modules/coaching/profile';
@@ -75,6 +76,7 @@ export interface Services {
   facilityMonitor: FacilityMonitor;
   dataQuality: DataQualityService;
   reports: ReportService;
+  exportsService: ExportService;
 }
 
 export interface RouteAuditConfig {

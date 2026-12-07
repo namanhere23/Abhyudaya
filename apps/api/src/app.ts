@@ -62,6 +62,8 @@ import { dataQualityRoutes } from './modules/data-quality/routes';
 import { DataQualityService } from './modules/data-quality/service';
 import { reportRoutes } from './modules/reports/routes';
 import { ReportService } from './modules/reports/service';
+import { exportRoutes } from './modules/exports/routes';
+import { ExportService } from './modules/exports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
 import { CoachService } from './modules/registry/coaches';
 import { InstitutionService } from './modules/registry/institutions';
@@ -209,6 +211,14 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       new CoachProfile(db, config, new CoachService(db, policy, qr)),
       new CoachReviews(db, policy, config),
     ),
+    exportsService: new ExportService(
+      db,
+      policy,
+      config,
+      adapters.storage!,
+      new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
+      notifications,
+    ),
   };
   app.decorate('services', services);
 
@@ -288,6 +298,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(facilityRoutes);
       await api.register(dataQualityRoutes);
       await api.register(reportRoutes);
+      await api.register(exportRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
