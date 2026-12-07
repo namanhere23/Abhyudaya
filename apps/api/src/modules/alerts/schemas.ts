@@ -51,6 +51,7 @@ export const caseDetail = caseView.extend({
   definitionEn: z.string(),
   definitionHi: z.string(),
   hasFollowUpResult: z.boolean(),
+  maxSnoozeDays: z.number(),
   events: z.array(
     z.object({
       id: z.uuid(),

@@ -79,6 +79,8 @@ export interface CaseDetail extends CaseSummary {
   definitionEn: string;
   definitionHi: string;
   hasFollowUpResult: boolean;
+  /** The longest snooze allowed (`alerts.max_snooze_days`). */
+  maxSnoozeDays: number;
   events: CaseEvent[];
   interventions: Intervention[];
 }

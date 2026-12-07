@@ -182,6 +182,7 @@ export class CaseService {
       events,
       interventions,
       hasFollowUpResult: await this.hasFollowUp(row!, this.db),
+      maxSnoozeDays: await this.config.get<number>('alerts.max_snooze_days'),
     };
   }
 
