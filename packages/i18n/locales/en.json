@@ -3137,7 +3137,9 @@
       },
       "none": "No exports yet.",
       "filters": "Filters",
-      "note": "Files carry your name, position and the time on every page or first line."
+      "note": "Files carry your name, position and the time on every page or first line.",
+      "from": "From",
+      "to": "To"
     },
     "approvals": {
       "none": "Nothing waiting for approval.",

@@ -90,7 +90,7 @@ function Toolbar({
 }) {
   const { t } = useTranslation();
   const lang = useLang();
-  const { client } = useSession();
+  const { client, can } = useSession();
   const toast = useToast();
   const selectId = useId();
   const [saving, setSaving] = useState(false);
@@ -152,14 +152,16 @@ function Toolbar({
           >
             {t('dash.views.save')}
           </Button>
-          <Button
-            variant="secondary"
-            icon={<Download aria-hidden className="size-4" />}
-            loading={exportTable.isPending}
-            onClick={() => exportTable.mutate()}
-          >
-            {t('dash.export.action')}
-          </Button>
+          {can('data.export') !== undefined && (
+            <Button
+              variant="secondary"
+              icon={<Download aria-hidden className="size-4" />}
+              loading={exportTable.isPending}
+              onClick={() => exportTable.mutate()}
+            >
+              {t('dash.export.action')}
+            </Button>
+          )}
           <SaveViewDialog
             open={saving}
             onOpenChange={setSaving}
