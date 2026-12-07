@@ -697,6 +697,12 @@
       "category": "coaching",
       "value": { "decisionDays": 14 },
       "description": "Days the district officer has to decide a coach's request for equipment, an assistant or training (FR-COA-06)"
+    },
+    {
+      "key": "coaching.profile",
+      "category": "coaching",
+      "value": { "activityDays": 90, "coverageDays": 180 },
+      "description": "Coach profile (FR-COA-01): days of sessions behind the logging and attendance rates, and days within which an athlete counts as tested"
     }
   ]
 }
