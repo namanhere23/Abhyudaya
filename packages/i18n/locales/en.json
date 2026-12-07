@@ -1909,6 +1909,22 @@
     "selection_decision": {
       "title": "Selection result: {{name}}",
       "body": "{{subject}}: {{decision}}."
+    },
+    "coach_review_ready": {
+      "title": "Your development review is ready",
+      "body": "Your review for the period ending {{period}} is ready. Add context notes by {{deadline}}; then it is shared with your district officer."
+    },
+    "coach_plan_new": {
+      "title": "Development plan agreed",
+      "body": "Your district officer recorded a development plan with {{count}} action(s)."
+    },
+    "coach_request_new": {
+      "title": "Coach request: {{coach}}",
+      "body": "{{coach}} sent a request. Decide by {{deadline}}."
+    },
+    "coach_request_decided": {
+      "title": "Your request was {{decision}}",
+      "body": "Your {{type}} request was {{decision}}: {{reason}}"
     }
   },
   "talent": {
@@ -2195,6 +2211,20 @@
       "refresh": "Refresh",
       "cancel": "Cancel",
       "pickFirst": "Choose an athlete first"
+    }
+  },
+  "coaching": {
+    "request": {
+      "type": {
+        "equipment": "equipment",
+        "assistant": "assistant coach",
+        "training": "training"
+      },
+      "status": {
+        "submitted": "submitted",
+        "approved": "approved",
+        "rejected": "rejected"
+      }
     }
   }
 }

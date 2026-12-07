@@ -1909,6 +1909,22 @@
     "selection_decision": {
       "title": "चयन परिणाम: {{name}}",
       "body": "{{subject}}: {{decision}}।"
+    },
+    "coach_review_ready": {
+      "title": "आपकी विकास समीक्षा तैयार है",
+      "body": "{{period}} को समाप्त अवधि की आपकी समीक्षा तैयार है। {{deadline}} तक संदर्भ टिप्पणियाँ जोड़ें; इसके बाद यह आपके ज़िला अधिकारी के साथ साझा होगी।"
+    },
+    "coach_plan_new": {
+      "title": "विकास योजना तय हुई",
+      "body": "आपके ज़िला अधिकारी ने {{count}} कार्यों वाली विकास योजना दर्ज की।"
+    },
+    "coach_request_new": {
+      "title": "कोच अनुरोध: {{coach}}",
+      "body": "{{coach}} ने अनुरोध भेजा है। {{deadline}} तक निर्णय लें।"
+    },
+    "coach_request_decided": {
+      "title": "आपका अनुरोध {{decision}}",
+      "body": "आपका {{type}} अनुरोध {{decision}}: {{reason}}"
     }
   },
   "talent": {
@@ -2195,6 +2211,20 @@
       "refresh": "ताज़ा करें",
       "cancel": "रद्द करें",
       "pickFirst": "पहले खिलाड़ी चुनें"
+    }
+  },
+  "coaching": {
+    "request": {
+      "type": {
+        "equipment": "उपकरण",
+        "assistant": "सहायक कोच",
+        "training": "प्रशिक्षण"
+      },
+      "status": {
+        "submitted": "भेजा गया",
+        "approved": "स्वीकृत",
+        "rejected": "अस्वीकृत"
+      }
     }
   }
 }
