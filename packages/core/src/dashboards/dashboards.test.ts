@@ -5,14 +5,14 @@ import {
   compareKpi,
   csvCell,
   lastCompletePeriod,
-  needsApproval,
+  exportNeedsApproval,
   parsePeriod,
   periodOf,
   periodSeries,
   previousPeriod,
   quantileBreaks,
   share,
-  toCsv,
+  exportCsv,
   watermarkText,
 } from './index';
 
@@ -93,9 +93,9 @@ describe('exports', () => {
   });
 
   it('needs approval above the limit unless the exporter can approve', () => {
-    expect(needsApproval(1001, 1000, false)).toBe(true);
-    expect(needsApproval(1000, 1000, false)).toBe(false);
-    expect(needsApproval(5000, 1000, true)).toBe(false);
+    expect(exportNeedsApproval(1001, 1000, false)).toBe(true);
+    expect(exportNeedsApproval(1000, 1000, false)).toBe(false);
+    expect(exportNeedsApproval(5000, 1000, true)).toBe(false);
   });
 
   it('writes CSV safely: quotes, newlines and formula injection', () => {
@@ -104,7 +104,7 @@ describe('exports', () => {
     expect(csvCell('=SUM(A1)')).toBe("'=SUM(A1)");
     expect(csvCell(-3)).toBe('-3');
     expect(csvCell(null)).toBe('');
-    const csv = toCsv(
+    const csv = exportCsv(
       'W',
       [
         { key: 'n', label: 'Name' },

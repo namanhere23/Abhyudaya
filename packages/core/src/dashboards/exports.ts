@@ -15,7 +15,7 @@ export function watermarkText(w: WatermarkInput): string {
 }
 
 /** Whether an export of this many athlete rows needs the Directorate's approval. */
-export const needsApproval = (athleteRows: number, limit: number, canApprove: boolean): boolean =>
+export const exportNeedsApproval = (athleteRows: number, limit: number, canApprove: boolean): boolean =>
   !canApprove && athleteRows > limit;
 
 /** CSV cell quoting (RFC 4180), with formula injection guarded: cells starting =,+,-,@ get a leading quote. */
@@ -27,7 +27,7 @@ export function csvCell(v: unknown): string {
 }
 
 /** A CSV document: watermark comment line, header, rows. */
-export function toCsv(
+export function exportCsv(
   watermark: string,
   columns: { key: string; label: string }[],
   rows: Record<string, unknown>[],
