@@ -25,6 +25,7 @@ import {
 import { insightsApi, type InsightsApi } from './insights';
 import { coachingApi, type CoachingApi } from './coaching';
 import { gamificationApi, type GamificationApi } from './gamification';
+import { dashboardsApi, type DashboardsApi } from './dashboards';
 
 export interface StoredTokens {
   accessToken: string;
@@ -298,6 +299,7 @@ export class ApiClient {
   readonly trials: TrialsApi = trialsApi(this);
   readonly coaching: CoachingApi = coachingApi(this);
   readonly gamification: GamificationApi = gamificationApi(this);
+  readonly dashboards: DashboardsApi = dashboardsApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -346,3 +348,4 @@ export * from './alerts';
 export * from './talent';
 export * from './coaching';
 export * from './gamification';
+export * from './dashboards';

@@ -325,6 +325,30 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads dashboards and runs the report centre, workbench and exports', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.dashboards.summary({ level: 'district', id: 'd1', period: '2026-Q3' });
+    await client.dashboards.savedViews.create({ name: 'Coverage', path: '/dashboard' });
+    await client.dashboards.facilities.inspect('f1', { inspectedOn: '2026-12-01', condition: 'poor' });
+    await client.dashboards.dataQuality.issues({ status: 'open', severity: 'high' });
+    await client.dashboards.dataQuality.act('q1', { action: 'retest_requested', note: 'Re-time it' });
+    await client.dashboards.reports.generate({ kind: 'institution_monthly', subjectId: 'i1' });
+    await client.dashboards.reports.unschedule('s1');
+    await client.dashboards.exports.request({ dataset: 'athletes', format: 'xlsx' });
+    await client.dashboards.exports.decide('x1', { decision: 'approve' });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/dashboards/summary?level=district&id=d1&period=2026-Q3', 'GET'],
+      ['http://api.test/api/v1/saved-views', 'POST'],
+      ['http://api.test/api/v1/facilities/f1/inspections', 'POST'],
+      ['http://api.test/api/v1/data-quality/issues?status=open&severity=high', 'GET'],
+      ['http://api.test/api/v1/data-quality/issues/q1/action', 'POST'],
+      ['http://api.test/api/v1/reports', 'POST'],
+      ['http://api.test/api/v1/report-schedules/s1', 'DELETE'],
+      ['http://api.test/api/v1/exports', 'POST'],
+      ['http://api.test/api/v1/exports/x1/decision', 'POST'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
