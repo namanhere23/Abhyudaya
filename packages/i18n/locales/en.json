@@ -60,7 +60,7 @@
     "tests": "Tests",
     "competitions": "Competitions",
     "talent": "Talent",
-    "selections": "Selections & trials",
+    "selections": "Selections",
     "gamification": "Achievements",
     "leaderboards": "Leaderboards",
     "reports": "Reports",
@@ -2106,7 +2106,11 @@
         "removed": "Access ended",
         "active": "Active until {{date}}",
         "expired": "Access ended",
-        "empty": "No panel members yet."
+        "empty": "No panel members yet.",
+        "conflict": {
+          "staff": "hostel or college staff",
+          "coach": "coaches a candidate"
+        }
       }
     },
     "decision": {
