@@ -38,8 +38,16 @@ This phase *is* the regression gate: full unit/integration suite + E2E + respons
   remaining work.
 
 ## Completion checklist
-- [ ] T01 E2E  - [ ] T02 responsive  - [ ] T03 a11y  - [ ] T04 perf  - [ ] T05 security
-- [ ] T06 offline  - [ ] T07 demo polish  - [ ] T08 docs  - [ ] T09 final report
+- [x] T01 E2E  - [x] T02 responsive  - [x] T03 a11y  - [x] T04 perf  - [x] T05 security
+- [x] T06 offline  - [x] T07 demo polish  - [x] T08 docs  - [x] T09 final report
 
 ## Known issues and next steps
 * Field validation items marked **[C]** in the PRD remain dependent on the department and the pilot.
+* Not yet run against a real PostgreSQL 16 server or on a phone (I-04, I-15); refresh token in
+  localStorage (I-12); scheduler and rate limits are per process (I-08, I-18); performance gated for a
+  single client (I-20); four accepted moderate transitive advisories (I-19). Details and the order of the
+  remaining work are in `FINAL_REPORT.md`.
+* Found and fixed in this phase: offline web save waiting forever, district dashboard 500 on an unnamed test
+  day, empty talent watchlist on a new deployment, a day of overlapping replaced weights, reason codes shown
+  to families, slow state dashboard (now cached), focus not returned after dialogs, two top-bar labels,
+  level card overflow on tablets.

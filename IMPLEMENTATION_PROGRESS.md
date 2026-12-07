@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 95% |
-| Phases completed | 19 / 20 |
-| Tasks completed | 172 / 181 |
-| Tasks in progress | 1 |
+| Overall completion | 100% |
+| Phases completed | 20 / 20 |
+| Tasks completed | 181 / 181 |
+| Tasks in progress | 0 |
 | Tasks blocked | 0 |
-| Current active phase | P20 — Hardening, regression and final report |
-| Tests (last full run) | 739 passed / 0 failed (2026-12-08, P19 full suite) |
+| Current active phase | All phases complete |
+| Tests (last full run) | 757 passed / 0 failed (2026-12-08, P20 full suite) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -24,21 +24,24 @@
 | --- | --- | --- | --- |
 | I-01 | P03 | 35 foreign keys that cascade/null on delete had no index. Fixed in migration 0001 (450ac14); a DB test now fails on any new unindexed cascading FK. | Resolved |
 | I-02 | P03 | Demo history was 16 weeks of attendance / ~16 months of tests. Now ~18 months of both (0833de7); full seed 1,188 athletes, 68k results, 291k attendance rows in ~43 s. | Resolved |
-| I-03 | P03 | Planted analytics outcomes (stalled/declining status, DQ score drop, talent flag) can only be asserted once the P10 engine exists; P03 tests assert the raw planted data only. | Open |
+| I-03 | P03 | Planted analytics outcomes (stalled/declining status, DQ score drop, talent flag) can only be asserted once the P10 engine exists; P03 tests assert the raw planted data only. | Resolved (P10 analytics test asserts the planted stall; P20 E2E finds the DQ issue and talent watchlist on a fresh seed) |
 | I-04 | P03 | Only the embedded PGlite path is tested; the production `pg` driver path (`DATABASE_URL`) has never run against a real PostgreSQL server (none available on this machine). Verify in CI with a Postgres service before P20. | Open |
 | I-05 | P03 | Root `pnpm db:*` scripts print a harmless "No projects matched the filters" warning before running correctly; suspected cause is the parentheses in the workspace folder name (unconfirmed). | Open |
 | I-06 | P03 | Demo reset fixes found after phase close: `db:seed:demo` had no guard against running twice (expected to fail on unique phone numbers; not reproduced), and reset deleted demo audit events (would break the hash chain once audit logging exists). Both fixed in 0833de7 with tests. | Resolved |
 | I-07 | P04 | Audit chain cannot detect deletion of the newest events (tail truncation); needs periodic checkpoints stored outside the DB. | Open (P19) |
-| I-08 | P04 | Rate-limit counters are in-memory; multiple API instances need a shared store (Redis). | Open (P20) |
+| I-08 | P04 | Rate-limit counters are in-memory; multiple API instances need a shared store (Redis). | Open (FINAL_REPORT §5) |
 | I-09 | P04 | Access tokens stay valid up to 15 min after a position transfer/deactivation (refresh tokens are revoked at once). | Accepted |
 | I-10 | P04 | Government SSO (OIDC) not implemented; needs department IdP credentials [C]. | Open |
-| I-11 | P05 | Responsive Playwright suite (375/768/1280) not automated yet; checked by hand in Chrome. | Open (P20) |
-| I-12 | P05 | Web keeps tokens in localStorage; refresh token should move to an httpOnly cookie. | Open (P20) |
-| I-13 | P05 | First load ~215 KB gzipped, much of it Zod via @khel/core; needs a performance budget. | Open (P20) |
+| I-11 | P05 | Responsive Playwright suite (375/768/1280) not automated yet; checked by hand in Chrome. | Resolved (P20 e2e/tests/10-responsive) |
+| I-12 | P05 | Web keeps tokens in localStorage; refresh token should move to an httpOnly cookie. | Open (FINAL_REPORT §5) |
+| I-13 | P05 | First load ~215 KB gzipped, much of it Zod via @khel/core; needs a performance budget. | Resolved (P20: Zod and Hindi out of the entry, 221 KB against a 250 KB gate, `pnpm perf:bundle`) |
 | I-14 | P05 | CORS allowed only GET/HEAD/POST, so browser writes failed; inject tests could not see it. | Resolved (preflight test) |
 | I-15 | P07 | New mobile screens (athlete profile, ID card scan, consent-aware attendance) are typechecked and their logic is unit-tested, but have not been run on a phone or in Expo Go; camera scan needs a real device. | Open (P20) |
 | I-16 | P07 | Imported athletes arrive without consent; each needs guardian OTP consent on the profile before training or tests can be recorded. | Accepted |
 | I-17 | P07 | Web component tests timed out under full-suite load (Testing Library's 1 s wait). Shared setup now waits up to 5 s; two full runs clean. | Resolved (f8e61ac) |
+| I-18 | P20 | The job scheduler runs in every API process; scaling out needs it on one instance only (docs/deployment.md). | Open (FINAL_REPORT §5) |
+| I-19 | P20 | `pnpm audit --prod`: 4 moderate advisories, all transitive (uuid, glob via exceljs/archiver; minimatch via expo tooling). | Accepted (re-check each release) |
+| I-20 | P20 | Performance is gated for a single client on the demo data; a concurrent load test against PostgreSQL is still to do. | Open (FINAL_REPORT §5) |
 
 ## Test results log
 
@@ -64,6 +67,7 @@
 | 2026-12-07 | P17 full suite | 671 | 0 | Role dashboards (web and phone), facility monitoring, data-quality workbench, scheduled bilingual PDF reports, watermarked exports with Directorate approval; typecheck and lint clean |
 | 2026-12-07 | P18 full suite | 712 | 0 | Pseudonymised, grounded AI narratives with template fallback and approval; athlete summary and report narratives; jump, reps and sprint maths in core; consent-gated video API with server-side measurement, confirmation into results and retention purge; web review tool with MediaPipe; phone capture and summary |
 | 2026-12-08 | P19 full suite | 739 | 0 | Portal (web+mobile), consent withdrawal, grievances, DPR, consent registry, master data and weights editors, feature flags, audit search, full export, demo reset |
+| 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
 
 ## Phase log
 
@@ -88,6 +92,7 @@
 | P17 Dashboards, reports, facilities, data quality | ✅ | 2026-12-07 | 2026-12-07 | 0f4f9e1 |
 | P18 AI narratives and video analysis | ✅ | 2026-12-07 | 2026-12-07 | 1088afe |
 | P19 Athlete/guardian portal, privacy and administration | ✅ | 2026-12-08 | 2026-12-08 | d5ff107 |
+| P20 Hardening, regression and final report | ✅ | 2026-12-08 | 2026-12-08 | 7c98453 |
 
 ---
 
@@ -338,12 +343,12 @@
 ### P20 — Hardening, regression and final report
 | Task | Title | Status |
 | --- | --- | --- |
-| P20-T01 | Playwright demo-story E2E | 🟦 |
-| P20-T02 | Responsive tests | ⬜ |
-| P20-T03 | Accessibility checks | ⬜ |
-| P20-T04 | Performance checks | ⬜ |
-| P20-T05 | Security sweep | ⬜ |
-| P20-T06 | Offline and sync regression | ⬜ |
-| P20-T07 | Demo tour and presenter mode | ⬜ |
-| P20-T08 | README, API and deployment docs | ⬜ |
-| P20-T09 | Final implementation report | ⬜ |
+| P20-T01 | Playwright demo-story E2E | ✅ |
+| P20-T02 | Responsive tests | ✅ |
+| P20-T03 | Accessibility checks | ✅ |
+| P20-T04 | Performance checks | ✅ |
+| P20-T05 | Security sweep | ✅ |
+| P20-T06 | Offline and sync regression | ✅ |
+| P20-T07 | Demo tour and presenter mode | ✅ |
+| P20-T08 | README, API and deployment docs | ✅ |
+| P20-T09 | Final implementation report | ✅ |
