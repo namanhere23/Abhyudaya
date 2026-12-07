@@ -8,6 +8,7 @@ import {
   fillGaps,
   heightFromFlight,
   jointAngle,
+  measureFromSignal,
 } from './index';
 
 /** Deterministic pseudo-noise, so tests never flake. */
@@ -128,5 +129,25 @@ describe('sprint line crossings (P18-T06)', () => {
     ]);
     expect(() => analyseSprint(series, { fps, minFps: 60, lines: [0, 500] })).toThrow(/500/);
     expect(() => analyseSprint(series, { fps: 30, minFps: 60, lines: [0, 30] })).toThrow(/60 fps/);
+  });
+});
+
+describe('measurement from a pose signal', () => {
+  it('turns each kind of analysis into the value stored as the result', () => {
+    const jump = Array.from({ length: 200 }, (_, i) => {
+      const t = (i - 50) / 240;
+      return t > 0 && t < 0.4 ? (1.96 * t - 4.903 * t * t) * 100 : 0;
+    });
+    const j = measureFromSignal({ kind: 'jump' }, jump, { fps: 240, minFps: 120 });
+    expect(j).toMatchObject({ kind: 'jump', value: expect.closeTo(19.6, 0) });
+    const s = measureFromSignal({ kind: 'sprint', lines: [0, 10] }, [-1, 0.5, 4, 8, 11, 14], {
+      fps: 60,
+      minFps: 60,
+    });
+    // Crossings at frames 0 + 1/1.5 and 3 + 2/3: three frames at 60 fps.
+    expect(s.value).toBe(0.05);
+    expect(() => measureFromSignal({ kind: 'reps' }, [170, 80, 170], { fps: 30, minFps: 30 })).toThrow(
+      /thresholds/,
+    );
   });
 });
