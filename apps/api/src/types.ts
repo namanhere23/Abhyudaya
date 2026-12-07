@@ -100,6 +100,8 @@ declare module 'fastify' {
   }
   interface FastifyInstance {
     services: Services;
+    /** Every /api/v1 route with its declared permission, collected at registration (security sweep). */
+    routeInventory: { method: string; url: string; permission: string }[];
   }
   interface FastifyRequest {
     user: AuthUser | null;
