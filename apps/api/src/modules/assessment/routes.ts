@@ -11,6 +11,7 @@ import {
   resultVerificationSchema,
   testVersionInputSchema,
 } from '@khel/core';
+import { UPLOAD_BODY_LIMIT } from '../../lib/files';
 import { FeedbackContext } from './context';
 import { AssessmentEvents } from './events';
 import { TestLibrary } from './library';
@@ -35,7 +36,6 @@ const security = [{ bearer: [] }];
 const idParams = z.object({ id: z.uuid() });
 const codeParams = z.object({ code: z.string().regex(/^[A-Z0-9_]{2,40}$/) });
 /** Evidence arrives base64-encoded in JSON: room for a 4 MB file plus encoding. */
-const UPLOAD_BODY_LIMIT = 6 * 1024 * 1024;
 const fileId = z.object({ fileId: z.uuid() });
 const eventStatus = z.enum(['planned', 'in_progress', 'submitted', 'locked']);
 

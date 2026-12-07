@@ -7,9 +7,9 @@ import { schema as s } from '@khel/db';
  * Bump when a bucket gains or loses columns: the cursor fingerprint includes it, so devices pull their
  * whole scope again once and every stored row has the new shape. 2: squads carry their timetable.
  * 3: progress status and metric scores (P10), so a device that synced before the first analytics run gets them.
- * 4: goals (P11).
+ * 4: goals (P11). 5: competition results (P12).
  */
-export const BUCKET_SHAPE_VERSION = 4;
+export const BUCKET_SHAPE_VERSION = 5;
 
 /** The rows one user may hold on a device, as SQL sets built from the central policy filters. */
 export interface ScopeSets {
@@ -291,5 +291,28 @@ export const BUCKETS: Bucket[] = [
       version: s.goals.version,
     },
     where: (x) => sql`${s.goals.athleteId} in ${athleteIds(x)}`,
+  },
+  {
+    entity: 'competition_results',
+    table: s.competitionResults,
+    ...sync(s.competitionResults),
+    columns: {
+      id: s.competitionResults.id,
+      competitionId: s.competitionResults.competitionId,
+      athleteId: s.competitionResults.athleteId,
+      eventId: s.competitionResults.eventId,
+      ageCategory: s.competitionResults.ageCategory,
+      round: s.competitionResults.round,
+      performance: s.competitionResults.performance,
+      unit: s.competitionResults.unit,
+      rank: s.competitionResults.rank,
+      medal: s.competitionResults.medal,
+      verification: s.competitionResults.verification,
+      normalised: s.competitionResults.normalised,
+      supersedesId: s.competitionResults.supersedesId,
+      superseded: s.competitionResults.superseded,
+      version: s.competitionResults.version,
+    },
+    where: (x) => sql`${s.competitionResults.athleteId} in ${athleteIds(x)}`,
   },
 ];

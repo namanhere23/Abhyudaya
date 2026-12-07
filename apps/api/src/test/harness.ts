@@ -3,7 +3,7 @@ import { and, eq, type SQL } from 'drizzle-orm';
 import type { Role } from '@khel/core';
 import { schema as s, type DbHandle } from '@khel/db';
 import { createTestDb } from '@khel/db/testing';
-import { MemorySmsAdapter } from '../adapters';
+import { MemorySmsAdapter, type Adapters } from '../adapters';
 import { buildApp } from '../app';
 import { loadEnv, type Env } from '../env';
 
@@ -34,6 +34,8 @@ export async function createHarness(
     demoMode?: boolean;
     env?: Record<string, string>;
     modules?: ((app: FastifyInstance) => Promise<void>)[];
+    /** Replace adapters other than SMS (e.g. a deterministic sheet extractor). */
+    adapters?: Omit<Partial<Adapters>, 'sms'>;
   } = {},
 ): Promise<Harness> {
   const handle = await createTestDb({ demo: true });
@@ -46,7 +48,12 @@ export async function createHarness(
     RATE_LIMIT_MAX: '100000',
     ...opts.env,
   });
-  const app = await buildApp({ db: handle.db, env, adapters: { sms }, modules: opts.modules });
+  const app = await buildApp({
+    db: handle.db,
+    env,
+    adapters: { sms, ...opts.adapters },
+    modules: opts.modules,
+  });
   await app.ready();
 
   const tokenForPosition = async (positionId: string) => {

@@ -23,6 +23,7 @@ import type { AssessmentService } from '../assessment/service';
 import type { ConfigService } from '../config/service';
 import type { TrainingService, WriteContext } from '../training/service';
 import { BUCKET_SHAPE_VERSION, BUCKETS, type ScopeSets } from './buckets';
+import type { CompetitionResults } from '../competition/results';
 
 interface Cursor {
   /** Last server sequence the device has applied. */
@@ -55,6 +56,7 @@ export class SyncService {
     private readonly config: ConfigService,
     private readonly training: TrainingService,
     private readonly assessment: AssessmentService,
+    private readonly competition: CompetitionResults,
   ) {}
 
   /* --------------------------------- pull --------------------------------- */
@@ -217,6 +219,10 @@ export class SyncService {
       }
       case 'result': {
         const { row } = await this.assessment.recordResult(payload as never, ctx);
+        return { version: row.version };
+      }
+      case 'competition_result': {
+        const { row } = await this.competition.record(payload as never, ctx);
         return { version: row.version };
       }
     }

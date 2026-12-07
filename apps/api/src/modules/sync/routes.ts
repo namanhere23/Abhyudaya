@@ -1,9 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  addDays,
+  isoDate,
+  istToday,
   parseSignatureHeader,
   pushSigningInput,
   SYNC_SIGNATURE_HEADER,
@@ -117,6 +120,31 @@ export async function syncRoutes(app: FastifyInstance) {
           ),
           settings: z.record(z.string(), z.unknown()),
           normVersion: z.string().nullable(),
+          /** Approved competitions in the device window, for offline result entry (P12). */
+          competitions: z.array(
+            z.object({
+              id: z.uuid(),
+              name: z.string(),
+              nameHi: z.string().nullable(),
+              level: z.string(),
+              sportId: z.uuid(),
+              ageCategories: z.array(z.string()),
+              startOn: z.string(),
+              endOn: z.string(),
+              venue: z.string().nullable(),
+            }),
+          ),
+          sportEvents: z.array(
+            z.object({
+              id: z.uuid(),
+              sportId: z.uuid(),
+              code: z.string(),
+              name: z.string(),
+              nameHi: z.string(),
+              unit: z.string(),
+              direction: z.string(),
+            }),
+          ),
           metrics: z.array(
             z.object({
               code: z.string(),
@@ -203,7 +231,55 @@ export async function syncRoutes(app: FastifyInstance) {
         .from(md)
         .where(eq(md.active, true))
         .orderBy(asc(md.displayOrder));
-      return { tests, batteries, norms, reasonCodes, settings, normVersion: active?.code ?? null, metrics };
+      const window = await config.get<{ past: number; future: number }>('competitions.device_window_days');
+      const today = istToday();
+      const c = s.competitions;
+      const competitions = await db
+        .select({
+          id: c.id,
+          name: c.name,
+          nameHi: c.nameHi,
+          level: c.level,
+          sportId: c.sportId,
+          ageCategories: c.ageCategories,
+          startOn: c.startOn,
+          endOn: c.endOn,
+          venue: c.venue,
+        })
+        .from(c)
+        .where(
+          and(
+            eq(c.status, 'approved'),
+            isNull(c.deletedAt),
+            gte(c.endOn, isoDate(addDays(today, -window.past))),
+            lte(c.startOn, isoDate(addDays(today, window.future))),
+          ),
+        )
+        .orderBy(asc(c.startOn));
+      const e = s.sportEvents;
+      const sportEvents = await db
+        .select({
+          id: e.id,
+          sportId: e.sportId,
+          code: e.code,
+          name: e.name,
+          nameHi: e.nameHi,
+          unit: e.unit,
+          direction: e.direction,
+        })
+        .from(e)
+        .orderBy(asc(e.name));
+      return {
+        tests,
+        batteries,
+        norms,
+        reasonCodes,
+        settings,
+        normVersion: active?.code ?? null,
+        metrics,
+        competitions,
+        sportEvents,
+      };
     },
   });
 }

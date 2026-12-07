@@ -5,6 +5,9 @@ import { schema as s, type DbOrTx } from '@khel/db';
 import type { FileStorage } from '../adapters/storage';
 import { NotFoundError, ValidationError } from './errors';
 
+/** Request body limit for base64 uploads: the largest file plus base64 overhead. */
+export const UPLOAD_BODY_LIMIT = 6 * 1024 * 1024;
+
 export interface Upload {
   fileName: string;
   mimeType: string;

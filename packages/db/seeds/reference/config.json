@@ -563,6 +563,48 @@
       "description": "A goal is behind schedule when its progress trails the share of time elapsed by more than this many percentage points"
     },
     {
+      "key": "competitions.state_verified_levels",
+      "category": "competition",
+      "value": ["state", "national", "international"],
+      "description": "Competition levels whose results only a state-level verifier (the Directorate) may verify; lower levels are verified within district scope"
+    },
+    {
+      "key": "competitions.verification_weights",
+      "category": "competition",
+      "value": { "verified": 1, "evidence_attached": 0.5, "unverified": 0.25, "rejected": 0 },
+      "description": "How much a competition result counts in analytics and talent signals by its verification state (FR-CMP-03)"
+    },
+    {
+      "key": "competitions.normalisation",
+      "category": "competition",
+      "value": { "windowDays": 730, "minGroup": 5 },
+      "description": "Percentile normalisation: compare a result with results of the same event, age category and sex within this many days; groups smaller than minGroup get no percentile (FR-CMP-05)"
+    },
+    {
+      "key": "competitions.scoring_table",
+      "category": "competition",
+      "value": { "version": null },
+      "description": "Licensed scoring table for points (e.g. World Athletics): its version, or null until one is licensed [C]"
+    },
+    {
+      "key": "competitions.matching",
+      "category": "competition",
+      "value": { "weights": { "name": 0.6, "dob": 0.3, "institution": 0.1 }, "dobNearCredit": 0.7, "minScore": 0.75 },
+      "description": "Matching extracted sheet rows to registered athletes: part weights, credit for a near birth date, and the lowest score shown as a suggestion (FR-CMP-04)"
+    },
+    {
+      "key": "competitions.device_window_days",
+      "category": "competition",
+      "value": { "past": 120, "future": 60 },
+      "description": "Approved competitions sent to devices for offline result entry: this many days back and ahead"
+    },
+    {
+      "key": "ratings.glicko2",
+      "category": "competition",
+      "value": { "tau": 0.5, "initialRating": 1500, "initialRd": 350, "initialVolatility": 0.06, "periodMonths": 3 },
+      "description": "Glicko-2 ratings for head-to-head sports: system constant, starting rating, deviation and volatility, and the rating period length (FR-CMP-06)"
+    },
+    {
       "key": "goals.milestone_titles",
       "category": "coaching",
       "value": {

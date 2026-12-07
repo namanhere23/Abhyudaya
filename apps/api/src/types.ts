@@ -13,6 +13,7 @@ import type { AuditService } from './plugins/audit';
 import type { AnalyticsRunner } from './jobs/analytics/runner';
 import type { PolicyService } from './policy/service';
 import type { AuthUser, GrantRule } from './policy/types';
+import type { CompetitionResults } from './modules/competition/results';
 
 export interface Services {
   db: Db;
@@ -29,6 +30,7 @@ export interface Services {
   qr: QrService;
   sync: SyncService;
   analyticsRunner: AnalyticsRunner;
+  competition: CompetitionResults;
 }
 
 export interface RouteAuditConfig {

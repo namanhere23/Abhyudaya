@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import { ageInYears, istToday, type CaseState, type StatusThresholds } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
 import { NotFoundError } from '../../lib/errors';
@@ -178,7 +178,14 @@ export class AthleteInsightsService {
       .from(cr)
       .innerJoin(s.competitions, eq(s.competitions.id, cr.competitionId))
       .innerJoin(s.sportEvents, eq(s.sportEvents.id, cr.eventId))
-      .where(and(eq(cr.athleteId, athleteId), eq(cr.superseded, 0), isNull(cr.deletedAt)))
+      .where(
+        and(
+          eq(cr.athleteId, athleteId),
+          eq(cr.superseded, 0),
+          ne(cr.verification, 'rejected'),
+          isNull(cr.deletedAt),
+        ),
+      )
       .orderBy(desc(s.competitions.startOn))
       .limit(5);
     return rows;

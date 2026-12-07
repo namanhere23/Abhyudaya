@@ -27,6 +27,8 @@ import { searchRoutes } from './modules/search/routes';
 import { FeedbackContext } from './modules/assessment/context';
 import { assessmentRoutes } from './modules/assessment/routes';
 import { analyticsRoutes } from './modules/analytics/routes';
+import { competitionRoutes } from './modules/competition/routes';
+import { CompetitionResults } from './modules/competition/results';
 import { athleteInsightsRoutes } from './modules/athlete-insights/routes';
 import { AssessmentService } from './modules/assessment/service';
 import { syncRoutes } from './modules/sync/routes';
@@ -103,6 +105,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const consent = new ConsentService(db, env, config, adapters);
   const training = new TrainingService(db, policy, audit, consent, config);
   const assessment = new AssessmentService(policy, audit, consent, new FeedbackContext(db, config));
+  const competition = new CompetitionResults(db, policy, audit, consent, config, adapters.storage!);
   const services: Services = {
     db,
     env,
@@ -116,8 +119,9 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     assessment,
     consent,
     qr: new QrService(env.QR_SIGNING_SECRET),
-    sync: new SyncService(db, policy, config, training, assessment),
+    sync: new SyncService(db, policy, config, training, assessment, competition),
     analyticsRunner: new AnalyticsRunner(db, config, env.DEMO_MODE),
+    competition,
   };
   app.decorate('services', services);
 
@@ -187,6 +191,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(assessmentRoutes);
       await api.register(analyticsRoutes);
       await api.register(athleteInsightsRoutes);
+      await api.register(competitionRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

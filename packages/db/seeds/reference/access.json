@@ -220,6 +220,21 @@
       "athlete": "self",
       "guardian": "self"
     },
+    "competitions.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "medical_staff": "inst",
+      "test_admin": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "mis_admin": "state",
+      "auditor": "read_only",
+      "athlete": "self",
+      "guardian": "self"
+    },
+    "competitions.approve": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "facilities.manage": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
     "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" }
   }
