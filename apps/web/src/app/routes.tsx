@@ -15,12 +15,16 @@ import {
   ClipboardList,
   Cpu,
   FlaskConical,
+  Gavel,
   HeartPulse,
   House,
+  Inbox,
   Palette,
   ShieldCheck,
   SirenIcon,
   SlidersHorizontal,
+  Sparkles,
+  Timer,
   Trophy,
   UserRound,
   Users,
@@ -76,6 +80,15 @@ const alerts = () => import('../features/alerts');
 const InboxPage = lazy(() => alerts().then((m) => ({ default: m.InboxPage })));
 const NotificationsPage = lazy(() => alerts().then((m) => ({ default: m.NotificationsPage })));
 const AlertRulesPage = lazy(() => alerts().then((m) => ({ default: m.AlertRulesPage })));
+// P14 talent, selection and trials
+const talent = () => import('../features/talent');
+const WatchlistPage = lazy(() => talent().then((m) => ({ default: m.WatchlistPage })));
+const TalentAthletePage = lazy(() => talent().then((m) => ({ default: m.TalentAthletePage })));
+const NominationsPage = lazy(() => talent().then((m) => ({ default: m.NominationsPage })));
+const SelectionsPage = lazy(() => talent().then((m) => ({ default: m.SelectionsPage })));
+const SelectionPage = lazy(() => talent().then((m) => ({ default: m.SelectionPage })));
+const TrialsPage = lazy(() => talent().then((m) => ({ default: m.TrialsPage })));
+const TrialPage = lazy(() => talent().then((m) => ({ default: m.TrialPage })));
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -207,6 +220,38 @@ export const featureRoutes: FeatureRoute[] = [
   },
   { path: '/alerts/:id', element: <InboxPage />, anyOf: ['cases.manage'] },
   { path: '/notifications', element: <NotificationsPage /> },
+  // P14 talent, selection and trials
+  {
+    path: '/talent',
+    element: <WatchlistPage />,
+    anyOf: ['talent.nominate'],
+    nav: { labelKey: 'nav.talent', icon: Sparkles, order: 64 },
+  },
+  { path: '/talent/athletes/:id', element: <TalentAthletePage />, anyOf: ['talent.nominate'] },
+  {
+    path: '/talent/nominations',
+    element: <NominationsPage />,
+    anyOf: ['talent.nominate'],
+    nav: { labelKey: 'nav.talentNominations', icon: Inbox, order: 65 },
+  },
+  {
+    path: '/talent/selections',
+    element: <SelectionsPage />,
+    anyOf: ['selection.manage', 'selection.panel'],
+    nav: { labelKey: 'nav.selections', icon: Gavel, order: 66 },
+  },
+  {
+    path: '/talent/selections/:id',
+    element: <SelectionPage />,
+    anyOf: ['selection.manage', 'selection.panel'],
+  },
+  {
+    path: '/talent/trials',
+    element: <TrialsPage />,
+    anyOf: ['trials.manage'],
+    nav: { labelKey: 'nav.trials', icon: Timer, order: 67 },
+  },
+  { path: '/talent/trials/:id', element: <TrialPage />, anyOf: ['trials.manage'] },
   {
     path: '/admin/alert-rules',
     element: <AlertRulesPage />,
