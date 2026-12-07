@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   MessageSquareHeart,
   Palette,
+  ScrollText,
   ShieldCheck,
   SirenIcon,
   SlidersHorizontal,
@@ -121,6 +122,9 @@ const DataQualityPage = lazy(() =>
   import('../features/data-quality').then((m) => ({ default: m.DataQualityPage })),
 );
 const ReportsPage = lazy(() => import('../features/reports').then((m) => ({ default: m.ReportsPage })));
+const ReportNarrativesPage = lazy(() =>
+  import('../features/narratives').then((m) => ({ default: m.ReportNarrativesPage })),
+);
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -366,6 +370,12 @@ export const featureRoutes: FeatureRoute[] = [
     element: <ReportsPage />,
     anyOf: ['reports.generate', 'data.export', 'exports.approve'],
     nav: { labelKey: 'nav.reports', icon: FileBarChart, order: 74 },
+  },
+  {
+    path: '/narratives',
+    element: <ReportNarrativesPage />,
+    anyOf: ['narratives.approve'],
+    nav: { labelKey: 'nav.narratives', icon: ScrollText, order: 75 },
   },
 ];
 

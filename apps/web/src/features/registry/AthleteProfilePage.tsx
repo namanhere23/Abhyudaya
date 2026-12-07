@@ -18,6 +18,7 @@ const profile = () => import('../athlete-profile');
 const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
 const GoalsTab = lazy(() => profile().then((m) => ({ default: m.GoalsTab })));
 const HistoryTab = lazy(() => profile().then((m) => ({ default: m.HistoryTab })));
+const AthleteSummaryTab = lazy(() => import('../narratives').then((m) => ({ default: m.AthleteSummaryTab })));
 // P08: attendance, load and wellness, loaded only when the tab opens.
 const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
 // P10: status, the four metrics, gaps, focus areas and maturity.
@@ -94,6 +95,15 @@ export function AthleteProfilePage() {
             content: (
               <Suspense fallback={<Skeleton className="h-64" />}>
                 <DashboardTab athleteId={a.id} />
+              </Suspense>
+            ),
+          },
+          {
+            value: 'summary',
+            label: t('profile.tabs.summary'),
+            content: (
+              <Suspense fallback={<Skeleton className="h-40" />}>
+                <AthleteSummaryTab athleteId={a.id} />
               </Suspense>
             ),
           },
