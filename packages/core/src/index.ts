@@ -30,3 +30,4 @@ export * from './competition';
 export * from './alerts';
 export * from './gamification';
 export * from './dashboards';
+export * from './narrative';
