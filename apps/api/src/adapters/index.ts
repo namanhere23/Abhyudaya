@@ -1,10 +1,12 @@
 import type { EmailAdapter } from './email';
+import type { NarrativeWriter } from './llm';
 import type { PushAdapter } from './push';
 import type { SheetExtractor } from './sheet-extractor';
 import type { FileStorage } from './storage';
 import type { WhatsAppAdapter } from './whatsapp';
 
 export * from './email';
+export * from './llm';
 export * from './push';
 export * from './sheet-extractor';
 export * from './storage';
@@ -52,6 +54,8 @@ export interface Adapters {
   whatsapp?: WhatsAppAdapter;
   /** Email for scheduled reports; memory until a relay is configured [C]. */
   email?: EmailAdapter;
+  /** AI narrative writer; Claude when ANTHROPIC_API_KEY is set, otherwise none and templates are used. */
+  narrativeWriter?: NarrativeWriter;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({

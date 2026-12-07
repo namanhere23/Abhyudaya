@@ -9,6 +9,7 @@ import { uuidv7 } from '@khel/core';
 import type { Db } from '@khel/db';
 import {
   createDevAdapters,
+  createNarrativeWriter,
   createSheetExtractor,
   ExpoPushAdapter,
   MemoryPushAdapter,
@@ -62,6 +63,8 @@ import { dataQualityRoutes } from './modules/data-quality/routes';
 import { DataQualityService } from './modules/data-quality/service';
 import { reportRoutes } from './modules/reports/routes';
 import { ReportService } from './modules/reports/service';
+import { NarrativeService } from './modules/narratives/service';
+import { narrativeRoutes } from './modules/narratives/routes';
 import { exportRoutes } from './modules/exports/routes';
 import { ExportService } from './modules/exports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
@@ -136,6 +139,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       given.storage ??
       (env.FILE_STORAGE_DIR ? new DiskFileStorage(env.FILE_STORAGE_DIR) : new MemoryFileStorage()),
     sheetExtractor: given.sheetExtractor ?? createSheetExtractor(env),
+    narrativeWriter: given.narrativeWriter ?? createNarrativeWriter(env),
     push:
       given.push ??
       (env.PUSH_PROVIDER === 'expo'
@@ -159,6 +163,13 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   });
   const talentRunner = new TalentRunner(db, config);
   const qr = new QrService(env.QR_SIGNING_SECRET);
+  const narratives = new NarrativeService(
+    db,
+    policy,
+    config,
+    new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
+    adapters.narrativeWriter,
+  );
   const services: Services = {
     db,
     env,
@@ -210,7 +221,9 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
       new CoachProfile(db, config, new CoachService(db, policy, qr)),
       new CoachReviews(db, policy, config),
+      narratives,
     ),
+    narratives,
     exportsService: new ExportService(
       db,
       policy,
@@ -299,6 +312,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(dataQualityRoutes);
       await api.register(reportRoutes);
       await api.register(exportRoutes);
+      await api.register(narrativeRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

@@ -9,6 +9,8 @@ export interface ReportTable {
 
 export interface ReportSection {
   heading: string;
+  /** Running prose, such as an approved narrative (FR-NAR-03). */
+  paragraph?: string;
   lines?: [string, string][];
   table?: ReportTable;
   note?: string;
@@ -67,6 +69,7 @@ export function renderReport(
   });
   for (const s of doc.sections) {
     pdf.write(s.heading, { size: 12, bold: true, gap: 0.3 });
+    if (s.paragraph) pdf.write(s.paragraph, { gap: 0.4 });
     for (const [k, v] of s.lines ?? []) pdf.write(`${k}: ${v}`, { gap: 0.15 });
     if (s.lines?.length) pdf.doc.moveDown(0.4);
     if (s.table) {

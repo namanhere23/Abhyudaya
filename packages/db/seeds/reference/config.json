@@ -467,6 +467,12 @@
       "description": "Athlete summary word limit (FR-NAR-01)"
     },
     {
+      "key": "narratives.report_max_words",
+      "category": "narratives",
+      "value": 200,
+      "description": "Word limit of the narrative section in institution and district monthly reports (FR-NAR-02)"
+    },
+    {
       "key": "feature.video_measurement",
       "category": "features",
       "value": true,

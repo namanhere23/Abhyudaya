@@ -20,9 +20,10 @@ import type { CoachProfile } from '../coaching/profile';
 import type { CoachReviews } from '../coaching/reviews';
 import type { ConfigService } from '../config/service';
 import type { DashboardService } from '../dashboards/service';
+import type { NarrativeService } from '../narratives/service';
 import { rowsOf } from '../talent/sql';
 import { athleteReport, coachReport, scopeReport } from './content';
-import { renderReport, type ReportDoc } from './document';
+import { date, labeller, renderReport, type ReportDoc } from './document';
 
 /** The standard reports (FR-DSH-04): what each is about and how often it is scheduled. */
 export const REPORT_KINDS = {
@@ -67,6 +68,7 @@ export class ReportService {
     private readonly dashboards: DashboardService,
     private readonly coachProfile: CoachProfile,
     private readonly coachReviews: CoachReviews,
+    private readonly narratives?: NarrativeService,
   ) {}
 
   /** The report's subject must be inside the user's reports.generate scope (404 for records, 403 for areas). */
@@ -111,6 +113,50 @@ export class ReportService {
   }
 
   private async content(
+    user: AuthUser,
+    kind: ReportKind,
+    subjectId: string | null,
+    period: Period,
+    lang: Lang,
+    now: Date,
+  ): Promise<ReportDoc> {
+    const doc = await this.body(user, kind, subjectId, period, lang, now);
+    return this.withNarrative(doc, kind, subjectId, period, lang);
+  }
+
+  /** An approved narrative for the subject and month opens the report, labelled as reviewed (FR-NAR-02, 03). */
+  private async withNarrative(
+    doc: ReportDoc,
+    kind: ReportKind,
+    subjectId: string | null,
+    period: Period,
+    lang: Lang,
+  ): Promise<ReportDoc> {
+    const subject = REPORT_KINDS[kind].subject;
+    const narrativeKind =
+      subject === 'athlete'
+        ? 'athlete_summary'
+        : subject === 'institution'
+          ? 'institution_report'
+          : subject === 'district'
+            ? 'district_report'
+            : null;
+    if (!this.narratives || !narrativeKind || !subjectId || period.kind !== 'month') return doc;
+    const n = await this.narratives.approvedFor(narrativeKind, subjectId, period.key, lang);
+    if (!n) return doc;
+    const L = labeller(lang);
+    const reviewer = L.name(n.approvedBy?.name, n.approvedBy?.nameHi);
+    const note = L.one(n.generator === 'llm' ? 'narrative.pdf.drafted' : 'narrative.pdf.template', {
+      name: reviewer,
+      date: date(n.approvedAt),
+    });
+    return {
+      ...doc,
+      sections: [{ heading: L.both('narrative.pdf.heading'), paragraph: n.text, note }, ...doc.sections],
+    };
+  }
+
+  private async body(
     user: AuthUser,
     kind: ReportKind,
     subjectId: string | null,
