@@ -317,6 +317,7 @@ export class Selections {
       criteria: sel.criteria,
       canManage: manage,
       masked: !reveal,
+      compareLimits: await this.config.get<{ min: number; max: number }>('selection.compare'),
       panelExpiresAt: member ? asDate(member.expiresAt) : null,
       panel: panel.map((p) => ({ ...p, expiresAt: asDate(p.expiresAt) })),
       candidates: candidates.map(({ athleteId, nameEn, nameHi, humanId, ...c }) => ({

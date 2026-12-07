@@ -246,6 +246,7 @@ export const selectionDetail = z.object({
   criteria: z.record(z.string(), z.unknown()),
   canManage: z.boolean(),
   masked: z.boolean(),
+  compareLimits: z.object({ min: z.number(), max: z.number() }),
   panelExpiresAt: z.date().nullable(),
   panel: z.array(
     z.object({ id: z.uuid(), userId: z.uuid(), name: z.string(), expiresAt: z.date(), active: z.boolean() }),

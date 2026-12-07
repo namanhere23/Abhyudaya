@@ -214,6 +214,8 @@ export interface SelectionDetail extends Omit<SelectionSummary, 'candidates' | '
   criteria: Record<string, unknown>;
   canManage: boolean;
   masked: boolean;
+  /** How many candidates may be compared at once (configured). */
+  compareLimits: { min: number; max: number };
   panel: { id: string; userId: string; name: string; expiresAt: string; active: boolean }[];
   candidates: Candidate[];
 }
