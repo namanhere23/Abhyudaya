@@ -1,11 +1,13 @@
 import en from '../locales/en.json';
 import hi from '../locales/hi.json';
 
-export type Lang = 'en' | 'hi';
+import type { Lang } from './lang';
+
+export type { Lang } from './lang';
+export { DEFAULT_LANG } from './lang';
 export type Bundle = typeof en;
 export const resources = { en: { translation: en }, hi: { translation: hi } } as const;
 export const bundles: Record<Lang, Record<string, unknown>> = { en, hi };
-export const DEFAULT_LANG: Lang = 'en';
 
 /** Flattens nested bundles into dot-separated keys. */
 export function flatten(obj: Record<string, unknown>, prefix = ''): Record<string, string> {

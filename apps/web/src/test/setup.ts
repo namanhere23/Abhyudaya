@@ -2,6 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
 import { afterEach } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
+import hi from '@khel/i18n/locales/hi.json';
+import { i18n } from '../lib/i18n';
+
+// In the app Hindi is fetched on demand; tests switch languages directly, so both are loaded up front.
+i18n.addResourceBundle('hi', 'translation', hi, true, true);
 
 // Lazy route chunks and jsdom are slow when every workspace's suite runs at once; the 1 s default made
 // findBy* queries flaky under that load. Waits still end as soon as the element appears.

@@ -6,6 +6,7 @@ import './styles/app.css';
 import { AppProviders } from './app/App';
 import { createRouter } from './app/router';
 import { applyTheme, THEMES, type Theme } from './lib/preferences';
+import { startLanguage } from './lib/i18n';
 
 // Apply the saved theme before first paint to avoid a flash.
 const saved = localStorage.getItem('kp.theme');
@@ -13,12 +14,15 @@ applyTheme(THEMES.includes(saved as Theme) ? (saved as Theme) : 'light');
 
 const router = createRouter();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AppProviders>
-      <RouterProvider router={router} />
-    </AppProviders>
-  </StrictMode>,
+// The saved language is loaded first (Hindi is its own chunk), then the app renders.
+void startLanguage().then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>
+    </StrictMode>,
+  ),
 );
 
 // App-shell caching (PRD §16.4). A new version is announced in the shell, never forced mid-task.
