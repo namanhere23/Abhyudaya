@@ -15,6 +15,8 @@ import { ConsentBadge, pick, useLang } from './shared';
 
 // P08: attendance, load and wellness, loaded only when the tab opens.
 const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
+// P10: status, the four metrics, gaps, focus areas and maturity.
+const PerformanceTab = lazy(() => import('../analytics').then((m) => ({ default: m.PerformanceTab })));
 // P09: test results with corrections and verification.
 const AthleteResultsTab = lazy(() =>
   import('../assessments').then((m) => ({ default: m.AthleteResultsTab })),
@@ -119,6 +121,19 @@ export function AthleteProfilePage() {
                   content: (
                     <Suspense fallback={<Skeleton className="h-64" />}>
                       <AthleteTrainingTab athleteId={a.id} humanId={a.humanId} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
+          ...(can('analytics.view') !== undefined
+            ? [
+                {
+                  value: 'performance',
+                  label: t('analytics.tab'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <PerformanceTab athleteId={a.id} />
                     </Suspense>
                   ),
                 },

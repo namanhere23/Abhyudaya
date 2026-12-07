@@ -11,6 +11,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
+  Cpu,
   FlaskConical,
   HeartPulse,
   House,
@@ -58,6 +59,11 @@ const StationPage = lazy(() => assessments().then((m) => ({ default: m.StationPa
 const VerificationPage = lazy(() => assessments().then((m) => ({ default: m.VerificationPage })));
 const DuePage = lazy(() => assessments().then((m) => ({ default: m.DuePage })));
 const TestLibraryPage = lazy(() => assessments().then((m) => ({ default: m.TestLibraryPage })));
+
+// P10 analytics
+const AnalyticsRunsPage = lazy(() =>
+  import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
+);
 
 export interface FeatureRoute {
   path: string;
@@ -156,6 +162,12 @@ export const featureRoutes: FeatureRoute[] = [
     element: <TestLibraryPage />,
     anyOf: ['results.view', 'tests.manage'],
     nav: { labelKey: 'nav.testLibrary', icon: FlaskConical, order: 56 },
+  },
+  {
+    path: '/admin/analytics',
+    element: <AnalyticsRunsPage />,
+    anyOf: ['analytics.run'],
+    nav: { labelKey: 'nav.analyticsRuns', icon: Cpu, order: 910, group: 'admin' },
   },
   {
     path: '/admin/settings',
