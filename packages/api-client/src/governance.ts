@@ -107,6 +107,8 @@ export interface PortalView {
     }[];
   } | null;
   wellness: { enabled: boolean; lastCheckinOn: string | null };
+  /** Shown before a family withdraws consent: how soon every device stops. */
+  withdrawalEffectHours: number;
   contact: {
     name: string;
     nameHi: string | null;

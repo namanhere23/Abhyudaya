@@ -120,6 +120,8 @@ export const portalView = z.object({
     })
     .nullable(),
   wellness: z.object({ enabled: z.boolean(), lastCheckinOn: z.string().nullable() }),
+  /** Shown before a family withdraws consent: how soon every device stops. */
+  withdrawalEffectHours: z.number(),
   contact: z
     .object({
       name: z.string(),

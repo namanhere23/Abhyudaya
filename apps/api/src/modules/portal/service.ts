@@ -77,11 +77,12 @@ export class PortalService {
     ]);
     const today = istToday(this.now());
     const until = dateOnly(addDays(today, settings.upcomingDays));
-    const [tests, competitions, wellness, contact] = await Promise.all([
+    const [tests, competitions, wellness, contact, withdrawalEffectHours] = await Promise.all([
       this.upcomingTests(athleteId, place, today, until, settings.upcomingLimit),
       this.upcomingCompetitions(place, today, until, settings.upcomingLimit),
       this.wellness(athleteId, place, settings),
       this.contact(place.institutionId),
+      this.config.get<number>('privacy.withdrawal_effect_hours'),
     ]);
     const h = dash.header;
     return {
@@ -165,6 +166,7 @@ export class PortalService {
         ),
       },
       wellness,
+      withdrawalEffectHours,
       contact,
     };
   }

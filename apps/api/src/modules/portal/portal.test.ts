@@ -71,6 +71,7 @@ describe('athlete and guardian portal (P19-T01, T02)', () => {
     expect(v.athlete.id).toBe(athleteId);
     expect(Array.isArray(v.metrics)).toBe(true);
     expect(v.wellness).toHaveProperty('enabled');
+    expect(v.withdrawalEffectHours).toBeGreaterThan(0);
     expect(v.contact?.name).toBeTruthy();
     const records = (v.gamification?.records ?? []) as { held: boolean; holderName: string | null }[];
     expect(records.some((r) => !r.held)).toBe(true);
