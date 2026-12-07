@@ -57,9 +57,64 @@ Every result has a percentile; every athlete has a status and four metric scores
 FR-ANL-01…10 acceptance criteria; metric requirements from the brief (current score, history, related
 assessments, benchmark comparison, trend, explanation) for all four metrics.
 
+## What was delivered
+* **Core maths** (`packages/core/src/analytics`), used by both the server job and the device:
+  * LMS z-scores and percentiles with the sign flip for lower-is-better tests and provisional labels;
+    norm fitting per age-year and sex (profile likelihood for L, three-point smoothing).
+  * Conditional progress, reliable change, the goal-weighted composite with its standard error, and the
+    status rules in the §15.4 order (insufficient, declining, stalled, watch, on track), including injury
+    exclusion and low attendance turning a stall into Watch.
+  * The four metrics from `metric_definitions` and `metric_test_mappings`: re-weighting over available
+    tests, the minimum-coverage rule, bands, trend over the last N cycles, and an explanation object.
+  * Benchmarks and gaps with projected time or "not reached on current trend"; focus areas from
+    `focus_area_rules`; Mirwald and Moore maturity with error range and category; relative-age quarter.
+  * Data-quality checks: digit preference (chi-square), identical values, implausible improvement, and the
+    institution DQ score with config weights.
+* **Run job** (`apps/api/src/jobs/analytics`):
+  * Loads settings and active norms from config (a metric-config hash is stored with every row), chooses or
+    fits norms (demo norms are labelled `synthetic-…`), and writes only rows that changed, in small batches.
+  * Recomputes after each `analytics.recompute` outbox event and every night at the configured IST hour;
+    a superseding result also emits `analytics.data_corrected`, and a status change emits
+    `analytics.status_changed` for the alerts module.
+  * Records every run in `analytics_runs`; a second full run while one is running gets 422.
+* **API:** `GET /athletes/:id/analytics`, `/athletes/:id/metrics`, `/athletes/:id/metrics/:code`,
+  `/explain/:derivedId`, `POST /admin/analytics/run` and `GET /admin/analytics/runs`. New grants:
+  `analytics.view` (results viewers plus athlete and guardian for themselves) and `analytics.run`.
+* **Sync:** `progress_status` and `metric_scores` buckets; the reference pack carries the norm version,
+  the metric definitions and the bands.
+* **Web:** a Performance tab on the athlete profile (status with reasons and history, the four metric
+  cards, test percentiles with gaps and projections, focus areas with their triggers, maturity and relative
+  age) with "How is this calculated?" for the status and for each metric; an Analytics runs admin page.
+* **Mobile:** the athlete screen shows the latest status and the four metric scores from synced rows.
+* **i18n:** English and Hindi strings for all of the above.
+
+## Differences from the plan
+* The job lives in `apps/api/src/jobs/analytics/` (several files) instead of one `analytics-run.ts`.
+* The phone shows the server's statuses and scores instead of recomputing them; the parity test proves the
+  core path gives the same percentiles (11,376 cases within 0.1 point).
+* The late-entry and holiday checks are not implemented: there is no holiday calendar yet, and late entry
+  is reported through the timeliness share of the DQ score.
+* The demo's planted stalled athlete (Asha Verma) was retuned so she is Stalled at both demo scales.
+
+## Tests
+* 402 passed / 0 failed (`pnpm test`, 55 files). `pnpm typecheck` and `pnpm lint` are clean.
+* New this phase:
+  * Core: 30 tests, golden LMS values including L = 0, Φ accuracy, conditional progress and RCI, one test
+    per status rule, Mirwald and Moore worked examples, chi-square digit preference, metric re-weighting,
+    coverage and explanation, and the whole athlete pipeline.
+  * API: 12 tests: a full run on the demo, a no-op rerun, recompute on correction with the data-corrected
+    event, the parity check, scope and consent, explanation rows, runs and the in-progress refusal.
+  * api-client, web (6 tests: status, metric cards, the explanation dialog, focus areas, maturity, empty
+    state, runs page) and mobile (performance view).
+
 ## Completion checklist
-- [ ] T01 norms  - [ ] T02 progress  - [ ] T03 status  - [ ] T04 metrics  - [ ] T05 gaps/focus
-- [ ] T06 maturity/RAQ  - [ ] T07 data quality  - [ ] T08 run job  - [ ] T09 API  - [ ] T10 tests green
+- [x] T01 norms  - [x] T02 progress  - [x] T03 status  - [x] T04 metrics  - [x] T05 gaps/focus
+- [x] T06 maturity/RAQ  - [x] T07 data quality  - [x] T08 run job  - [x] T09 API  - [x] T10 tests green
 
 ## Known issues and next steps
-* Demo norms are fitted on synthetic data and labelled as such (PRD App. C.1).
+* Demo norms are fitted on synthetic data and labelled as such (PRD App. C.1). Real norms need a refit
+  (`POST /admin/analytics/run` with `refitNorms`) once enough real results exist.
+* Alerts that consume `analytics.status_changed` and `analytics.data_corrected` arrive in P13.
+* A full run on the full demo (1,188 athletes) takes about 17 s; the outbox path recomputes only the
+  athletes affected.
+* Benchmark levels fall back to norm percentiles until the technical committee sets benchmarks **[C]**.
