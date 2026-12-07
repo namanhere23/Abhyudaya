@@ -57,6 +57,8 @@ import { DashboardService } from './modules/dashboards/service';
 import { SavedViews } from './modules/dashboards/saved-views';
 import { facilityRoutes } from './modules/facilities/routes';
 import { FacilityMonitor } from './modules/facilities/service';
+import { dataQualityRoutes } from './modules/data-quality/routes';
+import { DataQualityService } from './modules/data-quality/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
 import { CoachService } from './modules/registry/coaches';
 import { InstitutionService } from './modules/registry/institutions';
@@ -192,6 +194,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     dashboards: new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
     savedViews: new SavedViews(db),
     facilityMonitor: new FacilityMonitor(db, policy, config),
+    dataQuality: new DataQualityService(db, policy, notifications),
   };
   app.decorate('services', services);
 
@@ -269,6 +272,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(gamificationRoutes);
       await api.register(dashboardRoutes);
       await api.register(facilityRoutes);
+      await api.register(dataQualityRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

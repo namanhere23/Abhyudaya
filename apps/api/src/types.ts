@@ -29,6 +29,7 @@ import type { Leaderboards } from './modules/gamification/leaderboards';
 import type { DashboardService } from './modules/dashboards/service';
 import type { SavedViews } from './modules/dashboards/saved-views';
 import type { FacilityMonitor } from './modules/facilities/service';
+import type { DataQualityService } from './modules/data-quality/service';
 import type { CoachReviewRunner } from './modules/coaching/runner';
 import type { CoachReviews } from './modules/coaching/reviews';
 import type { CoachProfile } from './modules/coaching/profile';
@@ -71,6 +72,7 @@ export interface Services {
   dashboards: DashboardService;
   savedViews: SavedViews;
   facilityMonitor: FacilityMonitor;
+  dataQuality: DataQualityService;
 }
 
 export interface RouteAuditConfig {
