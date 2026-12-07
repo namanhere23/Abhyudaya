@@ -20,6 +20,7 @@ import {
   compareQuery,
   compareView,
   decisionSaved,
+  eligiblePanelView,
   evidenceView,
   finalized,
   idSaved,
@@ -274,6 +275,18 @@ export async function talentRoutes(app: FastifyInstance) {
           await db.transaction((tx) => selections.addPanelMember(req.user!, req.params.id, req.body, tx)),
         );
     },
+  });
+
+  r.get('/selections/:id/panel/eligible', {
+    schema: {
+      tags,
+      summary: 'People who can be added to the panel, with conflicts marked',
+      params: idParams,
+      response: { 200: eligiblePanelView },
+      security,
+    },
+    config: { permission: 'selection.manage' },
+    handler: async (req) => selections.eligiblePanel(req.user!, req.params.id),
   });
 
   r.delete('/selections/:id/panel/:memberId', {

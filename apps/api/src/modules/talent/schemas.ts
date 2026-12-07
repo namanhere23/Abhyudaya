@@ -266,6 +266,15 @@ export const compareView = z.array(
 );
 export const idSaved = z.object({ id: z.uuid(), status: z.string().optional() });
 export const poolBuilt = z.object({ candidates: z.number() });
+export const eligiblePanelView = z.array(
+  z.object({
+    userId: z.uuid(),
+    name: z.string(),
+    title: z.string(),
+    onPanel: z.boolean(),
+    conflict: z.enum(['staff', 'coach']).nullable(),
+  }),
+);
 export const panelSaved = z.object({ id: z.uuid(), expiresAt: z.date() });
 export const decisionSaved = z.object({
   id: z.uuid(),

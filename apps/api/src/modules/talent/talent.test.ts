@@ -269,6 +269,13 @@ describe('selections', () => {
   it('gives a panel member time-limited, masked access', async () => {
     panel = await panelMember('Panel Member One');
     expect((await inject('GET', `/selections/${selectionId}`, panel.token)).statusCode).toBe(404);
+    const eligible = (
+      await inject('GET', `/selections/${selectionId}/panel/eligible`, directorate.token)
+    ).json() as {
+      userId: string;
+      conflict: string | null;
+    }[];
+    expect(eligible.find((e) => e.userId === panel.userId)).toMatchObject({ conflict: null });
     const add = await inject('POST', `/selections/${selectionId}/panel`, directorate.token, {
       userId: panel.userId,
     });

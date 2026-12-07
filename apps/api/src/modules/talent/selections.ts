@@ -397,6 +397,23 @@ export class Selections {
     return row!;
   }
 
+  /** People who can be added to the panel (active panel-member positions), with any conflict marked. */
+  async eligiblePanel(user: AuthUser, id: string, now = new Date()) {
+    const { manage } = await this.access(user, id, this.db, now);
+    if (!manage) throw new NotFoundError('Selection');
+    const people = await rowsOf<{ userId: string; name: string; title: string; onPanel: boolean }>(
+      this.db,
+      sql`select distinct on (u.id) u.id "userId", u.display_name name, p.title,
+            exists (select 1 from panel_members m where m.selection_id = ${id} and m.user_id = u.id and m.expires_at > ${now}) "onPanel"
+          from positions p join users u on u.id = p.holder_user_id
+          where p.role = 'panel_member' and p.is_active and u.is_active and (p.expires_at is null or p.expires_at > ${now})
+          order by u.id, p.title`,
+    );
+    const out = [];
+    for (const p of people) out.push({ ...p, conflict: await this.conflict(this.db, id, p.userId) });
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   /** Ends a member's access at once. */
   async removePanelMember(user: AuthUser, id: string, memberId: string, tx: DbOrTx, now = new Date()) {
     const { manage } = await this.access(user, id, tx, now);

@@ -301,6 +301,16 @@ export function selectionsApi(c: ApiClient) {
     makeup: (id: string) => c.get<Makeup>(`/selections/${id}/makeup`),
     addPanelMember: (id: string, body: PanelMemberInput) =>
       c.post<{ id: string; expiresAt: string }>(`/selections/${id}/panel`, body),
+    eligiblePanel: (id: string) =>
+      c.get<
+        {
+          userId: string;
+          name: string;
+          title: string;
+          onPanel: boolean;
+          conflict: 'staff' | 'coach' | null;
+        }[]
+      >(`/selections/${id}/panel/eligible`),
     removePanelMember: (id: string, memberId: string) =>
       c.delete<void>(`/selections/${id}/panel/${memberId}`),
     setTrialScores: (id: string, candidateId: string, scores: Record<string, number>) =>
