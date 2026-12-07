@@ -78,7 +78,9 @@
     "analyticsRuns": "Analytics runs",
     "competitionVerification": "Competition results to verify",
     "notifications": "Notifications",
-    "alertRules": "Alert rules"
+    "alertRules": "Alert rules",
+    "talentNominations": "Nominations",
+    "trials": "Trials"
   },
   "roles": {
     "coach": "Coach",
@@ -1883,6 +1885,305 @@
       "title_one": "{{count}} open case",
       "title_other": "{{count}} open cases",
       "body": "{{overdue}} overdue. Next deadline {{deadline}}."
+    },
+    "nomination_new": {
+      "title": "New nomination: {{subject}}",
+      "body": "A coach nominated {{subject}}. Review by {{deadline}}."
+    },
+    "nomination_reviewed": {
+      "title": "Nomination reviewed: {{subject}}",
+      "body": "The district reviewed {{subject}}: {{action}}."
+    },
+    "nomination_escalated": {
+      "title": "Nomination passed to you: {{subject}}",
+      "body": "The nomination of {{subject}} was not reviewed in time. Review by {{deadline}}."
+    },
+    "nomination_waiting": {
+      "title": "Nomination still waiting: {{subject}}",
+      "body": "Your nomination of {{subject}} was not reviewed in time and has gone to a senior officer."
+    },
+    "selection_panel": {
+      "title": "You are on a selection panel",
+      "body": "{{name}}: your access ends {{deadline}}."
+    },
+    "selection_decision": {
+      "title": "Selection result: {{name}}",
+      "body": "{{subject}}: {{decision}}."
+    }
+  },
+  "talent": {
+    "title": "Talent watchlist",
+    "subtitle": "Athletes whose results stand out for their age and maturity, athletes coaches nominated and athletes under review.",
+    "screeningAid": "A screening aid, not a selection decision. Every signal has an uncertainty band; read the evidence before acting.",
+    "run": "Compute signals now",
+    "ran": "Signals computed for {{count}} athletes; {{watchlist}} on the watchlist",
+    "empty": "No athlete matches these filters.",
+    "filters": {
+      "sport": "Sport",
+      "sex": "Sex",
+      "ageMin": "Age from",
+      "ageMax": "Age to",
+      "district": "District",
+      "minSignal": "Minimum signal",
+      "flag": "Flag",
+      "any": "Any"
+    },
+    "col": {
+      "athlete": "Athlete",
+      "age": "Age",
+      "sport": "Sport",
+      "institution": "Institution",
+      "signal": "Signal",
+      "interval": "Range",
+      "components": "Made of",
+      "flags": "Flags",
+      "context": "Context",
+      "competitions": "Competition results",
+      "nominations": "Nominations",
+      "review": "Last review"
+    },
+    "verifiedCount": "{{verified}} verified, {{unverified}} not yet",
+    "nominatedCount": "{{count}} open",
+    "noSignal": "No signal yet",
+    "signalRange": "{{signal}} (range {{lower}}–{{upper}})",
+    "component": {
+      "performance": "Test performance",
+      "progress": "Progress",
+      "competition": "Competition"
+    },
+    "flag": {
+      "high_signal": "High signal",
+      "fast_learner": "Fast learner",
+      "late_developer": "Late developer"
+    },
+    "action": {
+      "monitor": "Monitor",
+      "invite": "Invite to trials",
+      "not_now": "Not now"
+    },
+    "relativeAge": "Born in quarter {{quarter}}",
+    "trainingAge": "{{years}} years training",
+    "makeup": {
+      "title": "Who is on the list",
+      "hint": "Shares on the list compared with every eligible athlete in scope. A large gap can mean the list favours early-born or early-maturing athletes.",
+      "pool": "Eligible",
+      "shortlist": "On the list",
+      "gap": "Gap",
+      "dimension": {
+        "sex": "Sex",
+        "district": "District",
+        "relativeAgeQuarter": "Birth quarter",
+        "maturity": "Maturity"
+      },
+      "unknown": "Not known",
+      "table": "Make-up table",
+      "basis": {
+        "decisions": "Selected and waitlisted compared with the pool",
+        "top_signal": "Top {{intake}} by signal compared with the pool (no decisions yet)"
+      }
+    },
+    "evidence": {
+      "title": "Talent evidence",
+      "signal": "Signal",
+      "history": "Signal history",
+      "weights": "Weights: performance {{performance}}, progress {{progress}}, competition {{competition}}",
+      "tests": "Latest test results",
+      "counted": "Counted",
+      "notCounted": "Not counted: exceptional result not yet verified",
+      "competitions": "Competition results",
+      "weight": "Weight {{weight}}",
+      "progressCycles": "Recent progress (cycle scores)",
+      "nominations": "Nominations",
+      "actions": "Reviews",
+      "none": "None yet",
+      "noSignal": "No signal has been computed for this athlete yet. Signals need at least one valid test result."
+    },
+    "nominate": {
+      "button": "Nominate",
+      "title": "Nominate {{name}}",
+      "reason": "Why this athlete?",
+      "reasonHint": "What you have seen: results, attitude, how quickly they learn. At least 5 characters.",
+      "note": "Other evidence (optional)",
+      "send": "Send nomination",
+      "sent": "Nomination sent to the district",
+      "already": "Already nominated; waiting for review"
+    },
+    "review": {
+      "button": "Review",
+      "title": "Review {{name}}",
+      "action": "Decision",
+      "reason": "Reason",
+      "reasonHint": "Recorded with the decision and shown to the nominating coach.",
+      "save": "Save review",
+      "saved": "Review saved"
+    },
+    "nominations": {
+      "title": "Nominations",
+      "subtitle": "Coach nominations waiting for district review. Unacknowledged nominations escalate after the deadline.",
+      "empty": "No nominations here.",
+      "acknowledge": "Acknowledge",
+      "acknowledged": "Nomination acknowledged",
+      "by": "Nominated by {{name}}",
+      "due": "Review by {{date}}",
+      "overdue": "Overdue",
+      "status": {
+        "pending": "Waiting",
+        "acknowledged": "Acknowledged",
+        "escalated": "Escalated"
+      },
+      "filter": {
+        "open": "Open",
+        "all": "All"
+      }
+    },
+    "selections": {
+      "title": "Selections",
+      "subtitle": "Selection events with their candidate pools, panels and decisions.",
+      "empty": "No selections yet.",
+      "new": "New selection",
+      "create": "Create selection",
+      "created": "Selection created",
+      "name": "Name",
+      "nameHi": "Name in Hindi",
+      "sport": "Sport",
+      "ageMin": "Age from",
+      "ageMax": "Age to",
+      "sex": "Sex",
+      "anySex": "All",
+      "intake": "Places",
+      "closesOn": "Closes on",
+      "minSignal": "Minimum signal (optional)",
+      "watchlistOnly": "Only watchlist, nominated and invited athletes",
+      "counts": "{{candidates}} candidates · {{decided}} decided · {{intake}} places",
+      "panelUntil": "Your panel access ends {{date}}",
+      "status": {
+        "draft": "Draft",
+        "pool_built": "Pool built",
+        "reviewing": "Panel reviewing",
+        "decided": "Decided",
+        "closed": "Closed"
+      }
+    },
+    "selection": {
+      "buildPool": "Build candidate pool",
+      "rebuildPool": "Rebuild pool",
+      "poolBuilt": "{{count}} candidates in the pool",
+      "masked": "Names are hidden so the panel judges the evidence.",
+      "unmask": "Show names",
+      "mask": "Hide names",
+      "unmaskNote": "Showing names is recorded in the audit log.",
+      "candidates": "Candidates",
+      "compare": "Compare selected ({{count}})",
+      "compareHint": "Tick {{min}} to {{max}} candidates to compare them side by side.",
+      "compareTitle": "Side-by-side comparison",
+      "decide": "Decide",
+      "decisionTitle": "Decision for {{code}}",
+      "decision": "Decision",
+      "reason": "Reason",
+      "reasonHint": "Every decision needs a reason; it is kept with the record.",
+      "saveDecision": "Save decision",
+      "decided": "Decision saved",
+      "finalize": "Confirm decisions and notify",
+      "finalizeHint": "Candidates, their families and coaches are told once every candidate has a decision.",
+      "finalized": "Decisions confirmed; {{count}} people notified",
+      "undecided": "{{count}} candidates still need a decision",
+      "evidencePdf": "Evidence pack (PDF)",
+      "trialScores": "Trial scores",
+      "source": {
+        "criteria": "Criteria",
+        "nomination": "Nominated",
+        "trial": "Invited",
+        "manual": "Added"
+      },
+      "panel": {
+        "title": "Panel",
+        "hint": "Hostel and sports college staff, and coaches of candidates, cannot sit on the panel. Access ends automatically.",
+        "add": "Add member",
+        "user": "Member",
+        "expiresOn": "Access until",
+        "added": "Panel member added",
+        "remove": "End access",
+        "removed": "Access ended",
+        "active": "Active until {{date}}",
+        "expired": "Access ended",
+        "empty": "No panel members yet."
+      }
+    },
+    "decision": {
+      "selected": "Selected",
+      "waitlist": "Waitlist",
+      "not_selected": "Not selected"
+    },
+    "trials": {
+      "title": "Trials",
+      "subtitle": "Open trials for children outside the system: register, test, rank and publish the merit list.",
+      "empty": "No trials yet.",
+      "new": "Plan a trial",
+      "create": "Create trial",
+      "created": "Trial created",
+      "name": "Name",
+      "sport": "Sport",
+      "venue": "Venue",
+      "heldOn": "Date",
+      "battery": "Test battery",
+      "prospects": "{{count}} prospects",
+      "status": {
+        "planned": "Planned",
+        "open": "Open",
+        "completed": "Completed",
+        "published": "Published"
+      }
+    },
+    "trial": {
+      "addProspect": "Register prospect",
+      "prospectAdded": "Prospect registered",
+      "name": "Name",
+      "dob": "Date of birth",
+      "sex": "Sex",
+      "guardianPhone": "Parent or guardian phone",
+      "consent": "How consent was taken",
+      "optIn": "Keep in the talent pool after the trial",
+      "optInHint": "Otherwise the record is deleted after the retention period.",
+      "results": "Results",
+      "saveResults": "Save results",
+      "resultsSaved": "Results saved",
+      "score": "Score",
+      "rank": "Rank",
+      "publish": "Publish merit list",
+      "published": "Merit list published",
+      "purgeAfter": "Deleted after {{date}}",
+      "noBattery": "This trial has no test battery, so results cannot be recorded.",
+      "empty": "No prospects registered yet."
+    },
+    "consent": {
+      "paper_guardian_otp": "Paper form with guardian OTP",
+      "digital_otp": "Digital, guardian OTP",
+      "other_legal_basis": "Other legal basis"
+    },
+    "pdf": {
+      "title": "Candidate evidence pack",
+      "age": "Age and sex",
+      "district": "District",
+      "relativeAge": "Birth quarter",
+      "maturity": "Maturity",
+      "trainingAge": "Training age (years)",
+      "signal": "Talent signal",
+      "interval": "Range",
+      "flags": "Flags",
+      "tests": "Test percentiles",
+      "competition": "Best verified competition percentile",
+      "trial": "Trial scores",
+      "decision": "Decision",
+      "generated": "Generated",
+      "caution": "The talent signal is a screening aid with an uncertainty range. It does not decide selection; the panel weighs all evidence."
+    },
+    "mobile": {
+      "title": "Talent",
+      "watchlist": "My watchlist",
+      "nominate": "Nominate an athlete",
+      "pickAthlete": "Athlete",
+      "offline": "Nominations need a connection.",
+      "empty": "None of your athletes is on the watchlist yet."
     }
   }
 }
