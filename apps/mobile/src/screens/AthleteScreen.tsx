@@ -5,6 +5,7 @@ import { allowsPurpose } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Badge, Card, EmptyState, Row, Score, Screen, SectionTitle, T, type Tone } from '../components/ui';
+import { SummaryCard } from './narratives/SummaryCard';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athleteAnalytics, athleteDetail } from '../offline/repos';
 import {
@@ -109,6 +110,8 @@ export function AthleteScreen({ id }: { id: string }) {
           )}
         </Card>
       </View>
+
+      <SummaryCard athleteId={id} />
 
       <Card>
         <T weight="600">{t('mobile.athlete.attendance')}</T>
