@@ -24,6 +24,8 @@ export interface Narrative {
   fallback: string | null;
   unsupported: string[];
   status: 'draft' | 'approved' | 'rejected';
+  /** The configured word limit for this kind of narrative. */
+  maxWords: number;
   approvedBy: { name: string; nameHi: string | null } | null;
   approvedAt: string | null;
   createdAt: string;

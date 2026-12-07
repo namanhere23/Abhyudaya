@@ -39,6 +39,7 @@ export const narrativeView = z.object({
   fallback: z.string().nullable(),
   unsupported: z.array(z.string()),
   status: z.enum(['draft', 'approved', 'rejected']),
+  maxWords: z.number().int(),
   approvedBy: z.object({ name: z.string(), nameHi: z.string().nullable() }).nullable(),
   approvedAt: z.string().nullable(),
   createdAt: z.string(),

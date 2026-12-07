@@ -321,6 +321,9 @@ export class NarrativeService {
           .where(eq(s.users.id, r.approvedBy))
       : [];
     const draft = (r.facts as { _draft?: { fallback: FallbackReason | null; unsupported: string[] } })._draft;
+    const maxWords = await this.config.get<number>(
+      r.kind === 'athlete_summary' ? 'narratives.max_words' : 'narratives.report_max_words',
+    );
     return {
       id: r.id,
       kind: r.kind,
@@ -338,6 +341,8 @@ export class NarrativeService {
       fallback: opts.public ? null : (draft?.fallback ?? null),
       unsupported: opts.public ? [] : (draft?.unsupported ?? []),
       status: r.status,
+      /** The configured word limit for this kind, for the reviewer's editor. */
+      maxWords,
       approvedBy: approver ? { name: approver.name, nameHi: approver.nameHi } : null,
       approvedAt: r.approvedAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
