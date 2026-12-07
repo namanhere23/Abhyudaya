@@ -213,9 +213,14 @@ export class DashboardService {
         { path: 'id', message: 'Required' },
       ]);
     await this.assertNode(user, target.level, target.id);
+    return this.build(target, q.period, now);
+  }
+
+  /** The summary for a node, without a scope check: for callers that checked it (or scheduled reports). */
+  async build(target: { level: NodeLevel; id: string | null }, periodKey: string | undefined, now = new Date()) {
     const cfg = await this.settings();
     const today = istToday(now);
-    const period = this.resolvePeriod(q.period, cfg.defaultPeriod, today);
+    const period = this.resolvePeriod(periodKey, cfg.defaultPeriod, today);
     const cur = clipPeriod(period, today);
     const prev = previousPeriod(period);
     const { node, path } = await describeNode(this.db, target.level, target.id, {
