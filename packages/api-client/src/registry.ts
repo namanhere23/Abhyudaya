@@ -343,6 +343,8 @@ export interface CoachQuery {
   qualification?: string;
   employmentType?: EmploymentType;
   experienceMin?: number;
+  /** Officials only: latest shared coach development category. */
+  category?: 'above' | 'as_expected' | 'below' | 'insufficient';
   active?: boolean;
   limit?: number;
   cursor?: string;

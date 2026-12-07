@@ -23,6 +23,7 @@ import {
   type TrialsApi,
 } from './talent';
 import { insightsApi, type InsightsApi } from './insights';
+import { coachingApi, type CoachingApi } from './coaching';
 
 export interface StoredTokens {
   accessToken: string;
@@ -294,6 +295,7 @@ export class ApiClient {
   readonly talent: TalentApi = talentApi(this);
   readonly selections: SelectionsApi = selectionsApi(this);
   readonly trials: TrialsApi = trialsApi(this);
+  readonly coaching: CoachingApi = coachingApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -340,3 +342,4 @@ export * from './insights';
 export * from './competition';
 export * from './alerts';
 export * from './talent';
+export * from './coaching';

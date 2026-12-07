@@ -285,6 +285,28 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads coach reviews and funnels, records plans and requests, and answers the survey', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.coaching.run('2026-09-30');
+    await client.coaching.review('k1');
+    await client.coaching.share('k1', '2026-09-30');
+    await client.coaching.funnel({ sportId: 'sp1' });
+    await client.coaching.plans.updateAction('pa1', 'done');
+    await client.coaching.requests.decide('r1', { decision: 'approved', reason: 'Budget available' });
+    await client.coaching.surveys.respond('f1', { scores: { explains: 4 } });
+    await client.registry.coaches.list({ category: 'below' });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/coaching/run?periodEnd=2026-09-30', 'POST'],
+      ['http://api.test/api/v1/coaching/coaches/k1/review', 'GET'],
+      ['http://api.test/api/v1/coaching/coaches/k1/reviews/2026-09-30/share', 'POST'],
+      ['http://api.test/api/v1/coaching/funnel?sportId=sp1', 'GET'],
+      ['http://api.test/api/v1/coaching/plan-actions/pa1', 'PATCH'],
+      ['http://api.test/api/v1/coaching/requests/r1/decision', 'POST'],
+      ['http://api.test/api/v1/coaching/surveys/f1/responses', 'POST'],
+      ['http://api.test/api/v1/coaches?category=below', 'GET'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
