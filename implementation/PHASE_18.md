@@ -47,9 +47,92 @@ See IMPLEMENTATION_PLAN P18-T01…T09.
 ## Acceptance criteria
 FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm verified on synthetic data).
 
+## Differences from the plan
+* **Pseudonymised facts only.** The narratives service builds the facts and swaps names, State IDs, phone numbers and email addresses for tokens (`[ATHLETE]`, `[COACH_B]`, `[ID]` …) before the writer sees them (`packages/core/src/narrative`). The tokens are put back in the reply.
+* **Four checks on every AI draft.** A draft is discarded for the deterministic template when:
+  * the writer is off, missing or fails;
+  * the reply contains an unknown token;
+  * the reply is over the word limit;
+  * any number in it is not in the facts.
+
+  The grounding check accepts shares as percentages, rounding to the decimals the text uses, unsigned changes, Indian grouping and Devanagari digits. The reason and the unsupported numbers are kept with the draft for the reviewer.
+* **Writer.** `ClaudeNarrativeWriter` (`apps/api/src/adapters/llm`) uses structured output (`{text}`) and the model in `ANTHROPIC_MODEL`. Without `ANTHROPIC_API_KEY` there is no writer, and every draft comes from the bilingual template (i18n keys `narrative.template.*`). Tests use `RecordingNarrativeWriter`, which records every request.
+* **One fact source.** The athlete progress report and the athlete summary read the same `athleteFacts` query (`modules/reports/athlete-facts.ts`). Report narratives are written from the dashboard summary of the institution or district for the month.
+* **Approval.**
+  * Drafting, editing, approving and rejecting need `narratives.approve`. Decided versions are frozen, and regenerating adds a version.
+  * Athletes and guardians get only the latest approved text per language. Their view has no draft text, model or fallback detail, and is labelled "AI-drafted, reviewed by …".
+  * An approved narrative for the subject and month opens that month's report PDF, with the reviewer note.
+  * Word limits: `narratives.max_words` (120) for athletes and `narratives.report_max_words` (200, new) for reports. The API returns the limit with each narrative for the editor.
+* **Video measurement on the server.**
+  * The device or browser finds the pose and sends one value per frame.
+  * The server recomputes the measurement with the same core function (`measureFromSignal`) and never trusts a sent value.
+  * Confirming turns the measurement into an ordinary result with method `video`, through the assessment service. Plausibility and big-change checks therefore apply, and an unusual value needs the re-check confirmation.
+* **Video settings are data.** `video.analysis` holds the analysis kind for each test: joint and angle thresholds for reps, and default sprint lines. Also in config: `video.min_fps`, `video.retention`, `video.max_upload_mb` and `video.pose_model` (model and WebAssembly URLs, and a version stored with each analysis).
+* **Video assets.**
+  * Capture needs video consent and the minimum frame rate.
+  * The file is uploaded only with a reason (verification, sample, review).
+  * `retention_until` is set from config.
+  * Every view or play of a video writes a sensitive audit event.
+  * A daily scheduler job purges videos past retention and every video of an athlete whose video consent is no longer in force. File storage gained `delete`. Analyses and confirmed results stay.
+* **Web review tool.**
+  * On the athlete page, the Video tab has a frame scrubber (±1 frame, slider, arrow keys) and the MediaPipe Pose Landmarker (`@mediapipe/tasks-vision` 1.3.0) run frame by frame in the browser.
+  * The skeleton overlay is drawn in SVG.
+  * Reviewers can mark lines (for sprints these are the start and finish) and add notes on frames.
+  * Measure and Confirm complete the flow.
+  * Side-by-side comparison of two videos is not built.
+* **Phone.**
+  * The phone records the test with expo-camera and registers the capture. The server checks consent and frame rate, and the phone checks the frame rate the same way before recording.
+  * Captures made offline are queued and sent on the next open; captures the server refuses are dropped with the reason.
+  * Pose estimation does not run on the phone: there is no native pose module or WebView in the app. Measuring and confirming are done on the web review tool.
+  * The phone also shows the athlete's approved summary on the athlete screen, and reviewers can approve or reject the newest draft there.
+* **Pose landmarks to signal** (`packages/core/src/video/pose.ts`) is shared, so any future phone pose runner sends the server the same signal as the browser.
+
+## Tests
+* **Core: 15 new tests.**
+  * Narrative (6): the pseudonymiser round trip (names, given names, IDs, phones, emails, Devanagari); hiding strings inside facts; grounding accepting formatted figures and catching altered or invented ones; number reading; word limits.
+  * Video (9):
+    * jump take-off and landing within one frame, with h = g·t²/8;
+    * refusal below the minimum frame rate and with no jump;
+    * reps counting with partial and too-fast reps flagged;
+    * wobble at the top ignored;
+    * joint angles;
+    * sprint crossings within one frame with splits;
+    * detection gaps;
+    * measurement values;
+    * pose landmarks to signal.
+* **API: 14 tests.**
+  * Narratives (6):
+    * the writer gets pseudonymised facts only, and names are restored;
+    * an invented number falls back to the template with the reason kept;
+    * writer failure and an over-long reply fall back, in Hindi too, within 120 words;
+    * athletes and guardians see nothing until approval, then only the approved text;
+    * only reviewers in scope draft and decide;
+    * the institution narrative reaches the monthly report.
+  * Video (8):
+    * setup from config;
+    * consent withdrawal blocks capture;
+    * low frame rate and non-video tests refused;
+    * athletes kept away;
+    * the jump recomputed on the server and confirmed into a `video` result;
+    * a signal with no jump refused;
+    * views audited, with annotations;
+    * the retention and consent purge.
+* **api-client: 1 new test.** Narrative and video URLs and bodies.
+* **Web: 6 tests.**
+  * Narratives (3): the fallback reason, the word counter, and approving the edited text; the guardian view with the AI-drafted label; drafting the report narrative.
+  * Video (3): frame scrubber nudging; the consent refusal; pose → measure → confirm with a fake pose runner.
+* **Mobile: 5 tests.** The capture frame-rate check, the cached setup, the offline queue with refusals, and the approved summary and pending draft shown offline.
+* **Full suite:** 712 passed, 0 failed. `pnpm typecheck` and `pnpm lint` are clean.
+
 ## Completion checklist
-- [ ] T01 adapter/grounding  - [ ] T02 athlete summaries  - [ ] T03 report narratives  - [ ] T04 jump
-- [ ] T05 reps  - [ ] T06 sprint  - [ ] T07 assets/review  - [ ] T08 mobile  - [ ] T09 tests green
+- [x] T01 adapter/grounding  - [x] T02 athlete summaries  - [x] T03 report narratives  - [x] T04 jump
+- [x] T05 reps  - [x] T06 sprint  - [x] T07 assets/review  - [x] T08 mobile  - [x] T09 tests green
 
 ## Known issues and next steps
-* Real-world accuracy (MAE ≤ 2 cm vs jump mat) requires the validation study with real devices.
+* **Accuracy.** Real-world accuracy (MAE ≤ 2 cm against a jump mat, rep and sprint agreement) needs the validation study with real devices. The algorithms are verified on synthetic data only.
+* **Phone measurement.** The phone does not find the pose. Its recordings are measured on the web review tool, so the file has to reach the reviewer's computer. Adding a native pose module (or a WebView runner) would let the phone measure with the same core functions.
+* **Frame rate on the phone.** expo-camera records at the camera's normal rate (usually 30 fps). That suits rep tests but not jumps (120 fps) or sprints (60 fps). Those need the phone's slow-motion camera, and the file is then reviewed on the web.
+* **Phone video files.** Recordings stay in the app's cache. They are not deleted after `video.retention.deviceDays`, because the app has no file-system module.
+* **Pose model hosting.** The pose model and WebAssembly files load from the URLs in `video.pose_model` (public CDNs by default). A deployment without internet access should host them and change the setting **[C]**.
+* **Not built:** side-by-side video comparison, and an athlete-facing view of video.
+* **LLM cost and latency.** Only the template path is exercised in CI. The Claude path needs `ANTHROPIC_API_KEY`, and should be checked against real data before the pilot.

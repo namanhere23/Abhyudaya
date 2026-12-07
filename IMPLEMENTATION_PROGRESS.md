@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 85.1% |
-| Phases completed | 17 / 20 |
-| Tasks completed | 154 / 181 |
+| Overall completion | 90.1% |
+| Phases completed | 18 / 20 |
+| Tasks completed | 163 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P18 — AI narratives and video analysis |
-| Tests (last full run) | 671 passed / 0 failed (2026-12-07, P17 full suite) |
+| Current active phase | P19 — Athlete/guardian portal, privacy and administration |
+| Tests (last full run) | 712 passed / 0 failed (2026-12-07, P18 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -62,6 +62,7 @@
 | 2026-12-07 | P15 full suite | 579 | 0 | 77 files; typecheck and lint clean; coach index, funnel, plans, requests, anonymous survey, web and phone |
 | 2026-12-07 | P16 full suite | 613 | 0 | 81 files; typecheck and lint clean; +34 tests (core 10, api 13, client 1, web 6, mobile 4) |
 | 2026-12-07 | P17 full suite | 671 | 0 | Role dashboards (web and phone), facility monitoring, data-quality workbench, scheduled bilingual PDF reports, watermarked exports with Directorate approval; typecheck and lint clean |
+| 2026-12-07 | P18 full suite | 712 | 0 | Pseudonymised, grounded AI narratives with template fallback and approval; athlete summary and report narratives; jump, reps and sprint maths in core; consent-gated video API with server-side measurement, confirmation into results and retention purge; web review tool with MediaPipe; phone capture and summary |
 
 ## Phase log
 
@@ -84,6 +85,7 @@
 | P15 Coach development and coach dashboard | ✅ | 2026-12-07 | 2026-12-07 | 9e0468a |
 | P16 Gamification for athletes and coaches | ✅ | 2026-12-07 | 2026-12-07 | 0f34124 |
 | P17 Dashboards, reports, facilities, data quality | ✅ | 2026-12-07 | 2026-12-07 | 0f4f9e1 |
+| P18 AI narratives and video analysis | ✅ | 2026-12-07 | 2026-12-07 | 1088afe |
 
 ---
 
@@ -308,20 +310,20 @@
 ### P18 — AI narratives and video analysis
 | Task | Title | Status |
 | --- | --- | --- |
-| P18-T01 | LLM adapter, pseudonymisation, grounding, fallback | 🟦 |
-| P18-T02 | Athlete summaries with approval | ⬜ |
-| P18-T03 | Report narratives | ⬜ |
-| P18-T04 | Video jump height | ⬜ |
-| P18-T05 | Repetition counting | ⬜ |
-| P18-T06 | Sprint timing | ⬜ |
-| P18-T07 | Video assets, consent, retention, access log, review tool | ⬜ |
-| P18-T08 | Mobile capture path | ⬜ |
-| P18-T09 | Tests | ⬜ |
+| P18-T01 | LLM adapter, pseudonymisation, grounding, fallback | ✅ |
+| P18-T02 | Athlete summaries with approval | ✅ |
+| P18-T03 | Report narratives | ✅ |
+| P18-T04 | Video jump height | ✅ |
+| P18-T05 | Repetition counting | ✅ |
+| P18-T06 | Sprint timing | ✅ |
+| P18-T07 | Video assets, consent, retention, access log, review tool | ✅ |
+| P18-T08 | Mobile capture path | ✅ |
+| P18-T09 | Tests | ✅ |
 
 ### P19 — Athlete/guardian portal, privacy and administration
 | Task | Title | Status |
 | --- | --- | --- |
-| P19-T01 | Athlete portal | ⬜ |
+| P19-T01 | Athlete portal | 🟦 |
 | P19-T02 | Guardian portal | ⬜ |
 | P19-T03 | Consent registry and data-principal requests | ⬜ |
 | P19-T04 | Grievances | ⬜ |
