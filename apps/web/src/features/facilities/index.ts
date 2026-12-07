@@ -1,0 +1,1 @@
+export { FacilitiesPage } from './FacilitiesPage';
