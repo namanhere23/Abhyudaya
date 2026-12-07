@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 60.8% |
-| Phases completed | 12 / 20 |
-| Tasks completed | 110 / 181 |
+| Overall completion | 65.7% |
+| Phases completed | 13 / 20 |
+| Tasks completed | 119 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P13 — Alerts, cases, interventions, notifications |
-| Tests (last full run) | 469 passed / 0 failed (2026-12-07, P12 full suite) |
+| Current active phase | P14 — Talent pipeline, selection and trials |
+| Tests (last full run) | 509 passed / 0 failed (2026-12-07, P13 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -57,6 +57,7 @@
 | 2026-12-07 | P10 full suite | 402 | 0 | Core analytics maths, run job, API, sync, web Performance tab, mobile metrics |
 | 2026-12-07 | P11 full suite | 431 | 0 | Dashboard API, goals and roadmap, history, web dashboard/goals/history tabs, mobile metric grid and goals |
 | 2026-12-07 | P12 full suite | 469 | 0 | Calendar, results, verification, bouts, Glicko-2, normalisation, AI sheet extraction; web + mobile |
+| 2026-12-07 | P13 full suite | 509 | 0 | Rule engine with one open case per subject and type, routing and escalation, quiet-hours delivery with opt-outs and digest, web inbox and rule admin, mobile inbox with offline cache |
 
 ## Phase log
 
@@ -74,6 +75,7 @@
 | P10 Analytics engine and four performance metrics | ✅ | 2026-12-07 | 2026-12-07 | 98fa5e8 |
 | P11 Athlete profile, dashboard, goals and roadmap | ✅ | 2026-12-07 | 2026-12-07 | 2e4e161 |
 | P12 Competitions and result extraction | ✅ | 2026-12-07 | 2026-12-07 | 19406b2 |
+| P13 Alerts, cases, interventions, notifications | ✅ | 2026-12-07 | 2026-12-07 | 81a6b08 |
 
 ---
 
@@ -234,20 +236,20 @@
 ### P13 — Alerts, cases, interventions, notifications
 | Task | Title | Status |
 | --- | --- | --- |
-| P13-T01 | Nine alert types from config rules | 🟦 |
-| P13-T02 | Routing, deadlines, one open case, snooze | ⬜ |
-| P13-T03 | Case state machine, interventions, outcomes | ⬜ |
-| P13-T04 | Escalation job | ⬜ |
-| P13-T05 | Notifications: in-app, push, SMS, WhatsApp, quiet hours, digests, preferences | ⬜ |
-| P13-T06 | Usefulness ratings, precision, threshold simulation | ⬜ |
-| P13-T07 | Web alerts inbox and case panel | ⬜ |
-| P13-T08 | Mobile alerts inbox and actions | ⬜ |
-| P13-T09 | Tests | ⬜ |
+| P13-T01 | Nine alert types from config rules | ✅ |
+| P13-T02 | Routing, deadlines, one open case, snooze | ✅ |
+| P13-T03 | Case state machine, interventions, outcomes | ✅ |
+| P13-T04 | Escalation job | ✅ |
+| P13-T05 | Notifications: in-app, push, SMS, WhatsApp, quiet hours, digests, preferences | ✅ |
+| P13-T06 | Usefulness ratings, precision, threshold simulation | ✅ |
+| P13-T07 | Web alerts inbox and case panel | ✅ |
+| P13-T08 | Mobile alerts inbox and actions | ✅ |
+| P13-T09 | Tests | ✅ |
 
 ### P14 — Talent pipeline, selection and trials
 | Task | Title | Status |
 | --- | --- | --- |
-| P14-T01 | Talent signals, uncertainty, flags | ⬜ |
+| P14-T01 | Talent signals, uncertainty, flags | 🟦 |
 | P14-T02 | Watchlist and evidence view | ⬜ |
 | P14-T03 | Nominations, review actions, escalation | ⬜ |
 | P14-T04 | Selection events, expiring panels, masked comparison, decisions | ⬜ |
