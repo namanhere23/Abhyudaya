@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { ageInYears } from '@khel/core';
 import { Breadcrumbs } from '../../components/ui/misc';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -13,6 +13,11 @@ import { useSession } from '../../lib/session';
 import { ConsentSection, EnrolmentsSection, GuardiansSection, IdCardSection } from './athlete-sections';
 import { ConsentBadge, pick, useLang } from './shared';
 
+// P11: the athlete dashboard, goals with the roadmap, and history.
+const profile = () => import('../athlete-profile');
+const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
+const GoalsTab = lazy(() => profile().then((m) => ({ default: m.GoalsTab })));
+const HistoryTab = lazy(() => profile().then((m) => ({ default: m.HistoryTab })));
 // P08: attendance, load and wellness, loaded only when the tab opens.
 const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
 // P10: status, the four metrics, gaps, focus areas and maturity.
@@ -28,6 +33,8 @@ export function AthleteProfilePage() {
   const { t } = useTranslation();
   const lang = useLang();
   const { client, can } = useSession();
+  // The open tab lives in the URL so other blocks (and shared links) can open a tab directly.
+  const [params, setParams] = useSearchParams();
   const q = useQuery({
     queryKey: ['registry', 'athlete', id],
     queryFn: () => client.registry.athletes.get(id),
@@ -78,7 +85,31 @@ export function AthleteProfilePage() {
       </header>
       <Tabs
         label={t('registry.athletes.profile')}
+        value={params.get('tab') ?? 'dashboard'}
+        onValueChange={(v) => setParams((p) => ({ ...Object.fromEntries(p), tab: v }), { replace: true })}
         items={[
+          {
+            value: 'dashboard',
+            label: t('profile.tabs.dashboard'),
+            content: (
+              <Suspense fallback={<Skeleton className="h-64" />}>
+                <DashboardTab athleteId={a.id} />
+              </Suspense>
+            ),
+          },
+          ...(can('goals.view') !== undefined
+            ? [
+                {
+                  value: 'goals',
+                  label: t('profile.tabs.goals'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <GoalsTab athleteId={a.id} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
           {
             value: 'overview',
             label: t('registry.tabs.overview'),
@@ -147,6 +178,19 @@ export function AthleteProfilePage() {
                   content: (
                     <Suspense fallback={<Skeleton className="h-64" />}>
                       <AthleteResultsTab athleteId={a.id} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
+          ...(can('results.view') !== undefined || can('training.view') !== undefined
+            ? [
+                {
+                  value: 'history',
+                  label: t('profile.tabs.history'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <HistoryTab athleteId={a.id} />
                     </Suspense>
                   ),
                 },
