@@ -1939,6 +1939,14 @@
     "dq_retest": {
       "title": "पुनः परीक्षण का अनुरोध",
       "body": "डेटा गुणवत्ता टीम ने पुनः परीक्षण का अनुरोध किया है: {{note}}"
+    },
+    "export_pending": {
+      "title": "निर्यात स्वीकृति की प्रतीक्षा में",
+      "body": "{{user}} ने {{rows}} खिलाड़ी पंक्तियों ({{dataset}}) के निर्यात का अनुरोध किया है।"
+    },
+    "export_decided": {
+      "title": "निर्यात {{decision}}",
+      "body": "{{dataset}} का आपका निर्यात {{decision}} हुआ। {{note}}"
     }
   },
   "talent": {
@@ -2739,6 +2747,46 @@
     "mail": {
       "subject": "{{report}}: {{place}}, {{period}}",
       "body": "{{place}} ({{period}}) की {{report}} संलग्न है। यह एक सहकर्मी द्वारा तय समय-सारणी पर खेल प्रगति ने तैयार की है; बदलाव के लिए उन्हीं से संपर्क करें।"
+    }
+  },
+  "exports": {
+    "dataset": {
+      "athletes": "खिलाड़ी",
+      "results": "मूल्यांकन परिणाम",
+      "dashboard": "डैशबोर्ड तालिका"
+    },
+    "col": {
+      "humanId": "राज्य खिलाड़ी आईडी",
+      "nameEn": "नाम",
+      "nameHi": "नाम (हिंदी)",
+      "dateOfBirth": "जन्म तिथि",
+      "sex": "लिंग",
+      "institution": "संस्थान",
+      "district": "ज़िला",
+      "sport": "खेल",
+      "squad": "दल",
+      "progressStatus": "प्रगति स्थिति",
+      "test": "परीक्षण",
+      "testCode": "परीक्षण कोड",
+      "value": "मान",
+      "unit": "इकाई",
+      "measuredOn": "माप तिथि",
+      "verification": "सत्यापन",
+      "resultStatus": "परिणाम स्थिति",
+      "name": "नाम",
+      "athletes": "खिलाड़ी",
+      "tested": "परीक्षित",
+      "testCoverage": "परीक्षण कवरेज",
+      "attendanceRate": "उपस्थिति",
+      "withStatus": "स्थिति वाले",
+      "stalled": "रुके या गिरते",
+      "openCases": "खुले मामले",
+      "dqScore": "डेटा गुणवत्ता स्कोर",
+      "facilityIndex": "सुविधा सूचकांक"
+    },
+    "decision": {
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत"
     }
   }
 }
