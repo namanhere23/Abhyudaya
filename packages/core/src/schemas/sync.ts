@@ -26,6 +26,7 @@ export const SYNC_READ_ENTITIES = [
   'results',
   'progress_status',
   'metric_scores',
+  'goals',
 ] as const;
 export type SyncReadEntity = (typeof SYNC_READ_ENTITIES)[number];
 

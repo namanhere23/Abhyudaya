@@ -232,6 +232,26 @@ describe('goals and roadmap', () => {
     );
   });
 
+  it("syncs goals to the coach's phone, without the coach's notes", async () => {
+    let cursor: string | undefined;
+    const goals: { data: Record<string, unknown> | null }[] = [];
+    for (let i = 0; i < 100; i++) {
+      const q = new URLSearchParams({ limit: '1000', ...(cursor ? { cursor } : {}) });
+      const res = await h.inject('GET', `/api/v1/sync/pull?${q}`, { token: coach });
+      expect(res.statusCode).toBe(200);
+      const page = res.json() as {
+        changes: { entity: string; data: Record<string, unknown> | null }[];
+        cursor: string;
+        hasMore: boolean;
+      };
+      goals.push(...page.changes.filter((c) => c.entity === 'goals'));
+      cursor = page.cursor;
+      if (!page.hasMore) break;
+    }
+    expect(goals.map((g) => g.data?.id ?? null)).toContain(goalId);
+    expect(goals[0]!.data).not.toHaveProperty('notes');
+  });
+
   it('shows the goal summary on the dashboard', async () => {
     const d = (await h.inject('GET', `/api/v1/athletes/${asha}/dashboard`, { token: coach })).json();
     expect(d.goals.active).toBe(2);

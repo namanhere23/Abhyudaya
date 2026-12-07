@@ -7,8 +7,9 @@ import { schema as s } from '@khel/db';
  * Bump when a bucket gains or loses columns: the cursor fingerprint includes it, so devices pull their
  * whole scope again once and every stored row has the new shape. 2: squads carry their timetable.
  * 3: progress status and metric scores (P10), so a device that synced before the first analytics run gets them.
+ * 4: goals (P11).
  */
-export const BUCKET_SHAPE_VERSION = 3;
+export const BUCKET_SHAPE_VERSION = 4;
 
 /** The rows one user may hold on a device, as SQL sets built from the central policy filters. */
 export interface ScopeSets {
@@ -266,5 +267,29 @@ export const BUCKETS: Bucket[] = [
       version: s.metricScores.version,
     },
     where: (x) => sql`${s.metricScores.athleteId} in ${athleteIds(x)}`,
+  },
+  {
+    // Coach notes on a goal stay on the server.
+    entity: 'goals',
+    table: s.goals,
+    ...sync(s.goals),
+    columns: {
+      id: s.goals.id,
+      athleteId: s.goals.athleteId,
+      kind: s.goals.kind,
+      titleEn: s.goals.titleEn,
+      titleHi: s.goals.titleHi,
+      testCode: s.goals.testCode,
+      metricCode: s.goals.metricCode,
+      baselineValue: s.goals.baselineValue,
+      targetValue: s.goals.targetValue,
+      unit: s.goals.unit,
+      direction: s.goals.direction,
+      startOn: s.goals.startOn,
+      targetDate: s.goals.targetDate,
+      status: s.goals.status,
+      version: s.goals.version,
+    },
+    where: (x) => sql`${s.goals.athleteId} in ${athleteIds(x)}`,
   },
 ];
