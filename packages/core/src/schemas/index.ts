@@ -6,3 +6,4 @@ export * from './training';
 export * from './assessment';
 export * from './competition';
 export * from './alerts';
+export * from './talent';
