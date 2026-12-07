@@ -1,4 +1,14 @@
-import { date, doublePrecision, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { pk, syncColumns, timestamps, ts } from './_common';
 import { coaches, sports } from './registry';
 
@@ -27,7 +37,11 @@ export const coachSummaries = pgTable(
     sharedAt: ts('shared_at'),
     ...timestamps,
   },
-  (t) => [index('coach_summary_idx').on(t.coachId, t.periodEnd)],
+  (t) => [
+    index('coach_summary_idx').on(t.coachId, t.periodEnd),
+    // One summary of each kind per coach, sport and period: a re-run replaces it.
+    uniqueIndex('coach_summary_unique').on(t.coachId, t.sportId, t.periodEnd, t.kind),
+  ],
 );
 
 export const coachNotes = pgTable(
@@ -111,7 +125,10 @@ export const feedbackSurveys = pgTable(
     closesOn: date('closes_on', { mode: 'string' }).notNull(),
     ...timestamps,
   },
-  (t) => [index('feedback_surveys_coach_id_idx').on(t.coachId)],
+  (t) => [
+    index('feedback_surveys_coach_id_idx').on(t.coachId),
+    uniqueIndex('feedback_surveys_coach_term').on(t.coachId, t.term),
+  ],
 );
 
 export const feedbackResponses = pgTable(
@@ -138,5 +155,9 @@ export const feedbackParticipation = pgTable(
     athleteId: uuid('athlete_id').notNull(),
     ...timestamps,
   },
-  (t) => [index('feedback_participation_survey_id_idx').on(t.surveyId)],
+  (t) => [
+    index('feedback_participation_survey_id_idx').on(t.surveyId),
+    // An athlete answers a survey once.
+    uniqueIndex('feedback_participation_once').on(t.surveyId, t.athleteId),
+  ],
 );
