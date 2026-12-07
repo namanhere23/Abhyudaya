@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 56.4% |
-| Phases completed | 11 / 20 |
-| Tasks completed | 102 / 181 |
+| Overall completion | 60.8% |
+| Phases completed | 12 / 20 |
+| Tasks completed | 110 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P12 — Competitions and result extraction |
-| Tests (last full run) | 431 passed / 0 failed (2026-12-07, P11 full suite) |
+| Current active phase | P13 — Alerts, cases, interventions, notifications |
+| Tests (last full run) | 469 passed / 0 failed (2026-12-07, P12 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -56,6 +56,7 @@
 | 2026-12-07 | P09 full suite | 351 | 0 | Test library versions, batteries, test days with station, result checks shared by web, phone and server, exceptional-result verification, due lists, bilingual score sheets, offline mobile test day |
 | 2026-12-07 | P10 full suite | 402 | 0 | Core analytics maths, run job, API, sync, web Performance tab, mobile metrics |
 | 2026-12-07 | P11 full suite | 431 | 0 | Dashboard API, goals and roadmap, history, web dashboard/goals/history tabs, mobile metric grid and goals |
+| 2026-12-07 | P12 full suite | 469 | 0 | Calendar, results, verification, bouts, Glicko-2, normalisation, AI sheet extraction; web + mobile |
 
 ## Phase log
 
@@ -72,6 +73,7 @@
 | P09 Assessments and test day | ✅ | 2026-12-07 | 2026-12-07 | 5243f5e |
 | P10 Analytics engine and four performance metrics | ✅ | 2026-12-07 | 2026-12-07 | 98fa5e8 |
 | P11 Athlete profile, dashboard, goals and roadmap | ✅ | 2026-12-07 | 2026-12-07 | 2e4e161 |
+| P12 Competitions and result extraction | ✅ | 2026-12-07 | 2026-12-07 | 19406b2 |
 
 ---
 
@@ -220,19 +222,19 @@
 ### P12 — Competitions and result extraction
 | Task | Title | Status |
 | --- | --- | --- |
-| P12-T01 | Calendar and proposals | 🟦 |
-| P12-T02 | Results, evidence, verification (single and bulk) | ⬜ |
-| P12-T03 | Bouts and Glicko-2 ratings | ⬜ |
-| P12-T04 | Cross-event normalisation | ⬜ |
-| P12-T05 | AI result-sheet extraction, matching, reviewer confirmation | ⬜ |
-| P12-T06 | Web competition screens | ⬜ |
-| P12-T07 | Mobile result entry | ⬜ |
-| P12-T08 | Tests | ⬜ |
+| P12-T01 | Calendar and proposals | ✅ |
+| P12-T02 | Results, evidence, verification (single and bulk) | ✅ |
+| P12-T03 | Bouts and Glicko-2 ratings | ✅ |
+| P12-T04 | Cross-event normalisation | ✅ |
+| P12-T05 | AI result-sheet extraction, matching, reviewer confirmation | ✅ |
+| P12-T06 | Web competition screens | ✅ |
+| P12-T07 | Mobile result entry | ✅ |
+| P12-T08 | Tests | ✅ |
 
 ### P13 — Alerts, cases, interventions, notifications
 | Task | Title | Status |
 | --- | --- | --- |
-| P13-T01 | Nine alert types from config rules | ⬜ |
+| P13-T01 | Nine alert types from config rules | 🟦 |
 | P13-T02 | Routing, deadlines, one open case, snooze | ⬜ |
 | P13-T03 | Case state machine, interventions, outcomes | ⬜ |
 | P13-T04 | Escalation job | ⬜ |
