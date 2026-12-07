@@ -69,7 +69,7 @@ const view: PortalView = {
   },
 };
 
-const setup = (role: 'guardian' | 'athlete') => {
+const setup = (role: 'guardian' | 'athlete', v: PortalView = view) => {
   const withdrawn: unknown[] = [];
   const caps: Record<string, string> = { 'portal.view': 'self', 'grievances.submit': 'self' };
   if (role === 'guardian') caps['consent.manage'] = 'self';
@@ -79,7 +79,7 @@ const setup = (role: 'guardian' | 'athlete') => {
       'GET /me': () => ({ status: 200, body: meFor(role, caps) }),
       'GET /notifications': () => ({ status: 200, body: { items: [], unread: 0 } }),
       'GET /portal/athletes': () => ({ status: 200, body: [athlete] }),
-      [`GET /portal/athletes/${ATH}`]: () => ({ status: 200, body: view }),
+      [`GET /portal/athletes/${ATH}`]: () => ({ status: 200, body: v }),
       [`POST /portal/athletes/${ATH}/consents/withdraw`]: (b) => {
         withdrawn.push(b);
         return { status: 200, body: { purposes: ['development_monitoring'] } };
@@ -101,6 +101,19 @@ const setup = (role: 'guardian' | 'athlete') => {
 };
 
 describe('athlete and guardian portal (P19)', () => {
+  it('explains a stalled status in plain words, never as a code', async () => {
+    const stalled = {
+      ...view,
+      status: { status: 'stalled', reason: 'composite_low', cycleEnd: '2026-11-30' },
+    };
+    const { client } = setup('guardian', stalled as PortalView);
+    renderApp(client, '/portal');
+    expect(
+      await screen.findByText('Progress across the goal tests is well below what was expected.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('composite_low')).not.toBeInTheDocument();
+  });
+
   it('asks before withdrawing a consent purpose and only then sends it', async () => {
     const { client, withdrawn } = setup('guardian');
     renderApp(client, '/portal');

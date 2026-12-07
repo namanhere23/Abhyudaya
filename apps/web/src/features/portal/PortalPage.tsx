@@ -126,7 +126,11 @@ function Header({ v }: { v: PortalView }) {
           {v.status ? (
             <>
               <StatusChip status={v.status.status} />
-              {v.status.reason && <p className="text-xs text-ink-muted">{v.status.reason}</p>}
+              {v.status.reason && (
+                <p className="text-xs text-ink-muted">
+                  {t(`analytics.reasons.${v.status.reason}`, { defaultValue: v.status.reason })}
+                </p>
+              )}
             </>
           ) : (
             <p className="max-w-[40ch] text-sm text-ink-muted">{t('portal.statusNone')}</p>
