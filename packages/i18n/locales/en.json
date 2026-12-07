@@ -80,7 +80,11 @@
     "notifications": "Notifications",
     "alertRules": "Alert rules",
     "talentNominations": "Nominations",
-    "trials": "Trials"
+    "trials": "Trials",
+    "coaching": "Coach development",
+    "myDevelopment": "My development",
+    "coachRequests": "Coach requests",
+    "coachFeedback": "Coach feedback"
   },
   "roles": {
     "coach": "Coach",
@@ -712,7 +716,8 @@
       "createLogin": "Create a sign-in for this coach (mobile number and code)",
       "hasLogin": "Can sign in",
       "profile": "Coach profile",
-      "assignments": "Squads"
+      "assignments": "Squads",
+      "development": "Development review"
     },
     "employment": {
       "regular": "Regular",
@@ -2214,6 +2219,239 @@
     }
   },
   "coaching": {
+    "title": "Coach development",
+    "my": "My development",
+    "methodology": "How this is worked out: each athlete's progress (c) compares their gain with athletes of the same age, sex and starting level. The summary is the mean c of the coach's athletes, weighted by months under the coach, with an 80% range. The index also adjusts for context (starting level, age, maturity, training age, time under the coach, sessions attended, facilities, residence and squad size) and pulls small squads towards the average. It supports a development conversation; it is never a ranking and never the only basis for a decision.",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "review": "Review",
+      "plans": "Plans and requests",
+      "feedback": "Athlete feedback"
+    },
+    "profile": {
+      "athletes": "Athletes",
+      "squads": "Squads",
+      "logging": "Sessions logged",
+      "loggingHint": "{{logged}} of {{expected}} timetabled sessions in the last {{days}} days",
+      "attendance": "Attendance",
+      "attendanceHint": "Last {{days}} days",
+      "coverage": "Test coverage",
+      "coverageHint": "{{tested}} of {{athletes}} athletes tested in the last {{days}} days",
+      "statusMix": "Athletes' progress status",
+      "metrics": "Athletes' metric scores",
+      "metricChange": "{{change}} since the previous assessment ({{n}} athletes)",
+      "noChange": "One assessment so far",
+      "squadsTitle": "Current squads",
+      "athletesIn": "{{n}} athletes",
+      "role": {
+        "head": "Head coach",
+        "assistant": "Assistant"
+      },
+      "noSquads": "No current squad assignment."
+    },
+    "category": {
+      "above": "Above expected",
+      "as_expected": "As expected",
+      "below": "Below expected",
+      "insufficient": "Not enough data"
+    },
+    "review": {
+      "period": "Period ending {{date}}",
+      "summary": "Mean progress of athletes (c)",
+      "index": "Development index",
+      "range": "{{estimate}} (80% range {{lower}} to {{upper}})",
+      "probability": "{{p}}% likely above the average coach",
+      "influence": "One athlete decided the category, so it is shown as expected.",
+      "retention": "Retention",
+      "attendance": "Attendance",
+      "exposure": "Average time under the coach",
+      "months": "{{n}} months",
+      "athletesWithProgress": "{{n}} athletes with progress",
+      "hidden": {
+        "few_athletes": "Too few athletes with two or more assessments under this coach, so no numbers are shown.",
+        "short_exposure": "Too few athletes have trained long enough under this coach, so no numbers are shown."
+      },
+      "context": {
+        "title": "Context",
+        "athletes": "Athletes in the period",
+        "baseline": "Starting level (mean z)",
+        "belowAverage": "Started below average",
+        "age": "Age",
+        "ageRange": "{{min}} to {{max}} (mean {{mean}})",
+        "facility": "Facility Index",
+        "groupSize": "Squad size",
+        "window": "Data from {{from}} to {{to}}"
+      },
+      "notesWindow": "Only you can see this until {{date}}. Add context notes; it is then shared with your district officer.",
+      "shared": "Shared on {{date}}",
+      "shareNow": "Share now",
+      "sharedToast": "Review shared",
+      "empty": "No review yet. Reviews are computed after each quarter.",
+      "emptyOfficial": "No shared review yet."
+    },
+    "notes": {
+      "title": "Context notes",
+      "add": "Add note",
+      "label": "Context note",
+      "hint": "Injuries, facility closures, squad changes: anything that explains the numbers.",
+      "period": "Review period",
+      "general": "General note",
+      "saved": "Note added",
+      "empty": "No notes yet.",
+      "forPeriod": "For the period ending {{date}}"
+    },
+    "history": {
+      "index": "Development index over time",
+      "indexSeries": "Index",
+      "lower": "80% range, low",
+      "upper": "80% range, high",
+      "metrics": "Athletes' mean scores over time",
+      "period": "Period",
+      "date": "Date",
+      "empty": "Not enough history yet."
+    },
+    "position": {
+      "title": "Your position among coaches",
+      "subtitle": "Other coaches are not named.",
+      "own": "You",
+      "others": "Another coach",
+      "value": "Adjusted progress",
+      "n": "Athletes",
+      "target": "Expected",
+      "limit": "{{level}}% limits",
+      "position": "Position",
+      "above": "Above the limits",
+      "within": "Within the limits",
+      "below": "Below the limits",
+      "empty": "Not enough data for a position yet."
+    },
+    "funnel": {
+      "title": "Coaches against expected progress",
+      "definition": "Each point is one coach: their athletes' mean progress after context, against their number of athletes. A point outside the outer limits differs by more than chance explains. This is not a ranking.",
+      "coach": "Coach",
+      "sport": "Sport",
+      "allSports": "All sports",
+      "empty": "No coach in your area has enough data for this period yet.",
+      "insufficient_one": "{{count}} coach without enough data",
+      "insufficient_other": "{{count}} coaches without enough data",
+      "open": "Open review"
+    },
+    "plans": {
+      "title": "Development plans",
+      "new": "Record plan",
+      "agreedOn": "Agreed on {{date}}",
+      "status": {
+        "draft": "Draft",
+        "agreed": "Agreed",
+        "completed": "Completed"
+      },
+      "actionType": {
+        "course": "Course",
+        "mentoring": "Mentoring",
+        "equipment": "Equipment",
+        "assistant": "Assistant coach",
+        "other": "Other"
+      },
+      "actionStatus": {
+        "open": "Open",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "due": "Due {{date}}",
+      "overdue": "Overdue",
+      "markDone": "Mark done",
+      "cancelAction": "Cancel action",
+      "owner": "Owner: {{name}}",
+      "empty": "No development plan yet.",
+      "form": {
+        "period": "Review period",
+        "actions": "Actions",
+        "type": "Type",
+        "description": "What will be done",
+        "dueOn": "Due on",
+        "addAction": "Add action",
+        "remove": "Remove",
+        "save": "Save plan",
+        "required": "Fill in every action"
+      },
+      "saved": "Plan recorded",
+      "updated": "Action updated",
+      "overdueTitle": "Overdue plan actions",
+      "overdueEmpty": "No overdue actions."
+    },
+    "requests": {
+      "title": "Requests",
+      "new": "New request",
+      "typeLabel": "Type",
+      "justification": "Justification",
+      "justificationHint": "What you need and how it helps your athletes (at least 10 characters).",
+      "send": "Send request",
+      "sent": "Request sent to your district officer",
+      "decide": "Decide",
+      "decision": "Decision",
+      "reason": "Reason",
+      "reasonHint": "At least 5 characters; the coach sees it.",
+      "decided": "Decision saved",
+      "due": "Decide by {{date}}",
+      "overdue": "Overdue",
+      "empty": "No requests.",
+      "filter": "Status",
+      "all": "All",
+      "outcome": "{{decision}} by {{name}}: {{reason}}"
+    },
+    "feedback": {
+      "title": "Athlete feedback",
+      "hidden": "{{n}} answers so far. Results appear once at least {{min}} athletes have answered.",
+      "answers": "{{n}} answers",
+      "mean": "{{mean}} of 5",
+      "term": "{{term}}: {{from}} to {{to}}",
+      "empty": "No survey yet.",
+      "open": "Open survey",
+      "openTitle": "Open the athlete feedback survey",
+      "termLabel": "Term",
+      "termHint": "For example 2026 term 2",
+      "opensOn": "Opens on",
+      "closesOn": "Closes on",
+      "opened": "Survey opened for {{opened}} coaches ({{skipped}} already had one this term)",
+      "distribution": "Answers from 1 (strongly disagree) to 5 (strongly agree)"
+    },
+    "survey": {
+      "title": "Feedback on your coach",
+      "intro": "Your answers are anonymous. Your coach sees only the average of at least five athletes, and there is no space for comments.",
+      "concern": "If something is wrong, tell someone you trust or use the grievance channel.",
+      "scale": {
+        "1": "Strongly disagree",
+        "2": "Disagree",
+        "3": "Not sure",
+        "4": "Agree",
+        "5": "Strongly agree"
+      },
+      "coach": "Coach: {{name}}",
+      "closes": "Open until {{date}}",
+      "submit": "Send answers",
+      "sent": "Thank you. Your answers were recorded anonymously.",
+      "answerAll": "Answer every question.",
+      "empty": "No survey is open for you right now."
+    },
+    "search": {
+      "category": "Development category"
+    },
+    "mobile": {
+      "title": "My development",
+      "review": "Latest review",
+      "notes": "Context notes",
+      "addNote": "Add note",
+      "request": "New request",
+      "offline": "Offline: showing your review as of {{time}}. Notes and requests need a connection.",
+      "offlineNever": "Offline, and this phone has not loaded your review yet. Connect to see it.",
+      "empty": "No review yet.",
+      "sent": "Request sent",
+      "saved": "Note added",
+      "refresh": "Refresh",
+      "cancel": "Cancel",
+      "noteTooShort": "Write at least 3 characters.",
+      "justificationTooShort": "Write at least 10 characters."
+    },
     "request": {
       "type": {
         "equipment": "equipment",
