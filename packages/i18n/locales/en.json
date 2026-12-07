@@ -75,7 +75,8 @@
     "testLibrary": "Test library",
     "verification": "Verification",
     "assessmentsDue": "Assessments due",
-    "analyticsRuns": "Analytics runs"
+    "analyticsRuns": "Analytics runs",
+    "competitionVerification": "Competition results to verify"
   },
   "roles": {
     "coach": "Coach",
@@ -470,6 +471,22 @@
       "saved": "Saved on this phone. It will sync when there is a network.",
       "noSquads": "Your squads load with the first sync.",
       "noTests": "Test batteries load with the first sync."
+    },
+    "competition": {
+      "competitions": "Competition results",
+      "competitionsIntro": "Enter competition results; they sync when you are online.",
+      "pickCompetition": "Competition",
+      "pickEvent": "Event",
+      "pickAthlete": "Athlete",
+      "performance": "Performance ({{unit}})",
+      "rank": "Place",
+      "medal": "Medal",
+      "ageCategory": "Age category",
+      "save": "Save result",
+      "saved": "Result saved. It will sync when you are online.",
+      "noCompetitions": "No approved competitions in the last four months. Sync to refresh the calendar.",
+      "needValue": "Give a performance or a place",
+      "recent": "Entered on this device"
     }
   },
   "import": {
@@ -1474,6 +1491,168 @@
         "reached": "Reached",
         "overdue": "Overdue",
         "upcoming": "Due {{date}}"
+      }
+    }
+  },
+  "competition": {
+    "title": "Competitions",
+    "intro": "The competition calendar. Coaches propose competitions; the district approves them before results are entered.",
+    "add": "Add competition",
+    "propose": "Propose competition",
+    "empty": "No competitions match these filters.",
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "sport": "Sport",
+      "allSports": "All sports",
+      "from": "From",
+      "to": "To"
+    },
+    "status": {
+      "proposed": "Proposed",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "level": {
+      "institution": "Institution",
+      "district": "District",
+      "division": "Division",
+      "state": "State",
+      "national": "National",
+      "international": "International"
+    },
+    "cols": {
+      "dates": "Dates",
+      "name": "Competition",
+      "level": "Level",
+      "sport": "Sport",
+      "results": "Results",
+      "status": "Status"
+    },
+    "form": {
+      "name": "Name (English)",
+      "nameHi": "Name (Hindi)",
+      "organiser": "Organiser",
+      "level": "Level",
+      "sport": "Sport",
+      "district": "District",
+      "districtHint": "Needed for institution, district and division competitions",
+      "startOn": "Starts",
+      "endOn": "Ends",
+      "venue": "Venue",
+      "ageCategories": "Age categories",
+      "ageCategoriesHint": "Separate with commas, for example U14, U16, U18",
+      "required": "Required",
+      "created": "Competition added",
+      "proposed": "Proposal sent to the district for approval"
+    },
+    "decision": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Note (optional)",
+      "approved": "Competition approved",
+      "rejected": "Competition rejected",
+      "waiting": "Waiting for approval. Results can be entered once it is approved."
+    },
+    "detail": {
+      "venue": "Venue",
+      "organiser": "Organiser",
+      "ageCategories": "Age categories",
+      "noResults": "No results entered yet.",
+      "results": "Results"
+    },
+    "results": {
+      "enter": "Enter results",
+      "upload": "Upload result sheet",
+      "athlete": "Athlete",
+      "event": "Event",
+      "ageCategory": "Age category",
+      "performance": "Performance",
+      "rank": "Place",
+      "medal": "Medal",
+      "percentile": "Percentile",
+      "verification": "Verification",
+      "percentileHint": "Percentile among results of the same event, age category and sex over the last two years",
+      "noPercentile": "Too few results to compare",
+      "evidence": "Evidence",
+      "attach": "Attach evidence",
+      "attached": "Evidence attached",
+      "view": "View",
+      "addRow": "Add row",
+      "removeRow": "Remove row",
+      "saveAll": "Save all results",
+      "saved": "{{count}} results saved",
+      "gridHint": "Give a performance, a place or both for every row.",
+      "searchAthlete": "Search athletes by name or ID",
+      "noAthletes": "No athletes found",
+      "pickAthlete": "Choose an athlete",
+      "change": "Change",
+      "weight": "Counts {{percent}}% in analytics"
+    },
+    "medal": {
+      "gold": "Gold",
+      "silver": "Silver",
+      "bronze": "Bronze",
+      "none": "No medal"
+    },
+    "verification": {
+      "title": "Competition results to verify",
+      "intro": "Verify results against the official result sheet. State and higher competitions are verified by the Directorate.",
+      "empty": "No competition results are waiting.",
+      "selectAll": "Select all",
+      "select": "Select {{name}}",
+      "verify": "Verify selected",
+      "reject": "Reject selected",
+      "note": "Note (optional)",
+      "done": "{{count}} results updated",
+      "skipped": "{{count}} skipped: already decided or not yours to verify"
+    },
+    "bouts": {
+      "record": "Record bout",
+      "opponent": "Opponent",
+      "opponentRegistered": "Registered opponent",
+      "opponentName": "Opponent name (not registered)",
+      "outcome": "Result",
+      "win": "Won",
+      "loss": "Lost",
+      "draw": "Draw",
+      "score": "Score",
+      "round": "Round",
+      "date": "Date",
+      "saved": "Bout recorded"
+    },
+    "extraction": {
+      "title": "Review extracted results",
+      "intro": "Check every row against the sheet. Nothing is saved until you finish.",
+      "file": "Result sheet (photo, PDF or CSV, up to 4 MB)",
+      "event": "Event for every row (optional)",
+      "ageCategory": "Age category for every row (optional)",
+      "read": "Read sheet",
+      "reading": "Reading the sheet…",
+      "failed": "The sheet could not be read: {{error}}",
+      "asRead": "As read",
+      "match": "Suggested athlete",
+      "noMatch": "No match. Choose the athlete or reject the row.",
+      "score": "{{percent}}% match",
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "undo": "Undo",
+      "pending": "{{count}} rows left to check",
+      "complete": "Save {{count}} confirmed results",
+      "completed": "{{count}} results saved",
+      "rowStatus": {
+        "pending": "To check",
+        "confirmed": "Confirmed",
+        "rejected": "Rejected"
+      },
+      "uploads": "Earlier uploads",
+      "open": "Open",
+      "jobStatus": {
+        "queued": "Queued",
+        "extracted": "Read",
+        "reviewing": "In review",
+        "completed": "Saved",
+        "failed": "Not read"
       }
     }
   }
