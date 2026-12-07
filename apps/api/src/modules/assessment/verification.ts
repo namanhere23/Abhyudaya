@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
 import { and, asc, eq, notInArray, sql } from 'drizzle-orm';
-import { EVIDENCE_MAX_BYTES, uuidv7, type EVIDENCE_MIME_TYPES } from '@khel/core';
+import type { EVIDENCE_MIME_TYPES } from '@khel/core';
 import { schema as s, type DbOrTx } from '@khel/db';
 import type { FileStorage } from '../../adapters/storage';
-import { NotFoundError, RuleViolationError, ValidationError } from '../../lib/errors';
+import { NotFoundError, RuleViolationError } from '../../lib/errors';
+import { readStoredFile, storeUpload } from '../../lib/files';
 import type { AuditService } from '../../plugins/audit';
 import type { PolicyService } from '../../policy/service';
 import type { AuthUser } from '../../policy/types';
@@ -143,12 +143,8 @@ export class ResultVerification {
     return this.read(event.fileId);
   }
 
-  private async read(fileId: string) {
-    const [file] = await this.db.select().from(s.files).where(eq(s.files.id, fileId));
-    if (!file) throw new NotFoundError('File');
-    const bytes = await this.storage.get(file.storageKey);
-    if (!bytes) throw new NotFoundError('File');
-    return { bytes, mimeType: file.mimeType, fileName: file.fileName };
+  private read(fileId: string) {
+    return readStoredFile(this.storage, fileId, this.db);
   }
 
   private async result(id: string, ex: DbOrTx) {
@@ -158,25 +154,7 @@ export class ResultVerification {
   }
 
   private async store(user: AuthUser, kind: string, upload: EvidenceUpload, tx: DbOrTx) {
-    const bytes = Buffer.from(upload.dataBase64, 'base64');
-    if (!bytes.length || bytes.length > EVIDENCE_MAX_BYTES)
-      throw new ValidationError(`Files up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB can be attached`, [
-        { path: 'dataBase64', message: 'Too large' },
-      ]);
-    const id = uuidv7();
-    const key = `${kind}/${new Date().toISOString().slice(0, 7)}/${id}`;
-    await this.storage.put(key, bytes);
-    await tx.insert(s.files).values({
-      id,
-      kind,
-      fileName: upload.fileName,
-      mimeType: upload.mimeType,
-      sizeBytes: bytes.length,
-      storageKey: key,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-      uploadedBy: user.userId,
-    });
-    return id;
+    return (await storeUpload(this.storage, user.userId, kind, upload, tx)).id;
   }
 
   private log(
