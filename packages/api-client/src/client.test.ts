@@ -229,6 +229,22 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads the calendar, enters and verifies results, and reviews extracted rows', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.competitions.list({ status: 'approved' });
+    await client.competitions.results.batch('c1', []);
+    await client.competitions.results.verifyMany(['r1'], 'verified');
+    await client.competitions.extractions.review('x1', 3, { status: 'rejected' });
+    await client.competitions.extractions.complete('x1');
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/competitions?status=approved', 'GET'],
+      ['http://api.test/api/v1/competitions/c1/results/batch', 'POST'],
+      ['http://api.test/api/v1/competition-results/verification', 'POST'],
+      ['http://api.test/api/v1/extractions/x1/rows/3', 'PATCH'],
+      ['http://api.test/api/v1/extractions/x1/complete', 'POST'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
