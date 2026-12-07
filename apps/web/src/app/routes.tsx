@@ -11,6 +11,8 @@ import {
   Building2,
   CalendarCheck,
   CalendarClock,
+  DatabaseZap,
+  FileBarChart,
   ClipboardCheck,
   ClipboardList,
   Cpu,
@@ -31,6 +33,7 @@ import {
   Sparkles,
   Timer,
   Trophy,
+  Warehouse,
   UserRound,
   Users,
   type LucideIcon,
@@ -111,6 +114,13 @@ const CoachAchievementsPage = lazy(() => gamification().then((m) => ({ default: 
 const DashboardPage = lazy(() =>
   import('../features/dashboards').then((m) => ({ default: m.DashboardPage })),
 );
+const FacilitiesPage = lazy(() =>
+  import('../features/facilities').then((m) => ({ default: m.FacilitiesPage })),
+);
+const DataQualityPage = lazy(() =>
+  import('../features/data-quality').then((m) => ({ default: m.DataQualityPage })),
+);
+const ReportsPage = lazy(() => import('../features/reports').then((m) => ({ default: m.ReportsPage })));
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -338,6 +348,24 @@ export const featureRoutes: FeatureRoute[] = [
     element: <DashboardPage />,
     anyOf: ['dashboards.view'],
     nav: { labelKey: 'nav.dashboard', icon: LayoutDashboard, order: 2 },
+  },
+  {
+    path: '/facilities',
+    element: <FacilitiesPage />,
+    anyOf: ['dashboards.view'],
+    nav: { labelKey: 'nav.facilities', icon: Warehouse, order: 72 },
+  },
+  {
+    path: '/data-quality',
+    element: <DataQualityPage />,
+    anyOf: ['dq.workbench'],
+    nav: { labelKey: 'nav.dataQuality', icon: DatabaseZap, order: 73 },
+  },
+  {
+    path: '/reports',
+    element: <ReportsPage />,
+    anyOf: ['reports.generate', 'data.export', 'exports.approve'],
+    nav: { labelKey: 'nav.reports', icon: FileBarChart, order: 74 },
   },
 ];
 
