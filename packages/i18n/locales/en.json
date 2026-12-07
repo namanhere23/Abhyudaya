@@ -486,7 +486,8 @@
       "saved": "Result saved. It will sync when you are online.",
       "noCompetitions": "No approved competitions in the last four months. Sync to refresh the calendar.",
       "needValue": "Give a performance or a place",
-      "recent": "Entered on this device"
+      "recent": "Entered on this device",
+      "badNumber": "Type numbers only, for example 12.84 for a time or 3 for a place"
     }
   },
   "import": {

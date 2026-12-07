@@ -16,7 +16,16 @@ const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
   { key: 'portal', nav: 'nav.portal', anyOf: ['portal.view'] },
 ];
 
-export function MoreScreen({ onOpenSync }: { onOpenSync: () => void }) {
+/** Modules that have a phone screen; the rest are on the web console for now. */
+const ON_PHONE = new Set(['competitions']);
+
+export function MoreScreen({
+  onOpenSync,
+  onOpenModule,
+}: {
+  onOpenSync: () => void;
+  onOpenModule?: (key: string) => void;
+}) {
   const { t } = useTranslation();
   const { session, prefs, setPrefs, signOut, status } = useApp();
   const caps = session?.capabilities ?? {};
@@ -76,7 +85,12 @@ export function MoreScreen({ onOpenSync }: { onOpenSync: () => void }) {
         <View>
           <SectionTitle>{t('mobile.more.modules')}</SectionTitle>
           {modules.map((m) => (
-            <Row key={m.key} title={t(m.nav)} subtitle={t('mobile.more.comingSoon')} />
+            <Row
+              key={m.key}
+              title={t(m.nav)}
+              subtitle={ON_PHONE.has(m.key) ? undefined : t('mobile.more.comingSoon')}
+              onPress={ON_PHONE.has(m.key) && onOpenModule ? () => onOpenModule(m.key) : undefined}
+            />
           ))}
         </View>
       ) : null}
