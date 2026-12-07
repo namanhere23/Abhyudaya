@@ -167,11 +167,12 @@ describe('who sees a review (FR-COA-02, FR-COA-03)', () => {
     const ns = f.points.map((p: { n: number }) => p.n);
     expect(ns).toEqual([...ns].sort((a, b) => a - b));
     expect(f.limits[0].bands.map((b: { level: number }) => b.level)).toEqual([0.8, 0.95]);
-    const [{ n: inDistrict }] = await rows<{ n: number }>(sql`
+    const [districtCount] = await rows<{ n: number }>(sql`
       select count(*)::int n from coach_summaries cs join coaches c on c.id = cs.coach_id
       join institutions i on i.id = c.primary_institution_id
       where cs.period_end = ${PERIOD} and cs.kind = 'index' and i.district_id = ${coachA.districtId}
         and cs.shared_at <= now()`);
+    const inDistrict = districtCount!.n;
     expect(f.points.length + f.counts.insufficient).toBe(inDistrict);
     expect((await inject('GET', '/coaching/funnel', coachA.token)).statusCode).toBe(403);
 
