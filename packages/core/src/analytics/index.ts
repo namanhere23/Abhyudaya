@@ -7,3 +7,4 @@ export * from './maturity';
 export * from './quality';
 export * from './athlete';
 export * from './talent';
+export * from './coach-index';
