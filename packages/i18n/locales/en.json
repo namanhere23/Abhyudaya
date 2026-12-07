@@ -1930,6 +1930,10 @@
     "coach_request_decided": {
       "title": "Your request was {{decision}}",
       "body": "Your {{type}} request was {{decision}}: {{reason}}"
+    },
+    "badge_awarded": {
+      "title": "New badge: {{badge}}",
+      "body": "You earned the {{badge}} badge. Open Achievements to see why and what to aim for next."
     }
   },
   "talent": {

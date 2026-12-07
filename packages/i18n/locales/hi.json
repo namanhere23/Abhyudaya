@@ -1930,6 +1930,10 @@
     "coach_request_decided": {
       "title": "आपका अनुरोध {{decision}}",
       "body": "आपका {{type}} अनुरोध {{decision}}: {{reason}}"
+    },
+    "badge_awarded": {
+      "title": "नया बैज: {{badge}}",
+      "body": "आपने {{badge}} बैज अर्जित किया। कारण और अगला लक्ष्य देखने के लिए उपलब्धियाँ खोलें।"
     }
   },
   "talent": {
