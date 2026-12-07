@@ -43,6 +43,13 @@
       "when": 1796647490718,
       "tag": "0005_gamification_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796650103818,
+      "tag": "0006_dashboards_exports",
+      "breakpoints": true
     }
   ]
 }

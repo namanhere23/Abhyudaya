@@ -112,6 +112,7 @@ describe('reference seed', () => {
       'badge_definitions',
       'level_definitions',
       'leaderboard_definitions',
+      'kpi_definitions',
       'capability_grants',
       'config_settings',
     ];

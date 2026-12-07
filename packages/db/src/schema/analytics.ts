@@ -241,6 +241,8 @@ export const dqIssues = pgTable(
     resolvedBy: uuid('resolved_by'),
     resolvedAt: ts('resolved_at'),
     resolution: text('resolution'),
+    /** What the reviewer wrote when acting on the issue (P17 workbench). */
+    resolutionNote: text('resolution_note'),
     ...timestamps,
   },
   (t) => [index('dq_inst_status_idx').on(t.institutionId, t.status)],

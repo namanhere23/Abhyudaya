@@ -42,6 +42,8 @@ export async function resetDemo(db: Db): Promise<Record<string, number>> {
       'cases',
       `delete from cases where subject_id not in (select id from athletes union all select id from coaches union all select id from institutions)`,
     );
+    await run('export_requests', 'delete from export_requests where user_id not in (select id from users)');
+    await run('saved_views', 'delete from saved_views where user_id not in (select id from users)');
     await run('awards', `delete from awards where subject_id not in ${athleteOrCoach}`);
     await run('xp_ledger', `delete from xp_ledger where subject_id not in ${athleteOrCoach}`);
     await run('streaks', `delete from streaks where subject_id not in ${athleteOrCoach}`);

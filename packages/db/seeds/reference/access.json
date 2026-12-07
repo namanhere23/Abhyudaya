@@ -239,6 +239,7 @@
     "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "coach_dev.manage": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "coach_dev.self": { "coach": "own_only" },
-    "feedback.respond": { "athlete": "self" }
+    "feedback.respond": { "athlete": "self" },
+    "exports.approve": { "directorate": "state" }
   }
 }

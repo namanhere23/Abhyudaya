@@ -1,0 +1,176 @@
+{
+  "_note": "KPI catalogue for dashboard tiles (FR-DSH-03). The API computes each code; names, definitions, units, direction and the dashboard levels are data. {{coverageDays}} is filled from dashboards.settings.",
+  "kpis": [
+    {
+      "code": "athletes_active",
+      "nameEn": "Active athletes",
+      "nameHi": "सक्रिय खिलाड़ी",
+      "definitionEn": "Athletes with an active enrolment in the scope today.",
+      "definitionHi": "आज इस दायरे में सक्रिय नामांकन वाले खिलाड़ी।",
+      "unit": "count",
+      "better": null,
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "test_coverage",
+      "nameEn": "Test coverage",
+      "nameHi": "परीक्षण कवरेज",
+      "definitionEn": "Share of active athletes with at least one valid result in the last {{coverageDays}} days.",
+      "definitionHi": "सक्रिय खिलाड़ियों का वह हिस्सा जिनका पिछले {{coverageDays}} दिनों में कम से कम एक मान्य परिणाम है।",
+      "unit": "percent",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "attendance_rate",
+      "nameEn": "Attendance",
+      "nameHi": "उपस्थिति",
+      "definitionEn": "Present marks as a share of all attendance marks in the period; leave, sickness, injury and competition count as excused and are left out.",
+      "definitionHi": "अवधि के सभी उपस्थिति अंकनों में उपस्थित का हिस्सा; अवकाश, बीमारी, चोट और प्रतियोगिता को क्षम्य मानकर छोड़ा जाता है।",
+      "unit": "percent",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "on_track_rate",
+      "nameEn": "On track",
+      "nameHi": "सही दिशा में",
+      "definitionEn": "Share of athletes with a status whose latest status is On track.",
+      "definitionHi": "स्थिति वाले खिलाड़ियों का वह हिस्सा जिनकी नवीनतम स्थिति 'सही दिशा में' है।",
+      "unit": "percent",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "stalled_rate",
+      "nameEn": "Stalled or declining",
+      "nameHi": "रुके या गिरते",
+      "definitionEn": "Share of athletes with a status whose latest status is Stalled or Declining.",
+      "definitionHi": "स्थिति वाले खिलाड़ियों का वह हिस्सा जिनकी नवीनतम स्थिति 'रुका' या 'गिरावट' है।",
+      "unit": "percent",
+      "better": "lower",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "case_on_time",
+      "nameEn": "Cases closed on time",
+      "nameHi": "समय पर बंद मामले",
+      "definitionEn": "Of the cases closed in the period, the share closed by their deadline.",
+      "definitionHi": "अवधि में बंद मामलों में से समय-सीमा तक बंद होने वालों का हिस्सा।",
+      "unit": "percent",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution"
+      ]
+    },
+    {
+      "code": "open_cases",
+      "nameEn": "Open cases",
+      "nameHi": "खुले मामले",
+      "definitionEn": "Cases not yet resolved or dismissed at the end of the period.",
+      "definitionHi": "अवधि के अंत में जो मामले न सुलझे न ख़ारिज हुए।",
+      "unit": "count",
+      "better": "lower",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution",
+        "squad"
+      ]
+    },
+    {
+      "code": "dq_score",
+      "nameEn": "Data quality score",
+      "nameHi": "डेटा गुणवत्ता स्कोर",
+      "definitionEn": "Mean of the latest Institution Data Quality Scores (0–100): completeness, timeliness, consistency and verification.",
+      "definitionHi": "नवीनतम संस्थान डेटा गुणवत्ता स्कोर (0–100) का औसत: पूर्णता, समयबद्धता, संगति और सत्यापन।",
+      "unit": "score",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution"
+      ]
+    },
+    {
+      "code": "facility_index",
+      "nameEn": "Facility Index",
+      "nameHi": "सुविधा सूचकांक",
+      "definitionEn": "Mean Facility Index (0–100) of institutions with requirements for their sports: required facilities weighted by availability and condition.",
+      "definitionHi": "अपने खेलों की आवश्यकताओं वाले संस्थानों का औसत सुविधा सूचकांक (0–100): उपलब्धता और स्थिति के अनुसार भारित आवश्यक सुविधाएँ।",
+      "unit": "index",
+      "better": "higher",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution"
+      ]
+    },
+    {
+      "code": "verification_backlog",
+      "nameEn": "Results awaiting verification",
+      "nameHi": "सत्यापन की प्रतीक्षा में परिणाम",
+      "definitionEn": "Exceptional assessment results and competition results not yet verified or rejected.",
+      "definitionHi": "असाधारण मूल्यांकन परिणाम और प्रतियोगिता परिणाम जो अभी सत्यापित या अस्वीकृत नहीं हुए।",
+      "unit": "count",
+      "better": "lower",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution"
+      ]
+    },
+    {
+      "code": "dq_open_issues",
+      "nameEn": "Open data-quality issues",
+      "nameHi": "खुली डेटा गुणवत्ता समस्याएँ",
+      "definitionEn": "Data-quality issues still open in the scope.",
+      "definitionHi": "दायरे में अभी भी खुली डेटा गुणवत्ता समस्याएँ।",
+      "unit": "count",
+      "better": "lower",
+      "levels": [
+        "state",
+        "division",
+        "district",
+        "institution"
+      ]
+    }
+  ]
+}

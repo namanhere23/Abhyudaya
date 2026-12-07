@@ -10,3 +10,4 @@ export * from './alerts';
 export * from './talent';
 export * from './coaching';
 export * from './engagement';
+export * from './dashboards';

@@ -345,6 +345,26 @@ export async function seedReference(db: Db): Promise<ReferenceSeedStats> {
       count('leaderboard_definitions', 1);
     }
 
+    /* ------------------------------ dashboards ------------------------------ */
+    const dash = loadReferenceFile('dashboards.json');
+    for (const [i, k] of dash.kpis.entries()) {
+      await tx
+        .insert(s.kpiDefinitions)
+        .values({
+          code: k.code,
+          nameEn: k.nameEn,
+          nameHi: k.nameHi,
+          definitionEn: k.definitionEn,
+          definitionHi: k.definitionHi,
+          unit: k.unit,
+          better: k.better,
+          levels: k.levels,
+          sortOrder: i,
+        })
+        .onConflictDoNothing();
+      count('kpi_definitions', 1);
+    }
+
     /* ------------------------- access + config ------------------------- */
     const access = loadReferenceFile('access.json');
     for (const [capability, byRole] of Object.entries(

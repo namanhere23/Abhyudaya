@@ -717,6 +717,30 @@
       "category": "coaching",
       "value": { "activityDays": 90, "coverageDays": 180 },
       "description": "Coach profile (FR-COA-01): days of sessions behind the logging and attendance rates, and days within which an athlete counts as tested"
+    },
+    {
+      "key": "dashboards.settings",
+      "category": "dashboards",
+      "value": { "coverageDays": 120, "trendPeriods": 6, "funnelLevels": [0.95, 0.998], "mapClasses": 5, "defaultPeriod": "month" },
+      "description": "Dashboards (P17): days within which an athlete counts as tested, periods in a trend, funnel limits and map classes"
+    },
+    {
+      "key": "exports.settings",
+      "category": "dashboards",
+      "value": { "approvalRows": 1000, "maxRows": 50000 },
+      "description": "Exports (FR-DSH-05): athlete rows above which an export needs the Directorate's approval, and the largest export"
+    },
+    {
+      "key": "facilities.inspection",
+      "category": "registry",
+      "value": { "intervalDays": 180 },
+      "description": "Facility monitoring (P17): days after the last inspection when the next one is due"
+    },
+    {
+      "key": "reports.settings",
+      "category": "dashboards",
+      "value": { "runDay": 1, "runHourIst": 6 },
+      "description": "Scheduled reports (FR-DSH-04): the day after a period ends and the hour (IST) when they are generated and sent"
     }
   ]
 }
