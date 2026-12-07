@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import {
+  GRAVITY,
+  VideoAnalysisError,
+  analyseJump,
+  analyseSprint,
+  countReps,
+  fillGaps,
+  heightFromFlight,
+  jointAngle,
+} from './index';
+
+/** Deterministic pseudo-noise, so tests never flake. */
+const noise = (i: number, amp: number) => amp * Math.sin(i * 12.9898) * Math.cos(i * 4.1414);
+
+describe('jump height from flight time (P18-T04)', () => {
+  const fps = 240;
+  // A 0.5 s flight starting between frames: h = g·t²/8 ≈ 30.6 cm.
+  const takeoff = 100.37;
+  const flight = 0.5;
+  const v0 = (GRAVITY * flight) / 2;
+  const series = Array.from({ length: 300 }, (_, i) => {
+    const t = (i - takeoff) / fps;
+    const h = t > 0 && t < flight ? (v0 * t - (GRAVITY / 2) * t * t) * 100 : 0;
+    return 40 + h + noise(i, 0.15);
+  });
+
+  it('finds take-off and landing within one frame and computes h = g·t²/8', () => {
+    const r = analyseJump(series, { fps, minFps: 120 });
+    expect(Math.abs(r.best.takeoffFrame - takeoff)).toBeLessThan(1);
+    expect(Math.abs(r.best.landingFrame - (takeoff + flight * fps))).toBeLessThan(1);
+    expect(Math.abs(r.best.flightMs - 500)).toBeLessThan(1000 / fps);
+    expect(r.best.heightCm).toBeCloseTo(heightFromFlight(500), 0);
+    expect(heightFromFlight(500)).toBeCloseTo(30.6, 1);
+    expect(r.confidence).toBeGreaterThan(0.9);
+  });
+
+  it('refuses video below the minimum frame rate and a video with no jump', () => {
+    expect(() => analyseJump(series, { fps: 60, minFps: 120 })).toThrow(VideoAnalysisError);
+    try {
+      analyseJump(series, { fps: 60, minFps: 120 });
+    } catch (e) {
+      expect((e as VideoAnalysisError).code).toBe('low_fps');
+    }
+    const flat = Array.from({ length: 100 }, (_, i) => 40 + noise(i, 0.2));
+    expect(() => analyseJump(flat, { fps, minFps: 120 })).toThrow(/take-off/);
+  });
+});
+
+describe('rep counting (P18-T05)', () => {
+  const fps = 30;
+  const cycle = (bottom: number, frames: number) =>
+    Array.from({ length: frames }, (_, i) => {
+      const phase = (i / frames) * 2 * Math.PI;
+      return 170 - ((170 - bottom) * (1 - Math.cos(phase))) / 2;
+    });
+
+  it('counts full reps, flags a partial one and a too-fast one', () => {
+    const signal = [
+      ...Array(10).fill(170),
+      ...cycle(75, 40),
+      ...cycle(80, 45),
+      ...cycle(125, 40), // never reaches the bottom: partial
+      ...cycle(70, 40),
+      ...cycle(70, 6), // 0.2 s: too fast to be a real rep
+      ...Array(10).fill(170),
+    ].map((v, i) => v + noise(i, 1));
+    const r = countReps(signal, { fps, minFps: 30, low: 90, high: 160, minRepMs: 400 });
+    expect(r.count).toBe(3);
+    expect(r.partial).toBe(1);
+    expect(r.invalid).toBe(1);
+    expect(r.reps.map((x) => x.status)).toEqual(['valid', 'valid', 'partial', 'valid', 'too_fast']);
+    expect(r.reps[0]!.minAngle).toBeLessThan(80);
+  });
+
+  it('ignores a wobble at the top and needs the athlete at the top before the first rep', () => {
+    const r = countReps([120, 100, 80, 120, 170, 165, 150, 168, 170], {
+      fps,
+      minFps: 30,
+      low: 90,
+      high: 160,
+      minRepMs: 0,
+    });
+    expect(r.count).toBe(0);
+    expect(r.reps).toHaveLength(0);
+  });
+
+  it('measures the angle at a joint', () => {
+    expect(jointAngle({ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 0 })).toBeCloseTo(90);
+    expect(jointAngle({ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 })).toBeCloseTo(180);
+    expect(jointAngle({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 })).toBeNull();
+  });
+});
+
+describe('sprint line crossings (P18-T06)', () => {
+  const fps = 60;
+  // Accelerates at 4 m/s² for 2 s, then holds 8 m/s; starts 1 m behind the start line at frame 0.
+  const pos = (t: number) => (t < 2 ? 2 * t * t : 8 + 8 * (t - 2)) - 1;
+  const series = Array.from({ length: 360 }, (_, i) => pos(i / fps) + noise(i, 0.005));
+  const timeAt = (x: number) => {
+    const d = x + 1;
+    return d <= 8 ? Math.sqrt(d / 2) : 2 + (d - 8) / 8;
+  };
+
+  it('interpolates each crossing to within one frame and reports splits', () => {
+    const r = analyseSprint(series, { fps, minFps: 60, lines: [0, 10, 20, 30] });
+    for (const c of r.crossings) expect(Math.abs(c.frame - timeAt(c.line) * fps)).toBeLessThan(1);
+    expect(Math.abs(r.totalMs - (timeAt(30) - timeAt(0)) * 1000)).toBeLessThan(1000 / fps);
+    expect(r.splitsMs).toHaveLength(3);
+    expect(r.splitsMs.reduce((a, b) => a + b, 0)).toBeCloseTo(r.totalMs, 0);
+  });
+
+  it('bridges short detection gaps but never crosses a line it did not see', () => {
+    const gappy = series.map((v, i) => (i % 5 === 0 ? null : v));
+    expect(analyseSprint(gappy, { fps, minFps: 60, lines: [0, 30] }).totalMs).toBeGreaterThan(0);
+    expect(fillGaps([1, null, 3, null, null, null, null, null, null, null, 9], 2)).toEqual([
+      1,
+      2,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      9,
+    ]);
+    expect(() => analyseSprint(series, { fps, minFps: 60, lines: [0, 500] })).toThrow(/500/);
+    expect(() => analyseSprint(series, { fps: 30, minFps: 60, lines: [0, 30] })).toThrow(/60 fps/);
+  });
+});

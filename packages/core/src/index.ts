@@ -31,3 +31,4 @@ export * from './alerts';
 export * from './gamification';
 export * from './dashboards';
 export * from './narrative';
+export * from './video';
