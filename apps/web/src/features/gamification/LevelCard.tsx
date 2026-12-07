@@ -20,7 +20,7 @@ export function LevelCard({ p }: { p: GamProfile }) {
             : t('gamification.title')
         }
       />
-      <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <CardBody className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {l && (
           <div className="flex items-center gap-4">
             <ProgressRing value={l.progress} max={1} size={88} label={t('gamification.level.ring')} />
