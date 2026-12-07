@@ -52,6 +52,9 @@ import { gamificationRoutes } from './modules/gamification/routes';
 import { GamificationRunner } from './modules/gamification/runner';
 import { GamificationProfiles } from './modules/gamification/profile';
 import { Leaderboards } from './modules/gamification/leaderboards';
+import { dashboardRoutes } from './modules/dashboards/routes';
+import { DashboardService } from './modules/dashboards/service';
+import { SavedViews } from './modules/dashboards/saved-views';
 import { FeedbackSurveys } from './modules/coaching/surveys';
 import { CoachService } from './modules/registry/coaches';
 import { InstitutionService } from './modules/registry/institutions';
@@ -184,6 +187,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     gamificationRunner: new GamificationRunner(db, config, notifications),
     gamificationProfiles: new GamificationProfiles(db, policy, config),
     leaderboards: new Leaderboards(db, policy, config),
+    dashboards: new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
+    savedViews: new SavedViews(db),
   };
   app.decorate('services', services);
 
@@ -259,6 +264,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(talentRoutes);
       await api.register(coachingRoutes);
       await api.register(gamificationRoutes);
+      await api.register(dashboardRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
