@@ -9,6 +9,7 @@ import {
   funnelSpec,
   histogramSpec,
   intervalSpec,
+  meanFunnelSpec,
   trajectorySpec,
   type ChartPalette,
 } from './presets';
@@ -78,6 +79,51 @@ describe('Chart', () => {
 });
 
 describe('chart presets', () => {
+  it('funnel of means lists units by size and places them against the outer limits', () => {
+    const limits = [4, 9].map((n) => ({
+      n,
+      bands: [
+        { level: 0.8, lower: -1.28 / Math.sqrt(n), upper: 1.28 / Math.sqrt(n) },
+        { level: 0.95, lower: -1.96 / Math.sqrt(n), upper: 1.96 / Math.sqrt(n) },
+      ],
+    }));
+    const spec = meanFunnelSpec(
+      {
+        points: [
+          { name: 'Large', n: 9, y: 0.9 },
+          { name: 'Small', n: 4, y: 0.9 },
+          { name: 'Me', n: 4, y: -1.2, highlight: true },
+        ],
+        limits,
+        labels: {
+          unit: 'Coach',
+          n: 'Athletes',
+          value: 'Adjusted progress',
+          target: 'Expected',
+          limit: (l) => `${l * 100}% limits`,
+          position: 'Position',
+          above: 'Above',
+          within: 'Within',
+          below: 'Below',
+          own: 'You',
+        },
+      },
+      P,
+    );
+    expect(spec.table.rows.map((r) => r.unit)).toEqual(['Small', 'Me', 'Large']);
+    expect(spec.table.rows.map((r) => r.position)).toEqual(['Within', 'Below', 'Above']);
+    const series = (spec.option as { series: { name: string }[] }).series.map((x) => x.name);
+    expect(series).toEqual([
+      '80% limits',
+      '80% limits',
+      '95% limits',
+      '95% limits',
+      'Expected',
+      'Coach',
+      'You',
+    ]);
+  });
+
   it('funnel plot classifies units against 99.8% limits and lists them in the table', () => {
     const spec = funnelSpec(
       {

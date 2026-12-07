@@ -593,3 +593,123 @@ export function withReferenceLines(
     },
   };
 }
+
+/* ------------------------------ funnel of means ------------------------------ */
+export interface MeanFunnelPoint {
+  name: string;
+  n: number;
+  y: number;
+  /** The viewer's own unit, drawn apart (a coach's self-position). */
+  highlight?: boolean;
+}
+
+/**
+ * Funnel plot of means against squad size (Spiegelhalter 2005; PRD §15.8): control limits around the
+ * target narrow as n grows. The limits come from the server. Points are listed by n, never ranked by value.
+ */
+export function meanFunnelSpec(
+  input: {
+    points: MeanFunnelPoint[];
+    limits: { n: number; bands: { level: number; lower: number; upper: number }[] }[];
+    target?: number;
+    labels: {
+      unit: string;
+      n: string;
+      value: string;
+      target: string;
+      limit: (level: number) => string;
+      position: string;
+      above: string;
+      within: string;
+      below: string;
+      own: string;
+    };
+  },
+  p: ChartPalette,
+): ChartSpec {
+  const target = input.target ?? 0;
+  const levels = [...new Set(input.limits.flatMap((l) => l.bands.map((b) => b.level)))].sort((a, b) => a - b);
+  const outer = levels.at(-1);
+  const at = new Map(input.limits.map((l) => [l.n, l.bands]));
+  const rows = [...input.points]
+    .sort((a, b) => a.n - b.n)
+    .map((pt) => {
+      const band = at.get(pt.n)?.find((b) => b.level === outer);
+      const position = !band
+        ? input.labels.within
+        : pt.y > band.upper
+          ? input.labels.above
+          : pt.y < band.lower
+            ? input.labels.below
+            : input.labels.within;
+      return { unit: pt.name, n: pt.n, value: round(pt.y, 2), position, highlight: !!pt.highlight };
+    });
+  const limitSeries = levels.flatMap((level, i) =>
+    (['lower', 'upper'] as const).map((side) => ({
+      name: input.labels.limit(level),
+      type: 'line',
+      symbol: 'none',
+      silent: true,
+      lineStyle: { color: p.reference, width: 1, type: i === levels.length - 1 ? 'solid' : 'dashed' },
+      itemStyle: { color: p.reference },
+      data: input.limits.map((l) => [l.n, round(l.bands.find((b) => b.level === level)![side], 3)]),
+      tooltip: { show: false },
+    })),
+  );
+  const maxN = Math.max(1, ...input.points.map((x) => x.n), ...input.limits.map((l) => l.n));
+  const scatter = (own: boolean) => ({
+    name: own ? input.labels.own : input.labels.unit,
+    type: 'scatter',
+    symbolSize: own ? 14 : 9,
+    itemStyle: { color: p.series[own ? 1 : 0], borderColor: p.surface, borderWidth: 2 },
+    z: own ? 20 : 10,
+    data: rows.filter((r) => r.highlight === own).map((r) => ({ value: [r.n, r.value], name: r.unit })),
+    tooltip: {
+      formatter: (x: { name: string; value: number[] }) =>
+        `${x.name}<br/>${input.labels.n}: ${x.value[0]}<br/>${input.labels.value}: ${x.value[1]}`,
+    },
+  });
+  return {
+    summary: `${rows.length} units against control limits around ${target}`,
+    option: {
+      ...base(p, true),
+      tooltip: { trigger: 'item', confine: true },
+      grid: { left: 40, right: 24, top: 40, bottom: 28, containLabel: true },
+      xAxis: {
+        type: 'value',
+        min: 0,
+        max: Math.ceil(maxN * 1.05),
+        ...axisName(input.labels.n, p, 'x'),
+        ...axisBase(p),
+      },
+      yAxis: { type: 'value', scale: true, ...axisName(input.labels.value, p, 'y'), ...axisBase(p) },
+      series: [
+        ...limitSeries,
+        {
+          name: input.labels.target,
+          type: 'line',
+          symbol: 'none',
+          silent: true,
+          lineStyle: { color: p.muted, width: 1 },
+          itemStyle: { color: p.muted },
+          data: [
+            [0, target],
+            [Math.ceil(maxN * 1.05), target],
+          ],
+          tooltip: { show: false },
+        },
+        scatter(false),
+        ...(rows.some((r) => r.highlight) ? [scatter(true)] : []),
+      ],
+    },
+    table: {
+      columns: [
+        { key: 'unit', label: input.labels.unit },
+        { key: 'n', label: input.labels.n, numeric: true },
+        { key: 'value', label: input.labels.value, numeric: true },
+        { key: 'position', label: input.labels.position },
+      ],
+      rows: rows.map(({ highlight: _h, ...r }) => r),
+    },
+  };
+}
