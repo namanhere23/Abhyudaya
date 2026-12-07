@@ -307,6 +307,24 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads achievements, insights and leaderboards', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.gamification.me();
+    await client.gamification.profile('athlete', 'a1');
+    await client.gamification.markSeen('coach', 'k1');
+    await client.gamification.insights('a1');
+    await client.gamification.boards();
+    await client.gamification.board('ATH_XP', { scopeLevel: 'district', sex: 'F' });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/gamification/me', 'GET'],
+      ['http://api.test/api/v1/gamification/athlete/a1', 'GET'],
+      ['http://api.test/api/v1/gamification/coach/k1/seen', 'POST'],
+      ['http://api.test/api/v1/gamification/athletes/a1/insights', 'GET'],
+      ['http://api.test/api/v1/leaderboards', 'GET'],
+      ['http://api.test/api/v1/leaderboards/ATH_XP?scopeLevel=district&sex=F', 'GET'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
