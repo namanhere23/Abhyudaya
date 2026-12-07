@@ -1425,7 +1425,8 @@
     "gamification": {
       "title": "Badges and records",
       "empty": "Badges and personal records appear here once earned.",
-      "records": "{{count}} current personal records"
+      "records": "{{count}} current personal records",
+      "open": "View achievements"
     },
     "goalsSummary": {
       "title": "Goals",
@@ -2467,6 +2468,168 @@
         "approved": "approved",
         "rejected": "rejected"
       }
+    }
+  },
+  "gamification": {
+    "title": "Achievements",
+    "intro": "Badges, levels, personal records and fair leaderboards. Every badge says why it was earned.",
+    "athleteTitle": "Achievements: {{name}}",
+    "coachTitle": "Coach achievements: {{name}}",
+    "open": "View achievements",
+    "tabs": {
+      "mine": "My achievements",
+      "boards": "Leaderboards",
+      "records": "Records"
+    },
+    "level": {
+      "label": "Level {{level}}: {{name}}",
+      "ring": "Progress to the next level",
+      "next": "{{xp}} XP to {{name}}",
+      "top": "Highest level reached",
+      "total": "{{xp}} XP in all",
+      "season": "{{xp}} XP this season, since {{from}}"
+    },
+    "recent": {
+      "title": "Recent XP",
+      "empty": "No XP earned this season yet."
+    },
+    "source": {
+      "session_attended": "Training attended",
+      "assessment_completed": "Assessment completed",
+      "personal_record": "Personal record",
+      "goal_achieved": "Goal achieved",
+      "medal_gold": "Gold medal",
+      "medal_silver": "Silver medal",
+      "medal_bronze": "Bronze medal",
+      "badge": "Badge earned",
+      "session_logged": "Session logged",
+      "case_on_time": "Case closed on time",
+      "event_submitted": "Assessment event submitted",
+      "athlete_pr": "An athlete set a record",
+      "athlete_benchmark": "An athlete reached a standard"
+    },
+    "badges": {
+      "title": "Badge cabinet",
+      "earned": "{{n}} of {{total}} earned",
+      "times_one": "Earned once",
+      "times_other": "Earned {{count}} times",
+      "earnedOn": "Last earned {{date}}",
+      "locked": "Not yet earned",
+      "progress": "{{current}} of {{target}}",
+      "new": "New",
+      "markSeen": "Mark new badges as seen",
+      "xp": "+{{xp}} XP",
+      "repeat": {
+        "once": "Once",
+        "per_season": "Each season",
+        "per_cycle": "Each assessment cycle"
+      }
+    },
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum"
+    },
+    "category": {
+      "benchmark": "Standards",
+      "care": "Athlete care",
+      "competition": "Competition",
+      "consistency": "Consistency",
+      "development": "Development",
+      "goals": "Goals",
+      "growth": "Growth",
+      "improvement": "Improvement",
+      "milestone": "Milestones",
+      "performance": "Performance",
+      "practice": "Practice",
+      "records": "Records"
+    },
+    "streaks": {
+      "title": "Streaks",
+      "empty": "No streaks yet.",
+      "attendance": "Training sessions attended in a row",
+      "improvement": "Assessment cycles improved in a row",
+      "logging_weeks": "Weeks with every session logged",
+      "current": "Now {{n}}",
+      "best": "Best {{n}}"
+    },
+    "prs": {
+      "title": "Personal records",
+      "empty": "A personal record appears when you beat your own best in a test.",
+      "beat": "{{value}} {{unit}}, beating {{previous}}",
+      "current": "Current best"
+    },
+    "boards": {
+      "title": "Leaderboards",
+      "choose": "Leaderboard",
+      "scope": "Level",
+      "scopeLevel": {
+        "institution": "My institution",
+        "district": "District",
+        "state": "State"
+      },
+      "sport": "Sport",
+      "ageCategory": "Age category",
+      "sex": "Sex",
+      "sexes": {
+        "F": "Girls and women",
+        "M": "Boys and men",
+        "X": "Other"
+      },
+      "chooseCategory": "Choose a sport, age category and sex. A board only ever compares one group.",
+      "chooseScope": "Choose a district for this board.",
+      "period": "{{from}} to {{to}}",
+      "participants_one": "{{count}} taking part",
+      "participants_other": "{{count}} taking part",
+      "hidden": "This board opens once {{min}} people take part. {{count}} so far.",
+      "rank": "Rank",
+      "name": "Name",
+      "value": "Value",
+      "you": "You",
+      "tied": "tied",
+      "context": "Context",
+      "rq": "Born in Q{{q}}",
+      "maturity": {
+        "early": "Early maturer",
+        "on_time": "On-time maturer",
+        "late": "Late maturer"
+      },
+      "yourRank": "You are number {{rank}} of {{count}}.",
+      "notRanked": "You are not on this board yet.",
+      "spread": "The others: highest {{max}}, middle {{median}}, lowest {{min}}.",
+      "coachNote": "Coaches see only their own place and the spread of the others; officials see the full board.",
+      "fairness": "Same sport, age category and sex only. Equal values share a rank. Only valid results count, and an exceptional result counts once verified.",
+      "verifiedOnly": "Only verified results count on this board.",
+      "interval": "range {{lower}} to {{upper}}",
+      "empty": "No one is on this board yet.",
+      "none": "No leaderboards are open to you."
+    },
+    "formula": {
+      "metric": "The latest score this season for the quality, 0 to 100, built from several tests against age and sex norms.",
+      "test": "The best counted result in the test this season, with the hand-timing adjustment applied.",
+      "improvement": "The latest improvement score (composite c) in the last quarter: how far results moved, beyond normal variation, compared with the previous cycle.",
+      "xp": "XP earned this season from attending training, assessments, personal records, goals, medals and badges.",
+      "coach_index": "The latest shared Coach Development Index: athletes' improvement adjusted for their context, with its uncertainty range. Coaches with too little data are not ranked."
+    },
+    "insights": {
+      "title": "Records and your category",
+      "intro": "Your best this season against the records for {{category}}, {{sex}}.",
+      "best": "Your best: {{value}} {{unit}}",
+      "held": "You hold the {{level}} record.",
+      "gap": "{{gap}} {{unit}} from the {{level}} record ({{value}}, {{holder}}).",
+      "gapNoHolder": "{{gap}} {{unit}} from the {{level}} record ({{value}}).",
+      "reached": "You have matched the {{level}} record.",
+      "categoryBest": "Best in your district category this season.",
+      "categoryGap": "{{gap}} {{unit}} behind the best in your district category.",
+      "percentile": "Better than {{pct}}% of the {{count}} in your district category.",
+      "level": {
+        "institution": "institution",
+        "district": "district",
+        "state": "state",
+        "national": "national"
+      },
+      "empty": "Take part in an assessment this season to see how you compare."
     }
   }
 }
