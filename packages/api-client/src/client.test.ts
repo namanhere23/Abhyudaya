@@ -403,3 +403,24 @@ describe('training calls', () => {
     expect(JSON.parse(String(fetch.mock.calls[4]![1]!.body))).toEqual({ decision: 'rejected' });
   });
 });
+
+describe('narrative and video calls', () => {
+  it('drafts, edits and decides narratives, and sends pose signals for measurement', async () => {
+    const { client, store, fetch } = setup(() => json(200, {}));
+    store.set(tokens(1));
+    await client.narratives.forReport({ kind: 'institution_report', subjectId: 'i1', period: '2026-11' });
+    expect(fetch.mock.calls[0]![0]).toBe(
+      'http://api.test/api/v1/narratives?kind=institution_report&subjectId=i1&period=2026-11',
+    );
+    await client.narratives.decide('n1', { decision: 'approve', text: 'Final' });
+    expect(fetch.mock.calls[1]![0]).toBe('http://api.test/api/v1/narratives/n1/decision');
+    expect(JSON.parse(String(fetch.mock.calls[1]![1]!.body))).toEqual({ decision: 'approve', text: 'Final' });
+    await client.narratives.edit('n1', 'Better');
+    expect(fetch.mock.calls[2]![1]!.method).toBe('PATCH');
+    await client.video.analyse('v1', { signal: [0, null, 1], modelVersion: 'm' });
+    expect(fetch.mock.calls[3]![0]).toBe('http://api.test/api/v1/videos/v1/analyses');
+    expect(JSON.parse(String(fetch.mock.calls[3]![1]!.body)).signal).toEqual([0, null, 1]);
+    await client.video.confirm('v1', 'a1');
+    expect(fetch.mock.calls[4]![0]).toBe('http://api.test/api/v1/videos/v1/analyses/a1/confirm');
+  });
+});
