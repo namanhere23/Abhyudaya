@@ -424,6 +424,18 @@
       "description": "Grievance resolution deadline"
     },
     {
+      "key": "privacy.dpr_routing",
+      "category": "privacy",
+      "value": ["mis_admin", "directorate"],
+      "description": "Who is told of a new data-principal request: every holder of the first role on this list that is filled"
+    },
+    {
+      "key": "grievances.settings",
+      "category": "privacy",
+      "value": { "ackPrefix": "GRV", "routing": ["district_officer", "directorate"] },
+      "description": "Grievance acknowledgement number prefix, and the handler order: the first role someone holds for the subject's district"
+    },
+    {
       "key": "privacy.export_max_rows_without_approval",
       "category": "privacy",
       "value": 1000,

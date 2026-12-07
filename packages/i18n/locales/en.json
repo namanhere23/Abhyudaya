@@ -1960,6 +1960,34 @@
     "consent_withdrawn_staff": {
       "title": "Consent withdrawn: {{athlete}}",
       "body": "The family withdrew consent for: {{purposes}}. Stop this capture now; devices stop at their next sync, within {{hours}} hours."
+    },
+    "grievance_received": {
+      "title": "Grievance {{ack}} received",
+      "body": "Your grievance is registered as {{ack}}. It will be answered by {{due}}."
+    },
+    "grievance_new": {
+      "title": "New grievance {{ack}}",
+      "body": "A grievance has been assigned to you. Resolve it by {{due}}."
+    },
+    "grievance_resolved": {
+      "title": "Grievance {{ack}} resolved",
+      "body": "Your grievance {{ack}} has been resolved. Open it to read the answer."
+    },
+    "dpr_received": {
+      "title": "Request {{ref}} received",
+      "body": "Your {{kind}} request is registered as {{ref}}. It will be answered by {{due}}."
+    },
+    "dpr_new": {
+      "title": "New data request {{ref}}",
+      "body": "A {{kind}} request needs an answer by {{due}}."
+    },
+    "dpr_completed": {
+      "title": "Request {{ref}} completed",
+      "body": "Your {{kind}} request {{ref}} has been completed. Open it to read the response."
+    },
+    "dpr_refused": {
+      "title": "Request {{ref}} answered",
+      "body": "Your {{kind}} request {{ref}} could not be carried out. Open it to read the reason."
     }
   },
   "talent": {
@@ -3309,5 +3337,13 @@
     "queued": "Saved offline. It will be sent when you are back online.",
     "noCamera": "Camera permission is needed to record.",
     "allowCamera": "Allow camera"
+  },
+  "privacy": {
+    "kind": {
+      "access": "data access",
+      "correction": "profile correction",
+      "erasure": "data erasure",
+      "nomination": "nominee"
+    }
   }
 }
