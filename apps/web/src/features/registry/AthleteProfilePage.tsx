@@ -18,6 +18,7 @@ const profile = () => import('../athlete-profile');
 const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
 const GoalsTab = lazy(() => profile().then((m) => ({ default: m.GoalsTab })));
 const HistoryTab = lazy(() => profile().then((m) => ({ default: m.HistoryTab })));
+const AthleteVideosTab = lazy(() => import('../video').then((m) => ({ default: m.AthleteVideosTab })));
 const AthleteSummaryTab = lazy(() => import('../narratives').then((m) => ({ default: m.AthleteSummaryTab })));
 // P08: attendance, load and wellness, loaded only when the tab opens.
 const AthleteTrainingTab = lazy(() => import('../training').then((m) => ({ default: m.AthleteTrainingTab })));
@@ -188,6 +189,19 @@ export function AthleteProfilePage() {
                   content: (
                     <Suspense fallback={<Skeleton className="h-64" />}>
                       <AthleteResultsTab athleteId={a.id} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
+          ...(can('video.view') !== undefined || can('video.capture') !== undefined
+            ? [
+                {
+                  value: 'video',
+                  label: t('profile.tabs.video'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-40" />}>
+                      <AthleteVideosTab athleteId={a.id} />
                     </Suspense>
                   ),
                 },
