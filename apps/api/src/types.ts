@@ -23,6 +23,11 @@ import type { Watchlist } from './modules/talent/watchlist';
 import type { Nominations } from './modules/talent/nominations';
 import type { Selections } from './modules/talent/selections';
 import type { Trials } from './modules/talent/trials';
+import type { CoachReviewRunner } from './modules/coaching/runner';
+import type { CoachReviews } from './modules/coaching/reviews';
+import type { CoachProfile } from './modules/coaching/profile';
+import type { CoachDevelopment } from './modules/coaching/development';
+import type { FeedbackSurveys } from './modules/coaching/surveys';
 
 export interface Services {
   db: Db;
@@ -49,6 +54,11 @@ export interface Services {
   nominations: Nominations;
   selections: Selections;
   trials: Trials;
+  coachReviewRunner: CoachReviewRunner;
+  coachReviews: CoachReviews;
+  coachProfile: CoachProfile;
+  coachDevelopment: CoachDevelopment;
+  feedbackSurveys: FeedbackSurveys;
 }
 
 export interface RouteAuditConfig {

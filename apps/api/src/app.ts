@@ -43,6 +43,14 @@ import { Watchlist } from './modules/talent/watchlist';
 import { Nominations } from './modules/talent/nominations';
 import { Selections } from './modules/talent/selections';
 import { Trials } from './modules/talent/trials';
+import { coachingRoutes } from './modules/coaching/routes';
+import { CoachReviewRunner } from './modules/coaching/runner';
+import { CoachReviews } from './modules/coaching/reviews';
+import { CoachProfile } from './modules/coaching/profile';
+import { CoachDevelopment } from './modules/coaching/development';
+import { FeedbackSurveys } from './modules/coaching/surveys';
+import { CoachService } from './modules/registry/coaches';
+import { InstitutionService } from './modules/registry/institutions';
 import { CompetitionResults } from './modules/competition/results';
 import { athleteInsightsRoutes } from './modules/athlete-insights/routes';
 import { AssessmentService } from './modules/assessment/service';
@@ -133,6 +141,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     whatsapp: adapters.whatsapp!,
   });
   const talentRunner = new TalentRunner(db, config);
+  const qr = new QrService(env.QR_SIGNING_SECRET);
   const services: Services = {
     db,
     env,
@@ -145,7 +154,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     training,
     assessment,
     consent,
-    qr: new QrService(env.QR_SIGNING_SECRET),
+    qr,
     sync: new SyncService(db, policy, config, training, assessment, competition),
     analyticsRunner: new AnalyticsRunner(db, config, env.DEMO_MODE),
     competition,
@@ -158,6 +167,16 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     nominations: new Nominations(db, policy, config, notifications),
     selections: new Selections(db, policy, config, audit, notifications),
     trials: new Trials(db, policy, config, audit),
+    coachReviewRunner: new CoachReviewRunner(
+      db,
+      config,
+      notifications,
+      new InstitutionService(db, policy, config),
+    ),
+    coachReviews: new CoachReviews(db, policy, config),
+    coachProfile: new CoachProfile(db, config, new CoachService(db, policy, qr)),
+    coachDevelopment: new CoachDevelopment(db, policy, config, notifications),
+    feedbackSurveys: new FeedbackSurveys(db, policy, config),
   };
   app.decorate('services', services);
 
@@ -231,6 +250,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(alertRoutes);
       await api.register(notificationRoutes);
       await api.register(talentRoutes);
+      await api.register(coachingRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

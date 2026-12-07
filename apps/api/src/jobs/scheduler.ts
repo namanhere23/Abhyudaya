@@ -2,6 +2,7 @@ import { and, desc, eq, gte } from 'drizzle-orm';
 import { istToday } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
 import type { AlertEngine } from '../modules/alerts/engine';
+import type { CoachReviewRunner } from '../modules/coaching/runner';
 import type { ConfigService } from '../modules/config/service';
 import type { NotificationService } from '../modules/notifications/service';
 import type { Nominations } from '../modules/talent/nominations';
@@ -40,6 +41,7 @@ export class Scheduler {
   private lastEscalation = 0;
   private lastEvaluated: string | null = null;
   private lastTalentDay: string | null = null;
+  private lastCoachingDay: string | null = null;
 
   constructor(
     private readonly db: Db,
@@ -48,6 +50,7 @@ export class Scheduler {
     private readonly log: SchedulerLog,
     private readonly alerts?: AlertJobs,
     private readonly talent?: TalentJobs,
+    private readonly coaching?: CoachReviewRunner,
   ) {}
 
   async start(): Promise<void> {
@@ -86,6 +89,11 @@ export class Scheduler {
       if (this.talent) await this.talentTick(this.talent, now);
     } catch (err) {
       this.log.error(err, 'talent scheduler tick failed');
+    }
+    try {
+      if (this.coaching) await this.coachingTick(this.coaching, now);
+    } catch (err) {
+      this.log.error(err, 'coaching scheduler tick failed');
     } finally {
       this.busy = false;
     }
@@ -137,6 +145,18 @@ export class Scheduler {
     const purged = await t.trials.purge(now);
     if (purged) this.log.info(`talent: purged ${purged} trial prospect(s) past retention`);
     this.lastTalentDay = today;
+  }
+
+  /**
+   * Coach summaries, once a day after the day's full analytics run: every review period that has ended
+   * and has no summaries yet (on a fresh database, the configured number of recent periods).
+   */
+  private async coachingTick(runner: CoachReviewRunner, now: Date): Promise<void> {
+    const today = istToday(now);
+    if (this.lastCoachingDay === today || !(await this.fullRunOn(today))) return;
+    for (const run of await runner.tick(now))
+      this.log.info(`coaching: ${run.units} coach summaries for the period ending ${run.periodEnd}`);
+    this.lastCoachingDay = today;
   }
 
   private async fullRunOn(day: string): Promise<boolean> {
