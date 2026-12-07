@@ -1,0 +1,147 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { PortalAthlete, PortalView } from '@khel/api-client';
+import { i18n } from '../../lib/i18n';
+import { fakeApi, meFor } from '../../test/fake-api';
+import { renderApp } from '../../test/render';
+
+beforeAll(async () => {
+  await import('./index');
+}, 60_000);
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+});
+
+const ATH = '0190a000-0000-7000-8000-00000000f0a1';
+
+const athlete: PortalAthlete = {
+  id: ATH,
+  humanId: 'UPA-2026-000123-7',
+  nameEn: 'Asha Verma',
+  nameHi: 'आशा वर्मा',
+  institutionName: 'Kanpur Stadium',
+  institutionNameHi: null,
+  consentPurposes: ['development_monitoring', 'video'],
+};
+
+const view: PortalView = {
+  athlete: {
+    id: ATH,
+    humanId: athlete.humanId,
+    nameEn: 'Asha Verma',
+    nameHi: 'आशा वर्मा',
+    age: 14,
+    sportName: 'Athletics',
+    sportNameHi: null,
+    institutionName: 'Kanpur Stadium',
+    institutionNameHi: null,
+    coach: { nameEn: 'Ravi Kumar', nameHi: null },
+    squad: 'U14 Sprints',
+  },
+  status: { status: 'on_track', reason: null, cycleEnd: '2026-11-30' },
+  metrics: [],
+  tests: [
+    {
+      testCode: 'SPRINT_30M',
+      nameEn: '30 m sprint',
+      nameHi: '30 मी दौड़',
+      unit: 's',
+      decimals: 2,
+      value: 4.82,
+      percentile: 78,
+    },
+  ],
+  goals: [],
+  nextTarget: null,
+  upcomingTests: [],
+  upcomingCompetitions: [],
+  summaries: [],
+  gamification: null,
+  wellness: { enabled: false, lastCheckinOn: null },
+  withdrawalEffectHours: 24,
+  contact: {
+    name: 'Kanpur Stadium',
+    nameHi: null,
+    address: null,
+    head: { title: 'Head', titleHi: null, name: 'S. Mishra', nameHi: null, phone: '9876543210' },
+  },
+};
+
+const setup = (role: 'guardian' | 'athlete') => {
+  const withdrawn: unknown[] = [];
+  const caps: Record<string, string> = { 'portal.view': 'self', 'grievances.submit': 'self' };
+  if (role === 'guardian') caps['consent.manage'] = 'self';
+  const api = fakeApi(
+    {
+      'GET /health': () => ({ status: 200, body: { status: 'ok', version: 't', demo: false } }),
+      'GET /me': () => ({ status: 200, body: meFor(role, caps) }),
+      'GET /notifications': () => ({ status: 200, body: { items: [], unread: 0 } }),
+      'GET /portal/athletes': () => ({ status: 200, body: [athlete] }),
+      [`GET /portal/athletes/${ATH}`]: () => ({ status: 200, body: view }),
+      [`POST /portal/athletes/${ATH}/consents/withdraw`]: (b) => {
+        withdrawn.push(b);
+        return { status: 200, body: { purposes: ['development_monitoring'] } };
+      },
+      'GET /grievances': () => ({ status: 200, body: [] }),
+      'GET /privacy/requests': () => ({ status: 200, body: [] }),
+      'GET /registry/lookups': () => ({
+        status: 200,
+        body: {
+          reasonCodes: {
+            grievance_category: [{ code: 'data_error', labelEn: 'Wrong data', labelHi: 'गलत डेटा' }],
+          },
+        },
+      }),
+    },
+    { signedIn: true },
+  );
+  return { ...api, withdrawn };
+};
+
+describe('athlete and guardian portal (P19)', () => {
+  it('asks before withdrawing a consent purpose and only then sends it', async () => {
+    const { client, withdrawn } = setup('guardian');
+    renderApp(client, '/portal');
+    expect(await screen.findByRole('heading', { name: 'Asha Verma' })).toBeInTheDocument();
+    expect(screen.getByText(/better than 78% of athletes your age/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Call 9876543210' })).toHaveAttribute('href', 'tel:9876543210');
+
+    const video = screen.getByRole('switch', { name: /Video recording and analysis/ });
+    expect(video).toBeChecked();
+    await userEvent.click(video);
+    let dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/every device stops within 24 hours/)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(withdrawn).toEqual([]);
+
+    await userEvent.click(screen.getByRole('switch', { name: /Video recording and analysis/ }));
+    dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Withdraw' }));
+    await waitFor(() => expect(withdrawn).toEqual([{ purposes: ['video'] }]));
+  });
+
+  it('shows an athlete what is in force without switches, and files a correction request', async () => {
+    const { client, calls } = setup('athlete');
+    renderApp(client, '/portal');
+    await screen.findByRole('heading', { name: 'Asha Verma' });
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    const consent = screen.getByRole('region', { name: 'Consent' });
+    expect(within(consent).getAllByText('In force now')).toHaveLength(2);
+
+    const requests = screen.getByRole('region', { name: 'Data requests' });
+    const send = within(requests).getByRole('button', { name: 'Submit request' });
+    expect(send).toBeDisabled();
+    await userEvent.type(within(requests).getByLabelText(/Details/), 'Date of birth is wrong');
+    await userEvent.click(send);
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST' && c.path === '/privacy/requests')?.body).toEqual({
+        kind: 'correction',
+        athleteId: ATH,
+        details: 'Date of birth is wrong',
+      }),
+    );
+  });
+});

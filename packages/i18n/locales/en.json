@@ -3447,7 +3447,15 @@
     "correctionHint": "Ask for a correction to the profile, a copy of your data, deletion, or to name a nominee.",
     "aboutChild": "About",
     "ackShown": "Registered as {{ack}}. Answer due by {{date}}.",
-    "requestShown": "Request {{ref}} registered. Answer due by {{date}}."
+    "requestShown": "Request {{ref}} registered. Answer due by {{date}}.",
+    "scope": {
+      "institution": "Institution",
+      "district": "District",
+      "division": "Division",
+      "state": "State",
+      "national": "National",
+      "international": "International"
+    }
   },
   "grievance": {
     "title": "Grievances",
@@ -3468,7 +3476,8 @@
     "resolution": "Resolution sent to the person who raised it",
     "resolved": "Grievance resolved; the person has been told.",
     "empty": "No grievances.",
-    "mine": "Your grievances"
+    "mine": "Your grievances",
+    "show": "Show"
   },
   "masterData": {
     "title": "Master data",
