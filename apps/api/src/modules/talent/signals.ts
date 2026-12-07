@@ -241,10 +241,18 @@ export class TalentRunner {
     return { computedOn: asOf, athletes: facts.length, signals: signals.length, watchlist, version };
   }
 
-  /** Whether the weekly run is due: the configured IST weekday, once that day. */
+  /**
+   * Whether the weekly run is due: the configured IST weekday, once that day; or any day when no signal has
+   * ever been computed, so a new deployment does not wait up to a week for its first watchlist.
+   */
   async due(now = new Date()): Promise<boolean> {
     const { signal } = await this.settings();
     const today = istToday(now);
+    const [any] = await rowsOf<{ n: number }>(
+      this.db,
+      sql`select count(*)::int n from (select 1 from talent_signals limit 1) x`,
+    );
+    if (!any?.n) return true;
     if (new Date(`${today}T00:00:00Z`).getUTCDay() !== signal.runWeekday) return false;
     const [last] = await rowsOf<{ n: number }>(
       this.db,

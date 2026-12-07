@@ -59,6 +59,23 @@ beforeAll(async () => {
 afterAll(() => h?.close());
 
 describe('talent signal', () => {
+  it('runs on a new deployment the first day, then only on the configured weekday', async () => {
+    const runner = h.app.services.talentRunner;
+    const { runWeekday } = await h.app.services.config.get<{ runWeekday: number }>('talent.signal');
+    const day = (from: Date, n: number) => new Date(from.getTime() + n * 86_400_000);
+    // IST mid-day, so the IST date is the UTC date.
+    let offDay = new Date('2026-12-06T06:30:00Z');
+    if (offDay.getUTCDay() === runWeekday) offDay = day(offDay, 1);
+    let runDay = offDay;
+    while (runDay.getUTCDay() !== runWeekday) runDay = day(runDay, 1);
+
+    expect(await runner.due(offDay)).toBe(true);
+    await runner.run(offDay);
+    expect(await runner.due(offDay)).toBe(false);
+    expect(await runner.due(runDay)).toBe(true);
+    expect(await runner.due(day(runDay, 1))).toBe(false);
+  });
+
   it('computes a signal with an interval for athletes with results, and puts flagged ones on the watchlist', async () => {
     const run = await h.app.services.talentRunner.run();
     expect(run.signals).toBeGreaterThan(10);
