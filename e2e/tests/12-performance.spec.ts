@@ -20,8 +20,6 @@ async function tokenFor(request: APIRequestContext, role: string): Promise<strin
   return ((await res.json()) as { accessToken: string }).accessToken;
 }
 
-const cold: Record<string, number> = {};
-
 async function p95(request: APIRequestContext, url: string, token: string): Promise<number> {
   const times: number[] = [];
   for (let i = 0; i < SAMPLES + 2; i++) {
@@ -29,7 +27,6 @@ async function p95(request: APIRequestContext, url: string, token: string): Prom
     const res = await request.get(`${API}${url}`, { headers: { authorization: `Bearer ${token}` } });
     const ms = performance.now() - t0;
     expect(res.status(), url).toBe(200);
-    if (i === 0) cold[url] = ms;
     if (i >= 2) times.push(ms); // the first two warm the caches
   }
   times.sort((a, b) => a - b);
@@ -61,13 +58,25 @@ test('profile, dashboard and search answer within the p95 budget', async ({ requ
       .join('\n'),
   );
   for (const [name, ms] of Object.entries(results)) expect(ms, name).toBeLessThanOrEqual(P95_MS);
-  // The state summary is cached for a configured couple of minutes; its first, uncached load must still fit
-  // the state-scope page budget (NFR-PERF-01: ≤ 4 s).
-  const stateCold = cold['/dashboards/summary?level=state'] ?? 0;
+  // The state summary is cached for a configured couple of minutes, so an earlier visit may have warmed it.
+  // Its uncached load, for a period nothing has asked for (last quarter), must still fit the state-scope
+  // page budget (NFR-PERF-01: ≤ 4 s).
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' })
+    .format(new Date())
+    .split('-')
+    .map(Number);
+  const q = Math.floor((m! - 1) / 3); // 0-based current quarter
+  const lastQuarter = q === 0 ? `${y! - 1}-Q4` : `${y}-Q${q}`;
+  const t0 = performance.now();
+  const res = await request.get(`${API}/dashboards/summary?level=state&period=${lastQuarter}`, {
+    headers: { authorization: `Bearer ${state}` },
+  });
+  const stateCold = performance.now() - t0;
+  expect(res.status()).toBe(200);
   test.info().annotations.push({
     type: 'cold',
-    description: `state dashboard first load: ${Math.round(stateCold)} ms`,
+    description: `state dashboard uncached (${lastQuarter}): ${Math.round(stateCold)} ms`,
   });
-  console.log(`state dashboard first load ${Math.round(stateCold)} ms`);
+  console.log(`state dashboard uncached (${lastQuarter}) ${Math.round(stateCold)} ms`);
   expect(stateCold).toBeLessThanOrEqual(4_000);
 });
