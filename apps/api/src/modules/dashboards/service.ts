@@ -541,3 +541,6 @@ export class DashboardService {
     };
   }
 }
+
+/** The dashboard summary of one node and period, as other modules consume it. */
+export type DashboardSummary = Awaited<ReturnType<DashboardService['build']>>;
