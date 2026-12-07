@@ -9,6 +9,8 @@ import {
   heightFromFlight,
   jointAngle,
   measureFromSignal,
+  signalFromPose,
+  type Landmark,
 } from './index';
 
 /** Deterministic pseudo-noise, so tests never flake. */
@@ -149,5 +151,35 @@ describe('measurement from a pose signal', () => {
     expect(() => measureFromSignal({ kind: 'reps' }, [170, 80, 170], { fps: 30, minFps: 30 })).toThrow(
       /thresholds/,
     );
+  });
+});
+
+describe('signal from pose landmarks', () => {
+  const pose = (over: Record<number, Landmark>): Landmark[] =>
+    Array.from({ length: 33 }, (_, i) => over[i] ?? { x: 0.5, y: 0.5, visibility: 0.9 });
+
+  it('reads foot height, hip position and the best-seen joint angle, null when not visible', () => {
+    const feet = pose({
+      27: { x: 0.4, y: 0.9 },
+      28: { x: 0.6, y: 0.9 },
+      29: { x: 0.4, y: 0.92 },
+      30: { x: 0.6, y: 0.92 },
+    });
+    expect(signalFromPose({ kind: 'jump' }, [feet, null])[0]).toBeCloseTo(0.09);
+    expect(signalFromPose({ kind: 'jump' }, [feet, null])[1]).toBeNull();
+    const hips = pose({ 23: { x: 0.3, y: 0.5 }, 24: { x: 0.34, y: 0.5 } });
+    expect(signalFromPose({ kind: 'sprint' }, [hips])[0]).toBeCloseTo(0.32);
+    // Right arm bent at 90°, left arm hidden: the right side is used.
+    const arm = pose({
+      11: { x: 0, y: 0, visibility: 0.1 },
+      13: { x: 0, y: 0, visibility: 0.1 },
+      15: { x: 0, y: 0, visibility: 0.1 },
+      12: { x: 0.5, y: 0.3, visibility: 0.9 },
+      14: { x: 0.5, y: 0.5, visibility: 0.9 },
+      16: { x: 0.7, y: 0.5, visibility: 0.9 },
+    });
+    expect(signalFromPose({ kind: 'reps', joint: 'elbow' }, [arm])[0]).toBeCloseTo(90);
+    const hidden = pose({ 12: { x: 0, y: 0, visibility: 0.1 }, 11: { x: 0, y: 0, visibility: 0.1 } });
+    expect(signalFromPose({ kind: 'reps', joint: 'elbow' }, [hidden])[0]).toBeNull();
   });
 });
