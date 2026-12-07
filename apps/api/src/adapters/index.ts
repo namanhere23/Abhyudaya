@@ -1,8 +1,10 @@
+import type { EmailAdapter } from './email';
 import type { PushAdapter } from './push';
 import type { SheetExtractor } from './sheet-extractor';
 import type { FileStorage } from './storage';
 import type { WhatsAppAdapter } from './whatsapp';
 
+export * from './email';
 export * from './push';
 export * from './sheet-extractor';
 export * from './storage';
@@ -48,6 +50,8 @@ export interface Adapters {
   push?: PushAdapter;
   /** WhatsApp templates; memory until a BSP adapter is configured [C]. */
   whatsapp?: WhatsAppAdapter;
+  /** Email for scheduled reports; memory until a relay is configured [C]. */
+  email?: EmailAdapter;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({

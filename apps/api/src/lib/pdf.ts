@@ -76,7 +76,7 @@ export function createPdf(o: PdfOptions) {
     doc.moveDown(w.gap ?? 0.3);
   };
 
-  /** One line of text in a box, in the font of its first script (cells are short). */
+  /** One line of text in a box, each script in its own font; cut with an ellipsis when it does not fit. */
   const cell = (
     text: string,
     x: number,
@@ -85,10 +85,21 @@ export function createPdf(o: PdfOptions) {
     bold = false,
     align: 'left' | 'right' = 'left',
   ) => {
-    const deva = DEVANAGARI.test(text);
-    DEVANAGARI.lastIndex = 0;
-    doc.font(font(deva, bold)).fontSize(8.5).fillColor('#1a1a1a');
-    doc.text(text, x, y, { width, align, lineBreak: false, ellipsis: true });
+    doc.fontSize(8.5).fillColor('#1a1a1a');
+    const measure = (t: string, deva: boolean) => doc.font(font(deva, bold)).widthOfString(t);
+    let parts = scriptRuns(text);
+    let total = parts.reduce((a, p) => a + measure(p.text, p.deva), 0);
+    while (total > width && parts.length) {
+      const last = parts[parts.length - 1]!;
+      const cut = { ...last, text: `${[...last.text].slice(0, -2).join('')}…` };
+      parts = cut.text.length > 1 ? [...parts.slice(0, -1), cut] : parts.slice(0, -1);
+      total = parts.reduce((a, p) => a + measure(p.text, p.deva), 0);
+    }
+    let cx = align === 'right' ? x + width - total : x;
+    for (const p of parts) {
+      doc.font(font(p.deva, bold)).text(p.text, cx, y, { lineBreak: false });
+      cx += measure(p.text, p.deva);
+    }
   };
 
   /** A ruled table; the first column takes the remaining width. Breaks across pages, repeating the header. */

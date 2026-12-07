@@ -46,6 +46,30 @@ export async function storeUpload(
   return { id, bytes };
 }
 
+/** Keeps a file the server made (a report, an export) and records it in `files`. */
+export async function storeGenerated(
+  storage: FileStorage,
+  userId: string | null,
+  kind: string,
+  file: { fileName: string; mimeType: string; bytes: Uint8Array },
+  tx: DbOrTx,
+): Promise<string> {
+  const id = uuidv7();
+  const key = `${kind}/${new Date().toISOString().slice(0, 7)}/${id}`;
+  await storage.put(key, file.bytes);
+  await tx.insert(s.files).values({
+    id,
+    kind,
+    fileName: file.fileName,
+    mimeType: file.mimeType,
+    sizeBytes: file.bytes.length,
+    storageKey: key,
+    sha256: createHash('sha256').update(file.bytes).digest('hex'),
+    uploadedBy: userId,
+  });
+  return id;
+}
+
 /** A stored file's bytes and type; 404 when the record or the bytes are gone. */
 export async function readStoredFile(storage: FileStorage, fileId: string, ex: DbOrTx) {
   const [file] = await ex.select().from(s.files).where(eq(s.files.id, fileId));

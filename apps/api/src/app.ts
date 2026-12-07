@@ -12,6 +12,7 @@ import {
   createSheetExtractor,
   ExpoPushAdapter,
   MemoryPushAdapter,
+  MemoryEmailAdapter,
   MemoryWhatsAppAdapter,
   DiskFileStorage,
   MemoryFileStorage,
@@ -59,6 +60,8 @@ import { facilityRoutes } from './modules/facilities/routes';
 import { FacilityMonitor } from './modules/facilities/service';
 import { dataQualityRoutes } from './modules/data-quality/routes';
 import { DataQualityService } from './modules/data-quality/service';
+import { reportRoutes } from './modules/reports/routes';
+import { ReportService } from './modules/reports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
 import { CoachService } from './modules/registry/coaches';
 import { InstitutionService } from './modules/registry/institutions';
@@ -137,6 +140,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
         ? new ExpoPushAdapter(fetch, env.EXPO_PUSH_ACCESS_TOKEN)
         : new MemoryPushAdapter()),
     whatsapp: given.whatsapp ?? new MemoryWhatsAppAdapter(),
+    email: given.email ?? new MemoryEmailAdapter(),
   };
   const config = new ConfigService(db);
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);
@@ -195,6 +199,16 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     savedViews: new SavedViews(db),
     facilityMonitor: new FacilityMonitor(db, policy, config),
     dataQuality: new DataQualityService(db, policy, notifications),
+    reports: new ReportService(
+      db,
+      policy,
+      config,
+      adapters.storage!,
+      adapters.email!,
+      new DashboardService(db, policy, config, new InstitutionService(db, policy, config)),
+      new CoachProfile(db, config, new CoachService(db, policy, qr)),
+      new CoachReviews(db, policy, config),
+    ),
   };
   app.decorate('services', services);
 
@@ -273,6 +287,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(dashboardRoutes);
       await api.register(facilityRoutes);
       await api.register(dataQualityRoutes);
+      await api.register(reportRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
