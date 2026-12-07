@@ -30,6 +30,9 @@ export function CoachesPage() {
   const { client, can } = useSession();
   const lookups = useLookups();
   const [creating, setCreating] = useState(false);
+  // Officials may filter by the latest shared development category; a coach sees only their own (P15).
+  const devRule = can('coach_dev.view');
+  const official = devRule !== undefined && devRule !== 'own_only';
   const specs: FilterSpec[] = useMemo(
     () => [
       { key: 'q', label: t('registry.coaches.search'), type: 'search' },
@@ -70,8 +73,21 @@ export function CoachesPage() {
         })),
       },
       { key: 'qualification', label: t('registry.fields.qualification'), type: 'search' },
+      ...(official
+        ? [
+            {
+              key: 'category',
+              label: t('coaching.search.category'),
+              type: 'select' as const,
+              options: (['above', 'as_expected', 'below', 'insufficient'] as const).map((c) => ({
+                value: c,
+                label: t(`coaching.category.${c}`),
+              })),
+            },
+          ]
+        : []),
     ],
-    [t, lang, lookups.data],
+    [t, lang, lookups.data, official],
   );
   const f = useFilters(specs);
   const query: CoachQuery = {
@@ -81,6 +97,7 @@ export function CoachesPage() {
     employmentType: (f.employmentType || undefined) as EmploymentType | undefined,
     experienceMin: f.experienceMin ? Number(f.experienceMin) : undefined,
     qualification: f.qualification || undefined,
+    category: (f.category || undefined) as CoachQuery['category'],
     limit: 50,
   };
   const list = useInfiniteQuery({
@@ -327,7 +344,7 @@ export function CoachProfilePage() {
   const { id = '' } = useParams();
   const { t } = useTranslation();
   const lang = useLang();
-  const { client } = useSession();
+  const { client, can } = useSession();
   const q = useQuery({ queryKey: ['registry', 'coach', id], queryFn: () => client.registry.coaches.get(id) });
   if (q.isPending) return <Skeleton className="h-96" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
@@ -343,7 +360,15 @@ export function CoachProfilePage() {
             {pick(lang, c.institutionName, c.institutionNameHi)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {can('coach_dev.view') !== undefined && (
+            <Link
+              to={`/coaches/${c.id}/development`}
+              className="inline-flex h-9 items-center rounded-[var(--radius-input)] border border-line px-3 text-sm font-medium hover:bg-sunken"
+            >
+              {t('registry.coaches.development')}
+            </Link>
+          )}
           {!c.active && <Badge>{t('registry.inactive')}</Badge>}
           {c.hasLogin && <Badge tone="action">{t('registry.coaches.hasLogin')}</Badge>}
         </div>
