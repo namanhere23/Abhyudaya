@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 
 /**
@@ -9,6 +9,8 @@ export interface FileStorage {
   readonly name: string;
   put(key: string, bytes: Uint8Array): Promise<void>;
   get(key: string): Promise<Uint8Array | null>;
+  /** Removes the bytes (retention and consent purges); a missing key is not an error. */
+  delete(key: string): Promise<void>;
 }
 
 /** Tests and development without FILE_STORAGE_DIR: files live as long as the process. */
@@ -20,6 +22,9 @@ export class MemoryFileStorage implements FileStorage {
   }
   async get(key: string) {
     return this.files.get(key) ?? null;
+  }
+  async delete(key: string) {
+    this.files.delete(key);
   }
 }
 
@@ -47,5 +52,8 @@ export class DiskFileStorage implements FileStorage {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw err;
     }
+  }
+  async delete(key: string) {
+    await rm(this.pathOf(key), { force: true });
   }
 }

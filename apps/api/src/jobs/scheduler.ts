@@ -12,6 +12,7 @@ import type { TalentRunner } from '../modules/talent/signals';
 import type { Trials } from '../modules/talent/trials';
 import type { AnalyticsRunner } from './analytics/runner';
 import type { EscalationJob } from './escalation';
+import type { VideoService } from '../modules/video/service';
 
 /** Alert and notification work run in the same tick (P13). */
 export interface AlertJobs {
@@ -46,6 +47,7 @@ export class Scheduler {
   private lastCoachingDay: string | null = null;
   private lastGamificationDay: string | null = null;
   private lastReportsCheck = 0;
+  private lastVideoPurgeDay: string | null = null;
 
   constructor(
     private readonly db: Db,
@@ -57,6 +59,7 @@ export class Scheduler {
     private readonly coaching?: CoachReviewRunner,
     private readonly gamification?: GamificationRunner,
     private readonly reports?: ReportService,
+    private readonly videos?: VideoService,
   ) {}
 
   async start(): Promise<void> {
@@ -110,9 +113,23 @@ export class Scheduler {
       if (this.reports) await this.reportsTick(this.reports, now);
     } catch (err) {
       this.log.error(err, 'reports scheduler tick failed');
+    }
+    try {
+      if (this.videos) await this.videoTick(this.videos, now);
+    } catch (err) {
+      this.log.error(err, 'video purge failed');
     } finally {
       this.busy = false;
     }
+  }
+
+  /** Video retention and consent purge (FR-VID-04), once a day. */
+  private async videoTick(videos: VideoService, now: Date): Promise<void> {
+    const day = istToday(now);
+    if (this.lastVideoPurgeDay === day) return;
+    const { purged } = await videos.purge(now);
+    this.lastVideoPurgeDay = day;
+    if (purged) this.log.info(`video: purged ${purged} video(s) past retention or without consent`);
   }
 
   /**

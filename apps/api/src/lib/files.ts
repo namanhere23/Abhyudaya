@@ -24,10 +24,11 @@ export async function storeUpload(
   kind: string,
   upload: Upload,
   tx: DbOrTx,
+  maxBytes: number = EVIDENCE_MAX_BYTES,
 ): Promise<{ id: string; bytes: Uint8Array }> {
   const bytes = Buffer.from(upload.dataBase64, 'base64');
-  if (!bytes.length || bytes.length > EVIDENCE_MAX_BYTES)
-    throw new ValidationError(`Files up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB can be attached`, [
+  if (!bytes.length || bytes.length > maxBytes)
+    throw new ValidationError(`Files up to ${maxBytes / 1024 / 1024} MB can be attached`, [
       { path: 'dataBase64', message: 'Too large' },
     ]);
   const id = uuidv7();

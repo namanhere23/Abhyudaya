@@ -1,0 +1,337 @@
+import { and, desc, eq, isNull } from 'drizzle-orm';
+import {
+  VideoAnalysisError,
+  addDays,
+  isoDate,
+  istToday,
+  measureFromSignal,
+  uuidv7,
+  type VideoKind,
+  type VideoTestSetup,
+} from '@khel/core';
+import { schema as s, type Db } from '@khel/db';
+import type { FileStorage } from '../../adapters/storage';
+import { NotFoundError, RuleViolationError } from '../../lib/errors';
+import { readStoredFile, storeUpload, type Upload } from '../../lib/files';
+import type { PolicyService } from '../../policy/service';
+import type { AuthUser } from '../../policy/types';
+import type { AssessmentService } from '../assessment/service';
+import type { ConfigService } from '../config/service';
+import type { ConsentService } from '../registry/consent';
+
+type VideoRow = typeof s.videoAssets.$inferSelect;
+type AnalysisRow = typeof s.videoAnalyses.$inferSelect;
+
+export interface VideoInput {
+  testCode: string;
+  frameRate: number;
+  durationMs?: number;
+  uploadReason?: 'verification' | 'sample' | 'review';
+  upload?: Upload;
+}
+
+/**
+ * Video measurement (VID, FR-VID-01…05). Pose estimation runs on the device or in the browser; the server
+ * receives the pose signal, recomputes the measurement with the same core functions and keeps it as a
+ * proposal until a person confirms it into a result. Capture needs video consent and a frame rate fit for
+ * the analysis; the video itself is uploaded only when there is a reason, kept until its retention date and
+ * purged early when consent is withdrawn. Every view of a video is audited by the routes.
+ */
+export class VideoService {
+  constructor(
+    private readonly db: Db,
+    private readonly policy: PolicyService,
+    private readonly config: ConfigService,
+    private readonly consent: ConsentService,
+    private readonly assessment: AssessmentService,
+    private readonly storage: FileStorage,
+  ) {}
+
+  /** What the capture and review screens need: per-test analysis, frame-rate floors and the pose model. */
+  async setup() {
+    const [analysis, minFps, poseModel, retention, maxUploadMb] = await Promise.all([
+      this.config.get<Record<string, VideoTestSetup>>('video.analysis'),
+      this.config.get<Record<VideoKind, number>>('video.min_fps'),
+      this.config.get<{ modelUrl: string; wasmUrl: string; version: string }>('video.pose_model'),
+      this.config.get<{ deviceDays: number; serverDays: number }>('video.retention'),
+      this.config.get<number>('video.max_upload_mb'),
+    ]);
+    return { analysis, minFps, poseModel, retention, maxUploadMb };
+  }
+
+  private async testSetup(testCode: string) {
+    const setup = await this.setup();
+    const test = setup.analysis[testCode];
+    if (!test)
+      throw new RuleViolationError('not_video_test', `${testCode} is not measured from video`, [
+        { path: 'testCode', message: `One of ${Object.keys(setup.analysis).join(', ')}` },
+      ]);
+    return { test, minFps: setup.minFps[test.kind], setup };
+  }
+
+  async create(user: AuthUser, athleteId: string, input: VideoInput) {
+    await this.policy.assertAthlete(user, 'video.capture', athleteId);
+    await this.consent.gate(athleteId, 'video');
+    const { test, minFps, setup } = await this.testSetup(input.testCode);
+    if (input.frameRate < minFps)
+      throw new RuleViolationError(
+        'low_fps',
+        `${test.kind} measurement needs video at ${minFps} fps or more; this one is ${input.frameRate} fps`,
+        [{ path: 'frameRate', message: `At least ${minFps}` }],
+      );
+    if (input.upload && !input.uploadReason)
+      throw new RuleViolationError('upload_reason', 'Say why the video is kept on the server', [
+        { path: 'uploadReason', message: 'Required with an upload' },
+      ]);
+    return this.db.transaction(async (tx) => {
+      const fileId = input.upload
+        ? (
+            await storeUpload(
+              this.storage,
+              user.userId,
+              'video',
+              input.upload,
+              tx,
+              setup.maxUploadMb * 1024 * 1024,
+            )
+          ).id
+        : null;
+      const [row] = await tx
+        .insert(s.videoAssets)
+        .values({
+          athleteId,
+          fileId,
+          testCode: input.testCode,
+          frameRate: input.frameRate,
+          durationMs: input.durationMs ?? null,
+          uploadReason: input.uploadReason ?? null,
+          retentionUntil: isoDate(addDays(istToday(), setup.retention.serverDays)),
+          consentCheckedAt: new Date(),
+          createdBy: user.userId,
+        })
+        .returning();
+      return this.videoView(row!);
+    });
+  }
+
+  async list(user: AuthUser, athleteId: string) {
+    await this.policy.assertAthlete(user, 'video.view', athleteId);
+    const rows = await this.db
+      .select()
+      .from(s.videoAssets)
+      .where(and(eq(s.videoAssets.athleteId, athleteId), isNull(s.videoAssets.deletedAt)))
+      .orderBy(desc(s.videoAssets.createdAt));
+    return rows.map((r) => this.videoView(r));
+  }
+
+  private async load(user: AuthUser, id: string, capability: 'video.view' | 'video.capture') {
+    const [row] = await this.db
+      .select()
+      .from(s.videoAssets)
+      .where(and(eq(s.videoAssets.id, id), isNull(s.videoAssets.deletedAt)));
+    if (!row) throw new NotFoundError('Video');
+    await this.policy.assertAthlete(user, capability, row.athleteId);
+    return row;
+  }
+
+  async get(user: AuthUser, id: string) {
+    const row = await this.load(user, id, 'video.view');
+    const [analyses, annotations] = await Promise.all([
+      this.db
+        .select()
+        .from(s.videoAnalyses)
+        .where(eq(s.videoAnalyses.videoId, id))
+        .orderBy(desc(s.videoAnalyses.createdAt)),
+      this.db
+        .select()
+        .from(s.videoAnnotations)
+        .where(eq(s.videoAnnotations.videoId, id))
+        .orderBy(s.videoAnnotations.frame, s.videoAnnotations.createdAt),
+    ]);
+    return {
+      ...this.videoView(row),
+      analyses: analyses.map((a) => this.analysisView(a)),
+      annotations: annotations.map((a) => ({
+        id: a.id,
+        frame: a.frame,
+        kind: a.kind,
+        data: a.data,
+        createdAt: a.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async file(user: AuthUser, id: string) {
+    const row = await this.load(user, id, 'video.view');
+    if (!row.fileId) throw new NotFoundError('Video file');
+    return readStoredFile(this.storage, row.fileId, this.db);
+  }
+
+  /** Recomputes the measurement from the pose signal the device sent; never trusts a sent value. */
+  async analyse(
+    user: AuthUser,
+    id: string,
+    input: { signal: (number | null)[]; modelVersion: string; lines?: number[] },
+  ) {
+    const row = await this.load(user, id, 'video.capture');
+    await this.consent.gate(row.athleteId, 'video');
+    const { test, minFps } = await this.testSetup(row.testCode);
+    let m;
+    try {
+      m = measureFromSignal(test, input.signal, { fps: row.frameRate, minFps, lines: input.lines });
+    } catch (err) {
+      if (err instanceof VideoAnalysisError) throw new RuleViolationError(err.code, err.message);
+      throw err;
+    }
+    const [a] = await this.db
+      .insert(s.videoAnalyses)
+      .values({
+        videoId: row.id,
+        athleteId: row.athleteId,
+        kind: m.kind,
+        modelVersion: input.modelVersion,
+        frameRate: row.frameRate,
+        outputs: { value: m.value, ...m.outputs, lines: input.lines ?? test.lines ?? null },
+        confidence: m.confidence,
+      })
+      .returning();
+    return this.analysisView(a!);
+  }
+
+  /** A person accepts the measured value: it becomes an ordinary result with method `video` (FR-VID-05). */
+  async confirm(
+    user: AuthUser,
+    videoId: string,
+    analysisId: string,
+    input: { measuredOn?: string; confirmedOutlier?: boolean },
+  ) {
+    const row = await this.load(user, videoId, 'video.capture');
+    return this.db.transaction(async (tx) => {
+      const [a] = await tx
+        .select()
+        .from(s.videoAnalyses)
+        .where(and(eq(s.videoAnalyses.id, analysisId), eq(s.videoAnalyses.videoId, videoId)));
+      if (!a) throw new NotFoundError('Analysis');
+      if (a.confirmedAt)
+        throw new RuleViolationError('already_confirmed', 'This measurement is already a result');
+      const [version] = await tx
+        .select({ id: s.testVersions.id })
+        .from(s.testVersions)
+        .where(eq(s.testVersions.testCode, row.testCode))
+        .orderBy(desc(s.testVersions.version))
+        .limit(1);
+      if (!version) throw new NotFoundError('Test');
+      const outcome = await this.assessment.recordResult(
+        {
+          id: uuidv7(),
+          athleteId: row.athleteId,
+          testVersionId: version.id,
+          attempts: [(a.outputs as { value: number }).value],
+          method: 'video',
+          measuredOn: input.measuredOn ?? istToday(),
+          status: 'valid',
+          confirmedOutlier: input.confirmedOutlier ?? false,
+        },
+        { user, tx },
+      );
+      const now = new Date();
+      const [saved] = await tx
+        .update(s.videoAnalyses)
+        .set({ confirmedBy: user.userId, confirmedAt: now, resultId: outcome.row.id, updatedAt: now })
+        .where(eq(s.videoAnalyses.id, analysisId))
+        .returning();
+      await tx
+        .update(s.videoAssets)
+        .set({ resultId: outcome.row.id, updatedAt: now })
+        .where(eq(s.videoAssets.id, videoId));
+      return { analysis: this.analysisView(saved!), resultId: outcome.row.id, value: outcome.row.value };
+    });
+  }
+
+  async annotate(
+    user: AuthUser,
+    id: string,
+    input: { frame: number; kind: 'line' | 'angle' | 'text'; data: Record<string, unknown> },
+  ) {
+    await this.load(user, id, 'video.view');
+    const [a] = await this.db
+      .insert(s.videoAnnotations)
+      .values({ videoId: id, frame: input.frame, kind: input.kind, data: input.data, createdBy: user.userId })
+      .returning();
+    return {
+      id: a!.id,
+      frame: a!.frame,
+      kind: a!.kind,
+      data: a!.data,
+      createdAt: a!.createdAt.toISOString(),
+    };
+  }
+
+  async remove(user: AuthUser, id: string) {
+    const row = await this.load(user, id, 'video.capture');
+    await this.erase([row]);
+    return { id, deleted: true };
+  }
+
+  /**
+   * Retention (FR-VID-04, DPDP): videos past their retention date, and every video of an athlete whose video
+   * consent is no longer in force, lose their bytes and become tombstones. Analyses and confirmed results stay.
+   */
+  async purge(now = new Date()) {
+    const covered = await this.consent.capturePredicate('video');
+    const today = istToday(now);
+    const candidates = await this.db
+      .select({ v: s.videoAssets, purposes: s.athletes.consentPurposes })
+      .from(s.videoAssets)
+      .innerJoin(s.athletes, eq(s.athletes.id, s.videoAssets.athleteId))
+      .where(isNull(s.videoAssets.deletedAt));
+    const due = candidates.filter((c) => c.v.retentionUntil < today || !covered(c.purposes)).map((c) => c.v);
+    await this.erase(due);
+    return { purged: due.length };
+  }
+
+  private async erase(rows: VideoRow[]) {
+    for (const row of rows) {
+      if (row.fileId) {
+        const [f] = await this.db.select().from(s.files).where(eq(s.files.id, row.fileId));
+        if (f) await this.storage.delete(f.storageKey);
+      }
+      await this.db
+        .update(s.videoAssets)
+        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(eq(s.videoAssets.id, row.id));
+    }
+  }
+
+  private videoView(r: VideoRow) {
+    return {
+      id: r.id,
+      athleteId: r.athleteId,
+      testCode: r.testCode,
+      frameRate: r.frameRate,
+      durationMs: r.durationMs,
+      uploadReason: r.uploadReason,
+      hasFile: r.fileId !== null,
+      resultId: r.resultId,
+      retentionUntil: r.retentionUntil,
+      createdAt: r.createdAt.toISOString(),
+    };
+  }
+
+  private analysisView(a: AnalysisRow) {
+    return {
+      id: a.id,
+      videoId: a.videoId!,
+      kind: a.kind,
+      modelVersion: a.modelVersion,
+      frameRate: a.frameRate,
+      value: (a.outputs as { value: number }).value,
+      outputs: a.outputs,
+      confidence: a.confidence,
+      confirmed: a.confirmedAt !== null,
+      resultId: a.resultId,
+      confirmedAt: a.confirmedAt?.toISOString() ?? null,
+      createdAt: a.createdAt.toISOString(),
+    };
+  }
+}

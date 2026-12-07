@@ -448,6 +448,34 @@
       "description": "Minimum frame rates per analysis"
     },
     {
+      "key": "video.analysis",
+      "category": "video",
+      "value": {
+        "CMJ_VIDEO": { "kind": "jump" },
+        "SPRINT_30M": { "kind": "sprint", "lines": [0, 30] },
+        "SPRINT_50M": { "kind": "sprint", "lines": [0, 50] },
+        "PUSH_UPS": { "kind": "reps", "joint": "elbow", "low": 90, "high": 150, "minRepMs": 400 },
+        "CURL_UPS": { "kind": "reps", "joint": "hip", "low": 75, "high": 120, "minRepMs": 500 }
+      },
+      "description": "How each test is measured from video: analysis kind, joint angle thresholds for reps (degrees) and default sprint lines (m) (FR-VID-02…04)"
+    },
+    {
+      "key": "video.max_upload_mb",
+      "category": "video",
+      "value": 25,
+      "description": "Largest video kept on the server; analysis runs on the device, so most videos never leave it"
+    },
+    {
+      "key": "video.pose_model",
+      "category": "video",
+      "value": {
+        "modelUrl": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        "wasmUrl": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm",
+        "version": "mediapipe-pose-lite-1"
+      },
+      "description": "Pose model the browser review tool downloads; the version is stored with every analysis"
+    },
+    {
       "key": "trials.prospect_retention_days",
       "category": "trials",
       "value": 365,

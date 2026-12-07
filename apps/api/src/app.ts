@@ -65,6 +65,8 @@ import { reportRoutes } from './modules/reports/routes';
 import { ReportService } from './modules/reports/service';
 import { NarrativeService } from './modules/narratives/service';
 import { narrativeRoutes } from './modules/narratives/routes';
+import { VideoService } from './modules/video/service';
+import { videoRoutes } from './modules/video/routes';
 import { exportRoutes } from './modules/exports/routes';
 import { ExportService } from './modules/exports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
@@ -224,6 +226,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       narratives,
     ),
     narratives,
+    videos: new VideoService(db, policy, config, consent, assessment, adapters.storage!),
     exportsService: new ExportService(
       db,
       policy,
@@ -313,6 +316,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(reportRoutes);
       await api.register(exportRoutes);
       await api.register(narrativeRoutes);
+      await api.register(videoRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
