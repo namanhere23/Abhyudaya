@@ -1935,6 +1935,10 @@
     "badge_awarded": {
       "title": "New badge: {{badge}}",
       "body": "You earned the {{badge}} badge. Open Achievements to see why and what to aim for next."
+    },
+    "dq_retest": {
+      "title": "Retest requested",
+      "body": "The data-quality team asks for a retest: {{note}}"
     }
   },
   "talent": {
