@@ -8,6 +8,7 @@ import { space } from '../theme/tokens';
 
 /** Role-aware modules (PRD §13.4 "More"): shown only when the role holds the capability. */
 const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
+  { key: 'dashboard', nav: 'nav.dashboard', anyOf: ['dashboards.view'] },
   { key: 'competitions', nav: 'nav.competitions', anyOf: ['competitions.manage'] },
   { key: 'talent', nav: 'nav.talent', anyOf: ['talent.review', 'talent.nominate'] },
   { key: 'coach-review', nav: 'nav.coaching', anyOf: ['coach_dev.manage'] },
@@ -18,7 +19,7 @@ const MODULES: { key: string; nav: string; anyOf: string[] }[] = [
 ];
 
 /** Modules that have a phone screen; the rest are on the web console for now. */
-const ON_PHONE = new Set(['competitions', 'talent', 'my-development', 'gamification']);
+const ON_PHONE = new Set(['competitions', 'talent', 'my-development', 'gamification', 'dashboard']);
 
 export function MoreScreen({
   onOpenSync,

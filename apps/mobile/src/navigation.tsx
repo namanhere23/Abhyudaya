@@ -20,6 +20,7 @@ import { CompetitionEntryScreen } from './screens/CompetitionEntryScreen';
 import { TalentScreen } from './screens/TalentScreen';
 import { CoachReviewScreen } from './screens/CoachReviewScreen';
 import { AchievementsScreen } from './screens/gamification/AchievementsScreen';
+import { SummaryScreen, type SummaryTarget } from './screens/dashboards/SummaryScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -39,6 +40,7 @@ export type RootStack = {
   Talent: undefined;
   CoachReview: undefined;
   Achievements: undefined;
+  Dashboard: SummaryTarget | undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -98,6 +100,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
               if (key === 'talent') navigation.navigate('Talent');
               if (key === 'my-development') navigation.navigate('CoachReview');
               if (key === 'gamification') navigation.navigate('Achievements');
+              if (key === 'dashboard') navigation.navigate('Dashboard');
             }}
           />
         )}
@@ -175,6 +178,15 @@ export function RootNavigation() {
               component={AchievementsScreen}
               options={{ title: t('gamification.mobile.title') }}
             />
+            <Stack.Screen name="Dashboard" options={{ title: t('dash.title') }}>
+              {({ route, navigation }) => (
+                <SummaryScreen
+                  target={route.params ?? {}}
+                  onOpenNode={(next) => navigation.push('Dashboard', next)}
+                  onOpenAthlete={(id) => navigation.navigate('Athlete', { id })}
+                />
+              )}
+            </Stack.Screen>
           </>
         )}
       </Stack.Navigator>
