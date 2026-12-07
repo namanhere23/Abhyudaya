@@ -3157,5 +3157,31 @@
       "requestedBy": "Requested by",
       "done": "Decision recorded"
     }
+  },
+  "narrative": {
+    "template": {
+      "athlete": {
+        "attendance": "{{name}}'s attendance in {{period}} was {{rate}}% across {{sessions}} training sessions.",
+        "noSessions": "No training sessions were recorded for {{name}} in {{period}}.",
+        "status": "Progress status at the end of the last cycle: {{status}}.",
+        "strength": "Strongest area: {{metric}}, with a score of {{score}}.",
+        "focus": "Area to work on next: {{metric}}, with a score of {{score}}.",
+        "results_one": "{{count}} test result was recorded this period: {{test}}, {{value}} {{unit}}.",
+        "results_other": "{{count}} test results were recorded this period, the latest {{test}}: {{value}} {{unit}}.",
+        "noResults": "No tests were recorded this period."
+      },
+      "report": {
+        "athletes": "In {{period}}, {{place}} had {{athletes}} active athletes.",
+        "kpi": "{{name}} was {{value}}, against {{previous}} in the previous period.",
+        "kpiNoPrevious": "{{name}} was {{value}}.",
+        "deadlines": "{{closed}} cases were closed in the period, {{onTime}} of them on time; {{overdue}} are overdue now.",
+        "pipeline": "{{signals}} athletes have a talent signal, {{nominated}} were nominated and {{selected}} selected."
+      }
+    },
+    "pdf": {
+      "heading": "Summary",
+      "drafted": "AI-drafted and reviewed by {{name}} on {{date}}.",
+      "template": "Written from the period's figures and reviewed by {{name}} on {{date}}."
+    }
   }
 }

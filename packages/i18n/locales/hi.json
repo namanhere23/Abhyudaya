@@ -3157,5 +3157,31 @@
       "requestedBy": "अनुरोधकर्ता",
       "done": "निर्णय दर्ज हुआ"
     }
+  },
+  "narrative": {
+    "template": {
+      "athlete": {
+        "attendance": "{{period}} में {{name}} की उपस्थिति {{sessions}} प्रशिक्षण सत्रों में {{rate}}% रही।",
+        "noSessions": "{{period}} में {{name}} का कोई प्रशिक्षण सत्र दर्ज नहीं हुआ।",
+        "status": "पिछले चक्र के अंत में प्रगति स्थिति: {{status}}।",
+        "strength": "सबसे मज़बूत पक्ष: {{metric}}, स्कोर {{score}}।",
+        "focus": "आगे सुधार का पक्ष: {{metric}}, स्कोर {{score}}।",
+        "results_one": "इस अवधि में {{count}} परीक्षण परिणाम दर्ज हुआ: {{test}}, {{value}} {{unit}}।",
+        "results_other": "इस अवधि में {{count}} परीक्षण परिणाम दर्ज हुए, नवीनतम {{test}}: {{value}} {{unit}}।",
+        "noResults": "इस अवधि में कोई परीक्षण दर्ज नहीं हुआ।"
+      },
+      "report": {
+        "athletes": "{{period}} में {{place}} में {{athletes}} सक्रिय खिलाड़ी थे।",
+        "kpi": "{{name}} {{value}} रहा, पिछली अवधि में {{previous}}।",
+        "kpiNoPrevious": "{{name}} {{value}} रहा।",
+        "deadlines": "अवधि में {{closed}} मामले बंद हुए, जिनमें {{onTime}} समय पर; अभी {{overdue}} विलंबित हैं।",
+        "pipeline": "{{signals}} खिलाड़ियों में प्रतिभा संकेत है, {{nominated}} नामित और {{selected}} चयनित हुए।"
+      }
+    },
+    "pdf": {
+      "heading": "सारांश",
+      "drafted": "AI द्वारा तैयार, {{name}} द्वारा {{date}} को समीक्षित।",
+      "template": "अवधि के आँकड़ों से लिखा गया, {{name}} द्वारा {{date}} को समीक्षित।"
+    }
   }
 }
