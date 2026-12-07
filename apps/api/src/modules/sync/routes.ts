@@ -35,6 +35,7 @@ const DEVICE_SETTINGS = [
   'assessment.hand_timing_adjustment_s',
   'assessment.exceptional_values',
   'metrics.bands',
+  'goals.schedule_tolerance',
 ] as const;
 
 /** Reason-code lists screens offer offline (attendance reasons, session types, injuries, voice parsing). */

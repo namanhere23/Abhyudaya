@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { nodeSqlite } from '../test/node-sqlite';
 import { OfflineStore } from './store';
-import { athletes, sessionsOn, squadAthletes, squads } from './repos';
+import { athleteAnalytics, athletes, sessionsOn, squadAthletes, squads } from './repos';
 
 let driver: ReturnType<typeof nodeSqlite>;
 let store: OfflineStore;
@@ -55,5 +55,26 @@ describe('offline repositories', () => {
     const [after] = await sessionsOn(store, '2026-12-06');
     expect(after).toMatchObject({ present: 2, marked: 2 });
     expect(await sessionsOn(store, '2026-12-07')).toEqual([]);
+  });
+});
+
+describe('athlete analytics and goals offline (P10–P11)', () => {
+  it("reads only this athlete's status, scores, goals and results", async () => {
+    await store.applyPull(
+      [
+        up('progress_status', { id: 'p1', athleteId: 'a2', cycleEnd: '2026-11-21', status: 'stalled', isLatest: true }, 13),
+        up('metric_scores', { id: 's1', athleteId: 'a2', metricCode: 'speed', asOf: '2026-11-21', score: 44 }, 14),
+        up('metric_scores', { id: 's2', athleteId: 'a1', metricCode: 'speed', asOf: '2026-11-21', score: 70 }, 15),
+        up('goals', { id: 'g1', athleteId: 'a2', kind: 'test', testCode: 'SPRINT_50M', titleEn: 'Faster', status: 'active' }, 16),
+        up('results', { id: 'r1', athleteId: 'a2', testCode: 'SPRINT_50M', value: 7.9, measuredOn: '2026-11-21', status: 'valid' }, 17),
+      ],
+      '17',
+      false,
+    );
+    const a = await athleteAnalytics(store, 'a2');
+    expect(a.progress.map((p) => p.id)).toEqual(['p1']);
+    expect(a.scores.map((s) => s.id)).toEqual(['s1']);
+    expect(a.goals.map((g) => g.id)).toEqual(['g1']);
+    expect(a.results.map((r) => r.value)).toEqual([7.9]);
   });
 });
