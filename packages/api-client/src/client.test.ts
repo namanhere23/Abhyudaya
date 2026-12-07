@@ -245,6 +245,24 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('works the case inbox, rules and notification preferences', async () => {
+    const { client, fetch } = setup(() => json(200, {}));
+    await client.alerts.cases.list({ mine: true, state: 'open' });
+    await client.alerts.cases.transition('k1', { to: 'acknowledged', version: 1 });
+    await client.alerts.cases.snooze('k1', { until: '2026-12-20', reasonCode: 'exams', version: 2 });
+    await client.alerts.rules.simulate('absence', { streak: 4 });
+    await client.notifications.setPreferences({ push: true, sms: false, whatsapp: false, digest: true });
+    await client.notifications.readAll();
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/cases?mine=true&state=open', 'GET'],
+      ['http://api.test/api/v1/cases/k1/transition', 'POST'],
+      ['http://api.test/api/v1/cases/k1/snooze', 'POST'],
+      ['http://api.test/api/v1/alert-rules/absence/simulate', 'POST'],
+      ['http://api.test/api/v1/notifications/preferences', 'PUT'],
+      ['http://api.test/api/v1/notifications/read-all', 'POST'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),

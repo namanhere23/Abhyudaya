@@ -13,6 +13,7 @@ import { trainingApi, type TrainingApi } from './training';
 import { assessmentApi, type AssessmentApi } from './assessment';
 import { analyticsApi, type AnalyticsApi } from './analytics';
 import { competitionApi, type CompetitionApi } from './competition';
+import { alertsApi, notificationsApi, type AlertsApi, type NotificationsApi } from './alerts';
 import { insightsApi, type InsightsApi } from './insights';
 
 export interface StoredTokens {
@@ -280,6 +281,8 @@ export class ApiClient {
   readonly analytics: AnalyticsApi = analyticsApi(this);
   readonly insights: InsightsApi = insightsApi(this);
   readonly competitions: CompetitionApi = competitionApi(this);
+  readonly alerts: AlertsApi = alertsApi(this);
+  readonly notifications: NotificationsApi = notificationsApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -324,3 +327,4 @@ export * from './assessment';
 export * from './analytics';
 export * from './insights';
 export * from './competition';
+export * from './alerts';
