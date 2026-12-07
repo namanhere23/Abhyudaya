@@ -413,7 +413,27 @@
       "age": "{{age}} yrs"
     },
     "alerts": {
-      "empty": "No alerts. When an athlete needs attention, it will appear here."
+      "empty": "No open cases. When an athlete needs attention, it will appear here.",
+      "title": "Alerts",
+      "offline": "Offline: showing the cases as of {{time}}. Actions need a connection.",
+      "offlineNever": "Offline, and this phone has not loaded the cases yet. Connect to see them.",
+      "overdue": "Overdue",
+      "due": "Due {{date}}",
+      "acknowledge": "Acknowledge",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss",
+      "snooze": "Snooze",
+      "snoozeDays_one": "{{count}} day",
+      "snoozeDays_other": "{{count}} days",
+      "chooseOutcome": "Choose the outcome",
+      "chooseReason": "Choose a reason",
+      "snoozeFor": "Snooze for",
+      "confirm": "Save",
+      "cancel": "Cancel",
+      "saved": "Case updated",
+      "conflict": "Someone else changed this case. The list has been reloaded.",
+      "recoveredOnWeb": "To mark \"Recovered\", open the case on the web after the follow-up assessment.",
+      "refresh": "Refresh"
     },
     "tests": {
       "empty": "The test library loads with your first sync.",

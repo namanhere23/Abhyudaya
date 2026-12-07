@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { allowsPurpose, searchText } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Badge, Button, EmptyState, Row, Screen, T } from '../components/ui';
+import { Badge, Button, EmptyState, Row, Screen } from '../components/ui';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athletes } from '../offline/repos';
 import { useTheme } from '../theme/ThemeProvider';
@@ -100,15 +100,3 @@ export function TestsScreen({ onTestDay }: { onTestDay: () => void }) {
   );
 }
 
-/** Alerts arrive with the alerts module (phase 13); until then, an honest empty state. */
-export function AlertsScreen() {
-  const { t } = useTranslation();
-  return (
-    <Screen>
-      <EmptyState>{t('mobile.alerts.empty')}</EmptyState>
-      <T size="sm" tone="subtle" style={{ textAlign: 'center' }}>
-        {t('mobile.more.comingSoon')}
-      </T>
-    </Screen>
-  );
-}
