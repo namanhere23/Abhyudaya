@@ -12,6 +12,7 @@ import { registryApi, type RegistryApi } from './registry';
 import { trainingApi, type TrainingApi } from './training';
 import { assessmentApi, type AssessmentApi } from './assessment';
 import { analyticsApi, type AnalyticsApi } from './analytics';
+import { insightsApi, type InsightsApi } from './insights';
 
 export interface StoredTokens {
   accessToken: string;
@@ -276,6 +277,7 @@ export class ApiClient {
   readonly training: TrainingApi = trainingApi(this);
   readonly assessment: AssessmentApi = assessmentApi(this);
   readonly analytics: AnalyticsApi = analyticsApi(this);
+  readonly insights: InsightsApi = insightsApi(this);
 
   /* ------------------------------ offline sync ------------------------------ */
   readonly sync = {
@@ -318,3 +320,4 @@ export * from './registry';
 export * from './training';
 export * from './assessment';
 export * from './analytics';
+export * from './insights';

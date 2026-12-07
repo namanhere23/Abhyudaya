@@ -214,6 +214,21 @@ describe('registry calls', () => {
     ]);
   });
 
+  it('reads the athlete dashboard and history, and manages goals', async () => {
+    const { client, store, fetch } = setup(() => json(200, {}));
+    store.set(tokens(1));
+    await client.insights.dashboard('a1');
+    await client.insights.assessmentHistory('a1', { testCode: 'SPRINT_50M' });
+    await client.insights.goals.create('a1', { kind: 'custom', titleEn: 'x', targetDate: '2027-01-01' });
+    await client.insights.goals.update('g1', { version: 1, status: 'achieved' });
+    expect(fetch.mock.calls.map((c) => [c[0], c[1]?.method ?? 'GET'])).toEqual([
+      ['http://api.test/api/v1/athletes/a1/dashboard', 'GET'],
+      ['http://api.test/api/v1/athletes/a1/history/assessments?testCode=SPRINT_50M', 'GET'],
+      ['http://api.test/api/v1/athletes/a1/goals', 'POST'],
+      ['http://api.test/api/v1/goals/g1', 'PATCH'],
+    ]);
+  });
+
   it('exposes the rule code of a refused registration', async () => {
     const { client, store } = setup(() =>
       json(422, { type: 'x', title: 'Not accepted', status: 422, code: 'possible_duplicate', errorId: 'e' }),
