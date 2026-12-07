@@ -1,19 +1,6 @@
-import { createRequire } from 'node:module';
-import PDFDocument from 'pdfkit';
 import { translate, type Lang } from '@khel/i18n';
+import { createPdf } from '../../lib/pdf';
 import type { CandidateSnapshot } from './selections';
-
-const require = createRequire(import.meta.url);
-const FONTS = {
-  latin: require.resolve('@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff'),
-  latinBold: require.resolve('@fontsource/noto-sans/files/noto-sans-latin-700-normal.woff'),
-  deva: require.resolve('@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff'),
-  devaBold:
-    require.resolve('@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff'),
-};
-
-/** Devanagari letters, signs and dandas: these runs are set in the Devanagari font so conjuncts shape correctly. */
-const DEVANAGARI = /\p{Script_Extensions=Devanagari}+/gu;
 
 export interface EvidencePack {
   selection: {
@@ -38,53 +25,13 @@ export interface EvidencePack {
   generatedOn: string;
 }
 
-/** Splits text into runs by script. */
-function runs(text: string): { text: string; deva: boolean }[] {
-  const out: { text: string; deva: boolean }[] = [];
-  let last = 0;
-  for (const m of text.matchAll(DEVANAGARI)) {
-    if (m.index! > last) out.push({ text: text.slice(last, m.index), deva: false });
-    out.push({ text: m[0], deva: true });
-    last = m.index! + m[0].length;
-  }
-  if (last < text.length) out.push({ text: text.slice(last), deva: false });
-  return out;
-}
-
 /**
  * A candidate's bilingual evidence pack (FR-TAL-04): the signal and its interval, what it is made of, the
  * context reviewers weigh (relative age, maturity, training age), test percentiles, verified competition
  * performance and trial results. Masked unless the caller unmasked the selection.
  */
 export function evidencePackPdf(pack: EvidencePack): Promise<Buffer> {
-  const doc = new PDFDocument({
-    size: 'A4',
-    margin: 48,
-    info: { Title: `Evidence pack ${pack.candidate.maskedCode}` },
-  });
-  doc.registerFont('latin', FONTS.latin);
-  doc.registerFont('latinBold', FONTS.latinBold);
-  doc.registerFont('deva', FONTS.deva);
-  doc.registerFont('devaBold', FONTS.devaBold);
-  const chunks: Buffer[] = [];
-  doc.on('data', (c: Buffer) => chunks.push(c));
-  const done = new Promise<Buffer>((resolve, reject) => {
-    doc.on('end', () => resolve(Buffer.concat(chunks)));
-    doc.on('error', reject);
-  });
-
-  const write = (text: string, o: { size?: number; bold?: boolean; gap?: number; color?: string } = {}) => {
-    const parts = runs(text);
-    doc.fillColor(o.color ?? '#1a1a1a');
-    parts.forEach((p, i) => {
-      doc
-        .font(p.deva ? (o.bold ? 'devaBold' : 'deva') : o.bold ? 'latinBold' : 'latin')
-        .fontSize(o.size ?? 10);
-      doc.text(p.text, { continued: i < parts.length - 1 });
-    });
-    if (!parts.length) doc.text('');
-    doc.moveDown(o.gap ?? 0.3);
-  };
+  const { doc, write, finish } = createPdf({ title: `Evidence pack ${pack.candidate.maskedCode}` });
   const both = (key: string, params: Record<string, string | number> = {}) =>
     `${translate('en', key, params)} · ${translate('hi', key, params)}`;
   const label = (key: string, value: string) => write(`${both(key)}: ${value}`);
@@ -161,8 +108,7 @@ export function evidencePackPdf(pack: EvidencePack): Promise<Buffer> {
   write(translate('en', 'talent.pdf.caution'), { size: 8, color: '#555555', gap: 0.1 });
   write(translate('hi', 'talent.pdf.caution'), { size: 8, color: '#555555', gap: 0.1 });
   write(`${both('talent.pdf.generated')}: ${pack.generatedOn}`, { size: 8, color: '#555555' });
-  doc.end();
-  return done;
+  return finish();
 }
 
 export type { Lang };
