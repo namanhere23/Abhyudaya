@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { istToday } from '@khel/core';
+import { addDays, isoDate, istToday } from '@khel/core';
 import { createHarness, type Harness } from '../../../test/harness';
 import { MASTER_ENTITIES } from './entities';
 
@@ -161,7 +161,8 @@ describe('master-data editors (P19-T05)', () => {
     const [old] = await rows<{ value: number; validTo: string }>(
       sql`select value, valid_to::text "validTo" from benchmarks where id = ${current.id}`,
     );
-    expect(old).toEqual({ value: current.value, validTo: istToday() });
+    // Validity is inclusive, so the old row ends the day before: one benchmark is in force on any day.
+    expect(old).toEqual({ value: current.value, validTo: isoDate(addDays(istToday(), -1)) });
     expect(
       (
         await call('PATCH', `/admin/master/benchmarks/${current.id}`, admin, {
@@ -198,6 +199,13 @@ describe('master-data editors (P19-T05)', () => {
       where metric_code = ${m!.metricCode} and sport_code is not distinct from ${m!.sportCode} and valid_to is null
       order by test_code`);
     expect(live.map((l) => l.weight)).toEqual([0.6, 0.4]);
+    // On the day of the change only the new weights are in force: the old ones end the day before.
+    const today = istToday();
+    const inForce = await rows<{ weight: number }>(sql`
+      select weight from metric_test_mappings
+      where metric_code = ${m!.metricCode} and sport_code is not distinct from ${m!.sportCode}
+        and valid_from <= ${today}::date and (valid_to is null or valid_to >= ${today}::date)`);
+    expect(inForce.reduce((a, r) => a + r.weight, 0)).toBeCloseTo(1, 6);
     expect(
       (await call('POST', '/admin/master/metric_test_mappings', admin, { values: {}, reason: 'Direct edit' }))
         .statusCode,

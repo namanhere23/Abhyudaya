@@ -3512,7 +3512,7 @@
     "none": "—",
     "weights": {
       "title": "Metric weights",
-      "intro": "The tests behind a metric and their weights. The weights must add up to 1.",
+      "intro": "The tests behind a metric and their weights. The weights must add up to 1. New weights apply to tests taken from today; scores of earlier tests keep the weights they were worked out with.",
       "metric": "Metric",
       "sport": "Sport",
       "allSports": "All sports",

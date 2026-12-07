@@ -1,7 +1,7 @@
 import { and, asc, eq, getTableColumns, isNull, sql, type Column } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
-import { checkWeights, isoDateSchema, istToday } from '@khel/core';
+import { addDays, checkWeights, isoDate, isoDateSchema, istToday } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { NotFoundError, RuleViolationError, ValidationError } from '../../../lib/errors';
 import type { PolicyService } from '../../../policy/service';
@@ -125,7 +125,7 @@ export class MasterDataService {
         const today = istToday(this.now());
         await tx
           .update(def.table)
-          .set({ validTo: today, ...stamp(cols, this.now()) })
+          .set({ validTo: isoDate(addDays(today, -1)), ...stamp(cols, this.now()) }) // inclusive: ends the day before
           .where(eq(cols.id!, id));
         const { id: _old, createdAt: _c, updatedAt: _u, ...rest } = before;
         const [after] = (await tx
@@ -179,7 +179,12 @@ export class MasterDataService {
         isNull(m.validTo),
       );
       const before = await tx.select().from(m).where(same);
-      await tx.update(m).set({ validTo: today, updatedAt: this.now() }).where(same);
+      // Validity is inclusive at both ends: the old weights end the day before the new ones begin, so a
+      // day never has two sets in force.
+      await tx
+        .update(m)
+        .set({ validTo: isoDate(addDays(today, -1)), updatedAt: this.now() })
+        .where(same);
       const after = await tx
         .insert(m)
         .values(
