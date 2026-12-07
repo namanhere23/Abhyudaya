@@ -1,4 +1,5 @@
-import { boolean, date, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, date, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { CaseState } from '@khel/core';
 import { pk, syncColumns, timestamps, ts } from './_common';
 import { users } from './identity';
@@ -73,6 +74,11 @@ export const cases = pgTable(
   (t) => [
     index('cases_owner_idx').on(t.ownerUserId, t.state),
     index('cases_subject_idx').on(t.subjectId, t.type, t.state),
+    /** One open case per subject and alert type (FR-ALR-03); repeats attach to it as suppressed alerts. */
+    uniqueIndex('cases_one_open_idx')
+      .on(t.subjectType, t.subjectId, t.type)
+      .where(sql`state in ('new', 'acknowledged', 'action_planned', 'follow_up_due')`),
+    index('cases_deadline_idx').on(t.state, t.deadlineAt),
   ],
 );
 

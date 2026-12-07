@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "cases_one_open_idx" ON "cases" USING btree ("subject_type","subject_id","type") WHERE state in ('new', 'acknowledged', 'action_planned', 'follow_up_due');--> statement-breakpoint
+CREATE INDEX "cases_deadline_idx" ON "cases" USING btree ("state","deadline_at");

@@ -613,6 +613,30 @@
         "national": { "en": "Reach national level", "hi": "राष्ट्रीय स्तर तक पहुँचें" }
       },
       "description": "Titles of roadmap milestones suggested from the benchmark ladder, by level"
+    },
+    {
+      "key": "alerts.digest_hour_ist",
+      "category": "alerts",
+      "value": 8,
+      "description": "Hour of the day (IST) the daily digest of open cases is sent to owners who want it"
+    },
+    {
+      "key": "alerts.bmi_reference",
+      "category": "alerts",
+      "value": { "heightTest": "HEIGHT", "weightTest": "WEIGHT", "normCode": "BMI_FOR_AGE" },
+      "description": "Tests the BMI-for-age alert reads, and the norm code of the BMI-for-age reference (LMS rows); the alert stays quiet until that reference is loaded"
+    },
+    {
+      "key": "alerts.simulation",
+      "category": "alerts",
+      "value": { "days": 91, "stepDays": 7 },
+      "description": "Threshold-change simulation: look back this many days, evaluating the rule every stepDays (FR-ALR-08)"
+    },
+    {
+      "key": "notifications.defaults",
+      "category": "alerts",
+      "value": { "push": true, "sms": false, "whatsapp": false, "digest": true },
+      "description": "Channels a user gets until they set their own preferences; WhatsApp always needs an opt-in"
     }
   ]
 }
