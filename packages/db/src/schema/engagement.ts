@@ -80,11 +80,13 @@ export const xpLedger = pgTable(
     source: text('source').notNull(),
     sourceId: text('source_id').notNull(),
     xp: integer('xp').notNull(),
+    /** When the event happened (not when the ledger row was written), for season leaderboards. */
+    earnedOn: date('earned_on', { mode: 'string' }).notNull().defaultNow(),
     ...timestamps,
   },
   (t) => [
     uniqueIndex('xp_unique').on(t.subjectType, t.subjectId, t.source, t.sourceId),
-    index('xp_subject_idx').on(t.subjectType, t.subjectId),
+    index('xp_subject_idx').on(t.subjectType, t.subjectId, t.earnedOn),
   ],
 );
 
@@ -107,6 +109,7 @@ export const personalRecords = pgTable(
   (t) => [
     index('personal_records_result_id_idx').on(t.resultId),
     index('pr_athlete_idx').on(t.athleteId, t.testCode),
+    uniqueIndex('pr_unique').on(t.athleteId, t.testCode, t.resultId),
   ],
 );
 
