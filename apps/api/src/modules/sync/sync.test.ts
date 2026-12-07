@@ -415,11 +415,20 @@ describe('GET /sync/reference', () => {
     expect(body.tests.map((t) => t.testCode)).toContain('SPRINT_30M');
     // Reason codes the phone shows and parses voice logs with offline.
     const cats = new Set(body.reasonCodes.map((r) => r.category));
-    expect([...cats].sort()).toEqual(['absence_reason', 'body_area', 'injury_type', 'session_type']);
+    expect([...cats].sort()).toEqual([
+      'absence_reason',
+      'body_area',
+      'case_outcome',
+      'dismiss_reason',
+      'injury_type',
+      'session_type',
+      'snooze_reason',
+    ]);
     expect(body.reasonCodes).toContainEqual(
       expect.objectContaining({ category: 'body_area', code: 'ankle' }),
     );
     expect(body.settings['sync.interval_minutes']).toBe(15);
+    expect(body.settings['alerts.max_snooze_days']).toBe(30);
     // Test day offline: batteries to pick each athlete's, and what instant feedback needs.
     expect(body.batteries.find((b) => b.code === 'SGB_JUNIOR')).toMatchObject({ sportId: null, ageMin: 9 });
     expect(body.batteries.every((b) => b.tests.length > 0)).toBe(true);

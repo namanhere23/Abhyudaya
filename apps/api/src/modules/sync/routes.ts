@@ -39,10 +39,20 @@ const DEVICE_SETTINGS = [
   'assessment.exceptional_values',
   'metrics.bands',
   'goals.schedule_tolerance',
+  'alerts.max_snooze_days',
 ] as const;
 
 /** Reason-code lists screens offer offline (attendance reasons, session types, injuries, voice parsing). */
-const DEVICE_REASON_CATEGORIES = ['absence_reason', 'session_type', 'body_area', 'injury_type'];
+const DEVICE_REASON_CATEGORIES = [
+  'absence_reason',
+  'session_type',
+  'body_area',
+  'injury_type',
+  // P13: the phone's case actions (resolve, dismiss, snooze) choose from these.
+  'case_outcome',
+  'dismiss_reason',
+  'snooze_reason',
+];
 
 export async function syncRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
