@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { NormRow } from '../assessment/norms';
 import { ATTENDANCE_STATUSES, MEASUREMENT_METHODS } from '../codes';
+import { competitionResultPayloadSchema } from './competition';
 import { isoDateSchema } from './registry';
 
 /**
@@ -9,7 +10,12 @@ import { isoDateSchema } from './registry';
  */
 
 /** Entities a device may write while offline. Later phases add more. */
-export const SYNC_WRITE_ENTITIES = ['training_session', 'attendance', 'result'] as const;
+export const SYNC_WRITE_ENTITIES = [
+  'training_session',
+  'attendance',
+  'result',
+  'competition_result',
+] as const;
 export type SyncWriteEntity = (typeof SYNC_WRITE_ENTITIES)[number];
 
 /** Entities a device may receive, keyed by the table they come from. */
@@ -27,6 +33,7 @@ export const SYNC_READ_ENTITIES = [
   'progress_status',
   'metric_scores',
   'goals',
+  'competition_results',
 ] as const;
 export type SyncReadEntity = (typeof SYNC_READ_ENTITIES)[number];
 
@@ -35,6 +42,7 @@ export const SYNC_WRITE_TABLE = {
   training_session: 'training_sessions',
   attendance: 'attendance',
   result: 'results',
+  competition_result: 'competition_results',
 } as const satisfies Record<SyncWriteEntity, SyncReadEntity>;
 
 export const trainingSessionPayloadSchema = z.object({
@@ -89,6 +97,7 @@ export const SYNC_PAYLOAD_SCHEMAS = {
   training_session: trainingSessionPayloadSchema,
   attendance: attendancePayloadSchema,
   result: resultPayloadSchema,
+  competition_result: competitionResultPayloadSchema,
 } as const satisfies Record<SyncWriteEntity, z.ZodType>;
 
 export const syncPushRecordSchema = z.object({

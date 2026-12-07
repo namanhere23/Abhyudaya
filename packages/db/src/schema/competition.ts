@@ -1,5 +1,5 @@
 import { date, doublePrecision, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
-import type { CompetitionLevel, VerificationState } from '@khel/core';
+import type { CompetitionLevel, Normalised, VerificationState } from '@khel/core';
 import { isDemo, pk, syncColumns, timestamps, ts } from './_common';
 import { districts } from './geo';
 import { athletes, sportEvents, sports } from './registry';
@@ -56,8 +56,8 @@ export const competitionResults = pgTable(
     verification: text('verification').$type<VerificationState>().notNull().default('unverified'),
     verifiedBy: uuid('verified_by'),
     verifiedAt: ts('verified_at'),
-    /** { method, tableVersion, percentile, points } (FR-CMP-06) */
-    normalised: jsonb('normalised').$type<Record<string, unknown>>(),
+    /** { method, groupSize, percentile, tableVersion, points } (FR-CMP-05) */
+    normalised: jsonb('normalised').$type<Normalised>(),
     source: text('source').$type<'manual' | 'extraction' | 'import'>().notNull().default('manual'),
     enteredBy: uuid('entered_by'),
     supersedesId: uuid('supersedes_id'),
