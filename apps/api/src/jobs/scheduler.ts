@@ -3,6 +3,7 @@ import { istToday } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
 import type { AlertEngine } from '../modules/alerts/engine';
 import type { CoachReviewRunner } from '../modules/coaching/runner';
+import type { GamificationRunner } from '../modules/gamification/runner';
 import type { ConfigService } from '../modules/config/service';
 import type { NotificationService } from '../modules/notifications/service';
 import type { Nominations } from '../modules/talent/nominations';
@@ -42,6 +43,7 @@ export class Scheduler {
   private lastEvaluated: string | null = null;
   private lastTalentDay: string | null = null;
   private lastCoachingDay: string | null = null;
+  private lastGamificationDay: string | null = null;
 
   constructor(
     private readonly db: Db,
@@ -51,6 +53,7 @@ export class Scheduler {
     private readonly alerts?: AlertJobs,
     private readonly talent?: TalentJobs,
     private readonly coaching?: CoachReviewRunner,
+    private readonly gamification?: GamificationRunner,
   ) {}
 
   async start(): Promise<void> {
@@ -94,6 +97,11 @@ export class Scheduler {
       if (this.coaching) await this.coachingTick(this.coaching, now);
     } catch (err) {
       this.log.error(err, 'coaching scheduler tick failed');
+    }
+    try {
+      if (this.gamification) await this.gamificationTick(this.gamification, now);
+    } catch (err) {
+      this.log.error(err, 'gamification scheduler tick failed');
     } finally {
       this.busy = false;
     }
@@ -157,6 +165,17 @@ export class Scheduler {
     for (const run of await runner.tick(now))
       this.log.info(`coaching: ${run.units} coach summaries for the period ending ${run.periodEnd}`);
     this.lastCoachingDay = today;
+  }
+
+  /** Daily, after the full analytics run (and the coach review, which coach badges read). */
+  private async gamificationTick(runner: GamificationRunner, now: Date): Promise<void> {
+    const today = istToday(now);
+    if (this.lastGamificationDay === today || !(await this.fullRunOn(today))) return;
+    const run = await runner.tick(now);
+    this.log.info(
+      `gamification: ${run.awards} awards, ${run.personalRecords.added} personal records, ${run.xpRows} XP rows`,
+    );
+    this.lastGamificationDay = today;
   }
 
   private async fullRunOn(day: string): Promise<boolean> {

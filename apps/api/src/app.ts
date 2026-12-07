@@ -48,6 +48,10 @@ import { CoachReviewRunner } from './modules/coaching/runner';
 import { CoachReviews } from './modules/coaching/reviews';
 import { CoachProfile } from './modules/coaching/profile';
 import { CoachDevelopment } from './modules/coaching/development';
+import { gamificationRoutes } from './modules/gamification/routes';
+import { GamificationRunner } from './modules/gamification/runner';
+import { GamificationProfiles } from './modules/gamification/profile';
+import { Leaderboards } from './modules/gamification/leaderboards';
 import { FeedbackSurveys } from './modules/coaching/surveys';
 import { CoachService } from './modules/registry/coaches';
 import { InstitutionService } from './modules/registry/institutions';
@@ -177,6 +181,9 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     coachProfile: new CoachProfile(db, config, new CoachService(db, policy, qr)),
     coachDevelopment: new CoachDevelopment(db, policy, config, notifications),
     feedbackSurveys: new FeedbackSurveys(db, policy, config),
+    gamificationRunner: new GamificationRunner(db, config, notifications),
+    gamificationProfiles: new GamificationProfiles(db, policy, config),
+    leaderboards: new Leaderboards(db, policy, config),
   };
   app.decorate('services', services);
 
@@ -251,6 +258,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(notificationRoutes);
       await api.register(talentRoutes);
       await api.register(coachingRoutes);
+      await api.register(gamificationRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

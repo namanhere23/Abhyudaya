@@ -23,6 +23,9 @@ import type { Watchlist } from './modules/talent/watchlist';
 import type { Nominations } from './modules/talent/nominations';
 import type { Selections } from './modules/talent/selections';
 import type { Trials } from './modules/talent/trials';
+import type { GamificationRunner } from './modules/gamification/runner';
+import type { GamificationProfiles } from './modules/gamification/profile';
+import type { Leaderboards } from './modules/gamification/leaderboards';
 import type { CoachReviewRunner } from './modules/coaching/runner';
 import type { CoachReviews } from './modules/coaching/reviews';
 import type { CoachProfile } from './modules/coaching/profile';
@@ -59,6 +62,9 @@ export interface Services {
   coachProfile: CoachProfile;
   coachDevelopment: CoachDevelopment;
   feedbackSurveys: FeedbackSurveys;
+  gamificationRunner: GamificationRunner;
+  gamificationProfiles: GamificationProfiles;
+  leaderboards: Leaderboards;
 }
 
 export interface RouteAuditConfig {
