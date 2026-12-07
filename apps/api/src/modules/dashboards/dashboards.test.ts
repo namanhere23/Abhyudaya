@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { istToday, periodOf, previousPeriod, uuidv7 } from '@khel/core';
 import { createHarness, type Harness } from '../../test/harness';
@@ -122,6 +122,32 @@ describe('aggregation (P17-T01)', () => {
     expect(s.kpis.find((k) => k.code === 'athletes_active')!.previous).toBe(kpi(prior, 'athletes_active'));
     expect(kpi(s, 'athletes_active')).toBe(await enrolledOn('2026-09-30'));
   }, 60_000);
+
+  it('serves the state view from memory for the configured seconds, and recomputes after', async () => {
+    const svc = h.app.services.dashboards;
+    const build = vi.spyOn(svc, 'build');
+    const t0 = new Date();
+    const later = (s: number) => new Date(t0.getTime() + s * 1000);
+    const { cacheSeconds } = await svc.settings();
+    expect(cacheSeconds).toBeGreaterThan(0);
+    // Start past anything earlier tests cached through the routes.
+    const b = cacheSeconds! * 2 + 5;
+    const me = (await h.app.services.tokens.verify(state.token))!;
+    try {
+      const first = await svc.summary(me, { level: 'state' }, later(b));
+      const again = await svc.summary(me, { level: 'state' }, later(b + cacheSeconds! - 1));
+      expect(again).toBe(first);
+      expect(build).toHaveBeenCalledTimes(1);
+      await svc.summary(me, { level: 'state' }, later(b + cacheSeconds! + 1));
+      expect(build).toHaveBeenCalledTimes(2);
+      // A district view is always computed live.
+      await svc.summary(me, { level: 'district', id: home.districtId }, later(b));
+      await svc.summary(me, { level: 'district', id: home.districtId }, later(b + 1));
+      expect(build).toHaveBeenCalledTimes(4);
+    } finally {
+      build.mockRestore();
+    }
+  }, 120_000);
 
   it('rejects malformed and future periods', async () => {
     for (const p of ['2026-13', 'Q3-2026', '2027-01'])

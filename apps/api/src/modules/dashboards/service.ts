@@ -43,7 +43,13 @@ export interface DashboardSettings {
   funnelLevels: number[];
   mapClasses: number;
   defaultPeriod: 'month' | 'quarter';
+  /** Seconds a state or division summary may be served from memory (0 or missing: always computed). */
+  cacheSeconds?: number;
 }
+
+/** Aggregate views worth caching: every athlete in the state or a division, over several periods. */
+const CACHED_LEVELS: ReadonlySet<NodeLevel> = new Set(['state', 'division']);
+const CACHE_MAX_ENTRIES = 200;
 
 export interface DashboardQuery {
   level?: NodeLevel;
@@ -213,8 +219,21 @@ export class DashboardService {
         { path: 'id', message: 'Required' },
       ]);
     await this.assertNode(user, target.level, target.id);
-    return this.build(target, q.period, now);
+    const { cacheSeconds = 0 } = await this.settings();
+    if (!CACHED_LEVELS.has(target.level) || cacheSeconds <= 0) return this.build(target, q.period, now);
+    // The summary depends only on the node and the period, and access was checked above, so one cached
+    // copy serves everyone allowed to see the node. Promises are cached, so concurrent loads share a run.
+    const key = `${target.level}:${target.id ?? ''}:${q.period ?? ''}:${istToday(now)}`;
+    const hit = this.cache.get(key);
+    if (hit && now.getTime() - hit.at < cacheSeconds * 1000) return hit.value;
+    if (this.cache.size >= CACHE_MAX_ENTRIES) this.cache.clear();
+    const value = this.build(target, q.period, now);
+    this.cache.set(key, { at: now.getTime(), value });
+    value.catch(() => this.cache.delete(key));
+    return value;
   }
+
+  private readonly cache = new Map<string, { at: number; value: ReturnType<DashboardService['build']> }>();
 
   /** The summary for a node, without a scope check: for callers that checked it (or scheduled reports). */
   async build(target: { level: NodeLevel; id: string | null }, periodKey: string | undefined, now = new Date()) {

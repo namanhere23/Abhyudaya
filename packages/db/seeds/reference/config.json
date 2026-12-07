@@ -780,9 +780,10 @@
         "trendPeriods": 6,
         "funnelLevels": [0.95, 0.998],
         "mapClasses": 5,
-        "defaultPeriod": "month"
+        "defaultPeriod": "month",
+        "cacheSeconds": 120
       },
-      "description": "Dashboards (P17): the state's name at the top of every breadcrumb, days within which an athlete counts as tested, periods in a trend, funnel limits and map classes"
+      "description": "Dashboards (P17): the state's name at the top of every breadcrumb, days within which an athlete counts as tested, periods in a trend, funnel limits, map classes, and the seconds a state or division summary may be served from memory"
     },
     {
       "key": "exports.settings",
