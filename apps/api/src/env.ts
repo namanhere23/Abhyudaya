@@ -17,6 +17,9 @@ export const envSchema = z.object({
   QR_SIGNING_SECRET: z.string().min(16, 'QR_SIGNING_SECRET must be at least 16 characters').default('dev-only-qr-signing-secret'),
   /** Directory for uploaded files (evidence photos). Empty keeps them in memory: tests and quick demos only. */
   FILE_STORAGE_DIR: z.string().default(''),
+  /** Claude reads photographed or scanned result sheets (FR-CMP-04). Empty: only CSV and text sheets are read. */
+  ANTHROPIC_API_KEY: z.string().default(''),
+  ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
   DEMO_MODE: bool.default(false),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   RATE_LIMIT_MAX: z.coerce.number().int().default(600),

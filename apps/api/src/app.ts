@@ -7,7 +7,13 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fast
 import { sql } from 'drizzle-orm';
 import { uuidv7 } from '@khel/core';
 import type { Db } from '@khel/db';
-import { createDevAdapters, DiskFileStorage, MemoryFileStorage, type Adapters } from './adapters';
+import {
+  createDevAdapters,
+  createSheetExtractor,
+  DiskFileStorage,
+  MemoryFileStorage,
+  type Adapters,
+} from './adapters';
 import type { Env } from './env';
 import { TooManyRequestsError } from './lib/errors';
 import { TokenSigner } from './lib/tokens';
@@ -88,6 +94,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     storage:
       given.storage ??
       (env.FILE_STORAGE_DIR ? new DiskFileStorage(env.FILE_STORAGE_DIR) : new MemoryFileStorage()),
+    sheetExtractor: given.sheetExtractor ?? createSheetExtractor(env),
   };
   const config = new ConfigService(db);
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);

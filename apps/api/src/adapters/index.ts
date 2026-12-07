@@ -1,5 +1,7 @@
+import type { SheetExtractor } from './sheet-extractor';
 import type { FileStorage } from './storage';
 
+export * from './sheet-extractor';
 export * from './storage';
 
 /**
@@ -36,6 +38,8 @@ export interface Adapters {
   sms: SmsAdapter;
   /** File storage; when absent the app uses FILE_STORAGE_DIR, or memory when that is not set. */
   storage?: FileStorage;
+  /** Result-sheet reader; when absent the app uses Claude if ANTHROPIC_API_KEY is set, else CSV/text only. */
+  sheetExtractor?: SheetExtractor;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({
