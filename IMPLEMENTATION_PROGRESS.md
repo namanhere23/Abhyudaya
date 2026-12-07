@@ -8,14 +8,14 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 90.1% |
-| Phases completed | 18 / 20 |
-| Tasks completed | 163 / 181 |
+| Overall completion | 95% |
+| Phases completed | 19 / 20 |
+| Tasks completed | 172 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P19 — Athlete/guardian portal, privacy and administration |
-| Tests (last full run) | 712 passed / 0 failed (2026-12-07, P18 full suite) |
-| Last updated | 2026-12-07 |
+| Current active phase | P20 — Hardening, regression and final report |
+| Tests (last full run) | 739 passed / 0 failed (2026-12-08, P19 full suite) |
+| Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
 ## Outstanding issues
@@ -63,6 +63,7 @@
 | 2026-12-07 | P16 full suite | 613 | 0 | 81 files; typecheck and lint clean; +34 tests (core 10, api 13, client 1, web 6, mobile 4) |
 | 2026-12-07 | P17 full suite | 671 | 0 | Role dashboards (web and phone), facility monitoring, data-quality workbench, scheduled bilingual PDF reports, watermarked exports with Directorate approval; typecheck and lint clean |
 | 2026-12-07 | P18 full suite | 712 | 0 | Pseudonymised, grounded AI narratives with template fallback and approval; athlete summary and report narratives; jump, reps and sprint maths in core; consent-gated video API with server-side measurement, confirmation into results and retention purge; web review tool with MediaPipe; phone capture and summary |
+| 2026-12-08 | P19 full suite | 739 | 0 | Portal (web+mobile), consent withdrawal, grievances, DPR, consent registry, master data and weights editors, feature flags, audit search, full export, demo reset |
 
 ## Phase log
 
@@ -86,6 +87,7 @@
 | P16 Gamification for athletes and coaches | ✅ | 2026-12-07 | 2026-12-07 | 0f34124 |
 | P17 Dashboards, reports, facilities, data quality | ✅ | 2026-12-07 | 2026-12-07 | 0f4f9e1 |
 | P18 AI narratives and video analysis | ✅ | 2026-12-07 | 2026-12-07 | 1088afe |
+| P19 Athlete/guardian portal, privacy and administration | ✅ | 2026-12-08 | 2026-12-08 | d5ff107 |
 
 ---
 
@@ -323,20 +325,20 @@
 ### P19 — Athlete/guardian portal, privacy and administration
 | Task | Title | Status |
 | --- | --- | --- |
-| P19-T01 | Athlete portal | 🟦 |
-| P19-T02 | Guardian portal | ⬜ |
-| P19-T03 | Consent registry and data-principal requests | ⬜ |
-| P19-T04 | Grievances | ⬜ |
-| P19-T05 | Admin console: users, positions, master data, config, flags | ⬜ |
-| P19-T06 | Audit viewer and integrity | ⬜ |
-| P19-T07 | Full export and demo reset | ⬜ |
-| P19-T08 | Mobile portal | ⬜ |
-| P19-T09 | Tests | ⬜ |
+| P19-T01 | Athlete portal | ✅ |
+| P19-T02 | Guardian portal | ✅ |
+| P19-T03 | Consent registry and data-principal requests | ✅ |
+| P19-T04 | Grievances | ✅ |
+| P19-T05 | Admin console: users, positions, master data, config, flags | ✅ |
+| P19-T06 | Audit viewer and integrity | ✅ |
+| P19-T07 | Full export and demo reset | ✅ |
+| P19-T08 | Mobile portal | ✅ |
+| P19-T09 | Tests | ✅ |
 
 ### P20 — Hardening, regression and final report
 | Task | Title | Status |
 | --- | --- | --- |
-| P20-T01 | Playwright demo-story E2E | ⬜ |
+| P20-T01 | Playwright demo-story E2E | 🟦 |
 | P20-T02 | Responsive tests | ⬜ |
 | P20-T03 | Accessibility checks | ⬜ |
 | P20-T04 | Performance checks | ⬜ |
