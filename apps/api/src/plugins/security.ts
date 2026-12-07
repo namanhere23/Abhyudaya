@@ -37,6 +37,14 @@ export const securityPlugin = fp(async (app: FastifyInstance) => {
     if (!permission || permission === PUBLIC) return;
     if (!req.user) throw new UnauthorizedError();
     if (permission === AUTHENTICATED) return;
-    req.grantRule = await app.services.policy.require(req.user, permission);
+    // 'a|b': any one of the capabilities grants access (the first that the role holds).
+    for (const cap of permission.split('|').slice(0, -1)) {
+      const rule = await app.services.policy.ruleFor(req.user.role, cap);
+      if (rule) {
+        req.grantRule = rule;
+        return;
+      }
+    }
+    req.grantRule = await app.services.policy.require(req.user, permission.split('|').at(-1)!);
   });
 });
