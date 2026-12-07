@@ -1,4 +1,5 @@
 import type { TimetableSlot } from '../lib/training';
+import type { LocalMetricScore, LocalProgress } from '../lib/performance';
 import type { OfflineStore, RecordSyncState } from './store';
 
 export interface Squad {
@@ -205,4 +206,15 @@ export async function openEvents(store: OfflineStore, squadId: string): Promise<
   return rows
     .filter((e) => e.status === 'planned' || e.status === 'in_progress')
     .sort((a, b) => a.scheduledOn.localeCompare(b.scheduledOn));
+}
+
+/* ------------------------------ analytics (P10) ------------------------------ */
+
+/** The athlete's progress status per cycle and metric scores, as computed by the server and synced. */
+export async function athleteAnalytics(store: OfflineStore, athleteId: string) {
+  const [progress, scores] = await Promise.all([
+    store.list<LocalProgress>('progress_status', { field: 'athleteId', equals: athleteId }),
+    store.list<LocalMetricScore>('metric_scores', { field: 'athleteId', equals: athleteId }),
+  ]);
+  return { progress, scores };
 }
