@@ -37,6 +37,10 @@ const MEDALS: Record<string, SheetRow['medal']> = {
   कांस्य: 'bronze',
 };
 
+/** "Gold", "G", "स्वर्ण" → 'gold'; anything else → null. */
+export const parseMedal = (raw: string | null | undefined): SheetRow['medal'] =>
+  raw ? (MEDALS[norm(raw)] ?? null) : null;
+
 const norm = (s: string) =>
   s
     .trim()
@@ -114,7 +118,7 @@ export function parseResultSheet(text: string): SheetRow[] {
       event: get('event') || null,
       performance: parsePerformance(get('performance')),
       rank: Number.isFinite(rank) ? rank : null,
-      medal: MEDALS[norm(get('medal'))] ?? null,
+      medal: parseMedal(get('medal')),
     });
   }
   return rows;
