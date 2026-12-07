@@ -236,6 +236,9 @@
     },
     "competitions.approve": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "facilities.manage": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
-    "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" }
+    "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
+    "coach_dev.manage": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
+    "coach_dev.self": { "coach": "own_only" },
+    "feedback.respond": { "athlete": "self" }
   }
 }

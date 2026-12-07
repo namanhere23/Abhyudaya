@@ -663,6 +663,40 @@
       "category": "talent",
       "value": { "min": 2, "max": 6 },
       "description": "How many candidates a panel compares side by side (FR-TAL-04)"
+    },
+    {
+      "key": "coaching.review",
+      "category": "coaching",
+      "value": {
+        "periodEnds": ["03-31", "06-30", "09-30", "12-31"],
+        "windowMonths": 12,
+        "historyPeriods": 4,
+        "funnelLevels": [0.8, 0.95]
+      },
+      "description": "Coach summaries (FR-ANL-07): period ends in the year (MM-DD), months of data in each summary, periods computed on the first run, and the funnel plot's control-limit levels"
+    },
+    {
+      "key": "coaching.covariates",
+      "category": "coaching",
+      "value": [
+        "baseline_z",
+        "age",
+        "female",
+        "maturity_offset",
+        "training_age",
+        "exposure_months",
+        "sessions_attended",
+        "facility_index",
+        "residential",
+        "group_size"
+      ],
+      "description": "Context the Coach Development Index adjusts for (PRD §15.8); remove one to leave it out of the model"
+    },
+    {
+      "key": "coaching.requests",
+      "category": "coaching",
+      "value": { "decisionDays": 14 },
+      "description": "Days the district officer has to decide a coach's request for equipment, an assistant or training (FR-COA-06)"
     }
   ]
 }
