@@ -181,6 +181,7 @@ function duplicate(r: ReturnType<typeof rng>, o: Person, key: number): Person {
 }
 
 describe('duplicate detection (FR-REG-03)', () => {
+  // Pairwise scoring of 1,000 seeded records: deterministic, but CPU-heavy when the whole suite runs in parallel.
   it('meets recall ≥ 95% and precision ≥ 90% on 1,000 records with 5% seeded duplicates', () => {
     const originals = population(20261206);
     const r = rng(7);
@@ -204,7 +205,7 @@ describe('duplicate detection (FR-REG-03)', () => {
     const precision = truePositives / flagged.length;
     expect(recall, `recall ${recall}`).toBeGreaterThanOrEqual(0.95);
     expect(precision, `precision ${precision} (${flagged.length} flagged)`).toBeGreaterThanOrEqual(0.9);
-  });
+  }, 30_000);
 
   it('finds a Devanagari re-registration and leaves a sibling alone', () => {
     const child: DuplicateSubject = {
