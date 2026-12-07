@@ -10,6 +10,9 @@ import type { Db } from '@khel/db';
 import {
   createDevAdapters,
   createSheetExtractor,
+  ExpoPushAdapter,
+  MemoryPushAdapter,
+  MemoryWhatsAppAdapter,
   DiskFileStorage,
   MemoryFileStorage,
   type Adapters,
@@ -97,6 +100,12 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       given.storage ??
       (env.FILE_STORAGE_DIR ? new DiskFileStorage(env.FILE_STORAGE_DIR) : new MemoryFileStorage()),
     sheetExtractor: given.sheetExtractor ?? createSheetExtractor(env),
+    push:
+      given.push ??
+      (env.PUSH_PROVIDER === 'expo'
+        ? new ExpoPushAdapter(fetch, env.EXPO_PUSH_ACCESS_TOKEN)
+        : new MemoryPushAdapter()),
+    whatsapp: given.whatsapp ?? new MemoryWhatsAppAdapter(),
   };
   const config = new ConfigService(db);
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);

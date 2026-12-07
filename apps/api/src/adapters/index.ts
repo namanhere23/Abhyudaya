@@ -1,8 +1,12 @@
+import type { PushAdapter } from './push';
 import type { SheetExtractor } from './sheet-extractor';
 import type { FileStorage } from './storage';
+import type { WhatsAppAdapter } from './whatsapp';
 
+export * from './push';
 export * from './sheet-extractor';
 export * from './storage';
+export * from './whatsapp';
 
 /**
  * Outbound channels sit behind interfaces so tests and development never send real messages
@@ -40,6 +44,10 @@ export interface Adapters {
   storage?: FileStorage;
   /** Result-sheet reader; when absent the app uses Claude if ANTHROPIC_API_KEY is set, else CSV/text only. */
   sheetExtractor?: SheetExtractor;
+  /** Push notifications; memory unless PUSH_PROVIDER=expo. */
+  push?: PushAdapter;
+  /** WhatsApp templates; memory until a BSP adapter is configured [C]. */
+  whatsapp?: WhatsAppAdapter;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({
