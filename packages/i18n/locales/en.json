@@ -3596,5 +3596,46 @@
     "openRequest": "Ask for a correction",
     "sent": "Sent.",
     "queued": "No connection. Try again when you are online."
+  },
+  "demoTour": {
+    "title": "Demo tour",
+    "intro": "The demo stories in the order to tell them. Go signs you in as the person in that role and opens the page where the story starts.",
+    "as": "Seen as: {{role}}",
+    "go": "Go",
+    "reset": "To start again with fresh demo data, the MIS administrator uses Reset demo data on the Data export page; it takes a few minutes and everyone signs in again.",
+    "steps": {
+      "session": {
+        "title": "A coach's morning session",
+        "show": "Mark attendance with three absences, rate the effort and save. Turn the network off and log another session: it waits on the device and syncs when back online."
+      },
+      "testDay": {
+        "title": "A test day",
+        "show": "Plan a test day, start it, find an athlete by ID and enter a 30 m sprint. The station shows the plausible range and the percentile as you type. Review and submit."
+      },
+      "profile": {
+        "title": "An athlete's progress",
+        "show": "Open an athlete: four metric scores, each with How is this calculated?, the progress status in plain words, and a new goal."
+      },
+      "case": {
+        "title": "From alert to resolved case",
+        "show": "Acknowledge a case, plan an intervention, mark it done and resolve it with its outcome."
+      },
+      "district": {
+        "title": "The district view",
+        "show": "Drill down from the district to an institution, decide a data-quality issue, read the talent watchlist with its uncertainty bands, and the coach review funnel."
+      },
+      "achievements": {
+        "title": "Badges, leaderboards and records",
+        "show": "The athlete's badge cabinet, leaderboards with names masked, and how far their best is from the state record."
+      },
+      "family": {
+        "title": "The family portal in Hindi",
+        "show": "Switch to हिन्दी: the four scores in plain words. Withdraw a consent; it asks before it acts."
+      },
+      "weights": {
+        "title": "Rules without code changes",
+        "show": "Change a metric weight in master data with a reason. From the next analytics run, tests taken from today use the new weights."
+      }
+    }
   }
 }

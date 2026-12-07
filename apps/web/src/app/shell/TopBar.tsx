@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Bell, Check, ChevronDown, LogOut, MonitorPlay, Users } from 'lucide-react';
+import { Bell, Check, ChevronDown, LogOut, Map as MapIcon, MonitorPlay, Users } from 'lucide-react';
 import type { Lang } from '@khel/i18n';
 import type { PositionSummary } from '@khel/core';
 import { Popover } from '../../components/ui/overlays';
@@ -17,6 +17,7 @@ import { cn } from '../../lib/cn';
 import { NotificationList } from '../../features/alerts/NotificationsPage';
 import { GlobalSearch } from './GlobalSearch';
 import { PersonaDialog } from './PersonaDialog';
+import { DemoTour } from './DemoTour';
 
 export interface TopBarProps {
   theme: Theme;
@@ -34,6 +35,7 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   const { me, client, signedIn, signOut } = useSession();
   const toast = useToast();
   const [personas, setPersonas] = useState(false);
+  const [tour, setTour] = useState(false);
   // Same query as the bell's list, so opening it costs nothing; refreshed every minute.
   const inbox = useQuery({
     queryKey: ['alerts', 'notifications', 8],
@@ -191,6 +193,16 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
             {t('auth.switchPersona')}
           </button>
         )}
+        {me.demo && (
+          <button
+            type="button"
+            onClick={() => setTour(true)}
+            className="flex w-full items-center gap-2 rounded-[var(--radius-input)] px-2 py-2 text-sm hover:bg-sunken"
+          >
+            <MapIcon aria-hidden className="size-4" />
+            {t('demoTour.title')}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => void signOut()}
@@ -201,6 +213,7 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
         </button>
       </Popover>
       {me.demo && <PersonaDialog open={personas} onOpenChange={setPersonas} />}
+      {me.demo && <DemoTour open={tour} onOpenChange={setTour} />}
     </header>
   );
 }
