@@ -19,6 +19,7 @@ import {
   GraduationCap,
   HandHelping,
   HeartPulse,
+  Medal,
   House,
   Inbox,
   MessageSquareHeart,
@@ -99,6 +100,12 @@ const CoachDevelopmentPage = lazy(() => coaching().then((m) => ({ default: m.Coa
 const MyDevelopmentPage = lazy(() => coaching().then((m) => ({ default: m.MyDevelopmentPage })));
 const CoachRequestsPage = lazy(() => coaching().then((m) => ({ default: m.CoachRequestsPage })));
 const SurveyPage = lazy(() => coaching().then((m) => ({ default: m.SurveyPage })));
+const gamification = () => import('../features/gamification');
+const AchievementsPage = lazy(() => gamification().then((m) => ({ default: m.AchievementsPage })));
+const AthleteAchievementsPage = lazy(() =>
+  gamification().then((m) => ({ default: m.AthleteAchievementsPage })),
+);
+const CoachAchievementsPage = lazy(() => gamification().then((m) => ({ default: m.CoachAchievementsPage })));
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -288,6 +295,15 @@ export const featureRoutes: FeatureRoute[] = [
     nav: { labelKey: 'nav.coachFeedback', icon: MessageSquareHeart, order: 70 },
   },
   { path: '/coaches/:id/development', element: <CoachDevelopmentPage />, anyOf: ['coach_dev.view'] },
+  // P16 gamification
+  {
+    path: '/achievements',
+    element: <AchievementsPage />,
+    anyOf: ['gamification.view'],
+    nav: { labelKey: 'nav.gamification', icon: Medal, order: 71 },
+  },
+  { path: '/athletes/:id/achievements', element: <AthleteAchievementsPage />, anyOf: ['gamification.view'] },
+  { path: '/coaches/:id/achievements', element: <CoachAchievementsPage />, anyOf: ['gamification.view'] },
   {
     path: '/admin/alert-rules',
     element: <AlertRulesPage />,
