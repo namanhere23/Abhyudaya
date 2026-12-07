@@ -259,12 +259,38 @@ describe('user and position administration (FR-ADM-01)', () => {
       .insert(s.users)
       .values({ displayName: 'Successor DSO', phone: '9555530001' })
       .returning();
+    const openCase = async (state: string) => {
+      const [c] = await h.handle.db
+        .insert(s.cases)
+        .values({
+          alertId: dso.positionId,
+          type: `transfer_test_${state}`,
+          subjectType: 'institution',
+          subjectId: dso.positionId,
+          severity: 'watch',
+          ownerUserId: dso.userId,
+          ownerPositionId: dso.positionId,
+          ownerRole: 'district_officer',
+          state: state as 'new',
+          deadlineAt: new Date(Date.now() + 86_400_000),
+        })
+        .returning({ id: s.cases.id });
+      return c!.id;
+    };
+    const open = await openCase('acknowledged');
+    const closed = await openCase('resolved');
     const res = await h.inject('POST', `/api/v1/users/positions/${dso.positionId}/transfer`, {
       token: mis,
       body: { userId: successor!.id },
     });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ previousHolderUserId: dso.userId, holderUserId: successor!.id });
+    const owners = await h.handle.db
+      .select({ id: s.cases.id, owner: s.cases.ownerUserId })
+      .from(s.cases)
+      .where(eq(s.cases.ownerPositionId, dso.positionId));
+    expect(owners.find((c) => c.id === open)!.owner).toBe(successor!.id);
+    expect(owners.find((c) => c.id === closed)!.owner).toBe(dso.userId);
     expect(
       (await h.inject('POST', '/api/v1/auth/refresh', { body: { refreshToken: session.refreshToken } }))
         .statusCode,

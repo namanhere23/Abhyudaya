@@ -131,6 +131,11 @@ export class UsersService {
         .update(s.positions)
         .set({ holderUserId: holder.id, updatedAt: new Date() })
         .where(eq(s.positions.id, positionId));
+      // Open cases belong to the post, so they move with it (closed ones keep their history).
+      await tx.execute(
+        sql`update cases set owner_user_id = ${holder.id}, updated_at = now()
+          where owner_position_id = ${positionId} and state not in ('resolved', 'dismissed')`,
+      );
       if (previous) {
         await tx.execute(
           sql`update refresh_tokens set revoked_at = now() where position_id = ${positionId} and user_id = ${previous} and revoked_at is null`,
