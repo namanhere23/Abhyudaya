@@ -202,6 +202,32 @@ export interface SyncReferencePack {
   normVersion?: string | null;
   /** The headline performance metrics, in display order. */
   metrics?: ReferenceMetric[];
+  /** Approved competitions in the device window, for offline result entry (P12). */
+  competitions?: ReferenceCompetition[];
+  /** Events of every sport, for offline result entry. */
+  sportEvents?: ReferenceSportEvent[];
+}
+
+export interface ReferenceCompetition {
+  id: string;
+  name: string;
+  nameHi: string | null;
+  level: string;
+  sportId: string;
+  ageCategories: string[];
+  startOn: string;
+  endOn: string;
+  venue: string | null;
+}
+
+export interface ReferenceSportEvent {
+  id: string;
+  sportId: string;
+  code: string;
+  name: string;
+  nameHi: string;
+  unit: string;
+  direction: string;
 }
 
 export interface ReferenceMetric {
