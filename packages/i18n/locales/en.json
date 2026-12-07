@@ -1662,5 +1662,49 @@
       "verified": "Verified",
       "rejected": "Rejected"
     }
+  },
+  "alerts": {
+    "reason": {
+      "stalled": "Progress has stalled: composite progress for the cycle ending {{cycleEnd}} is well below what is expected.",
+      "declining": "Performance is declining in the cycle ending {{cycleEnd}}.",
+      "absence_streak": "Absent from {{streak}} sessions in a row without a reason.",
+      "absence_rate": "Attended {{percent}}% of sessions in the last four weeks.",
+      "assessment_overdue": "No assessment for {{days}} days (the limit is {{limit}}).",
+      "assessment_never": "Not assessed in the {{days}} days since enrolment (the limit is {{limit}}).",
+      "exceptional": "{{test}} of {{value}} {{unit}} is exceptional. It needs evidence and district verification before it counts.",
+      "dq_score": "The Data Quality Score is {{score}}, below the minimum of {{min}}.",
+      "dq_issues": "{{count}} high-severity data checks are failing.",
+      "emerging_talent": "The talent signal's lower bound ({{lower}}) reached the watchlist threshold. This is a screening aid only.",
+      "bmi_low": "BMI {{bmi}} is below the expected range for age (z {{z}}). Check in with the athlete; this is not a diagnosis.",
+      "bmi_high": "BMI {{bmi}} is above the expected range for age (z {{z}}). Check in with the athlete; this is not a diagnosis.",
+      "injury_overdue": "Still injured {{days}} days after the expected return date."
+    }
+  },
+  "notify": {
+    "case_opened": {
+      "title": "New case: {{type}}",
+      "body": "{{subject}}: {{reason}} Act by {{deadline}}."
+    },
+    "case_escalated": {
+      "title": "Case passed to you: {{type}}",
+      "body": "{{subject}}: the deadline was missed, so the case is now yours. Act by {{deadline}}."
+    },
+    "case_escalated_from": {
+      "title": "Case escalated: {{type}}",
+      "body": "{{subject}}: the deadline passed and the case went to the {{role}}."
+    },
+    "case_overdue_top": {
+      "title": "Case overdue: {{type}}",
+      "body": "{{subject}}: the deadline passed. The new deadline is {{deadline}}."
+    },
+    "follow_up_due": {
+      "title": "Follow-up due: {{type}}",
+      "body": "{{subject}}: the follow-up assessment is due today."
+    },
+    "digest": {
+      "title_one": "{{count}} open case",
+      "title_other": "{{count}} open cases",
+      "body": "{{overdue}} overdue. Next deadline {{deadline}}."
+    }
   }
 }
