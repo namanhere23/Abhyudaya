@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 52.5% |
-| Phases completed | 10 / 20 |
-| Tasks completed | 95 / 181 |
+| Overall completion | 56.4% |
+| Phases completed | 11 / 20 |
+| Tasks completed | 102 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P11 — Athlete profile, dashboard, goals and roadmap |
-| Tests (last full run) | 402 passed / 0 failed (2026-12-07, P10 full suite) |
+| Current active phase | P12 — Competitions and result extraction |
+| Tests (last full run) | 431 passed / 0 failed (2026-12-07, P11 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -55,6 +55,7 @@
 | 2026-12-07 | P08 full suite | 308 | 0 | 3 consecutive full runs; typecheck and lint clean; voice parser held-out 94/96 fields |
 | 2026-12-07 | P09 full suite | 351 | 0 | Test library versions, batteries, test days with station, result checks shared by web, phone and server, exceptional-result verification, due lists, bilingual score sheets, offline mobile test day |
 | 2026-12-07 | P10 full suite | 402 | 0 | Core analytics maths, run job, API, sync, web Performance tab, mobile metrics |
+| 2026-12-07 | P11 full suite | 431 | 0 | Dashboard API, goals and roadmap, history, web dashboard/goals/history tabs, mobile metric grid and goals |
 
 ## Phase log
 
@@ -70,6 +71,7 @@
 | P08 Training log and voice entry | ✅ | 2026-12-06 | 2026-12-07 | 6d24038 |
 | P09 Assessments and test day | ✅ | 2026-12-07 | 2026-12-07 | 5243f5e |
 | P10 Analytics engine and four performance metrics | ✅ | 2026-12-07 | 2026-12-07 | 98fa5e8 |
+| P11 Athlete profile, dashboard, goals and roadmap | ✅ | 2026-12-07 | 2026-12-07 | 2e4e161 |
 
 ---
 
@@ -207,18 +209,18 @@
 ### P11 — Athlete profile, dashboard, goals and roadmap
 | Task | Title | Status |
 | --- | --- | --- |
-| P11-T01 | Athlete dashboard aggregate API | 🟦 |
-| P11-T02 | Goals and development roadmap API | ⬜ |
-| P11-T03 | Training and assessment history API | ⬜ |
-| P11-T04 | Web athlete profile with four metric cards and details | ⬜ |
-| P11-T05 | Web goals and roadmap | ⬜ |
-| P11-T06 | Mobile profile and metrics | ⬜ |
-| P11-T07 | Tests | ⬜ |
+| P11-T01 | Athlete dashboard aggregate API | ✅ |
+| P11-T02 | Goals and development roadmap API | ✅ |
+| P11-T03 | Training and assessment history API | ✅ |
+| P11-T04 | Web athlete profile with four metric cards and details | ✅ |
+| P11-T05 | Web goals and roadmap | ✅ |
+| P11-T06 | Mobile profile and metrics | ✅ |
+| P11-T07 | Tests | ✅ |
 
 ### P12 — Competitions and result extraction
 | Task | Title | Status |
 | --- | --- | --- |
-| P12-T01 | Calendar and proposals | ⬜ |
+| P12-T01 | Calendar and proposals | 🟦 |
 | P12-T02 | Results, evidence, verification (single and bulk) | ⬜ |
 | P12-T03 | Bouts and Glicko-2 ratings | ⬜ |
 | P12-T04 | Cross-event normalisation | ⬜ |
