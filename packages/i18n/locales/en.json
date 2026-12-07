@@ -2630,6 +2630,18 @@
         "national": "national"
       },
       "empty": "Take part in an assessment this season to see how you compare."
+    },
+    "mobile": {
+      "title": "Achievements",
+      "offline": "Offline. Showing achievements from {{time}}.",
+      "offlineNever": "Offline, and no achievements have been saved on this phone yet.",
+      "notSubject": "Achievements are kept for athletes and coaches. Open Leaderboards on the web console to compare groups.",
+      "recent": "Latest badges",
+      "closest": "Closest to earning",
+      "board": "Your place: {{board}}",
+      "boardHidden": "{{board}} opens once enough people take part.",
+      "boardNone": "No leaderboard to show yet.",
+      "moreOnWeb": "The full badge cabinet and every leaderboard are on the web console."
     }
   }
 }
