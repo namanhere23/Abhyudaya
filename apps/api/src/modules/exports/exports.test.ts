@@ -16,7 +16,7 @@ const inject = (method: string, url: string, token: string, body?: unknown) =>
 const request = (token: string, body: Record<string, unknown>) => inject('POST', '/exports', token, body);
 const csvIds = (text: string) =>
   text
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split('\r\n')
     .slice(2)
     .filter(Boolean)
@@ -59,7 +59,7 @@ describe('exports within scope (P17-T07)', () => {
     expect(file.statusCode, file.body).toBe(200);
     expect(file.headers['content-type']).toContain('text/csv');
     const text = file.body;
-    const [first, header] = text.replace(/^﻿/, '').split('\r\n');
+    const [first, header] = text.replace(/^\uFEFF/, '').split('\r\n');
     expect(first).toMatch(
       new RegExp(`^# Khel Pragati export ${ex.id} by .+ at \\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2} IST`),
     );

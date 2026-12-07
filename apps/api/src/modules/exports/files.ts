@@ -14,7 +14,7 @@ export async function exportFile(
   const columns = table.columns.map((key) => ({ key, label: translate(lang, `exports.col.${key}`) }));
   if (format === 'csv') {
     // A byte-order mark so spreadsheet programs read Hindi names as UTF-8.
-    const text = `﻿${exportCsv(watermark, columns, table.rows)}`;
+    const text = `\uFEFF${exportCsv(watermark, columns, table.rows)}`;
     return {
       fileName: `${baseName}.csv`,
       mimeType: 'text/csv; charset=utf-8',

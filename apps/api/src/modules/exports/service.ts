@@ -66,19 +66,17 @@ export class ExportService {
   async request(user: AuthUser, input: ExportRequest, now = new Date()) {
     const scope = await this.scope(user);
     const settings = await this.config.get<ExportSettings>('exports.settings');
-    let rows = 0;
-    let athletes = 0;
-    if (input.dataset === 'dashboard') {
-      await this.policy.require(user, 'dashboards.view');
-    } else {
-      ({ rows, athletes } = await countRows(this.db, input.dataset, scope, input.filters));
-      if (rows > settings.maxRows)
-        throw new RuleViolationError(
-          'export_too_large',
-          `Exports are limited to ${settings.maxRows} rows; narrow the filters`,
-          [{ path: 'filters', message: `${rows} rows` }],
-        );
-    }
+    if (input.dataset === 'dashboard') await this.policy.require(user, 'dashboards.view');
+    const { rows, athletes } =
+      input.dataset === 'dashboard'
+        ? { rows: 0, athletes: 0 }
+        : await countRows(this.db, input.dataset, scope, input.filters);
+    if (rows > settings.maxRows)
+      throw new RuleViolationError(
+        'export_too_large',
+        `Exports are limited to ${settings.maxRows} rows; narrow the filters`,
+        [{ path: 'filters', message: `${rows} rows` }],
+      );
     const canApprove = !!(await this.policy.ruleFor(user.role, 'exports.approve'));
     const pending = exportNeedsApproval(athletes, settings.approvalRows, canApprove);
     if (pending && !input.reason?.trim())
