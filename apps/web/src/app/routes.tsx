@@ -16,9 +16,12 @@ import {
   Cpu,
   FlaskConical,
   Gavel,
+  GraduationCap,
+  HandHelping,
   HeartPulse,
   House,
   Inbox,
+  MessageSquareHeart,
   Palette,
   ShieldCheck,
   SirenIcon,
@@ -89,6 +92,13 @@ const SelectionsPage = lazy(() => talent().then((m) => ({ default: m.SelectionsP
 const SelectionPage = lazy(() => talent().then((m) => ({ default: m.SelectionPage })));
 const TrialsPage = lazy(() => talent().then((m) => ({ default: m.TrialsPage })));
 const TrialPage = lazy(() => talent().then((m) => ({ default: m.TrialPage })));
+// P15 coach development
+const coaching = () => import('../features/coaching');
+const CoachFunnelPage = lazy(() => coaching().then((m) => ({ default: m.CoachFunnelPage })));
+const CoachDevelopmentPage = lazy(() => coaching().then((m) => ({ default: m.CoachDevelopmentPage })));
+const MyDevelopmentPage = lazy(() => coaching().then((m) => ({ default: m.MyDevelopmentPage })));
+const CoachRequestsPage = lazy(() => coaching().then((m) => ({ default: m.CoachRequestsPage })));
+const SurveyPage = lazy(() => coaching().then((m) => ({ default: m.SurveyPage })));
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -252,6 +262,32 @@ export const featureRoutes: FeatureRoute[] = [
     nav: { labelKey: 'nav.trials', icon: Timer, order: 67 },
   },
   { path: '/talent/trials/:id', element: <TrialPage />, anyOf: ['trials.manage'] },
+  // P15 coach development
+  {
+    path: '/coaching',
+    element: <CoachFunnelPage />,
+    anyOf: ['coach_dev.manage'],
+    nav: { labelKey: 'nav.coaching', icon: GraduationCap, order: 68 },
+  },
+  {
+    path: '/coaching/me',
+    element: <MyDevelopmentPage />,
+    anyOf: ['coach_dev.self'],
+    nav: { labelKey: 'nav.myDevelopment', icon: GraduationCap, order: 68 },
+  },
+  {
+    path: '/coaching/requests',
+    element: <CoachRequestsPage />,
+    anyOf: ['coach_dev.manage', 'coach_dev.self'],
+    nav: { labelKey: 'nav.coachRequests', icon: HandHelping, order: 69 },
+  },
+  {
+    path: '/coaching/survey',
+    element: <SurveyPage />,
+    anyOf: ['feedback.respond'],
+    nav: { labelKey: 'nav.coachFeedback', icon: MessageSquareHeart, order: 70 },
+  },
+  { path: '/coaches/:id/development', element: <CoachDevelopmentPage />, anyOf: ['coach_dev.view'] },
   {
     path: '/admin/alert-rules',
     element: <AlertRulesPage />,
