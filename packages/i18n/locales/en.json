@@ -2927,6 +2927,14 @@
       "action": "Export table",
       "ready": "Export ready",
       "pending": "Export sent to the Directorate for approval"
+    },
+    "mobile": {
+      "offline": "Offline: figures as of {{time}}.",
+      "offlineNever": "Offline, and this view has not been opened before.",
+      "refresh": "Refresh",
+      "stalledShort": "{{value}} stalled",
+      "coverageShort": "{{value}} tested",
+      "web": "Maps, trends and reports are on the web console."
     }
   },
   "facilities": {
