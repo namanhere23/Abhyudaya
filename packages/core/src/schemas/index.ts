@@ -7,3 +7,4 @@ export * from './assessment';
 export * from './competition';
 export * from './alerts';
 export * from './talent';
+export * from './coaching';
