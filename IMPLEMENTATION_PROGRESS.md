@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 65.7% |
-| Phases completed | 13 / 20 |
-| Tasks completed | 119 / 181 |
+| Overall completion | 70.7% |
+| Phases completed | 14 / 20 |
+| Tasks completed | 128 / 181 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | P14 — Talent pipeline, selection and trials |
-| Tests (last full run) | 509 passed / 0 failed (2026-12-07, P13 full suite) |
+| Current active phase | P15 — Coach development and coach dashboard |
+| Tests (last full run) | 541 passed / 0 failed (2026-12-07, P14 full suite) |
 | Last updated | 2026-12-07 |
 <!-- SUMMARY:END -->
 
@@ -58,6 +58,7 @@
 | 2026-12-07 | P11 full suite | 431 | 0 | Dashboard API, goals and roadmap, history, web dashboard/goals/history tabs, mobile metric grid and goals |
 | 2026-12-07 | P12 full suite | 469 | 0 | Calendar, results, verification, bouts, Glicko-2, normalisation, AI sheet extraction; web + mobile |
 | 2026-12-07 | P13 full suite | 509 | 0 | Rule engine with one open case per subject and type, routing and escalation, quiet-hours delivery with opt-outs and digest, web inbox and rule admin, mobile inbox with offline cache |
+| 2026-12-07 | P14 full suite | 541 | 0 | 72 files; typecheck and lint clean; 32 new tests (core 9, api 14, api-client 1, web 4, mobile 4) |
 
 ## Phase log
 
@@ -76,6 +77,7 @@
 | P11 Athlete profile, dashboard, goals and roadmap | ✅ | 2026-12-07 | 2026-12-07 | 2e4e161 |
 | P12 Competitions and result extraction | ✅ | 2026-12-07 | 2026-12-07 | 19406b2 |
 | P13 Alerts, cases, interventions, notifications | ✅ | 2026-12-07 | 2026-12-07 | 81a6b08 |
+| P14 Talent pipeline, selection and trials | ✅ | 2026-12-07 | 2026-12-07 | 4708533 |
 
 ---
 
@@ -249,20 +251,20 @@
 ### P14 — Talent pipeline, selection and trials
 | Task | Title | Status |
 | --- | --- | --- |
-| P14-T01 | Talent signals, uncertainty, flags | 🟦 |
-| P14-T02 | Watchlist and evidence view | ⬜ |
-| P14-T03 | Nominations, review actions, escalation | ⬜ |
-| P14-T04 | Selection events, expiring panels, masked comparison, decisions | ⬜ |
-| P14-T05 | Trials, merit lists, retention purge | ⬜ |
-| P14-T06 | Pool make-up fairness panel | ⬜ |
-| P14-T07 | Bilingual evidence-pack PDF | ⬜ |
-| P14-T08 | Web and mobile talent UI | ⬜ |
-| P14-T09 | Tests | ⬜ |
+| P14-T01 | Talent signals, uncertainty, flags | ✅ |
+| P14-T02 | Watchlist and evidence view | ✅ |
+| P14-T03 | Nominations, review actions, escalation | ✅ |
+| P14-T04 | Selection events, expiring panels, masked comparison, decisions | ✅ |
+| P14-T05 | Trials, merit lists, retention purge | ✅ |
+| P14-T06 | Pool make-up fairness panel | ✅ |
+| P14-T07 | Bilingual evidence-pack PDF | ✅ |
+| P14-T08 | Web and mobile talent UI | ✅ |
+| P14-T09 | Tests | ✅ |
 
 ### P15 — Coach development and coach dashboard
 | Task | Title | Status |
 | --- | --- | --- |
-| P15-T01 | Coach profile aggregate | ⬜ |
+| P15-T01 | Coach profile aggregate | 🟦 |
 | P15-T02 | Descriptive summary with 80% interval | ⬜ |
 | P15-T03 | Context-adjusted Coach Development Index | ⬜ |
 | P15-T04 | Context notes, plans, requests, feedback survey | ⬜ |
