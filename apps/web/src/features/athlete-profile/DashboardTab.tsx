@@ -316,7 +316,17 @@ function GamificationCard({ d }: { d: AthleteDashboard }) {
   const empty = g.recentAwards.length === 0 && g.personalRecords === 0;
   return (
     <Card>
-      <CardHeader title={t('profile.gamification.title')} />
+      <CardHeader
+        title={t('profile.gamification.title')}
+        actions={
+          <Link
+            to={`/athletes/${d.header.id}/achievements`}
+            className="text-sm font-medium text-action hover:underline"
+          >
+            {t('profile.gamification.open')}
+          </Link>
+        }
+      />
       <CardBody className="text-sm">
         {empty ? (
           <EmptyState>{t('profile.gamification.empty')}</EmptyState>

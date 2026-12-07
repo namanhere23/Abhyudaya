@@ -369,6 +369,14 @@ export function CoachProfilePage() {
               {t('registry.coaches.development')}
             </Link>
           )}
+          {can('gamification.view') !== undefined && (
+            <Link
+              to={`/coaches/${c.id}/achievements`}
+              className="inline-flex h-9 items-center rounded-[var(--radius-input)] border border-line px-3 text-sm font-medium hover:bg-sunken"
+            >
+              {t('gamification.open')}
+            </Link>
+          )}
           {!c.active && <Badge>{t('registry.inactive')}</Badge>}
           {c.hasLogin && <Badge tone="action">{t('registry.coaches.hasLogin')}</Badge>}
         </div>
