@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { i18n } from '../../lib/i18n';
@@ -171,6 +171,29 @@ describe('session attendance', () => {
       version: 3,
       marks: [{ athleteId: RAVI, status: 'leave', reason: 'exams', rpe: null }],
     });
+  });
+
+  it('queues the save on this device when the browser is offline instead of waiting', async () => {
+    const api = server({
+      [`PUT /training/sessions/${SESSION_ID}`]: () => {
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    await user.click((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Present' }));
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    try {
+      await user.click(screen.getByRole('button', { name: 'Save session' }));
+      expect(
+        await screen.findByText('Saved on this device. It will be sent when you are back online.'),
+      ).toBeInTheDocument();
+      expect(api.calls.some((c) => c.method === 'PUT')).toBe(true);
+    } finally {
+      onLine.mockRestore();
+      window.dispatchEvent(new Event('online'));
+    }
   });
 
   it('marks everyone not yet marked present, leaving hand-set marks alone', async () => {

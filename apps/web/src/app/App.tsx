@@ -15,6 +15,10 @@ export function makeQueryClient() {
         // Never retry a refusal (4xx); retry network/5xx twice.
         retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
       },
+      // A write always runs, even when the browser says it is offline: it then fails with a NetworkError
+      // that the form turns into a queued save (training sessions) or a "not saved" message. The default
+      // ("online") would pause it silently and leave the button spinning in the field.
+      mutations: { networkMode: 'always' },
     },
   });
 }
