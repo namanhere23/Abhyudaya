@@ -1,14 +1,20 @@
 import { Link } from 'react-router';
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/StatusChip';
 import { useSession } from '../../lib/session';
 import { navFor } from '../routes';
 import { positionTitle } from '../shell/TopBar';
+import { Skeleton } from '../../components/ui/states';
+
+const DashboardView = lazy(() =>
+  import('../../features/dashboards').then((m) => ({ default: m.DashboardView })),
+);
 
 /**
- * Role home. Feature phases replace the workspace card with the role's real "today" view (coach today,
- * institution head overview, district dashboard …).
+ * Role home: the greeting, then the role's own dashboard (institution, district, division or state) for
+ * positions that can view one, and shortcuts to the user's pages.
  */
 export function HomePage() {
   const { t, i18n } = useTranslation();
@@ -31,6 +37,12 @@ export function HomePage() {
           {t('home.scopeLine', { position: positionTitle(me.position, lang) })}
         </p>
       </header>
+
+      {can('dashboards.view') !== undefined && (
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <DashboardView target={{}} compact />
+        </Suspense>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>

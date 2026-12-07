@@ -22,6 +22,7 @@ import {
   Medal,
   House,
   Inbox,
+  LayoutDashboard,
   MessageSquareHeart,
   Palette,
   ShieldCheck,
@@ -106,6 +107,10 @@ const AthleteAchievementsPage = lazy(() =>
   gamification().then((m) => ({ default: m.AthleteAchievementsPage })),
 );
 const CoachAchievementsPage = lazy(() => gamification().then((m) => ({ default: m.CoachAchievementsPage })));
+
+const DashboardPage = lazy(() =>
+  import('../features/dashboards').then((m) => ({ default: m.DashboardPage })),
+);
 
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
@@ -327,6 +332,12 @@ export const featureRoutes: FeatureRoute[] = [
     element: <DesignSystemPage />,
     demoOnly: true,
     nav: { labelKey: 'nav2.uiKit', icon: Palette, order: 990, group: 'admin' },
+  },
+  {
+    path: '/dashboard',
+    element: <DashboardPage />,
+    anyOf: ['dashboards.view'],
+    nav: { labelKey: 'nav.dashboard', icon: LayoutDashboard, order: 2 },
   },
 ];
 
