@@ -209,6 +209,17 @@
       "sports_scientist": "state"
     },
     "goals.manage": { "coach": "own", "institution_head": "inst", "athlete": "self" },
+    "goals.view": {
+      "coach": "own",
+      "institution_head": "inst",
+      "district_officer": "dist",
+      "division_officer": "div",
+      "directorate": "state",
+      "sports_scientist": "state",
+      "auditor": "read_only",
+      "athlete": "self",
+      "guardian": "self"
+    },
     "facilities.manage": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
     "break_glass.use": { "district_officer": "dist", "division_officer": "div", "directorate": "state" }
   }

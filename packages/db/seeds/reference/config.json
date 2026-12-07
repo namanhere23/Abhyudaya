@@ -555,6 +555,22 @@
       "category": "registry",
       "value": 5000,
       "description": "Largest file accepted by bulk import"
+    },
+    {
+      "key": "goals.schedule_tolerance",
+      "category": "coaching",
+      "value": 15,
+      "description": "A goal is behind schedule when its progress trails the share of time elapsed by more than this many percentage points"
+    },
+    {
+      "key": "goals.milestone_titles",
+      "category": "coaching",
+      "value": {
+        "district": { "en": "Reach district level", "hi": "ज़िला स्तर तक पहुँचें" },
+        "state": { "en": "Reach state level", "hi": "राज्य स्तर तक पहुँचें" },
+        "national": { "en": "Reach national level", "hi": "राष्ट्रीय स्तर तक पहुँचें" }
+      },
+      "description": "Titles of roadmap milestones suggested from the benchmark ladder, by level"
     }
   ]
 }
