@@ -429,7 +429,12 @@
       "performance": "Performance",
       "statusAsOf": "Status as of {{date}}",
       "noAnalytics": "No scores on this phone yet. They arrive with the next sync after the athlete's tests are analysed.",
-      "noScore": "Not enough tests"
+      "noScore": "Not enough tests",
+      "goals": "Goals",
+      "noGoals": "No goals on this phone yet.",
+      "goalBy": "By {{date}}",
+      "metricHistory": "Score by cycle",
+      "tapForHistory": "Tap a metric to see its history"
     },
     "consent": {
       "title": "Consent",
@@ -1324,6 +1329,152 @@
         "failed": "Failed"
       },
       "empty": "No runs yet."
+    }
+  },
+  "profile": {
+    "tabs": {
+      "dashboard": "Dashboard",
+      "goals": "Goals and roadmap",
+      "history": "History"
+    },
+    "coach": "Coach {{name}}",
+    "noCoach": "No coach assigned",
+    "age": "Age {{age}}",
+    "statusLine": "{{status}}: {{reason}}",
+    "metricsTitle": "Four performance metrics",
+    "trajectory": {
+      "title": "Progress score by assessment cycle",
+      "titleStalled": "Progress has stayed below expected for the last cycles",
+      "definition": "0 means progress as expected for the athlete's starting level. Below {{watch}} is Watch; below {{stalled}} is Stalled.",
+      "series": "Progress score",
+      "expected": "Expected",
+      "watch": "Watch",
+      "stalled": "Stalled"
+    },
+    "latestResults": "Latest results",
+    "latestResultsHint": "Percentile for age and sex.",
+    "focusTitle": "Gaps and focus areas",
+    "training": {
+      "title": "Training",
+      "attendance": "Attendance, last 4 weeks",
+      "noSessions": "No sessions marked in the last 4 weeks.",
+      "load": "Weekly training load"
+    },
+    "competitions": {
+      "title": "Competitions",
+      "empty": "No competition results yet.",
+      "rank": "Rank {{rank}}",
+      "medal": {
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze"
+      }
+    },
+    "cases": {
+      "title": "Open cases",
+      "empty": "No open cases.",
+      "due": "Due {{date}}"
+    },
+    "gamification": {
+      "title": "Badges and records",
+      "empty": "Badges and personal records appear here once earned.",
+      "records": "{{count}} current personal records"
+    },
+    "goalsSummary": {
+      "title": "Goals",
+      "none": "No goals yet.",
+      "counts": "{{active}} active · {{proposed}} proposed",
+      "next": "Next: {{title}} by {{date}}",
+      "open": "Open goals"
+    },
+    "metricDetail": {
+      "levels": "Benchmark levels",
+      "changeTitle": "Change per cycle",
+      "change": "Change",
+      "level": "{{level}} level ({{score}})"
+    },
+    "history": {
+      "assessments": "Assessment history",
+      "training": "Training history",
+      "test": "Test",
+      "allTests": "All tests",
+      "from": "From",
+      "to": "To",
+      "chartTitle": "{{name}} over time",
+      "date": "Date",
+      "value": "Result",
+      "percentile": "Percentile",
+      "event": "Test day",
+      "empty": "No results in this range.",
+      "session": "Session",
+      "squad": "Squad",
+      "minutes": "Minutes",
+      "attendance": "Attendance",
+      "rpe": "RPE",
+      "load": "Load",
+      "noSessions": "No sessions in this range."
+    },
+    "goals": {
+      "title": "Goals",
+      "add": "Add goal",
+      "propose": "Propose a goal",
+      "empty": "No goals yet. Set one linked to a test or a metric, with a target and a date.",
+      "kind": {
+        "test": "Test",
+        "metric": "Metric",
+        "benchmark": "Benchmark",
+        "custom": "Other"
+      },
+      "status": {
+        "proposed": "Proposed",
+        "active": "Active",
+        "achieved": "Achieved",
+        "missed": "Missed",
+        "cancelled": "Cancelled"
+      },
+      "progress": "{{percent}}% of the way",
+      "progressUnknown": "Progress not measured yet",
+      "expected": "{{percent}}% of the time has passed",
+      "behind": "Behind schedule",
+      "onSchedule": "On schedule",
+      "achievedFlag": "Target reached",
+      "baseline": "From {{value}} {{unit}}",
+      "target": "Target {{value}} {{unit}} by {{date}}",
+      "targetDateOnly": "By {{date}}",
+      "proposedBy": "Proposed by the athlete",
+      "accept": "Accept",
+      "markAchieved": "Mark achieved",
+      "markMissed": "Mark missed",
+      "cancel": "Cancel goal",
+      "withdraw": "Withdraw",
+      "updated": "Goal updated",
+      "created": "Goal saved",
+      "proposed": "Goal proposed to the coach",
+      "form": {
+        "kind": "Linked to",
+        "test": "Test",
+        "metric": "Metric",
+        "title": "Goal",
+        "titleHint": "Write it as the athlete would say it, e.g. \"Run 50 m in under 7 seconds\".",
+        "target": "Target value",
+        "targetDate": "Target date",
+        "notes": "Notes",
+        "preview": "Suggest milestones",
+        "milestones": "Milestones",
+        "milestonesHint": "Suggested from the benchmark levels between the current value and the target.",
+        "current": "Current: {{value}} {{unit}}",
+        "noCurrent": "Not measured yet",
+        "save": "Save goal",
+        "send": "Send proposal",
+        "required": "Fill in this field."
+      },
+      "roadmap": {
+        "title": "Development roadmap",
+        "empty": "Milestones of active goals appear here in date order.",
+        "reached": "Reached",
+        "overdue": "Overdue",
+        "upcoming": "Due {{date}}"
+      }
     }
   }
 }
