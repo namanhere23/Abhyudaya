@@ -14,13 +14,15 @@ async function main() {
   });
   await runMigrations(handle);
   const app = await buildApp({ db: handle.db, env });
-  const { config, analyticsRunner, alerts, escalation, notifications } = app.services;
+  const { config, analyticsRunner, alerts, escalation, notifications, talentRunner, nominations, trials } =
+    app.services;
   const scheduler = new Scheduler(
     handle.db,
     config,
     analyticsRunner,
     { info: (m) => app.log.info(m), error: (err, m) => app.log.error({ err }, m) },
     { engine: alerts, escalation, notifications },
+    { runner: talentRunner, nominations, trials },
   );
   const shutdown = async () => {
     scheduler.stop();

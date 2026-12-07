@@ -37,6 +37,12 @@ import { CaseService } from './modules/alerts/cases';
 import { NotificationService } from './modules/notifications/service';
 import { notificationRoutes } from './modules/notifications/routes';
 import { EscalationJob } from './jobs/escalation';
+import { talentRoutes } from './modules/talent/routes';
+import { TalentRunner } from './modules/talent/signals';
+import { Watchlist } from './modules/talent/watchlist';
+import { Nominations } from './modules/talent/nominations';
+import { Selections } from './modules/talent/selections';
+import { Trials } from './modules/talent/trials';
 import { CompetitionResults } from './modules/competition/results';
 import { athleteInsightsRoutes } from './modules/athlete-insights/routes';
 import { AssessmentService } from './modules/assessment/service';
@@ -126,6 +132,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     push: adapters.push!,
     whatsapp: adapters.whatsapp!,
   });
+  const talentRunner = new TalentRunner(db, config);
   const services: Services = {
     db,
     env,
@@ -146,6 +153,11 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     alerts: new AlertEngine(db, config, notifications),
     cases: new CaseService(db, policy, config),
     escalation: new EscalationJob(db, config, notifications),
+    talentRunner,
+    watchlist: new Watchlist(db, policy, talentRunner),
+    nominations: new Nominations(db, policy, config, notifications),
+    selections: new Selections(db, policy, config, audit, notifications),
+    trials: new Trials(db, policy, config, audit),
   };
   app.decorate('services', services);
 
@@ -218,6 +230,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(competitionRoutes);
       await api.register(alertRoutes);
       await api.register(notificationRoutes);
+      await api.register(talentRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

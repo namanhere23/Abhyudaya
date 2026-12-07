@@ -4,6 +4,9 @@ import { schema as s, type Db } from '@khel/db';
 import type { AlertEngine } from '../modules/alerts/engine';
 import type { ConfigService } from '../modules/config/service';
 import type { NotificationService } from '../modules/notifications/service';
+import type { Nominations } from '../modules/talent/nominations';
+import type { TalentRunner } from '../modules/talent/signals';
+import type { Trials } from '../modules/talent/trials';
 import type { AnalyticsRunner } from './analytics/runner';
 import type { EscalationJob } from './escalation';
 
@@ -12,6 +15,13 @@ export interface AlertJobs {
   engine: AlertEngine;
   escalation: EscalationJob;
   notifications: NotificationService;
+}
+
+/** Talent pipeline work (P14): the weekly signal run, nomination escalation and the prospect purge. */
+export interface TalentJobs {
+  runner: TalentRunner;
+  nominations: Nominations;
+  trials: Trials;
 }
 
 export interface SchedulerLog {
@@ -29,6 +39,7 @@ export class Scheduler {
   private busy = false;
   private lastEscalation = 0;
   private lastEvaluated: string | null = null;
+  private lastTalentDay: string | null = null;
 
   constructor(
     private readonly db: Db,
@@ -36,6 +47,7 @@ export class Scheduler {
     private readonly analytics: AnalyticsRunner,
     private readonly log: SchedulerLog,
     private readonly alerts?: AlertJobs,
+    private readonly talent?: TalentJobs,
   ) {}
 
   async start(): Promise<void> {
@@ -69,6 +81,11 @@ export class Scheduler {
       if (this.alerts) await this.alertTick(this.alerts, now);
     } catch (err) {
       this.log.error(err, 'alerts scheduler tick failed');
+    }
+    try {
+      if (this.talent) await this.talentTick(this.talent, now);
+    } catch (err) {
+      this.log.error(err, 'talent scheduler tick failed');
     } finally {
       this.busy = false;
     }
@@ -102,6 +119,24 @@ export class Scheduler {
     }
     await a.notifications.dispatch(now);
     await a.notifications.digest(now);
+  }
+
+  /**
+   * Talent, once a day after the day's full analytics run: the weekly signal run on its weekday, escalation of
+   * unacknowledged nominations and the purge of trial prospects past retention.
+   */
+  private async talentTick(t: TalentJobs, now: Date): Promise<void> {
+    const today = istToday(now);
+    if (this.lastTalentDay === today || !(await this.fullRunOn(today))) return;
+    if (await t.runner.due(now)) {
+      const run = await t.runner.run(now);
+      this.log.info(`talent: ${run.signals} signal(s), ${run.watchlist} on the watchlist`);
+    }
+    const escalated = await t.nominations.escalate(now);
+    if (escalated) this.log.info(`talent: escalated ${escalated} nomination(s)`);
+    const purged = await t.trials.purge(now);
+    if (purged) this.log.info(`talent: purged ${purged} trial prospect(s) past retention`);
+    this.lastTalentDay = today;
   }
 
   private async fullRunOn(day: string): Promise<boolean> {

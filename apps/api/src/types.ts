@@ -18,6 +18,11 @@ import type { AlertEngine } from './modules/alerts/engine';
 import type { CaseService } from './modules/alerts/cases';
 import type { NotificationService } from './modules/notifications/service';
 import type { EscalationJob } from './jobs/escalation';
+import type { TalentRunner } from './modules/talent/signals';
+import type { Watchlist } from './modules/talent/watchlist';
+import type { Nominations } from './modules/talent/nominations';
+import type { Selections } from './modules/talent/selections';
+import type { Trials } from './modules/talent/trials';
 
 export interface Services {
   db: Db;
@@ -39,6 +44,11 @@ export interface Services {
   alerts: AlertEngine;
   cases: CaseService;
   escalation: EscalationJob;
+  talentRunner: TalentRunner;
+  watchlist: Watchlist;
+  nominations: Nominations;
+  selections: Selections;
+  trials: Trials;
 }
 
 export interface RouteAuditConfig {
@@ -52,7 +62,7 @@ export interface RouteAuditConfig {
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    /** Capability, or 'public' / 'authenticated'. Mandatory on every /api/v1 route. */
+    /** Capability, alternatives as 'a|b', or 'public' / 'authenticated'. Mandatory on every /api/v1 route. */
     permission?: string;
     audit?: RouteAuditConfig | false;
   }
