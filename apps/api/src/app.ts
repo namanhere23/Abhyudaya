@@ -21,6 +21,7 @@ import { searchRoutes } from './modules/search/routes';
 import { FeedbackContext } from './modules/assessment/context';
 import { assessmentRoutes } from './modules/assessment/routes';
 import { analyticsRoutes } from './modules/analytics/routes';
+import { athleteInsightsRoutes } from './modules/athlete-insights/routes';
 import { AssessmentService } from './modules/assessment/service';
 import { syncRoutes } from './modules/sync/routes';
 import { SyncService } from './modules/sync/service';
@@ -178,6 +179,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(trainingRoutes);
       await api.register(assessmentRoutes);
       await api.register(analyticsRoutes);
+      await api.register(athleteInsightsRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
