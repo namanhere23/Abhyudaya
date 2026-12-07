@@ -10,7 +10,8 @@ describe('Verhoeff', () => {
     expect(verhoeffValidate('2364')).toBe(false);
   });
 
-  it('detects every single-digit substitution and adjacent transposition', () => {
+  // ~380k validations: pure CPU, so give it room when every workspace's suites run in parallel.
+  it('detects every single-digit substitution and adjacent transposition', { timeout: 30_000 }, () => {
     let seed = 42;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
     for (let n = 0; n < 2000; n++) {
