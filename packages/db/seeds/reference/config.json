@@ -637,6 +637,32 @@
       "category": "alerts",
       "value": { "push": true, "sms": false, "whatsapp": false, "digest": true },
       "description": "Channels a user gets until they set their own preferences; WhatsApp always needs an opt-in"
+    },
+    {
+      "key": "talent.signal",
+      "category": "talent",
+      "value": {
+        "progressCycles": 3,
+        "intervalLevel": 0.9,
+        "cohortMinSize": 8,
+        "ageBandYears": 2,
+        "seed": 20260101,
+        "competitionWindowDays": 365,
+        "runWeekday": 1
+      },
+      "description": "Talent signal run (PRD §15.6): cycles averaged for progress, interval level, cohort size and age band for flags, bootstrap seed, competition look-back, and the IST weekday of the weekly run (0 = Sunday)"
+    },
+    {
+      "key": "selection.excluded_staff_institution_types",
+      "category": "talent",
+      "value": ["sports_hostel", "sports_college"],
+      "description": "Staff of these institution types cannot sit on selection panels (2023 Sports Policy, FR-TAL-04)"
+    },
+    {
+      "key": "selection.compare",
+      "category": "talent",
+      "value": { "min": 2, "max": 6 },
+      "description": "How many candidates a panel compares side by side (FR-TAL-04)"
     }
   ]
 }
