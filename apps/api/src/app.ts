@@ -69,6 +69,7 @@ import { VideoService } from './modules/video/service';
 import { videoRoutes } from './modules/video/routes';
 import { portalRoutes } from './modules/portal/routes';
 import { governanceRoutes } from './modules/governance/routes';
+import { masterDataRoutes } from './modules/admin/master/routes';
 import { exportRoutes } from './modules/exports/routes';
 import { ExportService } from './modules/exports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
@@ -321,6 +322,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(videoRoutes);
       await api.register(portalRoutes);
       await api.register(governanceRoutes);
+      await api.register(masterDataRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },
