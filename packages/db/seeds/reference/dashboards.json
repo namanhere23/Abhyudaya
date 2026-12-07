@@ -37,8 +37,8 @@
       "code": "attendance_rate",
       "nameEn": "Attendance",
       "nameHi": "उपस्थिति",
-      "definitionEn": "Present marks as a share of all attendance marks in the period; leave, sickness, injury and competition count as excused and are left out.",
-      "definitionHi": "अवधि के सभी उपस्थिति अंकनों में उपस्थित का हिस्सा; अवकाश, बीमारी, चोट और प्रतियोगिता को क्षम्य मानकर छोड़ा जाता है।",
+      "definitionEn": "Sessions attended (present, or away at a competition) as a share of attended sessions plus unexcused absences in the period; leave, sickness and injury are left out.",
+      "definitionHi": "अवधि में उपस्थित (या प्रतियोगिता में) सत्रों का, उपस्थित सत्रों और अक्षम्य अनुपस्थितियों के योग में हिस्सा; अवकाश, बीमारी और चोट को छोड़ा जाता है।",
       "unit": "percent",
       "better": "higher",
       "levels": [

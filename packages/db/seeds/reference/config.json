@@ -721,8 +721,16 @@
     {
       "key": "dashboards.settings",
       "category": "dashboards",
-      "value": { "coverageDays": 120, "trendPeriods": 6, "funnelLevels": [0.95, 0.998], "mapClasses": 5, "defaultPeriod": "month" },
-      "description": "Dashboards (P17): days within which an athlete counts as tested, periods in a trend, funnel limits and map classes"
+      "value": {
+        "stateNameEn": "Uttar Pradesh",
+        "stateNameHi": "उत्तर प्रदेश",
+        "coverageDays": 120,
+        "trendPeriods": 6,
+        "funnelLevels": [0.95, 0.998],
+        "mapClasses": 5,
+        "defaultPeriod": "month"
+      },
+      "description": "Dashboards (P17): the state's name at the top of every breadcrumb, days within which an athlete counts as tested, periods in a trend, funnel limits and map classes"
     },
     {
       "key": "exports.settings",
