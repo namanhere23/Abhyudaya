@@ -17,6 +17,7 @@ import { SyncScreen } from './screens/SyncScreen';
 import { TestDayScreen } from './screens/TestDayScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { CompetitionEntryScreen } from './screens/CompetitionEntryScreen';
+import { TalentScreen } from './screens/TalentScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -33,6 +34,7 @@ export type RootStack = {
   Scan: undefined;
   TestDay: undefined;
   CompetitionEntry: undefined;
+  Talent: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStack>();
@@ -87,7 +89,10 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         {() => (
           <MoreScreen
             onOpenSync={() => navigation.navigate('Sync')}
-            onOpenModule={(key) => key === 'competitions' && navigation.navigate('CompetitionEntry')}
+            onOpenModule={(key) => {
+              if (key === 'competitions') navigation.navigate('CompetitionEntry');
+              if (key === 'talent') navigation.navigate('Talent');
+            }}
           />
         )}
       </Tab.Screen>
@@ -153,6 +158,7 @@ export function RootNavigation() {
               component={CompetitionEntryScreen}
               options={{ title: t('mobile.competition.competitions') }}
             />
+            <Stack.Screen name="Talent" component={TalentScreen} options={{ title: t('talent.mobile.title') }} />
           </>
         )}
       </Stack.Navigator>
