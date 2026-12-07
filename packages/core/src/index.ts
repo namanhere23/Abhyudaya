@@ -5,6 +5,7 @@ export * from './ids/human-id';
 export * from './time';
 export * from './text/transliterate';
 export * from './text/similarity';
+export * from './text/phone';
 export * from './schemas';
 export * from './stats/charts';
 export * from './sync/canonical';

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, NetworkError } from '@khel/api-client';
-import { loginPhoneSchema } from '@khel/core';
+import { normalizeIndianMobile } from '@khel/core';
 import { Button } from '../../components/ui/Button';
 import { Field, Input } from '../../components/ui/fields';
 import { useSession } from '../../lib/session';
@@ -112,16 +112,16 @@ export function OtpSignIn({ onDone }: { onDone?: () => void }) {
 
   const request = async (e?: FormEvent) => {
     e?.preventDefault();
-    const parsed = loginPhoneSchema.safeParse(phone);
-    if (!parsed.success) {
+    const mobile = normalizeIndianMobile(phone);
+    if (mobile === null) {
       setError(t('authx.phoneHint'));
       return;
     }
     setBusy(true);
     setError(undefined);
     try {
-      const r = await client.auth.requestOtp(parsed.data);
-      setSent({ phone: parsed.data, demoCode: r.demoCode });
+      const r = await client.auth.requestOtp(mobile);
+      setSent({ phone: mobile, demoCode: r.demoCode });
     } catch (err) {
       setError(errorText(err));
     } finally {

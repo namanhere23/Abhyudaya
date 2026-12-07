@@ -33,3 +33,22 @@ describe('similarity', () => {
     expect(nameSimilarity('Asha Verma', 'Rakesh Yadav')).toBeLessThan(0.7);
   });
 });
+
+describe('normalizeIndianMobile', () => {
+  it('accepts the ways people type a mobile number and rejects the rest', async () => {
+    const { normalizeIndianMobile } = await import('./phone');
+    const { loginPhoneSchema } = await import('../schemas/auth');
+    for (const [input, out] of [
+      ['9876543210', '9876543210'],
+      [' +91 98765-43210 ', '9876543210'],
+      ['09876543210', '9876543210'],
+      ['5876543210', null],
+      ['98765', null],
+      ['98765432101', null],
+    ] as const) {
+      expect(normalizeIndianMobile(input), input).toBe(out);
+      const parsed = loginPhoneSchema.safeParse(input);
+      expect(parsed.success ? parsed.data : null, input).toBe(out);
+    }
+  });
+});

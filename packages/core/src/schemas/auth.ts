@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { ROLES, SCOPE_LEVELS } from '../codes';
+import { normalizeIndianMobile } from '../text/phone';
 
 /** Indian mobile number, 10 digits starting 6–9 (a leading +91 / 0 is stripped). */
-export const loginPhoneSchema = z
-  .string()
-  .trim()
-  .transform((v) => v.replace(/[\s-]/g, '').replace(/^(\+91|0)/, ''))
-  .pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'));
+export const loginPhoneSchema = z.string().transform((v, ctx) => {
+  const phone = normalizeIndianMobile(v);
+  if (phone === null) ctx.addIssue({ code: 'custom', message: 'Enter a valid 10-digit mobile number' });
+  return phone ?? v;
+});
 
 export const otpCodeSchema = z
   .string()
