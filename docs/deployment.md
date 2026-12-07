@@ -1,0 +1,104 @@
+# Deployment guide
+
+Khel Pragati runs as one API process (Node 22), a static web build served by any web server or CDN, a
+PostgreSQL 16 database, and the mobile app distributed through the stores. This guide covers a production
+installation; for development see the [README](../README.md).
+
+## 1. Database
+
+Create a PostgreSQL 16 database and a role that owns it:
+
+```sql
+create role khel login password '…';
+create database khel owner khel;
+```
+
+Then, from a checkout of the release with dependencies installed (`pnpm install --frozen-lockfile`):
+
+```sh
+export DATABASE_URL=postgres://khel:…@db-host:5432/khel
+pnpm db:migrate     # applies packages/db/migrations in order; safe to run on every release
+pnpm db:seed        # reference data (sports, tests, norms, metrics, rules, badges, access matrix)
+```
+
+Re-running `db:seed` is safe. Rules an administrator edits (configuration values, metric weights, alert
+rules, badges, leaderboards, KPIs) are only inserted when missing, so their edits are kept. Lookup lists (geography,
+sports, tests and batteries, metric definitions, reason codes and the role-capability matrix) are refreshed
+to the release's values. Never run `pnpm db:seed:demo` against production: the demo seed creates
+synthetic people. Migrations are
+forward-only; take a backup before each release (`pg_dump -Fc`). Point-in-time recovery (WAL archiving)
+is recommended for the RPO in the PRD.
+
+## 2. Environment
+
+The API reads configuration only from environment variables (see `.env.example`). It refuses to start in
+production with unsafe values.
+
+| Variable | Production value |
+| --- | --- |
+| `NODE_ENV` | `production` (turns on HSTS and the checks below) |
+| `DATABASE_URL` | the PostgreSQL URL above (empty would mean the embedded development database) |
+| `PORT`, `HOST` | where the API listens, e.g. `4000`, `0.0.0.0` |
+| `JWT_SECRET` | 32+ random characters; refused if it contains `change-me` |
+| `QR_SIGNING_SECRET` | random; signs athlete ID-card QR codes. Refused if it contains `change-me` or `dev-only` |
+| `FIELD_ENCRYPTION_KEY` | 64 hex characters (32 bytes); encrypts sensitive fields. Keep a secure copy: data encrypted with it cannot be read without it |
+| `FILE_STORAGE_DIR` | required; a persistent volume for evidence photos, score sheets and video |
+| `DEMO_MODE` | `false`; the API refuses to start with it on in production |
+| `CORS_ORIGINS` | the web console's origin, e.g. `https://khelpragati.up.gov.in` |
+| `RATE_LIMIT_MAX` | requests per minute per user (default 600) |
+| `LOG_LEVEL` | `info` |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | optional; narratives, score-sheet extraction and voice parsing. Without a key the deterministic fallbacks are used |
+| `SMS_*`, `WHATSAPP_*`, `PUSH_PROVIDER`, `EXPO_PUSH_ACCESS_TOKEN` | the messaging providers; the default console adapters only log |
+
+Keep secrets in the hosting platform's secret store. `.env` files are for development and are never
+committed (`pnpm security:secrets` checks the tracked files).
+
+## 3. API
+
+```sh
+pnpm --filter @khel/api start     # runs src/server.ts with tsx
+```
+
+Run it under a process manager (systemd, a container orchestrator) that restarts it, behind a reverse
+proxy that terminates TLS. The API trusts `X-Forwarded-*` headers from that proxy. Health check:
+`GET /api/v1/health`. The OpenAPI document is served at `/docs`. Restrict it at the proxy if it should
+not be public.
+
+**One instance runs the background jobs.** The job scheduler (outbox delivery, the nightly analytics run,
+alert escalation, talent, coach reviews, gamification, scheduled reports) runs inside the API process. Run
+a single API instance, or, when scaling out, make sure only one instance runs the scheduler. The current
+build has no switch for this; see the final report's remaining work. Rate limits and the two-minute cache
+of state and division dashboards are per process.
+
+## 4. Web console
+
+```sh
+VITE_API_URL=https://api.khelpragati.up.gov.in pnpm --filter @khel/web build
+pnpm perf:bundle   # optional: checks the first load is within 250 KB gzipped
+```
+
+Serve `apps/web/dist` as static files with a fallback to `index.html` for client-side routes. Cache
+`/assets/*` for a long time (file names carry content hashes). Serve `index.html`, `sw.js` and
+`manifest.webmanifest` with `no-cache` so a new version is picked up. The service worker shows the update
+prompt; it never reloads mid-task.
+
+## 5. Mobile app
+
+Set `EXPO_PUBLIC_API_URL` to the API's public URL and build with EAS (add an `eas.json` build profile, then
+`eas build -p android`). Android is
+the primary target (PRD §16). The app keeps its own offline database and syncs with the same API.
+
+## 6. After installation
+
+1. Sign in with the first MIS administrator account. Create it with the user-management screen of a
+   staging copy, or insert it in the database as part of the hand-over.
+2. Review the reference data in **Master data** and **Thresholds and rules**: tests, norms, metric weights,
+   benchmarks, alert rules and badges are defaults. The technical committee confirms them.
+3. Load institutions, coaches and athletes with the registry's CSV import.
+4. Check that `pnpm security:audit` has nothing new since the release notes.
+
+## 7. Upgrades
+
+Back up the database, deploy the new code, run `pnpm db:migrate` (and `pnpm db:seed` to add new reference
+rows), restart the API, then publish the web build. Older web clients keep working while the update prompt
+is shown, because the API is versioned under `/api/v1`.
