@@ -67,6 +67,7 @@ import { NarrativeService } from './modules/narratives/service';
 import { narrativeRoutes } from './modules/narratives/routes';
 import { VideoService } from './modules/video/service';
 import { videoRoutes } from './modules/video/routes';
+import { portalRoutes } from './modules/portal/routes';
 import { exportRoutes } from './modules/exports/routes';
 import { ExportService } from './modules/exports/service';
 import { FeedbackSurveys } from './modules/coaching/surveys';
@@ -317,6 +318,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(exportRoutes);
       await api.register(narrativeRoutes);
       await api.register(videoRoutes);
+      await api.register(portalRoutes);
       for (const mod of opts.modules ?? []) await api.register(mod);
     },
     { prefix: API_PREFIX },

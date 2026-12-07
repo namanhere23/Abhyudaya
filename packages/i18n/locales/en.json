@@ -1952,6 +1952,14 @@
     "export_decided": {
       "title": "Export {{decision}}",
       "body": "Your export of {{dataset}} was {{decision}}. {{note}}"
+    },
+    "consent_withdrawn": {
+      "title": "Consent withdrawn for {{athlete}}",
+      "body": "You withdrew consent for: {{purposes}}. It takes effect now; every device stops this capture within {{hours}} hours. You can give consent again through the institution."
+    },
+    "consent_withdrawn_staff": {
+      "title": "Consent withdrawn: {{athlete}}",
+      "body": "The family withdrew consent for: {{purposes}}. Stop this capture now; devices stop at their next sync, within {{hours}} hours."
     }
   },
   "talent": {

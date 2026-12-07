@@ -430,6 +430,12 @@
       "description": "Athlete rows above which exports need Directorate approval"
     },
     {
+      "key": "portal.settings",
+      "category": "portal",
+      "value": { "wellnessInstitutionTypes": ["coe"], "upcomingDays": 60, "upcomingLimit": 5 },
+      "description": "Athlete and guardian portal: institution types whose athletes fill in the wellness check-in, and how far ahead (days) and how many upcoming tests and competitions are listed"
+    },
+    {
       "key": "privacy.withdrawal_effect_hours",
       "category": "privacy",
       "value": 24,
