@@ -6,6 +6,7 @@
 import { lazy, type ReactNode } from 'react';
 import {
   Activity,
+  BadgeCheck,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -18,6 +19,7 @@ import {
   Palette,
   ShieldCheck,
   SlidersHorizontal,
+  Trophy,
   UserRound,
   Users,
   type LucideIcon,
@@ -61,6 +63,13 @@ const DuePage = lazy(() => assessments().then((m) => ({ default: m.DuePage })));
 const TestLibraryPage = lazy(() => assessments().then((m) => ({ default: m.TestLibraryPage })));
 
 // P10 analytics
+// P12 competitions
+const competitions = () => import('../features/competitions');
+const CompetitionsPage = lazy(() => competitions().then((m) => ({ default: m.CompetitionsPage })));
+const CompetitionPage = lazy(() => competitions().then((m) => ({ default: m.CompetitionPage })));
+const ExtractionPage = lazy(() => competitions().then((m) => ({ default: m.ExtractionPage })));
+const CompetitionQueuePage = lazy(() => competitions().then((m) => ({ default: m.VerificationQueuePage })));
+
 const AnalyticsRunsPage = lazy(() =>
   import('../features/analytics').then((m) => ({ default: m.AnalyticsRunsPage })),
 );
@@ -162,6 +171,25 @@ export const featureRoutes: FeatureRoute[] = [
     element: <TestLibraryPage />,
     anyOf: ['results.view', 'tests.manage'],
     nav: { labelKey: 'nav.testLibrary', icon: FlaskConical, order: 56 },
+  },
+  // P12 competitions
+  {
+    path: '/competitions',
+    element: <CompetitionsPage />,
+    anyOf: ['competitions.view'],
+    nav: { labelKey: 'nav.competitions', icon: Trophy, order: 60 },
+  },
+  {
+    path: '/competitions/verification',
+    element: <CompetitionQueuePage />,
+    anyOf: ['results.verify'],
+    nav: { labelKey: 'nav.competitionVerification', icon: BadgeCheck, order: 62 },
+  },
+  { path: '/competitions/:id', element: <CompetitionPage />, anyOf: ['competitions.view'] },
+  {
+    path: '/competitions/:id/extractions/:jobId',
+    element: <ExtractionPage />,
+    anyOf: ['competitions.manage'],
   },
   {
     path: '/admin/analytics',

@@ -1654,6 +1654,12 @@
         "completed": "सहेजा गया",
         "failed": "नहीं पढ़ा गया"
       }
+    },
+    "verificationState": {
+      "unverified": "असत्यापित",
+      "evidence_attached": "प्रमाण जुड़ा, सत्यापन की प्रतीक्षा",
+      "verified": "सत्यापित",
+      "rejected": "अस्वीकृत"
     }
   }
 }

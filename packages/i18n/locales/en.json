@@ -1654,6 +1654,12 @@
         "completed": "Saved",
         "failed": "Not read"
       }
+    },
+    "verificationState": {
+      "unverified": "Unverified",
+      "evidence_attached": "Evidence attached, waiting for verification",
+      "verified": "Verified",
+      "rejected": "Rejected"
     }
   }
 }
