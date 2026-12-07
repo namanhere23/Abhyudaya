@@ -17,6 +17,7 @@ import type { PolicyService } from '../../policy/service';
 import type { AuthUser } from '../../policy/types';
 import type { AssessmentService } from '../assessment/service';
 import type { ConfigService } from '../config/service';
+import { FeatureFlags } from '../config/flags';
 import type { ConsentService } from '../registry/consent';
 
 type VideoRow = typeof s.videoAssets.$inferSelect;
@@ -72,6 +73,17 @@ export class VideoService {
   async create(user: AuthUser, athleteId: string, input: VideoInput) {
     await this.policy.assertAthlete(user, 'video.capture', athleteId);
     await this.consent.gate(athleteId, 'video');
+    const [place] = await this.db
+      .select({ institutionId: s.athletes.primaryInstitutionId })
+      .from(s.athletes)
+      .where(eq(s.athletes.id, athleteId));
+    if (
+      !(await new FeatureFlags(this.db, this.config).enabled(
+        'video_measurement',
+        place?.institutionId ?? null,
+      ))
+    )
+      throw new RuleViolationError('feature_off', 'Video measurement is not switched on at this institution');
     const { test, minFps, setup } = await this.testSetup(input.testCode);
     if (input.frameRate < minFps)
       throw new RuleViolationError(
