@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["LivePoseModule"] },
+  "android": { "modules": ["expo.modules.livepose.LivePoseModule"] }
+}

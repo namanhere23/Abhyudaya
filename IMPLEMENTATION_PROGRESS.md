@@ -435,7 +435,10 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P18-T06 | Sprint timing | ✅ |
 | P18-T07 | Video assets, consent, retention, access log, review tool | ✅ |
 | P18-T08 | Mobile capture path | ✅ |
+| P18-T08 follow-up | Live on-device rep tracking and publication on Stop | ✅ |
 | P18-T09 | Tests | ✅ |
+
+Live push-up and curl-up capture passed 46 focused tests, including ordinary Stop requests, duplicate submissions, offline retries and interrupted tracking. The Android camera module packaged successfully, both mobile JavaScript bundles exported, and workspace type checks and lint passed. Native iOS compilation and field accuracy testing remain open.
 
 ### P19 — Athlete/guardian portal, privacy and administration
 | Task | Title | Status |

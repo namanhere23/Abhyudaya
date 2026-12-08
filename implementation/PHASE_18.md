@@ -30,8 +30,7 @@ video-based measurement: jump height, repetition counting and sprint timing (FR-
 * **Video assets:** consent check (video purpose), encrypted local storage on device, upload only when
   flagged/sampled, retention dates, access log; web review tool: frame stepping, skeleton overlay,
   side-by-side, annotations.
-* Mobile: capture with expo-camera, analysis through the same core functions (keypoints from a WebView pose
-  runner), results entered into test-day flow.
+* Mobile push-ups and partial curl-ups use a live camera overlay and on-device pose detection. Other exercises use expo-camera and web review.
 
 ## Detailed tasks
 See IMPLEMENTATION_PLAN P18-T01…T09.
@@ -81,9 +80,10 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
   * Measure and Confirm complete the flow.
   * Side-by-side comparison of two videos is not built.
 * **Phone.**
-  * The phone records the test with expo-camera and registers the capture. The server checks consent and frame rate, and the phone checks the frame rate the same way before recording.
+  * Jump and sprint captures use expo-camera and register the clip metadata. The server checks consent and the configured frame-rate floor.
   * Captures made offline are queued and sent on the next open; captures the server refuses are dropped with the reason.
-  * Pose estimation does not run on the phone: there is no native pose module or WebView in the app. Measuring and confirming are done on the web review tool.
+  * For push-ups and partial curl-ups, the local Expo module uses CameraX or AVFoundation with the bundled ML Kit stream detector. Start arms the shared joint-angle counter and Stop confirms the measured set. The API accepts timestamped joint angles, verifies the count and creates the video-method assessment in one transaction. The camera needs no microphone permission and creates no video file for these exercises.
+  * The phone stores the Stop request in SQLite before sending. Reconnect retries the same session ID. A large change or implausible result requires the coach to check the count and confirm again. Other exercises still use web review.
   * The phone also shows the athlete's approved summary on the athlete screen, and reviewers can approve or reject the newest draft there.
 * **Pose landmarks to signal** (`packages/core/src/video/pose.ts`) is shared, so any future phone pose runner sends the server the same signal as the browser.
 
@@ -125,6 +125,7 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
 * **Full suite:** 712 passed, 0 failed. `pnpm typecheck` and `pnpm lint` are clean.
 
 ## Completion checklist
+- [x] Live rep capture, timestamped scoring, local persistence and atomic publication on Stop. The Android camera library builds and both platform JavaScript bundles export. A native iOS build and a coach-counted physical-device trial are pending.
 - [x] T01 adapter/grounding  - [x] T02 athlete summaries  - [x] T03 report narratives  - [x] T04 jump
 - [x] T05 reps  - [x] T06 sprint  - [x] T07 assets/review  - [x] T08 mobile  - [x] T09 tests green
 
@@ -133,7 +134,7 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
 * **Push-up alignment.** Side-view standard push-ups now include shoulder-to-ankle alignment cues, rep numbers and timestamps. Load the new `video.push_up_alignment` reference setting with the normal `pnpm db:seed` release step. The screening thresholds need validation on coach-labelled clips. The model has no landmarks along the spine.
 * **Push-up coaching.** Web reviews and recent confirmed sets on mobile use the same Meta-backed coaching endpoint. It sends anonymous per-rep measurements and recorded classifications, compares the previous confirmed push-up set when available and caches validated advice per analysis and language. The measured result remains available during a provider failure.
 * **Accuracy.** Real-world accuracy (MAE ≤ 2 cm against a jump mat, rep and sprint agreement) needs the validation study with real devices. The algorithms are verified on synthetic data only.
-* **Phone measurement.** The phone does not find the pose. Its recordings are measured on the web review tool, so the file has to reach the reviewer's computer. Adding a native pose module (or a WebView runner) would let the phone measure with the same core functions.
+* **Phone measurement.** Install a native development or release build for live rep tracking. Run `pnpm --filter @khel/mobile android` on an Android development machine or `pnpm --filter @khel/mobile ios` on a Mac. The model is bundled in the app. Deploy the API with `POST /api/v1/athletes/:id/live-rep-sets` before distributing the mobile build. The screen is under More → Video. For a field check, compare each exercise with a coach's count, interrupt visibility mid-rep, and stop one set offline before reconnecting.
 * **Frame rate on the phone.** expo-camera records at the camera's normal rate (usually 30 fps). That suits rep tests but not jumps (120 fps) or sprints (60 fps). Those need the phone's slow-motion camera, and the file is then reviewed on the web.
 * **Phone video files.** Recordings stay in the app's cache. They are not deleted after `video.retention.deviceDays`, because the app has no file-system module.
 * **Pose model hosting.** The pose model and WebAssembly files load from the URLs in `video.pose_model` (public CDNs by default). A deployment without internet access should host them and change the setting **[C]**.

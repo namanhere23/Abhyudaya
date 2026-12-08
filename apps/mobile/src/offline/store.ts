@@ -294,6 +294,15 @@ export class OfflineStore {
     const [row] = await this.sql.all<{ value: string }>('select value from meta where key = ?', [key]);
     return row?.value ?? null;
   }
+  async metaEntries(prefix: string) {
+    return this.sql.all<{ key: string; value: string }>(
+      'select key, value from meta where substr(key, 1, length(?)) = ? order by key desc',
+      [prefix, prefix],
+    );
+  }
+  replaceMeta(key: string, previous: string, value: string) {
+    return this.tx(() => this.sql.run('update meta set value = ? where key = ? and value = ?', [value, key, previous]));
+  }
   setMeta(key: string, value: string | null) {
     return this.tx(() => this.setMetaRaw(key, value));
   }

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { liveRepInput } from '@khel/core';
 import { coachingView } from './coaching';
 import { challengeRoutes } from './challenge-routes';
 import {
@@ -47,6 +48,22 @@ export async function videoRoutes(app: FastifyInstance) {
     },
     config: { permission: 'video.view' },
     handler: async (req) => videos.list(req.user!, req.params.id),
+  });
+
+  r.post('/athletes/:id/live-rep-sets', {
+    schema: {
+      tags,
+      summary: 'Publish a live rep assessment from timestamped joint angles',
+      params: idParams,
+      body: liveRepInput,
+      response: { 200: z.object({ resultId: z.uuid(), value: z.number() }) },
+      security,
+    },
+    config: { permission: 'video.capture', audit: { action: 'video.confirm', object: 'video' } },
+    handler: async (req) => {
+      req.auditContext = { objectId: req.body.sessionId };
+      return videos.publishLive(req.user!, req.params.id, req.body);
+    },
   });
 
   r.post('/athletes/:id/videos', {

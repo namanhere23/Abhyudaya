@@ -55,21 +55,15 @@ export class ConsentService implements CaptureGate {
     kind: CaptureKind,
     ex: DbOrTx = this.db,
   ): Promise<(purposes: readonly string[]) => boolean> {
-    const map = await this.config.get<Record<string, ConsentPurpose>>('consent.capture_purposes', ex);
-    const purpose = map[kind];
+    const purpose = await this.requiredPurpose(kind, ex);
     if (!purpose) return () => true;
-    const legalBasis = await this.config.get<ConsentPurpose[]>('consent.legal_basis_purposes', ex);
-    if (legalBasis.includes(purpose)) return () => true;
     return (purposes) => purposes.includes(purpose);
   }
 
   /** Throws `consent_required` unless the athlete's consent (or a Directorate legal basis) covers this capture. */
   async gate(athleteId: string, kind: CaptureKind, ex: DbOrTx = this.db): Promise<void> {
-    const map = await this.config.get<Record<string, ConsentPurpose>>('consent.capture_purposes', ex);
-    const purpose = map[kind];
+    const purpose = await this.requiredPurpose(kind, ex);
     if (!purpose) return;
-    const legalBasis = await this.config.get<ConsentPurpose[]>('consent.legal_basis_purposes', ex);
-    if (legalBasis.includes(purpose)) return;
     const [row] = await ex
       .select({ purposes: s.athletes.consentPurposes })
       .from(s.athletes)
@@ -80,6 +74,15 @@ export class ConsentService implements CaptureGate {
         'consent_required',
         `No consent for ${purpose.replace(/_/g, ' ')}: only registration data can be kept for this athlete`,
       );
+  }
+
+  /** Required purpose after applying the configured legal basis, also cached for offline capture. */
+  async requiredPurpose(kind: CaptureKind, ex: DbOrTx = this.db) {
+    const map = await this.config.get<Record<string, ConsentPurpose>>('consent.capture_purposes', ex);
+    const purpose = map[kind];
+    if (!purpose) return null;
+    const legalBasis = await this.config.get<ConsentPurpose[]>('consent.legal_basis_purposes', ex);
+    return legalBasis.includes(purpose) ? null : purpose;
   }
 
   /** Recomputes the purposes in force from `consents` and stores them on the athlete. */

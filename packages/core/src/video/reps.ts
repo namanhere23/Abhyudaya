@@ -34,61 +34,70 @@ export interface RepAnalysis {
   invalid: number;
 }
 
+/** One pass over a joint-angle stream. Time and frame number come from the caller. */
+export class RepCounter {
+  readonly analysis: RepAnalysis = { count: 0, reps: [], partial: 0, invalid: 0 };
+  private armed = false;
+  private descending = false;
+  private start = 0;
+  private startMs = 0;
+  private bottom = 0;
+  private minAngle = Infinity;
+
+  constructor(
+    private readonly thresholds: RepThresholds,
+    private readonly fixedFps?: number,
+  ) {}
+
+  update(frame: number, ms: number, angle: number | null) {
+    const { low, high, minRepMs, startMargin = 15 } = this.thresholds;
+    if (angle === null) {
+      this.armed = this.descending = false;
+      return;
+    }
+    if (angle >= high) {
+      if (this.descending) {
+        // Frame-index subtraction preserves exact threshold durations for fixed-rate recordings.
+        const duration =
+          this.fixedFps === undefined ? ms - this.startMs : ((frame - this.start) / this.fixedFps) * 1000;
+        const status = this.minAngle > low ? 'partial' : duration < minRepMs ? 'too_fast' : 'valid';
+        this.analysis.reps.push({
+          startFrame: this.start,
+          bottomFrame: this.bottom,
+          endFrame: frame,
+          minAngle: round(this.minAngle, 1),
+          durationMs: round(duration, 0),
+          status,
+        });
+        if (status === 'valid') this.analysis.count++;
+        else if (status === 'partial') this.analysis.partial++;
+        else this.analysis.invalid++;
+      }
+      this.armed = true;
+      this.descending = false;
+      this.start = frame;
+      this.startMs = ms;
+      this.minAngle = Infinity;
+    } else if (this.armed && (this.descending || angle < high - startMargin)) {
+      this.descending = true;
+      if (angle < this.minAngle) {
+        this.minAngle = angle;
+        this.bottom = frame;
+      }
+    }
+  }
+}
+
 export function countReps(
   angles: readonly (number | null)[],
   o: RepThresholds & { fps: number; minFps: number },
 ): RepAnalysis {
   assertFrameRate('reps', o.fps, o.minFps);
-  const a = fillGaps(angles, Math.round(o.fps / 10));
-  const startBelow = o.high - (o.startMargin ?? 15);
-  const reps: Rep[] = [];
-  let state: 'top' | 'descending' = 'top';
-  let armed = false; // the athlete must be seen at the top before the first rep
-  let start = 0;
-  let bottom = 0;
-  let reached = false;
-  for (let i = 0; i < a.length; i++) {
-    const v = a[i];
-    if (v === null || v === undefined) {
-      // A long occlusion splits attempts; require a fresh top position after it.
-      state = 'top';
-      armed = false;
-      continue;
-    }
-    if (state === 'top') {
-      if (v >= o.high) {
-        armed = true;
-        start = i;
-      } else if (armed && v < startBelow) {
-        state = 'descending';
-        bottom = i;
-        reached = v <= o.low;
-      }
-      continue;
-    }
-    if (v < a[bottom]!) bottom = i;
-    if (v <= o.low) reached = true;
-    if (v >= o.high) {
-      const durationMs = ((i - start) / o.fps) * 1000;
-      reps.push({
-        startFrame: start,
-        bottomFrame: bottom,
-        endFrame: i,
-        minAngle: round(a[bottom]!, 1),
-        durationMs: round(durationMs, 0),
-        status: !reached ? 'partial' : durationMs < o.minRepMs ? 'too_fast' : 'valid',
-      });
-      state = 'top';
-      start = i;
-    }
-  }
-  const count = reps.filter((r) => r.status === 'valid').length;
-  return {
-    count,
-    reps,
-    partial: reps.filter((r) => r.status === 'partial').length,
-    invalid: reps.filter((r) => r.status === 'too_fast').length,
-  };
+  const counter = new RepCounter(o, o.fps);
+  fillGaps(angles, Math.round(o.fps / 10)).forEach((angle, i) =>
+    counter.update(i, (i * 1000) / o.fps, angle),
+  );
+  return counter.analysis;
 }
 
 /** The angle at joint B, in degrees, from three 2-D points (A–B–C), e.g. shoulder–elbow–wrist. */

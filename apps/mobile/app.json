@@ -51,7 +51,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "The camera reads athletes' ID card QR codes.",
+          "cameraPermission": "Use the camera to track exercise reps, record test videos and scan athlete ID cards.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
