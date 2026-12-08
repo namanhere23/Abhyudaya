@@ -437,7 +437,8 @@ const planSquads: Planner = async (rows, d) => {
   return { plans, errors };
 };
 
-export const PLANNERS: Record<ImportKind, Planner> = {
+/** Results have their own planner (plan-results.ts): they need the assessment service, not the registry's. */
+export const PLANNERS: Record<Exclude<ImportKind, 'results'>, Planner> = {
   athletes: planAthletes,
   guardians: planGuardians,
   enrolments: planEnrolments,

@@ -11,6 +11,8 @@ import type { CellError } from './cells';
 import { COLUMNS, type ImportKind } from './columns';
 import { loadContext } from './context';
 import { PLANNERS, type PlanDeps } from './plan';
+import { planResults } from './plan-results';
+import type { AssessmentService } from '../../assessment/service';
 import { readSheet } from './read';
 
 export interface ImportFile {
@@ -36,12 +38,14 @@ export interface ImportReport {
 }
 
 const MAX_LISTED_ERRORS = 1000;
-const CAPABILITY: Record<ImportKind, 'athletes.manage' | 'coaches.manage'> = {
+export type ImportCapability = 'athletes.manage' | 'coaches.manage' | 'results.enter';
+const CAPABILITY: Record<ImportKind, ImportCapability> = {
   athletes: 'athletes.manage',
   guardians: 'athletes.manage',
   enrolments: 'athletes.manage',
   coaches: 'coaches.manage',
   squads: 'coaches.manage',
+  results: 'results.enter',
 };
 export const importCapability = (kind: ImportKind) => CAPABILITY[kind];
 
@@ -56,6 +60,7 @@ export class ImportService {
     private readonly policy: PolicyService,
     private readonly config: ConfigService,
     private readonly deps: Omit<PlanDeps, 'user' | 'ctx'>,
+    private readonly results?: { assessment: AssessmentService; isDemo: boolean },
   ) {}
 
   private async plan(user: AuthUser, kind: ImportKind, file: ImportFile, ex: DbOrTx) {
@@ -71,7 +76,13 @@ export class ImportService {
     );
     const { plans, errors } = sheet.missing.length
       ? { plans: [], errors: [] }
-      : await PLANNERS[kind](sheet.rows, { ...this.deps, user, ctx }, ex);
+      : kind === 'results'
+        ? await planResults(
+            sheet.rows,
+            { user, policy: this.policy, config: this.config, ...this.resultDeps() },
+            ex,
+          )
+        : await PLANNERS[kind](sheet.rows, { ...this.deps, user, ctx }, ex);
     const label = new Map(columns.map((c) => [c.key, c]));
     const render = (e: CellError): ReportError => {
       const col = label.get(e.column);
@@ -94,6 +105,11 @@ export class ImportService {
       truncated: errors.length > MAX_LISTED_ERRORS,
     };
     return { report, plans };
+  }
+
+  private resultDeps() {
+    if (!this.results) throw new Error('Result import needs the assessment service');
+    return this.results;
   }
 
   /** Checks a file without writing anything. */

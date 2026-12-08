@@ -26,7 +26,7 @@ export const squadKey = (institutionId: string, sportId: string, name: string) =
 export async function loadContext(
   policy: PolicyService,
   user: AuthUser,
-  capability: 'athletes.manage' | 'coaches.manage',
+  capability: 'athletes.manage' | 'coaches.manage' | 'results.enter',
   needs: { athletes?: boolean; coaches?: boolean },
   ex: DbOrTx,
 ): Promise<ImportContext> {

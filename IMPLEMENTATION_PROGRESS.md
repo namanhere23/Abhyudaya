@@ -8,9 +8,9 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 95.8% |
+| Overall completion | 96.4% |
 | Phases completed | 20 / 21 |
-| Tasks completed | 184 / 192 |
+| Tasks completed | 185 / 192 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
 | Current active phase | P21 — PRD gap closure |
@@ -360,8 +360,8 @@
 | P21-T01 | Daily audit-chain integrity check | ✅ |
 | P21-T02 | Production messaging adapters (SMS, WhatsApp, email) | ✅ |
 | P21-T03 | Per-athlete effort (pass-around) | ✅ |
-| P21-T04 | Historical results import | 🟦 |
-| P21-T05 | Restore a full export into a clean instance | ⬜ |
+| P21-T04 | Historical results import | ✅ |
+| P21-T05 | Restore a full export into a clean instance | 🟦 |
 | P21-T06 | Web idle sign-out and home clean-up | ⬜ |
 | P21-T07 | Profile corrections approved by the institution head | ⬜ |
 | P21-T08 | Guardian monthly summary by WhatsApp or SMS | ⬜ |

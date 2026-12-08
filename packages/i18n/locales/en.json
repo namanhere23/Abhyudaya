@@ -553,7 +553,14 @@
       "coach_exists": "a coach with this mobile number is already registered",
       "squad_exists": "a squad with this name already exists",
       "guardian_exists": "this guardian is already recorded",
-      "active_enrolment_exists": "already has an active primary enrolment in this sport"
+      "active_enrolment_exists": "already has an active primary enrolment in this sport",
+      "no_consent": "no consent to record results for this athlete",
+      "unknown_test": "no test with code {{value}}",
+      "invalid_attempts": "write numbers separated by ; (e.g. 5.21; 5.08)",
+      "method_not_allowed": "this test is measured by: {{options}}",
+      "too_many_attempts": "this test allows at most {{max}} attempt(s)",
+      "implausible": "{{value}} {{unit}} is outside the expected range {{min}}–{{max}}",
+      "duplicate_result": "this result is already recorded"
     }
   },
   "registry": {
@@ -799,7 +806,8 @@
         "guardians": "Guardians",
         "enrolments": "Enrolments",
         "coaches": "Coaches",
-        "squads": "Squads"
+        "squads": "Squads",
+        "results": "Past test results"
       },
       "templateXlsx": "Excel template",
       "templateCsv": "CSV template",

@@ -8,7 +8,7 @@ export interface ColumnDef {
   helpHi: string;
 }
 
-export const IMPORT_KINDS = ['athletes', 'guardians', 'enrolments', 'coaches', 'squads'] as const;
+export const IMPORT_KINDS = ['athletes', 'guardians', 'enrolments', 'coaches', 'squads', 'results'] as const;
 export type ImportKind = (typeof IMPORT_KINDS)[number];
 
 const c = (
@@ -142,5 +142,33 @@ export const COLUMNS: Record<ImportKind, ColumnDef[]> = {
       'e.g. Mon 06:00 90; Wed 06:00 90',
       'जैसे Mon 06:00 90; Wed 06:00 90',
     ),
+  ],
+  results: [
+    c(
+      'athlete_id',
+      'State Athlete ID',
+      'राज्य खिलाड़ी आईडी',
+      'e.g. UPA-26-000001-1',
+      'जैसे UPA-26-000001-1',
+      true,
+    ),
+    c('test_code', 'Test', 'परीक्षण', 'Test code, e.g. SPRINT_30M', 'परीक्षण कोड, जैसे SPRINT_30M', true),
+    c('measured_on', 'Tested on', 'परीक्षण तिथि', ...DATE_HELP, true),
+    c(
+      'attempts',
+      'Attempts',
+      'प्रयास',
+      'One value, or each attempt separated by ; (e.g. 5.21; 5.08)',
+      'एक मान, या हर प्रयास ; से अलग (जैसे 5.21; 5.08)',
+    ),
+    c(
+      'method',
+      'Method',
+      'विधि',
+      'manual, hand_timed, electronic or video',
+      'manual, hand_timed, electronic या video',
+    ),
+    c('status', 'Status', 'स्थिति', 'valid, absent, injured or invalid', 'valid, absent, injured या invalid'),
+    c('status_reason', 'Reason', 'कारण', 'Required for injured or invalid', 'injured या invalid के लिए आवश्यक'),
   ],
 };

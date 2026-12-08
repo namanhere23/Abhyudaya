@@ -553,7 +553,14 @@
       "coach_exists": "इस मोबाइल नंबर से प्रशिक्षक पहले से पंजीकृत है",
       "squad_exists": "इस नाम का स्क्वाड पहले से है",
       "guardian_exists": "यह अभिभावक पहले से दर्ज है",
-      "active_enrolment_exists": "इस खेल में पहले से सक्रिय मुख्य नामांकन है"
+      "active_enrolment_exists": "इस खेल में पहले से सक्रिय मुख्य नामांकन है",
+      "no_consent": "इस खिलाड़ी के परिणाम दर्ज करने की सहमति नहीं है",
+      "unknown_test": "{{value}} कोड का कोई परीक्षण नहीं",
+      "invalid_attempts": "संख्याएँ ; से अलग लिखें (जैसे 5.21; 5.08)",
+      "method_not_allowed": "यह परीक्षण इन विधियों से मापा जाता है: {{options}}",
+      "too_many_attempts": "इस परीक्षण में अधिकतम {{max}} प्रयास हो सकते हैं",
+      "implausible": "{{value}} {{unit}} अपेक्षित सीमा {{min}}–{{max}} से बाहर है",
+      "duplicate_result": "यह परिणाम पहले से दर्ज है"
     }
   },
   "registry": {
@@ -799,7 +806,8 @@
         "guardians": "अभिभावक",
         "enrolments": "नामांकन",
         "coaches": "प्रशिक्षक",
-        "squads": "स्क्वाड"
+        "squads": "स्क्वाड",
+        "results": "पिछले परीक्षण परिणाम"
       },
       "templateXlsx": "एक्सेल टेम्पलेट",
       "templateCsv": "CSV टेम्पलेट",

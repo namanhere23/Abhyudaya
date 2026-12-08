@@ -292,7 +292,7 @@ export interface SquadDetail extends Omit<SquadRow, 'athleteCount' | 'coachNames
   }[];
 }
 
-export const IMPORT_KINDS = ['athletes', 'guardians', 'enrolments', 'coaches', 'squads'] as const;
+export const IMPORT_KINDS = ['athletes', 'guardians', 'enrolments', 'coaches', 'squads', 'results'] as const;
 export type ImportKind = (typeof IMPORT_KINDS)[number];
 
 export interface ImportReport {

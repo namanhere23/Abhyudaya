@@ -193,7 +193,11 @@ export const featureRoutes: FeatureRoute[] = [
   },
   { path: '/institutions/:id', element: <InstitutionPage />, anyOf: ['institutions.view'] },
   { path: '/squads/:id', element: <SquadPage />, anyOf: ['athletes.view'] },
-  { path: '/registry/import', element: <ImportPage />, anyOf: ['athletes.manage', 'coaches.manage'] },
+  {
+    path: '/registry/import',
+    element: <ImportPage />,
+    anyOf: ['athletes.manage', 'coaches.manage', 'results.enter'],
+  },
   // P08 training
   {
     path: '/today',

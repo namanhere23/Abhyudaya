@@ -50,13 +50,19 @@ function decode(body: z.infer<typeof fileBody>) {
 /** Bulk import (FR-REG-09): one template, dry run and commit route per record kind. */
 export async function importRoutes(app: FastifyInstance, svc: RegistryServices) {
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const imports = new ImportService(svc.db, svc.policy, app.services.config, {
-    athletes: svc.athletes,
-    coaches: svc.coaches,
-    squads: svc.squads,
-    enrolments: svc.enrolments,
-    duplicates: svc.duplicates,
-  });
+  const imports = new ImportService(
+    svc.db,
+    svc.policy,
+    app.services.config,
+    {
+      athletes: svc.athletes,
+      coaches: svc.coaches,
+      squads: svc.squads,
+      enrolments: svc.enrolments,
+      duplicates: svc.duplicates,
+    },
+    { assessment: app.services.assessment, isDemo: app.services.env.DEMO_MODE },
+  );
 
   for (const kind of IMPORT_KINDS) {
     const permission = importCapability(kind);

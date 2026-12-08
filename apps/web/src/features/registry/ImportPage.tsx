@@ -28,7 +28,14 @@ export function ImportPage() {
   const qc = useQueryClient();
   const { client, can } = useSession();
   const kinds = IMPORT_KINDS.filter(
-    (k) => can(k === 'coaches' || k === 'squads' ? 'coaches.manage' : 'athletes.manage') !== undefined,
+    (k) =>
+      can(
+        k === 'coaches' || k === 'squads'
+          ? 'coaches.manage'
+          : k === 'results'
+            ? 'results.enter'
+            : 'athletes.manage',
+      ) !== undefined,
   );
   const [kind, setKind] = useState<ImportKind>(kinds[0] ?? 'athletes');
   const [file, setFile] = useState<UploadFile | null>(null);

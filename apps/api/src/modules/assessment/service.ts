@@ -38,9 +38,15 @@ export class AssessmentService {
     private readonly context: FeedbackContext,
   ) {}
 
+  /**
+   * `legacy`: a historical result from a bulk import (FR-REG-09). It is stored with `legacy = true` and is
+   * not stopped by a big change from the previous result (the file was reviewed in the dry run); every
+   * other check, the recompute and the audit entry are the same.
+   */
   async recordResult(
     p: ResultPayload,
     ctx: WriteContext,
+    opts: { legacy?: boolean } = {},
   ): Promise<WriteOutcome<ResultRow> & { feedback?: ResultFeedback }> {
     const { user, tx } = ctx;
     const [existing] = await tx.select().from(s.results).where(eq(s.results.id, p.id));
@@ -116,7 +122,7 @@ export class AssessmentService {
             },
           ],
         );
-      if (feedback.bigChange && !p.confirmedOutlier)
+      if (feedback.bigChange && !p.confirmedOutlier && !opts.legacy)
         throw new RuleViolationError(
           'big_change',
           `${value} ${test.unit} differs from the last result by ${Math.abs(feedback.changeTypicalErrors!)} typical errors. Re-check it, then confirm.`,
@@ -157,6 +163,7 @@ export class AssessmentService {
         supersedesId: p.supersedesId ?? null,
         confirmedOutlier: p.confirmedOutlier,
         exceptional,
+        legacy: opts.legacy ?? false,
       })
       .returning();
     if (p.supersedesId)
@@ -187,6 +194,7 @@ export class AssessmentService {
           ...(p.supersedesId ? { supersedes: p.supersedesId } : {}),
           ...(p.confirmedOutlier ? { confirmedOutlier: true } : {}),
           ...(exceptional ? { exceptional: true } : {}),
+          ...(opts.legacy ? { legacy: true } : {}),
         },
         isDemo: ctx.isDemo,
       },
