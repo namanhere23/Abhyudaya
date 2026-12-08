@@ -3,7 +3,7 @@
  * same composition and the shapes are unit-testable without WebGL.
  *
  *   0 track      athletes in eight lanes (positions computed on the GPU from `track`, so they can run)
- *   1 districts  seventy-five clusters on a phyllotaxis disc: one state, every district
+ *   1 districts  one cluster per district in the silhouette of Uttar Pradesh
  *   2 rise       a performance curve climbing over its own histogram
  *   3 pathway    a stepped pyramid, grassroots to podium
  *   4 sun        a rising sun with twenty-four rays
@@ -12,8 +12,11 @@
  * (y = 0); every later formation stands up in the x/y plane facing the camera.
  */
 
+import { districtCentres } from './district-geography';
+import { districtParticle } from './district-particles';
+
 export const FORMATION_COUNT = 5;
-export const DISTRICTS = 75;
+export const DISTRICTS = districtCentres.length;
 export const LANES = 8;
 export const SUN_RAYS = 24;
 
@@ -54,8 +57,6 @@ function gauss(r: () => number) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
 }
 
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-
 /** Palette in linear RGB: moonlit white, tricolour saffron and green, and Chakra blue. */
 export const PALETTE = {
   pale: [0.78, 0.84, 1.0],
@@ -84,22 +85,7 @@ export function buildFormations(count: number, seed = 1947): FormationSet {
     size: new Float32Array(count),
   };
 
-  // District hubs on a sunflower disc; each hub gets a weight so clusters differ in size like real districts.
-  const hubs: { x: number; y: number; w: number }[] = [];
-  for (let d = 0; d < DISTRICTS; d++) {
-    const rad = 3.1 * Math.sqrt((d + 0.5) / DISTRICTS);
-    const th = d * GOLDEN_ANGLE;
-    hubs.push({ x: Math.cos(th) * rad * 1.25, y: 1.0 + Math.sin(th) * rad * 0.82, w: 0.5 + r() });
-  }
-  const hubWeight = hubs.reduce((s, h) => s + h.w, 0);
-  const hubOf = (u: number) => {
-    let acc = 0;
-    for (let d = 0; d < hubs.length; d++) {
-      acc += hubs[d]!.w / hubWeight;
-      if (u <= acc) return d;
-    }
-    return hubs.length - 1;
-  };
+  const districtRandom = rng(seed);
 
   // Pathway tiers: wide grassroots base to a narrow podium; points per tier follow the tier's area.
   const tiers = [5.6, 4.4, 3.2, 2.1, 1.1].map((w, i) => ({ w, y: -0.9 + i * 0.62, d: 1.5 - i * 0.18 }));
@@ -116,10 +102,9 @@ export function buildFormations(count: number, seed = 1947): FormationSet {
     set.track[i * 3 + 1] = r() * Math.PI * 2;
     set.track[i * 3 + 2] = runner ? 0.18 + r() * 0.34 : 0.006 + r() * 0.01;
 
-    // 1 districts: Gaussian cloud around a weighted hub; hubs' own centres glow brighter.
-    const hub = hubs[hubOf(r())]!;
-    const spread = 0.09 + hub.w * 0.07;
-    setXYZ(set.districts, i, hub.x + gauss(r) * spread, hub.y + gauss(r) * spread, gauss(r) * 0.12);
+    // The map uses north-up SVG coordinates. In the camera plane, positive y points upward.
+    const [mapX, mapY] = districtParticle(i, districtRandom);
+    setXYZ(set.districts, i, (mapX - 500) * 0.0066, 0.95 + (500 - mapY) * 0.0066, (districtRandom() - 0.5) * 0.1);
 
     // 2 rise: 62% on a climbing ribbon, the rest as histogram columns beneath it.
     const x = -5 + r() * 10;

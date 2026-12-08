@@ -14,9 +14,13 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 952 passed / 0 failed (2026-12-08, Sign-in sunrise) |
-| Last updated | 2026-12-08 |
+| Tests (last full run) | 952 passed / 0 failed (2026-12-09, Landing district map verification) |
+| Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
+
+## Landing page district map
+
+The district chapter forms Uttar Pradesh from 75 particle clusters positioned at the project's approximate district headquarters. The outer points follow a simplified Natural Earth outline. The animated scene and its reduced-motion illustration share the same geography and open directly at `/welcome#chapter-districts`.
 
 ## Sign-in illustration
 
@@ -111,6 +115,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Landing sunrise transition | 943 | 0 | All 148 test files passed. The new Playwright check passed on a reduced-motion phone. Chrome checks also covered the animated desktop and phone views. Workspace type checks, lint and production build passed. |
 | 2026-12-08 | Web integration follow-up | 952 | 0 | All 148 Vitest files passed. Playwright passed 29 functional checks. The district dashboard measured 424 ms p95 during the concurrent run and 148 ms on a separate run against the 400 ms limit. Seven opt-in screenshot checks were skipped. Workspace type checks, lint and the production web build passed (243.5 KB gzipped). |
 | 2026-12-08 | Sign-in sunrise | 952 | 0 | All 148 Vitest files passed. Both sign-in Playwright checks passed, covering the glow bounds, phone overflow and accessibility. Chrome also verified forced colors. Workspace type checks, lint and the production web build passed (243.8 KB gzipped). |
+| 2026-12-09 | Landing district map verification | 952 | 0 | All 148 Vitest files and both landing Playwright tests passed. Chrome verified the chapter link in animated and reduced-motion views at 1440 and 390 px. Workspace type checks, lint and the 245.3 KB gzipped first-load bundle passed. |
 
 ## Phase log
 

@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+test('the district chapter link opens the motion-free Uttar Pradesh map', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/welcome#chapter-districts');
+  const chapter = page.getByRole('article', { name: '75 districts. One live picture.' });
+  await expect(chapter).toBeInViewport({ ratio: 0.85 });
+  await expect(chapter.locator('svg use')).toHaveCount(75);
+  const map = (await chapter.locator('svg').boundingBox())!;
+  const heading = (await chapter.getByRole('heading').boundingBox())!;
+  expect(map.y + map.height).toBeLessThan(heading.y);
+});
+
 test('the last story chapter blends into dawn on a reduced-motion phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

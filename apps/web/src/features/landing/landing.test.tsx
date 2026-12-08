@@ -5,6 +5,8 @@ import { chooseTier, type TierInput } from './capability';
 import { LandingPage } from './LandingPage';
 import { renderWithProviders } from '../../test/render';
 import { fakeApi } from '../../test/fake-api';
+import geography from '../../../../../packages/db/seeds/reference/geography.json';
+import { districtCentres } from './district-geography';
 
 describe('landing formations', () => {
   const f = buildFormations(3000);
@@ -33,8 +35,18 @@ describe('landing formations', () => {
     }
   });
 
-  it('draws seventy-five district clusters', () => {
+  it('anchors a cluster at each of the 75 reference districts, with north at the top', () => {
     expect(DISTRICTS).toBe(75);
+    const locations = geography.divisions.flatMap((division) => division.districts);
+    const centres = locations.map(({ lat, lng }) => [
+      Math.round(500 + (lng - 80.835) * Math.cos((27.15 * Math.PI) / 180) * 141),
+      Math.round(500 - (lat - 27.153) * 141),
+    ]);
+    expect(districtCentres).toEqual(centres);
+    for (const [i, [x, y]] of districtCentres.entries()) {
+      expect(f.districts[i * 3]).toBeCloseTo((x - 500) * 0.0066);
+      expect(f.districts[i * 3 + 1]).toBeCloseTo(0.95 + (500 - y) * 0.0066);
+    }
   });
 });
 
@@ -60,6 +72,9 @@ describe('LandingPage', () => {
     renderWithProviders(<LandingPage />, { client: api.client });
     expect(screen.getByRole('heading', { level: 1, name: 'Every rise, measured.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '75 districts. One live picture.' })).toBeInTheDocument();
+    const districts = screen.getByRole('article', { name: '75 districts. One live picture.' });
+    expect(districts).toHaveAttribute('id', 'chapter-districts');
+    expect(districts.querySelectorAll('svg[aria-hidden="true"] use')).toHaveLength(75);
     expect(screen.getByRole('heading', { name: 'Built for every hand that shapes an athlete.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Enter the console' })).toHaveAttribute('href', '/sign-in');
     expect(screen.getAllByRole('link', { name: /Sign in/ })[0]).toHaveAttribute('href', '/sign-in');

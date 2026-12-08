@@ -10,6 +10,7 @@ import { BrandLockup } from '../../components/brand/BrandMark';
 import { LanguageToggle } from '../../app/shell/TopBar';
 import { detectTier, TIER_SETTINGS, type MotionTier } from './capability';
 import { StaticPoster } from './StaticPoster';
+import { DistrictPoster } from './DistrictPoster';
 import { LandingSections } from './LandingSections';
 import './landing.css';
 
@@ -76,6 +77,14 @@ export function LandingPage() {
     }, root);
     return () => ctx.revert();
   }, [animate, i18n.language]);
+
+  // The public page mounts after language loading, so the browser can miss its initial fragment.
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target || !root.current?.contains(target)) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const settings = tier === 'static' ? null : TIER_SETTINGS[tier];
   const cta = signedIn ? { to: '/', label: t('landing.nav.openConsole') } : { to: '/sign-in', label: t('landing.nav.signIn') };
@@ -158,9 +167,14 @@ export function LandingPage() {
               <article
                 key={id}
                 data-chapter
-                aria-labelledby={`chapter-${id}`}
-                className="landing-scrim flex min-h-dvh items-end px-5 pb-24 sm:px-8 lg:items-center lg:pb-0"
+                id={`chapter-${id}`}
+                aria-labelledby={`chapter-${id}-title`}
+                className={cn(
+                  'landing-scrim flex min-h-dvh items-end px-5 pb-24 sm:px-8 lg:items-center lg:pb-0',
+                  !animate && id === 'districts' && 'landing-static-districts',
+                )}
               >
+                {!animate && id === 'districts' && <DistrictPoster />}
                 <div className="mx-auto w-full max-w-[1440px]">
                   <div className="max-w-xl lg:ps-16">
                     <p data-reveal className="flex items-center gap-3 text-sm font-semibold text-[var(--l-saffron)]">
@@ -169,7 +183,7 @@ export function LandingPage() {
                       {t(`landing.chapters.${id}.kicker`)}
                     </p>
                     <h2
-                      id={`chapter-${id}`}
+                      id={`chapter-${id}-title`}
                       data-reveal
                       className="display mt-5 text-[clamp(2.4rem,5.2vw,4.6rem)] text-white"
                     >
@@ -271,7 +285,9 @@ function ChapterRail({ active, visible }: { active: number; visible: boolean }) 
               )}
             />
             <span className="tabular">{String(i + 1).padStart(2, '0')}</span>
-            <span className={cn('transition-opacity duration-500', i === active ? 'opacity-100' : 'opacity-0')}>
+            <span
+              className={cn('hidden transition-opacity duration-500 2xl:inline', i === active ? 'opacity-100' : 'opacity-0')}
+            >
               {t(`landing.chapterNames.${id}`)}
             </span>
           </li>

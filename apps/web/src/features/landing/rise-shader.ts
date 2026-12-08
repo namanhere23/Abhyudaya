@@ -39,6 +39,7 @@ export const riseVertex = /* glsl */ `
 
   void main() {
     float p = clamp(uProgress, 0.0, 4.0);
+    float district = smoothstep(0.5, 1.0, p) * (1.0 - smoothstep(1.0, 1.5, p));
     float i = min(floor(p), 3.0);
     float f = p - i;
     // Stagger: each particle starts its flight a little later than the last, then eases in and out.
@@ -53,7 +54,7 @@ export const riseVertex = /* glsl */ `
     float flight = sin(t * 3.14159);
     pos.y += flight * (0.6 + aSeed * 0.9);
     pos.z += flight * (aSeed - 0.5) * 1.6;
-    pos += 0.025 * vec3(
+    pos += mix(0.025, 0.007, district) * vec3(
       sin(uTime * 0.7 + aSeed * 40.0),
       cos(uTime * 0.9 + aSeed * 31.0),
       sin(uTime * 0.5 + aSeed * 17.0)
@@ -61,12 +62,12 @@ export const riseVertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * aSize * uPixelRatio * (1.0 / -mv.z);
+    gl_PointSize = uSize * aSize * uPixelRatio * (1.0 / -mv.z) * (1.0 + 0.15 * district);
 
     // Warm toward sunrise as the story reaches its end; sparkle a little in flight.
     vec3 warm = vec3(1.0, 0.62, 0.26);
     vColor = mix(aColor, warm, smoothstep(3.0, 4.0, p) * 0.75);
-    vAlpha = 0.55 + 0.45 * flight + 0.25 * smoothstep(3.4, 4.0, p);
+    vAlpha = 0.55 + 0.45 * flight + 0.25 * smoothstep(3.4, 4.0, p) + 0.28 * district;
   }
 `;
 

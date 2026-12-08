@@ -54,6 +54,43 @@
   }
 }
 
+/* The motion-free district chapter replaces the sticky sunrise with the same map as the particles. */
+.landing-static-districts {
+  position: relative;
+  isolation: isolate;
+}
+.landing-static-districts::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--l-night);
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+}
+.landing-district-poster {
+  position: absolute;
+  width: min(51%, 82svh);
+  top: 50%;
+  right: 3%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  .landing-static-districts {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    padding-top: 4.5rem;
+    padding-bottom: 3rem;
+  }
+  .landing-district-poster {
+    position: static;
+    width: min(92%, 46svh);
+    align-self: center;
+    transform: none;
+  }
+}
+
 /* Fade the particles and their scrim behind the final chapter's text into the first color of dawn. */
 .landing-scrim[data-chapter]:last-child {
   position: relative;

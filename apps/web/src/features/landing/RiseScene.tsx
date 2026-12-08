@@ -82,13 +82,17 @@ function Particles({ count, progress }: { count: number; progress: RefObject<num
 
     // Portrait screens pull the camera back so the shapes fit the narrow frame.
     const aspect = size.width / Math.max(size.height, 1);
-    const fit = Math.min(Math.max(1.35 / aspect, 1), 1.85);
+    const baseFit = Math.min(Math.max(1.35 / aspect, 1), 1.85);
+    const districtFocus = Math.max(0, 1 - Math.abs(p - 1));
+    const fit = baseFit + districtFocus * Math.max(0, 1.06 / aspect - baseFit);
     // Text sits on the left of wide screens and at the bottom of tall ones, so the shapes move aside:
     // right on landscape (the hero track stays centred, it runs behind everything), up on portrait.
     const wide = Math.min(Math.max((aspect - 1.15) / 0.6, 0), 1) * Math.min(p, 1);
     const shiftX = -2.6 * wide;
     // Aim lower (camera height unchanged) so shapes ride up into the space above the text.
-    const shiftY = aspect < 0.9 ? -(1.3 + 2.2 * (1 - Math.min(p, 1))) : 0;
+    const shiftY = aspect < 0.9
+      ? -(1.3 + 2.2 * (1 - Math.min(p, 1)) + districtFocus * (fit * 1.4 - 1.3))
+      : 0;
     lerpKey(p, 'pos', tmpPos);
     tmpPos.z *= fit;
     tmpPos.x += pointer.x * 0.5 + shiftX;
