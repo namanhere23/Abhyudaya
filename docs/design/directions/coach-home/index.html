@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101c38" />
     <title>Coach home · Abhyudaya</title>
+    <script>
+      (() => {
+        const requested = new URL(location.href).searchParams.get('theme');
+        let theme = requested;
+        if (theme !== 'dark' && theme !== 'light') {
+          try {
+            theme = localStorage.getItem('abhyudaya.coach-preview.theme');
+          } catch {
+            theme = 'light';
+          }
+        }
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
     <script defer src="preview.js"></script>
   </head>
@@ -49,6 +63,13 @@
           <path d="M12 7v5l3 2" />
         </symbol>
         <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path d="M20.5 14.5a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z" />
+        </symbol>
+        <symbol id="sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+        </symbol>
         <symbol id="track" viewBox="0 0 24 24">
           <rect x="2" y="5" width="20" height="14" rx="7" />
           <rect x="5.5" y="8.5" width="13" height="7" rx="3.5" />
@@ -85,8 +106,18 @@
           <div class="utilities">
             <span class="date"
               ><svg class="icon"><use href="#calendar" /></svg
-              ><span data-label="date">Tuesday, 08-12-2026</span></span
+              ><span data-label="date">Tuesday, 08-12-2026</span
+              ><time class="compact-date" datetime="2026-12-08">08-12-2026</time></span
             ><span class="utility-rule"></span>
+            <button
+              type="button"
+              class="theme-switch"
+              id="theme-switch"
+              aria-label="Dark mode"
+              aria-pressed="false"
+            >
+              <svg class="icon" aria-hidden="true"><use id="theme-icon" href="#moon" /></svg>
+            </button>
             <div class="languages" role="group" aria-label="Language">
               <button lang="en" data-lang="en" aria-pressed="true">EN</button
               ><button lang="hi" data-lang="hi" aria-pressed="false">हिं</button>

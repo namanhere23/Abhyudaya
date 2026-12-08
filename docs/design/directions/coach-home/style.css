@@ -855,6 +855,100 @@ html[lang='hi'] .rail-cap {
     padding: 0 7px;
   }
 }
+.compact-date {
+  display: none;
+}
+.theme-switch {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.theme-switch:hover {
+  border-color: var(--sub);
+}
+.theme-switch .icon {
+  width: 18px;
+  height: 18px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --hero: #1b314d;
+  --rail: #0b1321;
+  --chalk: #121820;
+  --paper: #1b232d;
+  --ink: #eef2f4;
+  --sub: #afbcca;
+  --rule: #364350;
+}
+[data-theme='dark'] .section-head {
+  border-color: #718396;
+}
+[data-theme='dark'] .languages,
+[data-theme='dark'] .bar {
+  background: #32404c;
+}
+[data-theme='dark'] .languages button[aria-pressed='true'] {
+  background: #516272;
+  color: #fff;
+}
+[data-theme='dark'] .theme-switch[aria-pressed='true'] {
+  background: #293746;
+  color: #ffd09a;
+  border-color: #647485;
+}
+[data-theme='dark'] .session-row:hover,
+[data-theme='dark'] .squad-row:hover,
+[data-theme='dark'] .icon-btn {
+  background: #283441;
+}
+[data-theme='dark'] .status {
+  background: #293e53;
+  color: #c4ddf6;
+}
+[data-theme='dark'] .status.done,
+[data-theme='dark'] .squad-row .symbol {
+  background: #203d37;
+  color: #b1e7cc;
+}
+[data-theme='dark'] .row-tail .icon,
+[data-theme='dark'] .squad-row > .icon:last-child {
+  color: #b8c5d1;
+}
+[data-theme='dark'] .bar span {
+  background: #80c4a8;
+}
+[data-theme='dark'] .dialog-top .eyebrow {
+  color: #edbf8f;
+}
+[data-theme='dark'] .preview-dot {
+  background: var(--orange);
+}
+[data-theme='dark'] dialog {
+  border: 1px solid #546373;
+}
+[data-theme='dark'] dialog::backdrop {
+  background: rgb(3 8 15 / 76%);
+}
+[data-theme='dark'] :focus-visible {
+  outline-color: #85baff;
+}
+@media (max-width: 520px) {
+  .compact-date {
+    display: inline;
+  }
+  .date [data-label='date'] {
+    display: none;
+  }
+  .theme-switch {
+    width: 36px;
+    height: 36px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

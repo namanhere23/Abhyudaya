@@ -43,6 +43,9 @@ const copy = {
     tempo: 'Tempo intervals',
     starts: 'Starts & acceleration',
     language: 'Language',
+    darkMode: 'Dark mode',
+    switchToDark: 'Switch to dark mode',
+    switchToLight: 'Switch to light mode',
     homeTitle: 'Coach home · Abhyudaya',
     sessionUnit: 'sessions',
     attendanceSummary: 'Attendance for the recorded session',
@@ -90,6 +93,9 @@ const copy = {
     tempo: 'टेम्पो इंटरवल',
     starts: 'शुरुआत और त्वरण',
     language: 'भाषा',
+    darkMode: 'डार्क मोड',
+    switchToDark: 'डार्क मोड चालू करें',
+    switchToLight: 'लाइट मोड चालू करें',
     homeTitle: 'कोच होम · अभ्युदय',
     sessionUnit: 'सत्र',
     attendanceSummary: 'दर्ज सत्र की उपस्थिति',
@@ -270,6 +276,31 @@ function sessionDialog(session) {
   }
   showDetails(t('sessionDetails'), t(session.title), rows);
 }
+function updateThemeControl() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const control = byId('theme-switch');
+  control.setAttribute('aria-label', t('darkMode'));
+  control.setAttribute('aria-pressed', String(dark));
+  control.title = t(dark ? 'switchToLight' : 'switchToDark');
+  byId('theme-icon').setAttribute('href', dark ? '#sun' : '#moon');
+}
+byId('theme-switch').addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  updateThemeControl();
+  try {
+    localStorage.setItem('abhyudaya.coach-preview.theme', theme);
+  } catch {
+    // Sandboxed previews may disable persistent storage.
+  }
+  const url = new URL(location.href);
+  url.searchParams.set('theme', theme);
+  try {
+    history.replaceState(history.state, '', url);
+  } catch {
+    // Some browsers disallow updating history for standalone file URLs.
+  }
+});
 function render() {
   document.documentElement.lang = language;
   document.title = t('homeTitle');
@@ -281,6 +312,7 @@ function render() {
     .forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.lang === language)));
   document.querySelector('.languages').setAttribute('aria-label', t('language'));
   byId('close-detail').setAttribute('aria-label', t('close'));
+  updateThemeControl();
   renderNav();
   renderMetrics();
   renderSchedule();
