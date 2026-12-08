@@ -11,11 +11,18 @@ export interface FullExportSettings {
   excludeColumns: Record<string, string[]>;
 }
 
-/** A raw CSV cell: the export is a backup, so values are written exactly as stored. */
-function cell(v: unknown): string {
+/**
+ * A raw CSV cell: the export is a backup, so values are written exactly as stored. JSON columns are always
+ * JSON text, so a JSON string such as "en" stays a string and the file can be restored.
+ */
+function cell(v: unknown, json = false): string {
   if (v === null || v === undefined) return '';
   const s =
-    v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v as string);
+    v instanceof Date
+      ? v.toISOString()
+      : json || typeof v === 'object'
+        ? JSON.stringify(v)
+        : String(v as string);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -40,6 +47,11 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
     encoding:
       'UTF-8, comma-separated, RFC 4180 quoting; JSON columns as JSON text; timestamps in ISO 8601 UTC',
     excludedTables: settings.excludeTables,
+    /**
+     * Where each sequence stands (human ID numbers, the sync cursor), so a restore continues from here and
+     * never issues a State Athlete or Coach ID twice.
+     */
+    sequences: {} as Record<string, number>,
     tables: [] as {
       name: string;
       file: string;
@@ -55,7 +67,8 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
       sql.raw(`select ${cols.map((c) => `"${c.name}"`).join(', ')} from "${t.name}"`),
     )) as unknown as { rows: Record<string, unknown>[] };
     const lines = [cols.map((c) => cell(c.name)).join(',')];
-    for (const r of res.rows) lines.push(cols.map((c) => cell(r[c.name])).join(','));
+    const json = cols.map((c) => c.getSQLType() === 'jsonb');
+    for (const r of res.rows) lines.push(cols.map((c, i) => cell(r[c.name], json[i])).join(','));
     const file = `tables/${t.name}.csv`;
     zip.file(file, `${lines.join('\r\n')}\r\n`);
     manifest.tables.push({
@@ -65,6 +78,12 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
       columns: cols.map((c) => ({ name: c.name, type: c.getSQLType(), nullable: !c.notNull })),
     });
   }
+  const seqs = (await db.execute(
+    sql.raw(
+      `select sequencename as name, last_value::text as value from pg_sequences where schemaname = 'public' and last_value is not null order by sequencename`,
+    ),
+  )) as unknown as { rows: { name: string; value: string }[] };
+  for (const q of seqs.rows) manifest.sequences[q.name] = Number(q.value);
   zip.file('manifest.json', JSON.stringify(manifest, null, 2));
   const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
   return { bytes, manifest };

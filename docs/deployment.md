@@ -29,6 +29,15 @@ synthetic people. Migrations are
 forward-only; take a backup before each release (`pg_dump -Fc`). Point-in-time recovery (WAL archiving)
 is recommended for the RPO in the PRD.
 
+**Portable export and restore (FR-INT-06).** *Administration → Full export* gives every table as CSV in a
+zip with a manifest of columns, types and sequence positions. `pnpm db:restore <export.zip>` loads it into a
+clean instance: one whose `DATABASE_URL` points at an empty database (do not run `db:seed` first). The
+restore runs in one transaction, keeps the audit hash chain intact and continues the State Athlete and Coach
+ID numbers from where the source stood. It suspends foreign keys while loading, which needs a database
+superuser on PostgreSQL. Passwords, PINs and device secrets are never exported: officials set a new password
+and devices sign in again with an SMS code. `pg_dump` remains the backup for disaster recovery; the export
+is for moving to another host or vendor.
+
 ## 2. Environment
 
 The API reads configuration only from environment variables (see `.env.example`). It refuses to start in

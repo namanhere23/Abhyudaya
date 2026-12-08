@@ -22,6 +22,7 @@
     "db:seed": "pnpm --filter @khel/db seed:reference",
     "db:seed:demo": "pnpm --filter @khel/db seed:demo",
     "db:reset-demo": "pnpm --filter @khel/db reset:demo",
+    "db:restore": "pnpm --filter @khel/api restore",
     "progress": "node scripts/progress.mjs",
     "security:secrets": "node scripts/secrets-scan.mjs",
     "security:audit": "pnpm audit --prod",
