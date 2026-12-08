@@ -1,6 +1,6 @@
 # Phase 21 — PRD gap closure (high-priority missing features)
 
-> **For agentic workers:** implement task by task (superpowers:executing-plans). Steps use `- [ ]`.
+> **For agentic workers:** implement task by task (superpowers:executing-plans). Steps use `- [x]`.
 
 **Priority:** P0 (Must items first, then Release 2 Shoulds) · **Depends on:** P01–P20
 **Goal:** Build the PRD features a gap review (2026-12-08) found missing or not working, without changing
@@ -54,10 +54,10 @@ reference seeds (append only).
 - Produces: `Scheduler` gains an optional last constructor argument `extras?: SchedulerExtras` where
   `interface SchedulerExtras { auditCheck?: AuditCheckJob; guardianSummary?: GuardianSummaryJob }`.
 
-- [ ] Test `runs once a day and records the result in the audit log`: `run(at 03:00 IST)` → `ran: true, ok: true`; second `run` same day → `ran: false`; last audit event action `audit.integrity_checked`.
-- [ ] Test `a tampered event alerts the admins`: `update audit_events set details = '{"x":1}' where seq = 5` → `run` → `ok: false, brokenAtSeq: 5`; an in-app notification `audit_chain_broken` exists for a `mis_admin` user.
-- [ ] Implement; wire into `Scheduler.tick` (own try/catch) and `server.ts`.
-- [ ] Run `pnpm vitest run apps/api/src/jobs` → PASS. Commit `feat(admin): verify the audit chain every day and alert admins on a break`.
+- [x] Test `runs once a day and records the result in the audit log`: `run(at 03:00 IST)` → `ran: true, ok: true`; second `run` same day → `ran: false`; last audit event action `audit.integrity_checked`.
+- [x] Test `a tampered event alerts the admins`: `update audit_events set details = '{"x":1}' where seq = 5` → `run` → `ok: false, brokenAtSeq: 5`; an in-app notification `audit_chain_broken` exists for a `mis_admin` user.
+- [x] Implement; wire into `Scheduler.tick` (own try/catch) and `server.ts`.
+- [x] Run `pnpm vitest run apps/api/src/jobs` → PASS. Commit `feat(admin): verify the audit chain every day and alert admins on a break`.
 
 ### Task 02: Production messaging adapters (FR-INT-01, FR-INT-02, FR-ALR-06, FR-DSH-04, Must)
 
@@ -84,9 +84,9 @@ reference seeds (append only).
 - `createAdaptersFromEnv(env: Env, log, config: () => ConfigService): Adapters` — the template maps are read
   through the config service at send time (so admins can edit them).
 
-- [ ] Tests with a fake `fetch`: SMS body/headers exact; HTTP 500 → throws `http_500`; missing DLT id throws; WhatsApp payload exact, `ref` returned; unapproved template throws; `loadEnv` in production with `SMS_PROVIDER=http` and no key throws naming `SMS_API_KEY`; dispatch through `NotificationService` with a failing adapter marks the row `failed` and logs `failed:http_500`.
-- [ ] Implement, wire into `server.ts` (tests keep using memory adapters through the harness).
-- [ ] Run adapter + notification + auth suites → PASS. Commit `feat(integrations): DLT SMS, WhatsApp Cloud and SMTP adapters selected by environment`.
+- [x] Tests with a fake `fetch`: SMS body/headers exact; HTTP 500 → throws `http_500`; missing DLT id throws; WhatsApp payload exact, `ref` returned; unapproved template throws; `loadEnv` in production with `SMS_PROVIDER=http` and no key throws naming `SMS_API_KEY`; dispatch through `NotificationService` with a failing adapter marks the row `failed` and logs `failed:http_500`.
+- [x] Implement, wire into `server.ts` (tests keep using memory adapters through the harness).
+- [x] Run adapter + notification + auth suites → PASS. Commit `feat(integrations): DLT SMS, WhatsApp Cloud and SMTP adapters selected by environment`.
 
 ### Task 03: Per-athlete effort ("pass-around" mode) (FR-TRN-03, Must)
 
@@ -103,9 +103,9 @@ forms drop it.
   equals the squad value are sent `rpe: null` (no noise). Editing a saved session shows the stored per-athlete values.
 - Mobile: same switch and a 0–10 chip row per present athlete; `marksWithRpe(marks, perAthlete, squadRpe)` pure helper.
 
-- [ ] Web test `sends each athlete's own effort in pass-around mode`: switch on, set athlete 2 to 8 → request body `marks` contains `{ athleteId: a2, rpe: 8 }`, others `rpe: null`.
-- [ ] Mobile helper test: values equal to the squad's become `null`; absent athletes never carry an `rpe`.
-- [ ] Implement; run training web + mobile suites → PASS. Commit `feat(training): per-athlete effort in pass-around mode on web and phone`.
+- [x] Web test `sends each athlete's own effort in pass-around mode`: switch on, set athlete 2 to 8 → request body `marks` contains `{ athleteId: a2, rpe: 8 }`, others `rpe: null`.
+- [x] Mobile helper test: values equal to the squad's become `null`; absent athletes never carry an `rpe`.
+- [x] Implement; run training web + mobile suites → PASS. Commit `feat(training): per-athlete effort in pass-around mode on web and phone`.
 
 ### Task 04: Historical results import (FR-REG-09, PRD §16.6, Must)
 
@@ -127,11 +127,11 @@ forms drop it.
 - `recordResult(..., { legacy: true })` stores `legacy = true`, skips the big-change confirmation (old data is
   reviewed in the dry run) but never the plausibility check, and still writes the recompute outbox entry and audit event.
 
-- [ ] Test `dry run lists row errors in English and Hindi`: rows with unknown athlete, unknown test, future date, implausible value → 4 errors with row and column.
-- [ ] Test `commit writes legacy results and queues a recompute`: 3 valid rows → 3 `results` rows with `legacy = true`, 3 outbox `analytics.recompute` entries, audit `result.create`.
-- [ ] Test `an athlete outside the officer's district is a row error`, and `the same file twice reports duplicate_result`.
-- [ ] Test 2,000 rows dry-run under 120 s (FR-REG-09 target) — `it(..., 180_000)`.
-- [ ] Implement; run registry + assessment suites → PASS. Commit `feat(registry): import historical test results with a dry run`.
+- [x] Test `dry run lists row errors in English and Hindi`: rows with unknown athlete, unknown test, future date, implausible value → 4 errors with row and column.
+- [x] Test `commit writes legacy results and queues a recompute`: 3 valid rows → 3 `results` rows with `legacy = true`, 3 outbox `analytics.recompute` entries, audit `result.create`.
+- [x] Test `an athlete outside the officer's district is a row error`, and `the same file twice reports duplicate_result`.
+- [x] Test 2,000 rows dry-run under 120 s (FR-REG-09 target) — `it(..., 180_000)`.
+- [x] Implement; run registry + assessment suites → PASS. Commit `feat(registry): import historical test results with a dry run`.
 
 ### Task 05: Restore a full export into a clean instance (FR-INT-06, Must)
 
@@ -148,9 +148,9 @@ forms drop it.
   (`setval(pg_get_serial_sequence(...), max)`) afterwards. Excluded secret columns stay NULL/default.
 - CLI: `pnpm db:restore <export.zip>` migrates the target first, then restores, prints counts.
 
-- [ ] Test `round trip`: export the demo test DB → restore into a fresh migrated DB → row count per table equal; re-export CSVs byte-identical except `manifest.generatedAt`; `AuditService.verify()` on the restored DB → `ok: true`.
-- [ ] Test `refuses a non-empty target` and `refuses an unknown format`.
-- [ ] Implement; run admin suite → PASS. Commit `feat(admin): restore a full export into a clean instance`.
+- [x] Test `round trip`: export the demo test DB → restore into a fresh migrated DB → row count per table equal; re-export CSVs byte-identical except `manifest.generatedAt`; `AuditService.verify()` on the restored DB → `ok: true`.
+- [x] Test `refuses a non-empty target` and `refuses an unknown format`.
+- [x] Implement; run admin suite → PASS. Commit `feat(admin): restore a full export into a clean instance`.
 
 ### Task 06: Web idle sign-out and home page clean-up (NFR-SEC-03, Must)
 
@@ -166,8 +166,8 @@ forms drop it.
 - Session signs out on idle and shows `session.idleSignedOut` on the sign-in page.
 - Home: replace the P05 placeholder sentence with "Shortcuts to your pages" copy.
 
-- [ ] Test with fake timers: no activity for 30 min → `onIdle` once; a keydown at 29 min postpones it; activity in another tab (storage event) postpones it.
-- [ ] Implement; run web suite → PASS. Commit `feat(web): sign out after 30 idle minutes`.
+- [x] Test with fake timers: no activity for 30 min → `onIdle` once; a keydown at 29 min postpones it; activity in another tab (storage event) postpones it.
+- [x] Implement; run web suite → PASS. Commit `feat(web): sign out after 30 idle minutes`.
 
 ### Task 07: Profile corrections approved by the institution head (FR-REG-10, Should)
 
@@ -186,8 +186,8 @@ forms drop it.
   (`correction_decided`), and audits `correction.requested` / `correction.approved` / `correction.rejected`.
 - Routes: `POST /athletes/:id/corrections`, `GET /corrections?status=`, `POST /corrections/:id/decision`.
 
-- [ ] Tests: guardian requests a DOB correction → head of the athlete's institution sees it, head of another institution gets 404; approval changes `athletes.date_of_birth`, writes 3 audit events and an outbox recompute; field not in config → 400; record edited after the request → 409 `stale_correction`; coach cannot decide (403).
-- [ ] Implement API + web queue page + portal form; run suites → PASS. Commit `feat(registry): profile correction requests approved by the institution head`.
+- [x] Tests: guardian requests a DOB correction → head of the athlete's institution sees it, head of another institution gets 404; approval changes `athletes.date_of_birth`, writes 3 audit events and an outbox recompute; field not in config → 400; record edited after the request → 409 `stale_correction`; coach cannot decide (403).
+- [x] Implement API + web queue page + portal form; run suites → PASS. Commit `feat(registry): profile correction requests approved by the institution head`.
 
 ### Task 08: Guardian monthly summary by WhatsApp or SMS (FR-ATH-02, Should R2)
 
@@ -205,8 +205,8 @@ forms drop it.
   quiet hours and opt-outs apply); guardians without an account are sent directly through the adapters with a
   `message_log` row (WhatsApp opt-out still checked).
 
-- [ ] Tests: runs once per month; withdrawn `guardian_messages` consent → no message; guardian with an account gets an in-app + SMS row; guardian without an account gets a `message_log` entry; numbers in the text match the attendance rows.
-- [ ] Implement; run portal + notifications suites → PASS. Commit `feat(portal): monthly guardian summary by WhatsApp or SMS`.
+- [x] Tests: runs once per month; withdrawn `guardian_messages` consent → no message; guardian with an account gets an in-app + SMS row; guardian without an account gets a `message_log` entry; numbers in the text match the attendance rows.
+- [x] Implement; run portal + notifications suites → PASS. Commit `feat(portal): monthly guardian summary by WhatsApp or SMS`.
 
 ### Task 09: "What works" — intervention outcomes (FR-ANL-12, Should R2)
 
@@ -222,9 +222,9 @@ forms drop it.
   `caution` text key; web page shows the table with sample sizes, a caution note ("descriptive; does not show cause")
   and a chart with "View as table".
 
-- [ ] Core tests: improved share and median exact on a fixture; `cases = 4` with `minCases 5` → suppressed, shares null.
-- [ ] API test: district officer sees only own-district cases; coach gets own squads only.
-- [ ] Implement; run suites → PASS. Commit `feat(alerts): descriptive what-works summary of intervention outcomes`.
+- [x] Core tests: improved share and median exact on a fixture; `cases = 4` with `minCases 5` → suppressed, shares null.
+- [x] API test: district officer sees only own-district cases; coach gets own squads only.
+- [x] Implement; run suites → PASS. Commit `feat(alerts): descriptive what-works summary of intervention outcomes`.
 
 ### Task 10: Side-by-side video comparison (FR-VID-06, Should R2)
 
@@ -238,14 +238,14 @@ forms drop it.
   each pane's chosen sync frame (e.g. take-off); skeleton overlay per pane; both videos must be in the user's scope
   (each pane's `client.video.get` error shows in that pane only).
 
-- [ ] Component tests: linked stepping moves both frames by +1/−1 from their sync points; unlinked moves one; a 404 on one video shows an error in that pane while the other still works.
-- [ ] Implement; run video suite → PASS. Commit `feat(video): compare two attempts side by side with linked frame stepping`.
+- [x] Component tests: linked stepping moves both frames by +1/−1 from their sync points; unlinked moves one; a 404 on one video shows an error in that pane while the other still works.
+- [x] Implement; run video suite → PASS. Commit `feat(video): compare two attempts side by side with linked frame stepping`.
 
 ### Task 11: Regression, docs and progress
 
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint` all clean; record counts.
-- [ ] Update `IMPLEMENTATION_PROGRESS.md` (P21 task table, test log, issues), `FINAL_REPORT.md` §4–5, `.env.example`, `docs/deployment.md`.
-- [ ] Commit `docs(progress): complete phase 21`.
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm lint` all clean; record counts.
+- [x] Update `IMPLEMENTATION_PROGRESS.md` (P21 task table, test log, issues), `FINAL_REPORT.md` §4–5, `.env.example`, `docs/deployment.md`.
+- [x] Commit `docs(progress): complete phase 21`.
 
 ## Deferred (not in this phase, with the reason)
 

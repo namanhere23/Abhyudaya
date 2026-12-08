@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 99.5% |
-| Phases completed | 20 / 21 |
-| Tasks completed | 191 / 192 |
-| Tasks in progress | 1 |
+| Overall completion | 100% |
+| Phases completed | 21 / 21 |
+| Tasks completed | 192 / 192 |
+| Tasks in progress | 0 |
 | Tasks blocked | 0 |
-| Current active phase | P21 — PRD gap closure |
-| Tests (last full run) | 757 passed / 0 failed (2026-12-08, P20 full suite) |
+| Current active phase | All phases complete |
+| Tests (last full run) | 814 passed / 0 failed (2026-12-08, P21 full suite) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -42,6 +42,10 @@
 | I-18 | P20 | The job scheduler runs in every API process; scaling out needs it on one instance only (docs/deployment.md). | Open (FINAL_REPORT §5) |
 | I-19 | P20 | `pnpm audit --prod`: 4 moderate advisories, all transitive (uuid, glob via exceljs/archiver; minimatch via expo tooling). | Accepted (re-check each release) |
 | I-20 | P20 | Performance is gated for a single client on the demo data; a concurrent load test against PostgreSQL is still to do. | Open (FINAL_REPORT §5) |
+| I-21 | P21 | `FIELD_ENCRYPTION_KEY` was documented as encrypting sensitive fields, but no code reads it. The deployment guide now says it is reserved; field-level encryption is still to build. | Open (FINAL_REPORT §4) |
+| I-22 | P21 | The SMS DLT and WhatsApp template lists ship empty; the HTTP and Cloud adapters refuse unlisted templates, so the Directorate must register them (including `guardian_monthly`) before switching providers on. | Open [C] |
+| I-23 | P21 | The guardian summary claims each month before sending, so a crash part way leaves the remaining families without that month's message (never a duplicate). | Accepted |
+| I-24 | P21 | The progress-reporter test pinned 20 phases / 181 tasks and failed once phase 21 was added; the per-task suites did not include `scripts/`. Updated to 21 / 192. | Resolved |
 
 ## Test results log
 
@@ -68,6 +72,7 @@
 | 2026-12-07 | P18 full suite | 712 | 0 | Pseudonymised, grounded AI narratives with template fallback and approval; athlete summary and report narratives; jump, reps and sprint maths in core; consent-gated video API with server-side measurement, confirmation into results and retention purge; web review tool with MediaPipe; phone capture and summary |
 | 2026-12-08 | P19 full suite | 739 | 0 | Portal (web+mobile), consent withdrawal, grievances, DPR, consent registry, master data and weights editors, feature flags, audit search, full export, demo reset |
 | 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
+| 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
 
 ## Phase log
 
@@ -93,7 +98,7 @@
 | P18 AI narratives and video analysis | ✅ | 2026-12-07 | 2026-12-07 | 1088afe |
 | P19 Athlete/guardian portal, privacy and administration | ✅ | 2026-12-08 | 2026-12-08 | d5ff107 |
 | P20 Hardening, regression and final report | ✅ | 2026-12-08 | 2026-12-08 | 7c98453 |
-| P21 PRD gap closure | 🟦 | 2026-12-08 | | |
+| P21 PRD gap closure | ✅ | 2026-12-08 | 2026-12-08 | 814 passed / 0 failed |
 
 ---
 
@@ -367,4 +372,4 @@
 | P21-T08 | Guardian monthly summary by WhatsApp or SMS | ✅ |
 | P21-T09 | What works: intervention outcomes | ✅ |
 | P21-T10 | Side-by-side video comparison | ✅ |
-| P21-T11 | Regression, docs and progress | 🟦 |
+| P21-T11 | Regression, docs and progress | ✅ |

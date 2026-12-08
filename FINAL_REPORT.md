@@ -1,7 +1,7 @@
 # Khel Pragati — final implementation report
 
-**Date:** 08-12-2026 · **Scope:** PRD MVP + Release 2 (docs/PRD.md), 20 phases, 181 tasks · **Status:** all
-phases complete
+**Date:** 08-12-2026 · **Scope:** PRD MVP + Release 2 (docs/PRD.md), 21 phases, 192 tasks · **Status:** all
+phases complete (phase 21 closed the PRD gaps listed in implementation/PHASE_21.md)
 
 Khel Pragati is built as one TypeScript monorepo. A Fastify API serves both the React web console
 (responsive, installable, works offline) and the Expo mobile app (offline-first, syncing with the same
@@ -29,13 +29,14 @@ reset.
 | Narratives and video (NAR, VID) | Grounded, pseudonymised AI narratives with a template fallback and approval; in-browser pose measurement for jumps, reps and sprints; consent-gated upload, server check, confirmation into results and retention purge |
 | Portal (ATH) | Athlete and family portal on web and phone, in plain English or Hindi; consent registry and withdrawal; grievances; data-protection requests |
 | Administration (ADM) | Master data and metric-weight editors with effective dates; thresholds and rules; feature flags; user management; audit search; full data export; demo reset |
+| PRD gap closure (P21) | Daily audit-chain check with an alert to administrators; production SMS (DLT HTTP gateway), WhatsApp Cloud API and SMTP adapters chosen by environment; per-athlete effort in pass-around mode on web and phone; historical test-result import with a dry run; restore of a full export into a clean instance (`pnpm db:restore`); web idle sign-out; profile corrections approved by the institution head; monthly guardian summary by WhatsApp or SMS; "what works" summary of intervention outcomes; side-by-side video comparison with linked frame stepping |
 | Hardening (P20) | End-to-end stories, responsive, accessibility and performance suites; security sweep over every route; security headers; secrets scan; bundle budget; guided demo tour; README, deployment guide and methodology note |
 
 ## 2. Test results
 
 | Suite | Result |
 | --- | --- |
-| Unit, database, API and component tests (`pnpm test`, Vitest) | 757 passed / 0 failed in 112 files (core, db, api, api-client, i18n, web, mobile, scripts) |
+| Unit, database, API and component tests (`pnpm test`, Vitest) | 814 passed / 0 failed in 123 files (core, db, api, api-client, i18n, web, mobile, scripts); 757 at the end of P20, +57 in P21 |
 | End-to-end (`pnpm test:e2e`, Playwright, fresh demo database) | 20 passed / 0 failed in 6.9 min: a smoke test and 8 stories, 4 responsive, 6 accessibility, 1 performance |
 | Typecheck (`pnpm typecheck`) and lint (`pnpm lint`) | clean |
 | Web first load (`pnpm perf:bundle`) | 221 KB gzipped JS against a 250 KB budget (was 299 KB before P20) |
@@ -102,6 +103,19 @@ the live API reference at `/docs`.
 * An access token stays valid for up to 15 minutes after a position is removed; refresh tokens are revoked
   at once (I-09, accepted).
 * Government single sign-on (OIDC) needs the department's identity-provider details (I-10).
+* **Field-level encryption is not implemented.** `FIELD_ENCRYPTION_KEY` is reserved but nothing reads it;
+  sensitive fields are protected by access rules, masking and the audit log (I-21).
+* **Messaging templates are not registered.** The SMS and WhatsApp adapters send only templates listed in
+  `messaging.sms_dlt_templates` and `messaging.whatsapp_templates`, and both lists ship empty, so the
+  Directorate must add the DLT and Meta template IDs (including `guardian_monthly`) before switching the
+  providers on (I-22).
+* **Restore needs a database superuser.** `pnpm db:restore` suspends foreign keys while loading
+  (`session_replication_role`), which PostgreSQL allows only to a superuser; it has run on PGlite only (I-04).
+* **Guardian summary on a crash.** A month is claimed before the first message goes, so a run that stops
+  part way leaves the remaining families without that month's summary rather than messaging anyone twice
+  (I-23).
+* Profile correction requests carry the field and the new value but no free-text note from the family.
+* Side-by-side video comparison is in the web console only, not in the mobile app.
 
 ## 5. Remaining work
 
@@ -111,5 +125,10 @@ the live API reference at `/docs`.
    before running more than one API instance.
 4. The technical committee confirms the default norms, metric weights, status cut-offs, alert rules and
    badge criteria (PRD items marked [C]). They are data, so no code changes are needed.
-5. Connect the real SMS, WhatsApp and push providers and the department's SSO.
+5. Register the SMS DLT and WhatsApp templates, set the provider credentials (the adapters exist), connect
+   push, and connect the department's SSO.
 6. External audit-log checkpoints, and a third-party security and accessibility review before launch.
+7. Items deferred from phase 21, each waiting on something outside the code: district boundary files for
+   the map, Khel Sathi access, validated growth-reference data, on-device video measurement and encrypted
+   phone storage (need a real Android device), field-level encryption, and the product decision on Hindi as
+   the default language.

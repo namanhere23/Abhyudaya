@@ -50,7 +50,7 @@ production with unsafe values.
 | `PORT`, `HOST` | where the API listens, e.g. `4000`, `0.0.0.0` |
 | `JWT_SECRET` | 32+ random characters; refused if it contains `change-me` |
 | `QR_SIGNING_SECRET` | random; signs athlete ID-card QR codes. Refused if it contains `change-me` or `dev-only` |
-| `FIELD_ENCRYPTION_KEY` | 64 hex characters (32 bytes); encrypts sensitive fields. Keep a secure copy: data encrypted with it cannot be read without it |
+| `FIELD_ENCRYPTION_KEY` | 64 hex characters (32 bytes). Reserved for field-level encryption of sensitive columns, which is **not implemented yet**: today medical notes, minors' contacts and coach development data are protected by access rules, masking and the audit log, and at rest by the database's own disk encryption. Set it now so it is in place when encryption lands; keep a secure copy |
 | `FILE_STORAGE_DIR` | required; a persistent volume for evidence photos, score sheets and video |
 | `DEMO_MODE` | `false`; the API refuses to start with it on in production |
 | `CORS_ORIGINS` | the web console's origin, e.g. `https://khelpragati.up.gov.in` |
