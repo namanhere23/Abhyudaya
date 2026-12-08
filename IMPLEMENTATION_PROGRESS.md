@@ -14,7 +14,7 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 900 passed / 0 failed (2026-12-08, Web UI first delivery — full regression) |
+| Tests (last full run) | 921 passed / 0 failed (2026-12-08, Merged competition planning and selection review) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -86,10 +86,9 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
 | 2026-12-08 | Competition planning workspace regression | 834 | 0 | Node 24, 128 files. All 21 Playwright scenarios passed on the final seed. Workspace types, lint, PWA build and PostgreSQL 18 concurrency smoke passed. |
 | 2026-12-08 | Conversational roadmap regression | 843 | 0 | Node 24, 130 files. All 23 browser scenarios passed across the suite and the isolated rerun. Eight workspace type checks, lint, PWA build, PDF review and mobile chat accessibility passed. |
-
 | 2026-12-08 | P22 usable web workflow — full working tree | 882 | 0 | 134 files; 27 focused API/core/platform checks also passed after final worker/export/replay changes. All workspace type checks, source ESLint, web production build and 234 KB / 250 KB bundle budget passed. Live browser workflow and 1440/768/375px checks passed; Muse Spark passed synthetic-only grounding check. Concurrent web work was present. |
-
 | 2026-12-08 | Web UI first delivery — full regression | 900 | 0 | 139 files in 245.28 s on Node 24; 17 distinct Playwright checks passed across responsive, accessibility, workspace/draft recovery, coach offline sync and Hindi guardian flows. All seven workspace typechecks, repository lint, production web build and 234.0 KB / 250 KB entry budget passed. Earlier full run: 891 passed and one P22 test-file import failure; canonical locale imports fixed it, 9 targeted tests passed, then this clean full run passed. |
+| 2026-12-08 | Merged competition planning and selection review | 921 | 0 | 145 files on Node 24. All eight targeted Playwright scenarios passed. Both migration histories upgraded successfully in PGlite. Workspace type checks, lint and production web build passed. |
 
 ## Phase log
 
