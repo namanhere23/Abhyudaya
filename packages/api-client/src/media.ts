@@ -139,8 +139,8 @@ export function videoApi(c: ApiClient) {
       c.post<{ id: string }>(challenges(id) + '/' + experiment + '/decision', { cue }),
     evaluateChallenge: (id: string, experiment: string, analysisId: string, tried: boolean) =>
       c.post<{ id: string }>(challenges(id) + '/' + experiment + '/follow-up', { analysisId, tried }),
-    replayFile: (id: string, experiment: string, videoId: string) =>
-      c.download(challenges(id) + '/' + experiment + '/file/' + videoId),
+    replayFile: (id: string, experiment: string, videoId: string, portal = false) =>
+      c.download((portal ? '/portal' : '') + challenges(id) + '/' + experiment + '/file/' + videoId),
     setup: () => c.get<VideoSetup>('/video/setup'),
     list: (athleteId: string) => c.get<VideoRecord[]>(`/athletes/${athleteId}/videos`),
     capture: (athleteId: string, body: VideoCaptureInput) =>

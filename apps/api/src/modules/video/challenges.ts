@@ -46,11 +46,31 @@ export class BreakthroughService {
     if (!data.success) throw unavailable();
     return { ...row, evidence: data.data };
   }
+  async assertReplay(user: AuthUser, id: string, experiment: string, videoId: string, portal: boolean) {
+    await this.access(user, id, portal ? 'portal.view' : 'video.view');
+    const [row] = await this.services.db
+      .select({ videoId: analysis.videoId, details: exp.details })
+      .from(exp)
+      .innerJoin(analysis, eq(exp.baselineId, analysis.id))
+      .where(
+        and(eq(exp.athleteId, id), eq(exp.id, experiment), inArray(exp.state, ['approved', 'evaluated'])),
+      );
+    if (
+      !row?.details.trials.length ||
+      (row.videoId !== videoId && !row.details.trials.some((t) => t.videoId === videoId))
+    )
+      throw new NotFoundError('Replay');
+  }
   async board(user: AuthUser, id: string, portal = false): Promise<ChallengeBoard> {
     await this.access(user, id, portal ? 'portal.view' : 'video.view');
     const db = this.services.db;
     const rows = await db
-      .select({ experiment: exp, videoId: analysis.videoId, fps: analysis.frameRate })
+      .select({
+        experiment: exp,
+        videoId: analysis.videoId,
+        fps: analysis.frameRate,
+        modelVersion: analysis.modelVersion,
+      })
       .from(exp)
       .innerJoin(analysis, eq(analysis.id, exp.baselineId))
       .where(and(eq(exp.athleteId, id), portal ? inArray(exp.state, ['approved', 'evaluated']) : undefined))
@@ -79,12 +99,14 @@ export class BreakthroughService {
           .orderBy(desc(video.createdAt), desc(analysis.createdAt))
           .limit(100);
     return {
+      poseModel: await this.services.config.get<ChallengeBoard['poseModel']>('video.pose_model'),
       recordings: recordings.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
-      challenges: rows.map(({ experiment: e, videoId, fps }) => ({
+      challenges: rows.map(({ experiment: e, videoId, fps, modelVersion }) => ({
         ...e.details,
         id: e.id,
         videoId: videoId!,
         fps,
+        modelVersion,
         baselineId: e.baselineId,
         state: e.state,
         createdAt: e.createdAt.toISOString(),
@@ -128,7 +150,14 @@ export class BreakthroughService {
       history.flatMap((h) =>
         h.details.trials
           .slice(-1)
-          .map((t) => ({ cue: h.details.selected, tried: t.tried, outcome: t.comparison.outcome })),
+          .map(({ tried, comparison: c }) => ({
+            cue: h.details.selected,
+            tried,
+            outcome: c.outcome,
+            matched: c.matched,
+            before: c.before,
+            after: c.after,
+          })),
       ),
       previous.flatMap((r) => {
         const p = setEvidence.safeParse(r.outputs.breakthrough);
@@ -169,6 +198,7 @@ export class BreakthroughService {
           details: { ...e.details, selected: cue },
           approvedAt: new Date(),
           approvedBy: user.userId,
+          updatedAt: new Date(),
         })
         .where(eq(exp.id, e.id));
       return { id: e.id };
@@ -200,6 +230,7 @@ export class BreakthroughService {
         .update(exp)
         .set({
           state: comparison.outcome === 'inconclusive' ? 'approved' : 'evaluated',
+          updatedAt: new Date(),
           details: { ...e.details, trials: [...e.details.trials, trial] },
         })
         .where(eq(exp.id, e.id));

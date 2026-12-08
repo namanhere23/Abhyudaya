@@ -141,7 +141,7 @@ export class VideoService {
     return rows.map((r) => this.videoView(r));
   }
 
-  private async load(user: AuthUser, id: string, capability: 'video.view' | 'video.capture') {
+  private async load(user: AuthUser, id: string, capability: 'video.view' | 'video.capture' | 'portal.view') {
     const [row] = await this.db
       .select()
       .from(s.videoAssets)
@@ -181,6 +181,14 @@ export class VideoService {
   async file(user: AuthUser, id: string) {
     const row = await this.load(user, id, 'video.view');
     if (!row.fileId) throw new NotFoundError('Video file');
+    return readStoredFile(this.storage, row.fileId, this.db);
+  }
+
+  async replayFile(user: AuthUser, id: string, athleteId: string, portal: boolean) {
+    const row = await this.load(user, id, portal ? 'portal.view' : 'video.view');
+    if (row.athleteId !== athleteId || !row.fileId || row.retentionUntil < istToday())
+      throw new NotFoundError('Replay video');
+    await this.consent.gate(athleteId, 'video');
     return readStoredFile(this.storage, row.fileId, this.db);
   }
 

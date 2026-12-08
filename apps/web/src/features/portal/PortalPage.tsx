@@ -12,6 +12,7 @@ import { useSession } from '../../lib/session';
 import { fmt, MetricCard } from '../analytics';
 import { PageHeader, pick, useLang } from '../registry/shared';
 import { ConsentCard } from './ConsentCard';
+import { BreakthroughCoach } from '../video/BreakthroughCoach';
 import { CorrectionCard } from './CorrectionCard';
 import { GrievanceCard, RequestCard } from './PortalForms';
 
@@ -73,6 +74,9 @@ function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
   return (
     <div className="flex flex-col gap-4">
       <Header v={v} />
+      {athlete.consentPurposes.includes('video') && (
+        <BreakthroughCoach key={athlete.id} athlete={athlete.id} portal />
+      )}
       {v.metrics.length > 0 && (
         <section aria-labelledby="portal-metrics" className="flex flex-col gap-2">
           <h2 id="portal-metrics" className="text-base font-semibold">

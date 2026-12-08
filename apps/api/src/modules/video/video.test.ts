@@ -91,7 +91,18 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
     const coach = await h.tokenForPosition(position!.id);
     const path = `/athletes/${athleteId}/push-up-challenges`;
     async function record(lastOffset: number | null) {
-      const v = (await capture({ testCode: 'PUSH_UPS', frameRate: 30 })).json();
+      const v = (
+        await capture({
+          testCode: 'PUSH_UPS',
+          frameRate: 30,
+          uploadReason: 'review',
+          upload: {
+            fileName: 'rep.mp4',
+            mimeType: 'video/mp4',
+            dataBase64: Buffer.from('replay bytes').toString('base64'),
+          },
+        })
+      ).json();
       const signal = [
         170,
         ...Array(20).fill(80),
@@ -146,6 +157,13 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
         ],
       });
       expect(board.json().recordings).toEqual([]);
+      const baselineVideo = board.json().challenges[0].videoId;
+      const replay = '/portal' + path + '/' + e + '/file/';
+      expect((await call('GET', replay + baselineVideo, self)).rawPayload.toString()).toBe('replay bytes');
+      expect((await call('GET', replay + (await capture()).json().id, self)).statusCode).toBe(404);
+      await setPurposes(['development_monitoring']);
+      expect((await call('GET', replay + baselineVideo, self)).json().code).toBe('consent_required');
+      await setPurposes(['development_monitoring', 'video']);
     } finally {
       mock.mockRestore();
     }

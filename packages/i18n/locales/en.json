@@ -3316,6 +3316,97 @@
       "savedToast": "Wording saved"
     }
   },
+  "bt": {
+    "byRep": "Compare each attempt",
+    "rep": "Attempt",
+    "unassessed": "Unassessed",
+    "flag": "Flagged",
+    "inTarget": "Within target",
+    "nextChallenge": "Use this follow-up for my next challenge",
+    "next": {
+      "improved": "Try the cue again to see whether the change holds.",
+      "similar": "Review the matched attempts with your coach before choosing the next cue.",
+      "worsened": "Review the changed attempt with your coach and adjust the next challenge."
+    },
+    "title": "AI Breakthrough Coach",
+    "intro": "Try one coaching cue, record another set, and compare the same repetitions.",
+    "baseline": "Baseline set",
+    "followup": "Follow-up set",
+    "attempts": "{{count}} attempts",
+    "investigate": "Find a challenge",
+    "record": "Record a push-up set",
+    "keep": "For a replay you can reopen, select “Keep the video on the server” when recording both sets.",
+    "newBaseline": "Record a side-view push-up set or analyse an earlier recording again to start a new challenge.",
+    "needEvidence": "A challenge needs enough clearly tracked reps. Check the recording or retry.",
+    "history": "Challenge history",
+    "source": {
+      "meta": "Muse Spark selected this cue from the eligible practice options.",
+      "rules": "The measurement rules selected this cue. AI selection was unavailable."
+    },
+    "state": {
+      "proposed": "Awaiting coach approval",
+      "approved": "Your approved challenge",
+      "dismissed": "Dismissed challenge",
+      "evaluated": "Completed challenge"
+    },
+    "cue": "Coach’s choice",
+    "approve": "Approve cue",
+    "dismiss": "Dismiss",
+    "tried": "Did the athlete try the approved cue?",
+    "choose": "Choose an answer",
+    "yes": "Yes",
+    "no": "No",
+    "evaluate": "Compare the sets",
+    "newFollowup": "Try the approved cue, then record and analyse a new push-up set.",
+    "evidence": "Baseline evidence from attempts {{reps}}.",
+    "memory": "Earlier trials of this cue with a comparable outcome: {{count}}. Fewer flagged reps followed in {{improved}}.",
+    "metric": {
+      "hipsLow": "Hip drops",
+      "hipsHigh": "Raised hips",
+      "depth": "Shallow attempts",
+      "tempo": "Attempts below the minimum time",
+      "repeat": "Attempts outside the depth, tempo or alignment targets"
+    },
+    "cues": {
+      "hipsLow": "Press the floor away and bring your chest and hips up together. Repeat the same number of attempts and check the later reps.",
+      "hipsHigh": "Start with shoulders, hips and ankles in one line. Keep that shape as you lower, and repeat the baseline number of attempts.",
+      "depth": "Lower under control to a repeatable depth before pressing back up. Try the same number of attempts in the next recording.",
+      "tempo": "Slow the descent enough to feel the bottom of each rep. Repeat the same number of attempts with a steady rhythm.",
+      "repeat": "Repeat your baseline number of reps at the same depth and pace. See whether you can reproduce the result through the last rep."
+    },
+    "result": "What changed",
+    "outcome": {
+      "improved": "Fewer flagged attempts in the follow-up.",
+      "similar": "Similar results across the two sets.",
+      "worsened": "More flagged attempts in the follow-up.",
+      "inconclusive": "The change is inconclusive."
+    },
+    "counts": "Of {{matched}} matched attempts, {{before}} were flagged before and {{after}} after.",
+    "excluded": "Attempts outside the comparison: {{count}}.",
+    "untried": "The athlete reported that they did not try the cue.",
+    "why": {
+      "settings": "The measurement settings or pose model differ. Reanalyse both clips with the same settings.",
+      "missingTarget": "The follow-up did not provide a comparable view of a target rep. Record the full set again with your whole body visible.",
+      "coverage": "Too few attempts could be matched reliably. Use a level side view and repeat a similar number of reps."
+    },
+    "listen": "Listen",
+    "noVoice": "Speech is unavailable for this language on this device. The caption is shown above.",
+    "replay": "Breakthrough Replay",
+    "close": "Close replay",
+    "play": "Play narrated replay",
+    "finish": "Continue to the top",
+    "pause": "Pause",
+    "phase": "Movement phase",
+    "flagged": "Target issue recorded on this attempt",
+    "clear": "Target issue absent on this assessed attempt",
+    "replayCaption": "Compare attempt {{rep}} at the same movement phase. Baseline {{before}} s; follow-up {{after}} s.",
+    "timestamp": "{{seconds}} s",
+    "fileMissing": "This clip is unavailable for replay. Its measured result is shown above.",
+    "loadingClip": "Loading clip…",
+    "loadChallenge": "View challenge",
+    "retry": "Try again",
+    "evidenceFailed": "The challenge could not be loaded."
+  },
   "video": {
     "chooseTest": "Choose the exercise in your video",
     "countPushUps": "Count push-ups",

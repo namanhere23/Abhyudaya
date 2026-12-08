@@ -4,7 +4,13 @@ import type { VideoSetup } from '@khel/api-client';
 /** Finds one pose per frame; null where no athlete is found. */
 export type PoseRunner = (
   video: HTMLVideoElement,
-  o: { fps: number; frames: number; onProgress: (done: number) => void; signal?: AbortSignal },
+  o: {
+    fps: number;
+    frames: number;
+    startFrame?: number;
+    onProgress: (done: number) => void;
+    signal?: AbortSignal;
+  },
 ) => Promise<(Landmark[] | null)[]>;
 
 /**
@@ -25,8 +31,10 @@ export async function createPoseRunner(model: VideoSetup['poseModel']): Promise<
     try {
       for (let i = 0; i < o.frames; i++) {
         if (o.signal?.aborted) break;
-        await seek(video, (i + 0.5) / o.fps);
-        const res = landmarker.detectForVideo(video, Math.round((i * 1000) / o.fps));
+        const frame = (o.startFrame ?? 0) + i;
+        await seek(video, (frame + 0.5) / o.fps, o.signal);
+        if (o.signal?.aborted) break;
+        const res = landmarker.detectForVideo(video, Math.round((frame * 1000) / o.fps));
         const pose = res.landmarks[0];
         out.push(pose ? pose.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility })) : null);
         o.onProgress(i + 1);
@@ -39,14 +47,18 @@ export async function createPoseRunner(model: VideoSetup['poseModel']): Promise<
 }
 
 /** Moves the video to a time and waits until the frame is ready. */
-export function seek(video: HTMLVideoElement, seconds: number): Promise<void> {
+export function seek(video: HTMLVideoElement, seconds: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
-    if (Math.abs(video.currentTime - seconds) < 1e-4) return resolve();
+    if (signal?.aborted || Math.abs(video.currentTime - seconds) < 1e-4) return resolve();
     const done = () => {
       video.removeEventListener('seeked', done);
+      signal?.removeEventListener('abort', done);
+      video.removeEventListener('error', done);
       resolve();
     };
     video.addEventListener('seeked', done);
+    signal?.addEventListener('abort', done, { once: true });
+    video.addEventListener('error', done, { once: true });
     video.currentTime = seconds;
   });
 }

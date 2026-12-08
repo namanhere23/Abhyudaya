@@ -87,6 +87,15 @@ export const comparisonView = z.object({
   excluded: frame,
   before: frame,
   after: frame,
+  attempts: z
+    .array(
+      z.object({
+        rep: z.number().int().positive(),
+        before: z.boolean().nullable(),
+        after: z.boolean().nullable(),
+      }),
+    )
+    .default([]),
   example: z
     .object({
       rep: z.number().int().positive(),
@@ -120,6 +129,7 @@ export function comparePushUpSets(
     excluded: total,
     before: 0,
     after: 0,
+    attempts: [],
     example: null,
   };
   // Parse into canonical schema order. JSONB storage may change object key order.
@@ -141,6 +151,7 @@ export function comparePushUpSets(
   for (let i = 0; i < total; i++) {
     const first = issue(a, i, cue, rules),
       second = issue(b, i, cue, rules);
+    result.attempts.push({ rep: i + 1, before: first, after: second });
     if (first === null || second === null) {
       if (first === true || (cue === 'repeat' && i < a.reps.length)) missedTarget = true;
       continue;
@@ -163,9 +174,11 @@ export function comparePushUpSets(
   result.reason = 'comparable';
   result.outcome = Math.abs(delta) < rules.minChangedReps ? 'similar' : delta > 0 ? 'improved' : 'worsened';
   const pair =
+    (delta === 0 ? pairs.find((p) => p.first && p.second) : undefined) ??
     pairs.find((p) =>
       delta > 0 ? p.first && !p.second : delta < 0 ? !p.first && p.second : p.first === p.second,
-    ) ?? pairs[0]!;
+    ) ??
+    pairs[0]!;
   const before = a.reps[pair.i]!,
     after = b.reps[pair.i]!;
   const anchorRep = pair.first ? before : after;

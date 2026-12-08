@@ -3,7 +3,6 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { challengeBoard, cueId } from '@khel/core';
 import { BreakthroughService } from './challenges';
-import { NotFoundError } from '../../lib/errors';
 export async function challengeRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>(),
     service = new BreakthroughService(app.services);
@@ -62,21 +61,22 @@ export async function challengeRoutes(app: FastifyInstance) {
     },
   });
   // Replay media is read through the existing scoped file service, with current consent checked again.
-  r.get(path + '/:experiment/file/:videoId', {
-    schema: { ...meta, params: params.extend({ videoId: z.uuid() }) },
-    config: { permission: 'video.view', audit: { ...audit, action: 'video.challenge.replay' } },
-    handler: async (req, reply) => {
-      const { id, experiment, videoId } = req.params;
-      req.auditContext = { objectId: id };
-      const board = await service.board(req.user!, id);
-      const e = board.challenges.find((x) => x.id === experiment);
-      if (!e || (e.videoId !== videoId && !e.trials.some((t) => t.videoId === videoId)))
-        throw new NotFoundError('Replay');
-      const file = await app.services.videos.file(req.user!, videoId);
-      return reply
-        .header('cache-control', 'private, no-store')
-        .type(file.mimeType)
-        .send(Buffer.from(file.bytes));
-    },
-  });
+  for (const portal of [false, true])
+    r.get((portal ? '/portal' : '') + path + '/:experiment/file/:videoId', {
+      schema: { ...meta, params: params.extend({ videoId: z.uuid() }) },
+      config: {
+        permission: portal ? 'portal.view' : 'video.view',
+        audit: { ...audit, action: 'video.challenge.replay' },
+      },
+      handler: async (req, reply) => {
+        const { id, experiment, videoId } = req.params;
+        req.auditContext = { objectId: id };
+        await service.assertReplay(req.user!, id, experiment, videoId, portal);
+        const file = await app.services.videos.replayFile(req.user!, videoId, id, portal);
+        return reply
+          .header('cache-control', 'private, no-store')
+          .type(file.mimeType)
+          .send(Buffer.from(file.bytes));
+      },
+    });
 }

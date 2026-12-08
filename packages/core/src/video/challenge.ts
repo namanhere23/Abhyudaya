@@ -24,6 +24,7 @@ export const challengeView = challengeDetails.extend({
   baselineId: z.uuid(),
   videoId: z.uuid(),
   fps: z.number(),
+  modelVersion: z.string(),
   createdAt: z.string(),
   approvedAt: z.string().nullable(),
   state: challengeState,
@@ -37,7 +38,21 @@ export const recordingOption = z.object({
   attempts: z.number().int(),
 });
 export const challengeBoard = z.object({
+  poseModel: z.object({ modelUrl: z.string(), wasmUrl: z.string(), version: z.string() }),
   challenges: z.array(challengeView),
   recordings: z.array(recordingOption),
 });
 export type ChallengeBoard = z.infer<typeof challengeBoard>;
+
+/** Caption keys and counts are derived only from the measured comparison. Both clients
+ * display these segments and the web narrator speaks exactly the displayed text. */
+export function challengeCaption(trial: z.infer<typeof challengeTrial>) {
+  const c = trial.comparison;
+  const segments: { key: string; params: Record<string, number> }[] = [];
+  if (c.outcome === 'inconclusive') segments.push({ key: 'why.' + c.reason, params: {} });
+  else segments.push({ key: 'counts', params: { before: c.before, after: c.after, matched: c.matched } });
+  if (c.excluded) segments.push({ key: 'excluded', params: { count: c.excluded } });
+  if (!trial.tried) segments.push({ key: 'untried', params: {} });
+  else if (c.reason === 'comparable') segments.push({ key: 'next.' + c.outcome, params: {} });
+  return segments;
+}

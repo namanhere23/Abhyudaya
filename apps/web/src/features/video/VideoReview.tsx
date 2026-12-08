@@ -86,7 +86,9 @@ export function VideoReview({
         ...(test.kind === 'sprint' && lines.length >= 2 ? { lines } : {}),
       });
     },
-    onSuccess: done,
+    onSuccess: async () => {
+      await Promise.all([done(), qc.invalidateQueries({ queryKey: ['breakthrough', q.data!.athleteId] })]);
+    },
   });
   const runPose = useMutation({
     mutationFn: async () => {

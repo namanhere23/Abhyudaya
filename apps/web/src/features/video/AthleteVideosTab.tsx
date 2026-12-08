@@ -14,6 +14,7 @@ import { CaptureForm } from './CaptureForm';
 import type { PoseRunner } from './pose-runner';
 import { testLabel } from './shared';
 import { VideoReview } from './VideoReview';
+import { BreakthroughCoach } from './BreakthroughCoach';
 
 /** An athlete's videos: start a new measurement or review an earlier one (FR-VID-01…05). */
 export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; runner?: PoseRunner }) {
@@ -93,6 +94,13 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
           </CardBody>
         )}
       </Card>
+      {mode === 'list' && can('video.view') && (
+        <BreakthroughCoach
+          key={athleteId}
+          athlete={athleteId}
+          onRecord={capture ? () => setMode('new') : undefined}
+        />
+      )}
       {list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : list.data?.length ? (

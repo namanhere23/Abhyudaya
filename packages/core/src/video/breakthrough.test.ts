@@ -27,6 +27,11 @@ it('pairs attempts by ordinal and synchronizes evidence across different frame r
   expect(r).toMatchObject({ outcome: 'improved', matched: 3, before: 2, after: 1, example: { rep: 2 } });
   expect(phaseFrame(r.example!.before, r.example!.focus)).toBe(48);
   expect(phaseFrame(r.example!.after, r.example!.focus)).toBe(96);
+  expect(r.attempts).toEqual([
+    { rep: 1, before: false, after: false },
+    { rep: 2, before: true, after: false },
+    { rep: 3, before: true, after: true },
+  ]);
   expect(comparePushUpSets(b, a, 'hipsLow', rules).outcome).toBe('worsened');
   expect(comparePushUpSets(a, a, 'hipsLow', rules).outcome).toBe('similar');
 });

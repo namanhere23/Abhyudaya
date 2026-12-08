@@ -71,6 +71,14 @@ committed (`pnpm security:secrets` checks the tracked files).
 
 ## 3. API
 
+### Push-up Breakthrough Coach
+
+Apply migration `0007_push_up_experiments` and load the `video.breakthrough_comparison` and `video.push_up_alignment` reference settings with the database commands above. The coach can create a baseline from a new analysis or reanalyse an earlier retained clip. Set-level totals from older analyses cannot reconstruct individual attempts.
+
+The API sends the configured Meta model a shortlist of eligible cues, supporting attempt numbers and de-identified summaries from this athlete's earlier sets. It validates the returned cue and rep references and labels a rules-based selection when the provider is unavailable. The coach approves the cue before the follow-up. Keep both recordings with a review reason to enable replay. The replay endpoint checks current consent, athlete access, challenge membership and retention before serving either file.
+
+The web console plays the synchronized footage. Web and mobile read the English or Hindi captions aloud using an installed device voice. Release a new native build with `expo-speech` for mobile voice support. For a smoke test, approve a cue, record another set, open **Compare each attempt**, then open **Breakthrough Replay**. Also check an obscured target rep gives an inconclusive result.
+
 ```sh
 pnpm --filter @khel/api start     # runs src/server.ts with tsx
 ```
