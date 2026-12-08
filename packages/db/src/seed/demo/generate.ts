@@ -983,6 +983,9 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
         positionId:pos.id,competitionId:meet!.id,label:scenario.label,objective});
     }
   });
+  // Give PostgreSQL and PGlite accurate row counts immediately after the bulk demo load.
+  // The dashboard's live district aggregates otherwise start with empty-table estimates.
+  await db.execute(sql`analyze`);
   return stats;
 }
 
