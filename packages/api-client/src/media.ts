@@ -137,8 +137,15 @@ export function videoApi(c: ApiClient) {
     get: (id: string) => c.get<VideoDetail>(`/videos/${id}`),
     file: (id: string) => c.download(`/videos/${id}/file`),
     remove: (id: string) => c.delete<{ id: string; deleted: boolean }>(`/videos/${id}`),
-    analyse: (id: string, body: { signal: (number | null)[]; modelVersion: string; lines?: number[] }) =>
-      c.post<VideoAnalysis>(`/videos/${id}/analyses`, body),
+    analyse: (
+      id: string,
+      body: {
+        signal: (number | null)[];
+        hipOffsets?: (number | null)[];
+        modelVersion: string;
+        lines?: number[];
+      },
+    ) => c.post<VideoAnalysis>(`/videos/${id}/analyses`, body),
     coaching: (id: string, analysisId: string, lang: 'en' | 'hi') =>
       c.post<PushUpAdvice>(`/videos/${id}/analyses/${analysisId}/coaching`, { lang }),
     confirm: (

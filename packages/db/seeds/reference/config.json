@@ -502,6 +502,12 @@
       "description": "Minimum frame rates per analysis"
     },
     {
+      "key": "video.push_up_alignment",
+      "category": "video",
+      "value": { "offsetFraction": 0.065, "holdMs": 250, "minCoverage": 0.7 },
+      "description": "Side-view review cues: perpendicular hip offset as a fraction of shoulder-to-ankle length, minimum continuous duration, and minimum tracked fraction of each rep"
+    },
+    {
       "key": "video.analysis",
       "category": "video",
       "value": {

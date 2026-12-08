@@ -86,6 +86,7 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
     const { id } = (await capture({ testCode: 'PUSH_UPS', frameRate: 30 })).json();
     const measured = await call('POST', `/videos/${id}/analyses`, head, {
       signal: [170, ...Array(24).fill(78), 170, ...Array(24).fill(112), 170],
+      hipOffsets: [0, ...Array(24).fill(0.09), 0, ...Array(24).fill(null), 0],
       modelVersion: 'pose',
     });
     expect(measured.statusCode).toBe(201);
@@ -114,6 +115,11 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
       const request = JSON.parse(String(fetcher.mock.calls[1]![1]!.body));
       const facts = JSON.parse(request.messages[1].content);
       expect(facts.current).toMatchObject({ attempted: 2, accepted: 1, partial: 1 });
+      expect(facts.current.bodyLine).toEqual({
+        assessedReps: 1,
+        totalReps: 2,
+        examples: [{ rep: 1, kind: 'hipsLow' }],
+      });
       expect(request.messages[1].content).not.toContain(athleteId);
       await setPurposes(['development_monitoring']);
       expect((await call('POST', url, head, { lang: 'en' })).statusCode).toBe(422);

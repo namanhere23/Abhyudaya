@@ -5,6 +5,8 @@ import {
   isoDate,
   istToday,
   measureFromSignal,
+  assessPushUpAlignment,
+  alignmentSettings,
   uuidv7,
   type VideoKind,
   type VideoTestSetup,
@@ -191,7 +193,12 @@ export class VideoService {
   async analyse(
     user: AuthUser,
     id: string,
-    input: { signal: (number | null)[]; modelVersion: string; lines?: number[] },
+    input: {
+      signal: (number | null)[];
+      hipOffsets?: (number | null)[];
+      modelVersion: string;
+      lines?: number[];
+    },
   ) {
     const row = await this.load(user, id, 'video.capture');
     await this.consent.gate(row.athleteId, 'video');
@@ -202,6 +209,11 @@ export class VideoService {
     } catch (err) {
       if (err instanceof VideoAnalysisError) throw new RuleViolationError(err.code, err.message);
       throw err;
+    }
+    let alignment;
+    if (row.testCode === 'PUSH_UPS' && input.hipOffsets && 'reps' in m.outputs) {
+      const settings = alignmentSettings.parse(await this.config.get('video.push_up_alignment'));
+      alignment = assessPushUpAlignment(input.hipOffsets, m.outputs.reps, row.frameRate, settings);
     }
     const [a] = await this.db
       .insert(s.videoAnalyses)
@@ -214,6 +226,7 @@ export class VideoService {
         outputs: {
           value: m.value,
           ...m.outputs,
+          ...(alignment && { alignment }),
           lines: input.lines ?? test.lines ?? null,
           ...(row.testCode === 'PUSH_UPS' && {
             criteria: { low: test.low, high: test.high, minRepMs: test.minRepMs ?? 0 },
