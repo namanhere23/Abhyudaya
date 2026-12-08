@@ -51,7 +51,7 @@ export function ImportPage() {
   const template = async (format: 'csv' | 'xlsx') =>
     saveBytes(
       await client.registry.import.template(kind, format),
-      `khel-pragati-${kind}-template.${format}`,
+      `abhyudaya-${kind}-template.${format}`,
       format === 'csv' ? 'text/csv' : XLSX,
     );
 

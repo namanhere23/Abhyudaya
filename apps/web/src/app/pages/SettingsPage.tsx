@@ -106,7 +106,7 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('admin.settingsTitle')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('admin.settingsTitle')}</h1>
         <p className="mt-1 max-w-[70ch] text-ink-muted">{t('admin.settingsIntro')}</p>
       </header>
       <FilterBar specs={specs} />

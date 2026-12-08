@@ -17,7 +17,7 @@ export function DataExportPage() {
   const exp = useMutation({
     mutationFn: () => client.admin.fullExport(),
     onSuccess: (bytes) => {
-      saveBytes(bytes, `khel-pragati-export-${todayIso()}.zip`, 'application/zip');
+      saveBytes(bytes, `abhyudaya-export-${todayIso()}.zip`, 'application/zip');
       toast({ message: t('dataExport.done'), tone: 'success' });
     },
   });

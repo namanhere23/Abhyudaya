@@ -8,7 +8,7 @@ import { Button } from './Button';
 
 export function Skeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn('animate-pulse rounded-[var(--radius-input)] bg-sunken', className)} />
+    <div aria-hidden className={cn('skeleton rounded-[var(--radius-input)]', className)} />
   );
 }
 
@@ -26,8 +26,11 @@ function StateFrame({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col items-center px-6 py-10 text-center', className)}>
-      <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-sunken text-ink-muted">
+    <div className={cn('page-enter flex flex-col items-center px-6 py-12 text-center', className)}>
+      {/* Icon on concentric lanes: the running-track motif, drawn in hairlines. */}
+      <div className="relative mb-7 flex size-12 items-center justify-center rounded-2xl border border-line bg-surface text-ink-muted shadow-lift">
+        <span aria-hidden className="absolute -inset-2.5 rounded-[22px] border border-line opacity-70" />
+        <span aria-hidden className="absolute -inset-5 rounded-[30px] border border-line opacity-40" />
         {icon}
       </div>
       <h2 className="text-base font-semibold text-ink">{title}</h2>

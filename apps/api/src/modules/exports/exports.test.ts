@@ -61,7 +61,7 @@ describe('exports within scope (P17-T07)', () => {
     const text = file.body;
     const [first, header] = text.replace(/^\uFEFF/, '').split('\r\n');
     expect(first).toMatch(
-      new RegExp(`^# Khel Pragati export ${ex.id} by .+ at \\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2} IST`),
+      new RegExp(`^# Abhyudaya export ${ex.id} by .+ at \\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2} IST`),
     );
     expect(header).toContain('राज्य खिलाड़ी आईडी');
     const ids = csvIds(text);
@@ -99,7 +99,7 @@ describe('exports within scope (P17-T07)', () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(file.rawPayload as unknown as ArrayBuffer);
     const ws = wb.worksheets[0]!;
-    expect(String(ws.getRow(1).getCell(1).value)).toContain(`Khel Pragati export ${res.json().id}`);
+    expect(String(ws.getRow(1).getCell(1).value)).toContain(`Abhyudaya export ${res.json().id}`);
     expect(ws.getRow(2).getCell(1).value).toBe('State Athlete ID');
     expect(wb.subject).toContain('Restricted');
     const allowed = new Set(

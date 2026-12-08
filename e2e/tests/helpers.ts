@@ -12,7 +12,7 @@ export type Persona =
 
 /** Signs in as the first demo persona holding the role, through the sign-in page's persona list. */
 export async function signInAs(page: Page, role: Persona) {
-  await page.goto('/');
+  await page.goto('/sign-in');
   const list = page.getByRole('region', { name: 'Demo personas' });
   await expect(list).toBeVisible();
   await list

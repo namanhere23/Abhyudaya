@@ -1,6 +1,6 @@
-# AGENTS.md — Khel Pragati engineering guide for AI coding agents
+# AGENTS.md — Abhyudaya engineering guide for AI coding agents
 
-Khel Pragati is the AI athlete and coach performance-monitoring platform for the Uttar Pradesh Sports
+Abhyudaya is the AI athlete and coach performance-monitoring platform for the Uttar Pradesh Sports
 Directorate. The product baseline is `docs/PRD.md`
 (referred to as "the PRD"). The current scope is **all MVP + Release 2 features** plus the additional
 requirements recorded in `IMPLEMENTATION_PLAN.md`.
@@ -197,7 +197,7 @@ earlier phases still pass. Record the numbers in `IMPLEMENTATION_PROGRESS.md`.
    `feat(registry): issue permanent State Athlete IDs with check digit`.
    One logical change per commit; every phase ends with a `docs(progress): complete phase NN` commit.
 7. Print a progress line in the terminal after each task:
-   `[Khel Pragati] Phase 07/20 · tasks 112/260 (43%) · tests 412 passed / 0 failed`.
+   `[Abhyudaya] Phase 07/20 · tasks 112/260 (43%) · tests 412 passed / 0 failed`.
 
 ### Parallel work rules
 * Phases list their **owned paths**. Two agents must never edit the same owned path concurrently.

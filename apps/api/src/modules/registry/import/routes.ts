@@ -84,7 +84,7 @@ export async function importRoutes(app: FastifyInstance, svc: RegistryServices) 
               ? 'text/csv; charset=utf-8'
               : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           )
-          .header('content-disposition', `attachment; filename="khel-pragati-${kind}-template.${format}"`)
+          .header('content-disposition', `attachment; filename="abhyudaya-${kind}-template.${format}"`)
           .send(bytes);
       },
     });

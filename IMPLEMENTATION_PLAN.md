@@ -1,4 +1,4 @@
-# Khel Pragati — Master Implementation Plan
+# Abhyudaya — Master Implementation Plan
 
 **Scope:** every MVP and Release 2 capability in the PRD (§9.3, §11, §29) plus the additional requirements
 from the 2026-12-06 brief: four headline performance metrics, athlete and coach QR identities, goals and

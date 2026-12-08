@@ -147,7 +147,7 @@ export async function adminRoutes(app: FastifyInstance) {
       const stamp = manifest.generatedAt.slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
       return reply
         .header('content-type', 'application/zip')
-        .header('content-disposition', `attachment; filename="khel-pragati-export-${stamp}.zip"`)
+        .header('content-disposition', `attachment; filename="abhyudaya-export-${stamp}.zip"`)
         .header('cache-control', 'no-store')
         .send(bytes);
     },

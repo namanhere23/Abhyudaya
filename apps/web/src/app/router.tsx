@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { Skeleton } from '../components/ui/states';
 import { AppShell } from './shell/AppShell';
@@ -7,8 +7,21 @@ import { RequireAuth, RequireCapability } from './auth/guards';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { featureRoutes } from './routes';
 
+// The public landing page carries the 3D story; it is its own chunk so the console never downloads it.
+const LandingPage = lazy(() =>
+  import('../features/landing/LandingPage').then((m) => ({ default: m.LandingPage })),
+);
+
 export const routeObjects: RouteObject[] = [
   { path: '/sign-in', element: <SignInPage /> },
+  {
+    path: '/welcome',
+    element: (
+      <Suspense fallback={<div className="min-h-dvh bg-[var(--ab-chalk-950)]" />}>
+        <LandingPage />
+      </Suspense>
+    ),
+  },
   {
     element: (
       <RequireAuth>

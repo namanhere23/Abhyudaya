@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Khel Pragati",
+    "name": "Abhyudaya",
     "slug": "naman",
-    "scheme": "khelpragati",
+    "scheme": "abhyudaya",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#f8fafc",
     "primaryColor": "#172554",
     "ios": {
-      "bundleIdentifier": "in.gov.up.khelpragati",
+      "bundleIdentifier": "in.gov.up.abhyudaya",
       "supportsTablet": true,
       "infoPlist": {}
     },
     "android": {
-      "package": "in.gov.up.khelpragati",
+      "package": "in.gov.up.abhyudaya",
       "softwareKeyboardLayoutMode": "pan",
       "permissions": [
         "android.permission.CAMERA"

@@ -45,6 +45,9 @@ async function rowsOf(ex: DbOrTx, query: SQL) {
   return ((await ex.execute(query)) as unknown as { rows: Record<string, unknown>[] }).rows;
 }
 
+/** Exports made before the rename to Abhyudaya carry the old format name and stay restorable. */
+const RESTORABLE_FORMATS = new Set(['abhyudaya-full-export', 'khel-pragati-full-export']);
+
 /**
  * Loads a full export (FR-INT-06, `fullExport`) into a clean instance: a database that is migrated but holds
  * no data (not even the reference seed). Everything happens in one transaction, so a failed restore leaves
@@ -59,9 +62,9 @@ export async function restoreFullExport(db: Db, zipBytes: Uint8Array): Promise<R
   const zip = await JSZip.loadAsync(zipBytes);
   const manifestFile = zip.file('manifest.json');
   if (!manifestFile)
-    throw new RestoreError('bad_format', 'Not a Khel Pragati export: manifest.json is missing');
+    throw new RestoreError('bad_format', 'Not an Abhyudaya export: manifest.json is missing');
   const manifest = JSON.parse(await manifestFile.async('string')) as Manifest;
-  if (manifest.format !== 'khel-pragati-full-export' || manifest.version !== 1)
+  if (!RESTORABLE_FORMATS.has(manifest.format) || manifest.version !== 1)
     throw new RestoreError('bad_format', `Unsupported export format ${manifest.format} v${manifest.version}`);
 
   const live = new Map(

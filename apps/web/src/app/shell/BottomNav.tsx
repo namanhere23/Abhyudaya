@@ -26,7 +26,7 @@ export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryP
     <>
       <nav
         aria-label={t('shell.mainNav')}
-        className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {primary.map((item) => {
           const Icon = item.icon;
@@ -36,11 +36,20 @@ export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryP
               to={item.path}
               aria-current={active === item.path ? 'page' : undefined}
               className={cn(
-                'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium',
-                active === item.path ? 'text-action' : 'text-ink-muted',
+                'relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-colors',
+                active === item.path
+                  ? 'text-action before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-[var(--brand-saffron)]'
+                  : 'text-ink-muted',
               )}
             >
-              <Icon aria-hidden className="size-5 shrink-0" />
+              <span
+                className={cn(
+                  'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                  active === item.path && 'bg-action-soft',
+                )}
+              >
+                <Icon aria-hidden className="size-5 shrink-0" />
+              </span>
               <span className="max-w-full text-center leading-tight">{t(item.labelKey)}</span>
             </Link>
           );

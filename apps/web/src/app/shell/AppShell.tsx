@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { navFor } from '../routes';
 import { primaryNavigation, withNotifications } from './navigation-presentation';
@@ -13,6 +13,7 @@ import { ReauthDialog } from '../auth/ReauthDialog';
 export function AppShell() {
   const { t } = useTranslation();
   const { me, can } = useSession();
+  const location = useLocation();
   const prefs = usePreferences();
   const demo = Boolean(me?.demo);
   const items = withNotifications(navFor(can, demo));
@@ -46,7 +47,9 @@ export function AppShell() {
           tabIndex={-1}
           className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 md:pb-10 lg:px-8"
         >
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
       <BottomNav items={items} primaryPaths={primaryPaths} />

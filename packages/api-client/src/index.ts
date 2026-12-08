@@ -116,7 +116,7 @@ export interface DemoPersona {
 }
 
 /**
- * Typed HTTP client for the Khel Pragati API, shared by web and mobile (AGENTS.md §1). On a 401 it renews
+ * Typed HTTP client for the Abhyudaya API, shared by web and mobile (AGENTS.md §1). On a 401 it renews
  * the session once (one refresh shared by concurrent requests) and retries.
  */
 export class ApiClient {

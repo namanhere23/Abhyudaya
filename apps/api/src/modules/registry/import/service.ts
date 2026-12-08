@@ -156,7 +156,7 @@ export class ImportService {
     if (format === 'csv') return Buffer.from(toCsv([header]), 'utf8');
 
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'Khel Pragati';
+    wb.creator = 'Abhyudaya';
     const data = wb.addWorksheet('Data');
     data.addRow(header);
     data.getRow(1).font = { bold: true };

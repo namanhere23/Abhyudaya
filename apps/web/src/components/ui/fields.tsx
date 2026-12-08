@@ -11,8 +11,8 @@ import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 const control =
-  'w-full rounded-[var(--radius-input)] border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-subtle ' +
-  'transition-colors duration-150 hover:border-ink-subtle focus-visible:border-action aria-[invalid=true]:border-danger ' +
+  'w-full rounded-[var(--radius-input)] border border-line-input bg-surface px-3 text-base text-ink placeholder:text-ink-subtle ' +
+  'transition-[border-color,box-shadow] duration-150 hover:border-ink-muted focus-visible:border-action focus-visible:ring-4 focus-visible:ring-action/20 focus-visible:outline-none aria-[invalid=true]:border-danger ' +
   'disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-subtle';
 
 export interface FieldProps {
@@ -107,7 +107,7 @@ export function Checkbox({
         checked={checked}
         disabled={disabled}
         onCheckedChange={(v) => onCheckedChange(v === true)}
-        className="flex size-5 shrink-0 items-center justify-center rounded-[4px] border border-line-strong bg-surface data-[state=checked]:border-action data-[state=checked]:bg-action"
+        className="flex size-5 shrink-0 items-center justify-center rounded-[4px] border border-line-input bg-surface data-[state=checked]:border-action data-[state=checked]:bg-action"
       >
         <RCheckbox.Indicator>
           <Check aria-hidden className="size-3.5 text-action-ink" strokeWidth={3} />
@@ -139,7 +139,7 @@ export function Switch({
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="relative h-6 w-10 shrink-0 rounded-full bg-line-strong transition-colors duration-150 data-[state=checked]:bg-action"
+        className="relative h-6 w-10 shrink-0 rounded-full bg-line-input transition-colors duration-150 data-[state=checked]:bg-action"
       >
         <RSwitch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-surface shadow transition-transform duration-150 data-[state=checked]:translate-x-[18px]" />
       </RSwitch.Root>

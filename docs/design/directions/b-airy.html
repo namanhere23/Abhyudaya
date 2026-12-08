@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction B · Plain-language report · S8 District home (mock-up)</title>
+<link rel="stylesheet" href="../../../apps/web/node_modules/@fontsource-variable/noto-sans/wdth.css" />
+<link rel="stylesheet" href="../../../apps/web/node_modules/@fontsource-variable/noto-sans-devanagari/index.css" />
+<style>
+  :root {
+    --page: #fff; --surface: #fff; --surface-sunken: #f3f5f8; --line: #dde3ea; --line-strong: #b9c3cf;
+    --ink: #0b0c0c; /* NEW: GOV.UK-style near-black for maximum body contrast */
+    --ink-muted: #475569; --ink-subtle: #5b6878;
+    --action: #1e3a8a; --action-soft: #eef2fc; --focus-ring: #fbbf24; /* NEW: amber focus band, GOV.UK pattern */
+    --status-good: #15803d; --status-good-soft: #dcfce7; --status-serious: #c2410c; --status-serious-soft: #ffedd5;
+    --status-critical: #b91c1c;
+    --chart-1: #257de0;
+    --font: 'Noto Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 var(--font); color: var(--ink); background: var(--page); }
+  .tab { font-variant-numeric: tabular-nums; }
+  .bar-top { height: 6px; background: var(--action); }
+  header.site { border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .hd { display: flex; align-items: center; gap: 20px; height: 60px; }
+  .brand { font-weight: 700; font-size: 18px; }
+  .brand small { font-weight: 400; color: var(--ink-muted); font-size: 14px; margin-left: 8px; }
+  .hd .r { margin-left: auto; display: flex; gap: 18px; align-items: center; font-size: 15px; }
+  .hd a { color: var(--action); }
+  .demo { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #b45309; border: 1px solid #b45309; border-radius: 999px; padding: 1px 8px; }
+  nav.under { display: flex; gap: 28px; font-size: 15px; overflow-x: auto; }
+  nav.under a { color: var(--ink); text-decoration: none; padding: 12px 0 11px; border-bottom: 4px solid transparent; white-space: nowrap; }
+  nav.under a.on { border-color: var(--action); font-weight: 600; color: var(--action); }
+  main { padding: 28px 0 64px; }
+  .crumbs { font-size: 14px; color: var(--ink-muted); }
+  .crumbs a { color: var(--action); }
+  .cap { font-size: 18px; color: var(--ink-muted); margin: 18px 0 2px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 700; letter-spacing: -.01em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-size: 15px; color: var(--ink-muted); }
+  .meta select, .sel { font: 16px var(--font); height: 40px; border: 2px solid var(--ink); border-radius: 0; padding: 0 32px 0 10px; background: #fff; display: inline-flex; align-items: center; color: var(--ink); }
+  .btn { height: 44px; padding: 0 18px; font: 600 16px var(--font); border-radius: 6px; border: 0; background: var(--action); color: #fff; box-shadow: 0 2px 0 #0f1b3d; }
+  .btn.sec { background: var(--surface-sunken); color: var(--ink); box-shadow: 0 2px 0 #929191; }
+  /* "Summary" panel: the screen's one question answered first, in words (UKHSA / GOV.UK inset) */
+  .lead { border-left: 6px solid var(--action); background: var(--surface-sunken); padding: 18px 22px; margin: 24px 0 36px; }
+  .lead h2 { font-size: 20px; margin: 0 0 8px; }
+  .lead ul { margin: 0; padding-left: 20px; } .lead li { margin: 6px 0; }
+  .lead a { color: var(--action); font-weight: 600; }
+  h2.sec { font-size: 24px; margin: 0 0 4px; font-weight: 700; }
+  .sub { color: var(--ink-muted); margin: 0 0 18px; max-width: 68ch; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); margin-bottom: 48px; }
+  .kpi { padding: 18px 24px 22px 0; border-bottom: 1px solid var(--line); }
+  .kpi .l { font-size: 16px; font-weight: 600; }
+  .kpi .v { font: 700 44px/1.05 var(--font); font-variation-settings: 'wdth' 80; margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 18px; font-weight: 500; color: var(--ink-muted); }
+  .kpi .d { font-size: 15px; color: var(--ink-muted); }
+  .kpi .d b.good { color: var(--status-good); } .kpi .d b.bad { color: var(--status-critical); }
+  .kpi a { font-size: 14px; color: var(--action); }
+  section.block { margin: 0 0 56px; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line-strong); margin-bottom: 0; }
+  .tabs span { padding: 10px 18px; font-size: 16px; color: var(--action); text-decoration: underline; }
+  .tabs span.on { color: var(--ink); text-decoration: none; border: 1px solid var(--line-strong); border-bottom-color: #fff; margin-bottom: -1px; background: #fff; }
+  .panel { border: 1px solid var(--line-strong); border-top: 0; padding: 20px 24px; }
+  svg { display: block; width: 100%; height: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .src { font-size: 14px; color: var(--ink-muted); margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .src a { color: var(--action); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 700; font-size: 18px; padding-bottom: 10px; }
+  th, td { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 700; font-size: 15px; }
+  .num { text-align: right; }
+  td a { color: var(--action); font-weight: 600; }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 8px; }
+  .tag.serious { background: var(--status-serious-soft); color: #8a2c08; }
+  .tag.good { background: var(--status-good-soft); color: #0e5a2b; }
+  .stamp { text-align: right; padding: 8px 16px; font: 700 11px var(--font); letter-spacing: .1em; color: var(--ink-subtle); }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .hd .r a { display: none; }
+    h1 { font-size: 26px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi { padding-right: 12px; }
+    .kpi .v { font-size: 36px; }
+    .two { grid-template-columns: 1fr; gap: 32px; }
+    .panel { padding: 14px 12px; }
+    .hide-sm { display: none; }
+    .meta .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="bar-top"></div>
+<header class="site">
+  <div class="wrap">
+    <div class="hd">
+      <span class="brand">Khel Pragati<small class="hide-sm">Uttar Pradesh Sports Directorate</small></span>
+      <div class="r"><span class="demo">DEMO</span><a href="#">हिन्दी</a><a href="#">Search</a><a href="#">Sign out</a></div>
+    </div>
+    <nav class="under" aria-label="Main">
+      <a class="on" href="#">Home</a><a href="#">Alerts (31)</a><a href="#">Athletes</a><a href="#">Assessments</a><a href="#">Talent</a><a href="#">Institutions</a><a href="#">Reports</a><a href="#">Data quality</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="crumbs"><a href="#">Uttar Pradesh</a> › <a href="#">Sample Division</a> › Sample District</div>
+  <p class="cap">District overview</p>
+  <h1>Sample District</h1>
+  <div class="meta">
+    <span>Showing <span class="sel">November 2026 ▾</span></span>
+    <span>Data as of 07-12-2026</span>
+    <button class="btn sec">Download data (CSV)</button>
+  </div>
+
+  <div class="lead">
+    <h2>Where attention is needed this month</h2>
+    <ul>
+      <li><a href="#">Sample Stadium B</a>: 22% of athletes have stalled, above what we would expect for an institution of its size.</li>
+      <li><a href="#">6 cases are past their deadline</a>, 4 of them at Sample Stadium B.</li>
+      <li>Across the district, stalled athletes fell from 14% to 9% since February.</li>
+    </ul>
+  </div>
+
+  <h2 class="sec">Headline figures</h2>
+  <p class="sub">Each figure is compared with October 2026. Select “About this measure” for how it is calculated.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="block">
+    <h2 class="sec">Sample Stadium B is the only institution above the expected range</h2>
+    <p class="sub">Small institutions vary more by chance, so each is judged against limits that widen as its size falls. Dots between the dashed lines are within the expected range.</p>
+    <div class="tabs"><span class="on">Chart</span><span>Table</span><span>About</span></div>
+    <div class="panel"><svg id="funnel"></svg>
+      <div class="src"><span>Source: Khel Pragati assessments, 07-12-2026</span><a href="#">Download chart</a></div></div>
+  </section>
+
+  <section class="block two">
+    <div>
+      <h2 class="sec" style="font-size:20px">Stalled share fell from 14% to 9% since February</h2>
+      <div class="tabs"><span class="on">Chart</span><span>Table</span></div>
+      <div class="panel"><svg id="trend"></svg></div>
+    </div>
+    <div>
+      <h2 class="sec" style="font-size:20px">81% of case deadlines were met</h2>
+      <div class="tabs"><span class="on">Table</span><span>About</span></div>
+      <div class="panel"><table>
+        <thead><tr><th>Step</th><th class="num">On time</th><th class="num">Target</th></tr></thead>
+        <tbody><tr><td>Acknowledge</td><td class="num">92%</td><td class="num">85%</td></tr>
+          <tr><td>Plan intervention</td><td class="num">84%</td><td class="num">85%</td></tr>
+          <tr><td>Follow up</td><td class="num">67%</td><td class="num">85%</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">Institutions</h2>
+    <p class="sub">Select an institution to see its squads and athletes.</p>
+    <table>
+      <thead><tr><th>Institution</th><th class="num">Athletes</th><th class="num">Stalled</th><th class="hide-sm">Compared with expected</th><th class="num hide-sm">Open cases</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<div class="stamp">MOCK-UP · SAMPLE DATA</div>
+<script src="shared.js"></script>
+<script>
+  const S = window.SAMPLE;
+  document.getElementById('kpis').innerHTML = S.kpis.map((k) => `
+    <div class="kpi"><div class="l">${k.label}</div>
+      <div class="v">${k.value}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
+      <div class="d">${k.dir === 'up' ? 'Up' : 'Down'} <b class="${k.tone === 'good' ? 'good' : k.tone === 'bad' ? 'bad' : ''}">${k.delta.replace('+', '')}</b> from ${k.prev}${k.note ? `. ${k.note}` : ''}</div>
+      <a href="#">About this measure</a></div>`).join('');
+  const sorted = [...S.units].sort((a, b) => b.rate - a.rate).slice(0, 6);
+  document.getElementById('rows').innerHTML = sorted.map((u, i) => {
+    const above = window.funnelPosition(u) === 'above';
+    return `<tr><td><a href="#">${u.name}</a></td><td class="num">${u.n}</td><td class="num">${(u.rate * 100).toFixed(0)}%</td>
+      <td class="hide-sm"><span class="tag ${above ? 'serious' : 'good'}">${above ? 'Above expected range' : 'Within expected range'}</span></td>
+      <td class="num hide-sm">${(i * 3) % 7}</td></tr>`;
+  }).join('') + `<tr><td colspan="5"><a href="#">Show all 12 institutions</a></td></tr>`;
+  const narrow = innerWidth < 760;
+  drawFunnel(document.getElementById('funnel'), { width: narrow ? 340 : 1000, height: narrow ? 260 : 320, highlight: 'Sample Stadium B' });
+  drawTrend(document.getElementById('trend'), { width: narrow ? 340 : 500, height: 200 });
+</script>
+</body>
+</html>

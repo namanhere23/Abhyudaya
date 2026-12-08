@@ -12,7 +12,7 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().optional(),
   PGLITE_DIR: z.string().default('.data/pglite'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-  JWT_ISSUER: z.string().default('khel-pragati'),
+  JWT_ISSUER: z.string().default('abhyudaya'),
   /** Signs ID-card QR codes (FR-REG-02). Separate from JWT_SECRET so cards survive a token-key rotation. */
   QR_SIGNING_SECRET: z
     .string()

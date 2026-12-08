@@ -2,10 +2,10 @@ import type { ChartPalette } from './presets';
 
 const FALLBACK: ChartPalette = {
   series: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
-  text: '#0f172a',
-  muted: '#64748b',
-  grid: '#e2e8f0',
-  reference: '#475569',
+  text: '#12141c',
+  muted: '#5b5e6a',
+  grid: '#e3e0d8',
+  reference: '#464954',
   surface: '#ffffff',
   band: 'rgba(37, 125, 224, 0.12)',
   font: "'Noto Sans Variable', 'Noto Sans Devanagari Variable', sans-serif",
@@ -24,7 +24,7 @@ export function readChartPalette(el: Element = document.documentElement): ChartP
     reference: v('--chart-reference', FALLBACK.reference),
     surface: v('--surface', FALLBACK.surface),
     band: hexToRgba(series[0]!, 0.14),
-    font: v('--kp-font-sans', FALLBACK.font),
+    font: v('--ab-font-sans', FALLBACK.font),
   };
 }
 

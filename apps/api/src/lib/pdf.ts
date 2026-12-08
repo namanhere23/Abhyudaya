@@ -50,7 +50,7 @@ export function createPdf(o: PdfOptions) {
     layout: o.layout ?? 'portrait',
     margins: { top: 48, left: 48, right: 48, bottom: 64 },
     bufferPages: true,
-    info: { Title: o.title, Subject: o.watermark ?? '', Creator: 'Khel Pragati' },
+    info: { Title: o.title, Subject: o.watermark ?? '', Creator: 'Abhyudaya' },
   });
   doc.registerFont('latin', FONTS.latin);
   doc.registerFont('latinBold', FONTS.latinBold);

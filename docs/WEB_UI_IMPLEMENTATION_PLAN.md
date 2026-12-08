@@ -1,4 +1,4 @@
-# Khel Pragati — Web UI implementation plan
+# Abhyudaya — Web UI implementation plan
 
 **Date:** 08-12-2026 · **Status:** Proposed implementation backlog; analysis completed.
 **Scope:** `apps/web`, including desktop, tablet, phone browsers and the PWA. Native mobile UI is excluded.
@@ -14,7 +14,7 @@ are integration/acceptance gates, not instructions to overwrite or duplicate tha
 Evolve the existing application into a more coherent, task-oriented web experience. The main work is
 role-specific entry points, navigation, reusable interaction patterns, and completing the end-to-end
 experience of existing screens. Retain React, Vite, Tailwind, Radix, TanStack Query/Table, ECharts,
-the shared typed client, and the existing Khel UI visual language.
+the shared typed client, and the existing Abhyudaya UI visual language.
 
 The codebase already contains a substantial working UI. At the inventory checkpoint there were
 **64 feature routes, 43 navigation registrations, 19 feature directories and 29 web test files**.

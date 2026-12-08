@@ -44,7 +44,7 @@ Root configuration files, `scripts/`, `docs/`, `implementation/`.
 
 ## Acceptance criteria
 * Fresh clone → `pnpm install` → `pnpm test` exits 0.
-* `pnpm progress` prints `[Khel Pragati] Phase NN/20 · tasks X/181 (Y%) …` and updates the summary block.
+* `pnpm progress` prints `[Abhyudaya] Phase NN/20 · tasks X/181 (Y%) …` and updates the summary block.
 * ADRs explain the deviation from the PRD stack.
 
 ## Completion checklist

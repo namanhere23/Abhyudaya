@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
 import { Tabs } from '../../components/ui/Tabs';
 import { useSession } from '../../lib/session';
 import { IDLE_SIGNED_OUT_KEY } from '../../lib/idle';
-import { BrandMark } from '../shell/Sidebar';
+import { BrandLockup } from '../../components/brand/BrandMark';
+import { StaticPoster } from '../../features/landing/StaticPoster';
 import { LanguageToggle } from '../shell/TopBar';
 import { PersonaList } from '../shell/PersonaDialog';
 import { OtpSignIn, PasswordSignIn } from './forms';
@@ -51,42 +53,41 @@ export function SignInPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-rail px-12 py-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <BrandMark className="size-10 text-white" />
-          <span className="text-lg font-semibold">{t('app.name')}</span>
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[var(--ab-chalk-950)] px-12 py-12 text-white lg:flex">
+        {/* The landing page's closing image, still: a sun half-risen behind the eight lanes. */}
+        <StaticPoster />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[var(--ab-chalk-950)]/90 via-[var(--ab-chalk-950)]/60 to-[var(--ab-chalk-950)]/10" />
+        <Link to="/welcome" className="relative self-start rounded-[var(--radius-input)]">
+          <BrandLockup inverse />
+        </Link>
+        <div className="relative max-w-[32rem]">
+          <p className="display text-4xl text-balance xl:text-5xl">{t('authx.brandStatement')}</p>
         </div>
-        <div className="max-w-[30rem]">
-          <p className="text-[2rem] leading-[1.2] font-semibold tracking-tight text-balance">
-            {t('authx.brandStatement')}
-          </p>
-        </div>
-        <div className="text-sm text-rail-ink">
+        <div className="relative text-sm text-rail-ink">
+          <span aria-hidden className="tricolour-rule mb-4 block w-12 rounded-full" />
           <p lang="hi">खेल निदेशालय, उत्तर प्रदेश</p>
           <p lang="en">Directorate of Sports, Uttar Pradesh</p>
         </div>
-        {/* Lane lines: the running track the product is named after, drawn quietly behind the text. */}
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -bottom-24 h-[28rem] w-[28rem] opacity-[0.09]"
-          viewBox="0 0 400 400"
-        >
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <circle key={i} cx="400" cy="400" r={140 + i * 40} fill="none" stroke="white" strokeWidth="2" />
-          ))}
-        </svg>
       </aside>
 
       <main className="flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 lg:invisible">
-            <BrandMark className="size-8 text-action" />
-            <span className="font-semibold">{t('app.name')}</span>
+          <div className="flex items-center gap-4">
+            <Link to="/welcome" className="rounded-[var(--radius-input)] lg:hidden">
+              <BrandLockup />
+            </Link>
+            <Link
+              to="/welcome"
+              className="hidden items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink lg:inline-flex"
+            >
+              <ArrowLeft aria-hidden className="size-4" />
+              {t('authx.backHome')}
+            </Link>
           </div>
           <LanguageToggle value={i18n.language === 'hi' ? 'hi' : 'en'} />
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('auth.signInTitle')}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('auth.signInTitle')}</h1>
           <p className="mt-1 mb-6 text-sm text-ink-muted lg:hidden">{t('authx.department')}</p>
           {idleMinutes && (
             <p

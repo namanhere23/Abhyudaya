@@ -1,6 +1,6 @@
 # Methodology note
 
-How Khel Pragati turns measurements into scores, statuses, alerts and signals. Every formula lives once
+How Abhyudaya turns measurements into scores, statuses, alerts and signals. Every formula lives once
 in `packages/core/src/analytics` and runs the same way on the server and, offline, on a device. Every
 threshold, weight and cut-off below is data: it is a reference seed default (`packages/db/seeds/reference`)
 that the technical committee can change in the admin console, with effective dates and an audit trail. The

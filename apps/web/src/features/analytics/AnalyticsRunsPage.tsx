@@ -23,7 +23,7 @@ export function AnalyticsRunsPage() {
   });
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-ink">{t('analytics.admin.title')}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t('analytics.admin.title')}</h1>
       <Card>
         <CardHeader
           title={t('analytics.admin.title')}

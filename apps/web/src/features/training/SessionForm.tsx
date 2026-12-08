@@ -176,7 +176,7 @@ export function SessionForm({
         />
         {session && (
           <header className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {t('training.sessions.editTitle', { date: fmtDate(session.sessionDate) })}
             </h1>
             <ApprovalBadge status={session.approvalStatus} />

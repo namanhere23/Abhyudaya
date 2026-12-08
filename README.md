@@ -1,4 +1,4 @@
-# Khel Pragati
+# Abhyudaya
 
 AI athlete and coach performance monitoring for the Uttar Pradesh Sports Directorate. Coaches log sessions
 and test days, analytics turn the results into four performance metrics and a progress status for each
