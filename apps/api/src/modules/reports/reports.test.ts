@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { istToday, lastCompletePeriod } from '@khel/core';
+import { istToday, lastCompletePeriod, uuidv7 } from '@khel/core';
 import { MemoryEmailAdapter } from '../../adapters';
 import { createHarness, type Harness } from '../../test/harness';
 
@@ -74,6 +74,65 @@ describe('standard reports (P17-T06)', () => {
         and object_id = ${job.id}`);
     expect(audit!.n).toBe(2);
   }, 90_000);
+
+  it('bounds a coach pack to the selected quarter and excludes subsequent and unshared reviews', async () => {
+    const principal = await h.tokenFor('district_officer', sql`scope_id = ${district.scopeId}`);
+    const user = {
+      ...principal,
+      role: 'district_officer' as const,
+      scopeLevel: 'district' as const,
+      demo: true,
+      deviceId: null,
+    };
+    const idsForTest = [uuidv7(), uuidv7(), uuidv7()];
+    const squad = uuidv7();
+    const [sport] = await rows<{ id: string }>(sql`select id from sports limit 1`);
+    const [metric] = await rows<{ code: string }>(sql`select code from metric_definitions limit 1`);
+    try {
+      await h.handle.db.execute(sql`insert into squads (id, institution_id, sport_id, name)
+        values (${squad}, ${head.scopeId}, ${sport!.id}, 'Archived squad')`);
+      await h.handle.db.execute(sql`insert into squad_coaches (id, squad_id, coach_id, valid_from, valid_to)
+        values (${uuidv7()}, ${squad}, ${ids.coach}, '2020-01-01', '2020-03-15')`);
+      await h.handle.db
+        .execute(sql`insert into enrolments (id, squad_id, institution_id, sport_id, athlete_id, status, start_on, end_on, is_primary)
+        values (${uuidv7()}, ${squad}, ${head.scopeId}, ${sport!.id}, ${ids.athlete}, 'transferred', '2020-02-01','2020-03-30', false)`);
+      for (const [day, value] of [
+        ['2020-01-15', 31],
+        ['2020-02-01', 64],
+        ['2020-03-15', 72],
+        ['2020-03-16', 96],
+        ['2020-04-01', 99],
+      ] as const)
+        await h.handle.db
+          .execute(sql`insert into metric_scores (id, athlete_id, metric_code, as_of, score, coverage, config_version)
+          values (${uuidv7()}, ${ids.athlete}, ${metric!.code}, ${day}, ${value}, 1, 'report-period-test')`);
+      for (const [i, date] of ['2020-03-31', '2020-04-01', '2020-03-01'].entries())
+        await h.handle.db.execute(sql`insert into coach_summaries
+          (id, coach_id, period_end, kind, category, n_athletes, exposure_months, model_version, shared_at)
+          values (${idsForTest[i]}, ${ids.coach}, ${date}, 'descriptive', 'insufficient', 1, 1, 'test', ${i === 2 ? null : '2020-04-01'}::timestamptz)`);
+      const { doc } = await h.app.services.reports.generate(user, {
+        kind: 'coach_review_pack',
+        subjectId: ids.coach,
+        period: '2020-Q1',
+        lang: 'en',
+      });
+      expect(doc.sections[0]!.table!.rows).toEqual([['Archived squad', expect.any(String), '1']]);
+      const metrics = doc.sections[2]!.table!.rows;
+      expect(metrics).toHaveLength(1);
+      expect(metrics[0]!.slice(1).map(Number)).toEqual([72, 8, 1]);
+      expect(doc.sections[3]!.table!.rows.map((r) => r[1])).toEqual(['31-03-2020']);
+    } finally {
+      await h.handle.db.execute(sql`delete from metric_scores where config_version = 'report-period-test'`);
+      await h.handle.db.execute(sql`delete from enrolments where squad_id = ${squad}`);
+      await h.handle.db.execute(sql`delete from squads where id = ${squad}`);
+      await h.handle.db.execute(
+        sql`delete from coach_summaries where id in (${sql.join(
+          idsForTest.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`,
+      );
+    }
+  });
 
   it('the report holds the same figures as the dashboard', async () => {
     const period = lastCompletePeriod('month', istToday());

@@ -223,11 +223,15 @@ export async function coachReport(
   reviews: CoachReviews,
   period: Period,
   lang: Lang,
+  now: Date,
 ): Promise<ReportDoc> {
   const L = labeller(lang);
   const P = (k: string) => L.both(`reports.pdf.${k}`);
   const C = (k: string) => L.one(`reports.pdf.${k}`);
-  const [p, r] = await Promise.all([profile.profile(user, coachId), reviews.review(user, coachId)]);
+  const [p, r] = await Promise.all([
+    profile.profile(user, coachId, period),
+    reviews.review(user, coachId, now, period),
+  ]);
   const [c] = await rowsOf<{ name: string; nameHi: string | null; humanId: string }>(
     db,
     sql`select name_en name, name_hi "nameHi", human_id "humanId" from coaches where id = ${coachId}`,
@@ -290,7 +294,7 @@ export async function coachReport(
         },
       },
     ],
-    notes: [P('confidential')],
+    notes: [P('timetableBasis'), P('confidential')],
   };
 }
 

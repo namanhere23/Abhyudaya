@@ -167,7 +167,16 @@ export class ReportService {
     const subject = REPORT_KINDS[kind].subject;
     if (subject === 'athlete') return athleteReport(this.db, subjectId!, period, lang);
     if (subject === 'coach')
-      return coachReport(this.db, user, subjectId!, this.coachProfile, this.coachReviews, period, lang);
+      return coachReport(
+        this.db,
+        user,
+        subjectId!,
+        this.coachProfile,
+        this.coachReviews,
+        { ...period, to: period.to < istToday(now) ? period.to : istToday(now) },
+        lang,
+        now,
+      );
     const summary = await this.dashboards.build(
       { level: subject, id: subject === 'state' ? null : subjectId },
       period.key,

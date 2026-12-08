@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gt, lte, sql } from 'drizzle-orm';
-import { funnelLimits, type CoachCategory } from '@khel/core';
+import { and, asc, between, desc, eq, gt, lte, sql } from 'drizzle-orm';
+import { funnelLimits, type CoachCategory, type Period } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ForbiddenError, NotFoundError, RuleViolationError } from '../../lib/errors';
 import type { PolicyService } from '../../policy/service';
@@ -87,7 +87,7 @@ export class CoachReviews {
     return row.id;
   }
 
-  private async summaries(coachId: string, visibleFrom: Date | null): Promise<SummaryRow[]> {
+  private async summaries(coachId: string, visibleFrom: Date | null, period?: Period): Promise<SummaryRow[]> {
     return this.db
       .select({
         id: s.coachSummaries.id,
@@ -115,6 +115,7 @@ export class CoachReviews {
         and(
           eq(s.coachSummaries.coachId, coachId),
           visibleFrom ? lte(s.coachSummaries.sharedAt, visibleFrom) : undefined,
+          period ? between(s.coachSummaries.periodEnd, period.from, period.to) : undefined,
         ),
       )
       .orderBy(desc(s.coachSummaries.periodEnd), asc(s.sports.name));
@@ -125,9 +126,9 @@ export class CoachReviews {
    * uncertainty, context and the coach's notes. Below the thresholds the numbers are withheld and the
    * reasons given instead (FR-COA-02). Officials see a period only once it is shared.
    */
-  async review(user: AuthUser, coachId: string, now = new Date()) {
+  async review(user: AuthUser, coachId: string, now = new Date(), period?: Period) {
     const access = await coachAccess(this.db, this.policy, user, 'coach_dev.view', coachId);
-    const rows = await this.summaries(coachId, access.own ? null : now);
+    const rows = await this.summaries(coachId, access.own ? null : now, period);
     const groups = new Map<string, { descriptive?: SummaryRow; index?: SummaryRow }>();
     for (const r of rows) {
       const k = `${r.periodEnd}:${r.sportId}`;
@@ -141,7 +142,13 @@ export class CoachReviews {
         createdAt: s.coachNotes.createdAt,
       })
       .from(s.coachNotes)
-      .where(and(eq(s.coachNotes.coachId, coachId), sql`${s.coachNotes.deletedAt} is null`))
+      .where(
+        and(
+          eq(s.coachNotes.coachId, coachId),
+          sql`${s.coachNotes.deletedAt} is null`,
+          period ? between(s.coachNotes.periodEnd, period.from, period.to) : undefined,
+        ),
+      )
       .orderBy(desc(s.coachNotes.createdAt));
     const view = (r: SummaryRow | undefined) => {
       if (!r) return null;

@@ -109,6 +109,8 @@ FR-DSH-01…08 acceptance criteria.
 * **Full suite:** 671 passed, 0 failed. `pnpm typecheck` and `pnpm lint` are clean.
 
 ## Completion checklist
+
+- [x] Coach packs limit squad membership, activity, metrics and shared reviews to the requested period. Export requests and file generation use the admin approval threshold.
 - [x] T01 aggregation  - [x] T02 institution  - [x] T03 district/state  - [x] T04 facilities  - [x] T05 DQ
 - [x] T06 reports  - [x] T07 exports  - [x] T08 saved views  - [x] T09 mobile  - [x] T10 tests green
 
