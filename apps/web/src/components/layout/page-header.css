@@ -1,0 +1,87 @@
+.overview-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--overview-background);
+  color: var(--overview-ink);
+  padding: clamp(1.25rem, 3.4vw, 2.65rem);
+}
+
+.overview-copy {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.overview-header h1 {
+  font-size: clamp(1.75rem, 3.5vw, 2.95rem);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 80;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+
+.overview-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+  color: var(--overview-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.overview-eyebrow::before {
+  content: '';
+  width: 1.15rem;
+  flex: none;
+  border-top: 2px solid currentColor;
+}
+
+.overview-intro,
+.overview-scope {
+  margin-top: 0.6rem;
+  color: var(--overview-muted);
+}
+
+.overview-scope {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.overview-scope svg {
+  flex: none;
+}
+.overview-lanes {
+  display: none;
+}
+:lang(hi) .overview-header h1,
+:lang(hi) .overview-eyebrow {
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+
+@media (min-width: 48rem) and (forced-colors: none) {
+  .overview-copy {
+    max-width: 65%;
+  }
+  .overview-lanes {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 37%;
+    height: 100%;
+    pointer-events: none;
+    color: color-mix(in srgb, var(--overview-ink) 30%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .overview-header {
+    border: 1px solid CanvasText;
+  }
+}

@@ -126,7 +126,7 @@ export function DataTable<T>({
   const colCount = table.getVisibleLeafColumns().length;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 max-w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 text-sm text-ink-muted tabular" aria-live="polite">
           <p>{t('table.rows', { count: rows.length })}</p>
@@ -137,7 +137,7 @@ export function DataTable<T>({
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           {toolbar}
           <Popover
             trigger={
@@ -185,8 +185,8 @@ export function DataTable<T>({
                       scope="col"
                       aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : undefined}
                       className={cn(
-                        'border-b border-line px-3 py-2 text-start align-bottom text-xs font-semibold text-ink-muted',
-                        numeric && 'text-end',
+                        'border-b border-line-strong px-3 py-2.5 align-bottom text-xs font-semibold text-ink-muted',
+                        numeric ? 'text-end' : 'text-start',
                       )}
                     >
                       {h.isPlaceholder ? null : h.column.getCanSort() ? (
@@ -223,7 +223,7 @@ export function DataTable<T>({
                           })}
                           value={(h.column.getFilterValue() as string | undefined) ?? ''}
                           onChange={(e) => h.column.setFilterValue(e.target.value || undefined)}
-                          className="mt-1.5 block h-7 w-full min-w-20 rounded-[4px] border border-line-strong bg-surface px-2 text-xs font-normal text-ink"
+                          className="mt-1.5 block h-7 w-full min-w-20 rounded-[4px] border border-line-input bg-surface px-2 text-xs font-normal text-ink"
                         />
                       )}
                     </th>

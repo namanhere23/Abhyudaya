@@ -14,6 +14,7 @@ export interface KpiTileProps {
   context?: ReactNode;
   footer?: ReactNode;
   className?: string;
+  grouped?: boolean;
 }
 
 /**
@@ -30,22 +31,24 @@ export function KpiTile({
   context,
   footer,
   className,
+  grouped = false,
 }: KpiTileProps) {
   const Arrow = deltaDirection === 'up' ? ArrowUpRight : deltaDirection === 'down' ? ArrowDownRight : Minus;
   return (
     <div
       className={cn(
-        'flex flex-col rounded-[var(--radius-card)] border border-line bg-surface px-5 pt-4 pb-4',
+        'flex min-w-0 flex-col px-4 py-4 sm:px-5',
+        !grouped && 'rounded-[var(--radius-card)] border border-line bg-surface',
         className,
       )}
     >
       <p className="text-sm text-ink-muted">{label}</p>
       <p className="mt-2 flex items-baseline gap-1.5 text-ink">
-        <span className="scoreboard text-[2.75rem]">{value}</span>
+        <span className="scoreboard text-[clamp(1.75rem,3vw,2.6rem)] [overflow-wrap:anywhere]">{value}</span>
         {unit && <span className="scoreboard-unit text-base text-ink-muted">{unit}</span>}
       </p>
       {(delta || context) && (
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
           {delta && (
             <span
               className={cn(
@@ -60,7 +63,7 @@ export function KpiTile({
             </span>
           )}
           {context}
-        </p>
+        </div>
       )}
       {footer && <div className="mt-3 border-t border-line pt-2.5 text-xs">{footer}</div>}
     </div>

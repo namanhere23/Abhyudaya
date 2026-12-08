@@ -4,19 +4,22 @@ import { KpiTile } from '../../components/data/KpiTile';
 import { DefinitionTooltip } from '../../components/ui/overlays';
 import { pick, useLang } from '../registry/shared';
 import { kpiDelta, kpiValue } from './shared';
+import './kpi-grid.css';
 
 /** KPI row (FR-DSH-03): each tile names its measure, compares with the previous period and explains itself. */
 export function KpiGrid({ kpis, previousLabel }: { kpis: Kpi[]; previousLabel: string }) {
   const { t } = useTranslation();
   const lang = useLang();
+  if (!kpis.length) return null;
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" aria-label={t('reports.pdf.kpis')}>
+    <ul className="kpi-grid" aria-label={t('reports.pdf.kpis')}>
       {kpis.map((k) => {
         const name = pick(lang, k.nameEn, k.nameHi);
         const delta = kpiDelta(k);
         return (
           <li key={k.code}>
             <KpiTile
+              grouped
               className="h-full"
               label={name}
               value={kpiValue(k.unit, k.value)}

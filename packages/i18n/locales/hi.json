@@ -1046,7 +1046,15 @@
       "openInjuries_other": "{{count}} खिलाड़ियों की चोट अभी ठीक नहीं हुई",
       "wellnessFlags_one": "{{count}} वेलनेस जाँच पर बात करनी है",
       "wellnessFlags_other": "{{count}} वेलनेस जाँचों पर बात करनी है",
-      "allClear": "आपके लिए अभी कुछ बाकी नहीं है।"
+      "allClear": "आपके लिए अभी कुछ बाकी नहीं है।",
+      "schedule": "सत्रों की समय-सारणी",
+      "sessionTotal": "आज के सत्र",
+      "rosterEntries": "दलों में नामांकन",
+      "loggedMinutes": "दर्ज मिनट",
+      "duration": "{{minutes}} मिनट",
+      "attendance": "उपस्थिति",
+      "noMarks": "आज उपस्थिति दर्ज नहीं हुई है।",
+      "sessionUnmarked": "उपस्थिति दर्ज नहीं हुई"
     },
     "sessions": {
       "title": "प्रशिक्षण सत्र",

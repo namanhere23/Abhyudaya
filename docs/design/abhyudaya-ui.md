@@ -3,9 +3,8 @@
 The brief is PRD §13. This file makes it concrete for engineers. Patterns and their sources are listed
 in [references.md](references.md), and the current gaps are in [audit.md](audit.md).
 
-> **Open decision:** density and shell depend on the S8 direction chosen
-> ([A, dense console](directions/a-dense.html) or [B, plain-language report](directions/b-airy.html)).
-> Sections marked ◆ will be finalised once a direction is picked.
+The signed-in console follows the approved [Coach Home preview](directions/coach-home/index.html).
+Home and Dashboard use a prominent overview header. Data entry, registry and record pages keep compact headings.
 
 ## 1. Principles in one line each
 
@@ -28,9 +27,10 @@ in [references.md](references.md), and the current gaps are in [audit.md](audit.
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **PageHeader** is the only way to render an H1. There is one H1 per page, set at `text-2xl` (24) on the web
-  and `text-xl` (20) on phones. There is **one primary button per page**, placed on the right. On phones it
-  moves to a sticky bar in the lower 40% of the screen.
+- Use one H1 per page. Use the compact `PageHeader` for forms and records so the first field or record stays in view.
+  On Home and standalone Dashboard, use the overview variant with an indigo background, a condensed title and
+  optional role and scope. The track lanes fit beside the text on wide screens and disappear on phones and in
+  forced colors. Embedded dashboards start with their content.
 - **Section titles** (H2) use `text-base`/600 inside cards and `text-xl`/600 for free-standing sections.
   H3 uses `text-sm`/600. No other heading sizes are allowed.
 - **Card** = `Card` + `CardHeader` (title, optional one-line description, actions on the right) + `CardBody`
@@ -44,7 +44,7 @@ in [references.md](references.md), and the current gaps are in [audit.md](audit.
 - Phone: one column with 16 px side margins and 12 px gaps between cards. A KPI row becomes a 2-up grid.
 - Page padding: 16 px on phones, 24 px on tablets, and 24–32 px on desktops.
 
-## 4. Density ◆
+## 4. Density
 
 | Context | Row height | Text | Notes |
 | --- | --- | --- | --- |
@@ -121,11 +121,11 @@ The console keeps every rule above; identity lives in a few small, fixed places.
 | Element | Rule |
 | --- | --- |
 | **Mark** (`components/brand/BrandMark.tsx`) | A sun rising over two track lanes ("Abhyudaya" means rise). Lanes take `currentColor`; the sun is always `--brand-saffron`. `BrandLockup` adds the name in the reading language with the other script beneath it (`app.nameAlt`). |
-| **Tricolour hairline** (`.tricolour-rule`) | 3 px saffron, white and green. Only at the top of the rail, beside eyebrows on the landing page and above the landing footer. Never a flag, never a background, never status. |
-| **Neutrals** | Warm "chalk" (`--ab-chalk-*`) instead of cold slate. `--line-input` (3.7:1) bounds form controls; `--line` and `--line-strong` are decorative. |
-| **Rail** | Night indigo `#0a1230`, saffron 3 px marker on the current item. |
+| **Tricolour hairline** (`.tricolour-rule`) | A landing-page detail beside eyebrows and above the footer. |
+| **Console surfaces** | Warm paper in light mode and charcoal in dark mode. Use the semantic tokens for surfaces, text, inputs and chart labels so menus and dialogs follow the same theme. The toolbar switches light and dark. Outdoor mode is in the profile menu. |
+| **Rail** | Deep navy with a saffron marker on the current item, a slim scrollbar and a separate keyboard focus ring. |
 | **Radius** | 12 px cards, 8 px inputs and buttons. |
-| **Display type** (`.display`) | Noto Sans condensed at 800 for hero and section headings on the landing page and the sign-in panel only. Console headings stay at the H1/H2/H3 sizes above (H1 is `text-2xl sm:text-3xl` bold, everywhere). |
+| **Display type** | Use bold condensed Noto for the landing page, sign-in panel and console overview title. Give Hindi headings room for matras and retain natural tracking. |
 | **Motion** | `.page-enter` (8 px rise, 420 ms) on route change; `.skeleton` shimmer; `.lift` for hoverable surfaces. All off under reduced motion. |
 
 ### The landing page (`/welcome`, `features/landing`)

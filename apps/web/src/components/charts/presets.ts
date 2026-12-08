@@ -40,7 +40,7 @@ function axisBase(p: ChartPalette) {
     axisLine: { lineStyle: { color: p.grid } },
     axisTick: { show: false },
     axisLabel: { color: p.muted, fontSize: 12 },
-    splitLine: { lineStyle: { color: p.grid, width: 1, type: 'solid' as const } },
+    splitLine: { lineStyle: { color: p.grid, width: 1, opacity: 0.7 } },
   };
 }
 /** Axis title centred along the axis, clear of tick labels and the legend. */
@@ -55,6 +55,16 @@ function axisName(name: string | undefined, p: ChartPalette, axis: 'x' | 'y') {
     : {};
 }
 
+function tooltip(p: ChartPalette, trigger: 'item' | 'axis' = 'axis') {
+  return {
+    trigger,
+    confine: true,
+    backgroundColor: p.surface,
+    borderColor: p.grid,
+    textStyle: { color: p.text, fontFamily: p.font },
+  };
+}
+
 function base(p: ChartPalette, legend: boolean) {
   return {
     color: p.series,
@@ -62,16 +72,20 @@ function base(p: ChartPalette, legend: boolean) {
     grid: { left: 8, right: 64, top: legend ? 40 : 16, bottom: 8, containLabel: true },
     legend: legend
       ? {
+          type: 'scroll',
           top: 0,
           left: 0,
+          right: 0,
+          pageIconColor: p.text,
+          pageTextStyle: { color: p.muted },
           icon: 'roundRect',
           itemWidth: 12,
-          itemHeight: 12,
+          itemHeight: 6,
           itemGap: 16,
           textStyle: { color: p.text, fontSize: 12 },
         }
       : undefined,
-    tooltip: { trigger: 'axis' as const, confine: true },
+    tooltip: tooltip(p),
     animationDuration: 250,
   };
 }
@@ -186,6 +200,7 @@ export function lineSpec(
   p: ChartPalette,
 ): ChartSpec {
   const legend = input.series.length > 1;
+  const responsiveLabels = legend && input.series.length <= 4;
   return {
     summary: `${input.series.map((s) => s.name).join(', ')} over ${input.categories.length} periods`,
     option: {
@@ -203,11 +218,31 @@ export function lineSpec(
         type: 'line',
         data: s.values,
         symbolSize: 8,
-        lineStyle: { width: 2 },
+        lineStyle: { width: i === 0 ? 3 : 2 },
         itemStyle: { borderColor: p.surface, borderWidth: 2 },
-        endLabel: input.series.length <= 4 ? { show: true, formatter: '{a}', color: p.text } : undefined,
+        endLabel:
+          input.series.length <= 4
+            ? { show: true, formatter: '{a}', color: p.text, width: 136, overflow: 'truncate' }
+            : undefined,
         z: 10 - i,
       })),
+      ...(responsiveLabels && {
+        media: [
+          {
+            query: { maxWidth: 480 },
+            option: {
+              grid: { right: 12 },
+              series: input.series.map(({ name }) => ({ name, endLabel: { show: false } })),
+            },
+          },
+          {
+            option: {
+              grid: { right: 156 },
+              series: input.series.map(({ name }) => ({ name, endLabel: { show: true } })),
+            },
+          },
+        ],
+      }),
     },
     table: {
       columns: [
@@ -241,7 +276,7 @@ export function barSpec(
     summary: `${input.series.map((s) => s.name).join(', ')} across ${input.categories.length} groups`,
     option: {
       ...base(p, legend),
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true },
+      tooltip: { ...tooltip(p), axisPointer: { type: 'shadow' } },
       xAxis: input.horizontal ? val : cat,
       yAxis: input.horizontal ? cat : val,
       series: input.series.map((s, i) => ({
@@ -336,7 +371,7 @@ export function funnelSpec(
     summary: `${input.units.length} units against an average of ${round(overall * 100, 1)}%`,
     option: {
       ...base(p, true),
-      tooltip: { trigger: 'item', confine: true },
+      tooltip: tooltip(p, 'item'),
       grid: { left: 40, right: 24, top: 40, bottom: 28, containLabel: true },
       xAxis: { type: 'value', min: 0, ...axisName(input.labels.n, p, 'x'), ...axisBase(p) },
       yAxis: { type: 'value', min: 0, max: 100, ...axisName(input.labels.rate, p, 'y'), ...axisBase(p) },
@@ -406,7 +441,7 @@ export function intervalSpec(
     summary: `${units.length} estimates with intervals`,
     option: {
       ...base(p, false),
-      tooltip: { trigger: 'item', confine: true },
+      tooltip: tooltip(p, 'item'),
       grid: {
         left: labelWidth,
         right: 24,
@@ -501,7 +536,7 @@ export function histogramSpec(
     summary: `${input.values.length} values in ${bins.length} bins`,
     option: {
       ...base(p, false),
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, confine: true },
+      tooltip: { ...tooltip(p), axisPointer: { type: 'shadow' } },
       xAxis: {
         type: 'category',
         data: cats,
@@ -673,7 +708,7 @@ export function meanFunnelSpec(
     summary: `${rows.length} units against control limits around ${target}`,
     option: {
       ...base(p, true),
-      tooltip: { trigger: 'item', confine: true },
+      tooltip: tooltip(p, 'item'),
       grid: { left: 40, right: 24, top: 40, bottom: 28, containLabel: true },
       xAxis: {
         type: 'value',

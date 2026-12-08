@@ -6,16 +6,15 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-action text-action-ink hover:bg-action-hover border border-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(10_18_48/0.12)]',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-sunken hover:border-line-input',
+  primary: 'bg-action text-action-ink hover:bg-action-hover border border-transparent',
+  secondary: 'bg-surface text-ink border border-line-input hover:bg-sunken hover:border-ink-muted',
   ghost: 'bg-transparent text-ink-muted hover:text-ink hover:bg-sunken border border-transparent',
   danger: 'bg-danger text-ink-inverse hover:opacity-90 border border-transparent',
 };
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-5 text-base gap-2',
+  sm: 'min-h-8 px-3 py-1 text-sm gap-1.5',
+  md: 'min-h-10 px-4 py-1.5 text-sm gap-2',
+  lg: 'min-h-12 px-5 py-2 text-base gap-2',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -46,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-[var(--radius-input)] font-medium whitespace-nowrap',
+        'inline-flex max-w-full items-center justify-center rounded-[var(--radius-input)] leading-snug font-medium [&>svg]:shrink-0',
         'transition-[color,background-color,border-color,transform] duration-150 ease-out active:translate-y-px',
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0',
         VARIANTS[variant],

@@ -20,7 +20,7 @@ export function AppShell() {
   const primaryPaths = primaryNavigation(me?.position.role, items);
 
   return (
-    <div className="flex min-h-dvh bg-page">
+    <div className="console-shell flex min-h-dvh bg-page">
       <a
         href="#main"
         className="sr-only z-50 rounded bg-action px-3 py-2 text-action-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -45,7 +45,7 @@ export function AppShell() {
         <main
           id="main"
           tabIndex={-1}
-          className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 md:pb-10 lg:px-8"
+          className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 sm:pt-6 md:pb-10 xl:px-10 xl:pt-7"
         >
           <div key={location.pathname} className="page-enter">
             <Outlet />

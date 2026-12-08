@@ -32,16 +32,15 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col bg-rail text-rail-ink transition-[width] duration-200 md:flex',
+        'console-rail sticky top-0 hidden h-dvh shrink-0 flex-col bg-rail text-rail-ink transition-[width] duration-200 md:flex',
         collapsed ? 'w-[var(--rail-width-collapsed)]' : 'w-[var(--rail-width)]',
       )}
     >
-      <div aria-hidden className="tricolour-rule opacity-90" />
       <Link
         to="/"
-        aria-label={t('app.name')}
+        aria-label={collapsed ? t('app.name') : undefined}
         className={cn(
-          'flex h-[calc(var(--topbar-height)-3px)] items-center px-5',
+          'mx-3 flex min-h-[var(--topbar-height)] shrink-0 items-center border-b border-white/15 px-2',
           collapsed && 'justify-center px-0',
         )}
       >
@@ -49,13 +48,13 @@ export function Sidebar({
       </Link>
       <nav
         aria-label={t('shell.mainNav')}
-        className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-3"
+        className="rail-scrollbar flex flex-1 flex-col overflow-y-auto px-3 py-5"
       >
         {groups.map((group, index) => (
-          <div key={group.key} className={index ? 'mt-4' : ''}>
+          <div key={group.key} className={index ? 'mt-5' : ''}>
             <p
               className={cn(
-                'px-3 pb-2 text-xs font-semibold tracking-[0.06em] text-rail-ink/75 uppercase',
+                'px-3 pb-2 text-xs font-semibold tracking-[0.08em] text-rail-ink/90 uppercase',
                 collapsed && 'sr-only',
               )}
             >
@@ -104,10 +103,10 @@ function RailLink({ item, collapsed, active }: { item: NavEntry; collapsed: bool
       title={collapsed ? label : undefined}
       aria-label={collapsed ? label : undefined}
       className={cn(
-        'relative flex h-10 items-center gap-3 rounded-[var(--radius-input)] px-3 text-sm font-medium transition-colors duration-150',
+        'relative flex min-h-11 items-center gap-3 rounded-[var(--radius-input)] px-3 py-2 text-sm font-medium transition-colors duration-150',
         collapsed && 'justify-center px-0',
         active
-          ? 'bg-[var(--rail-active)] text-white before:absolute before:inset-y-2.5 before:-start-2.5 before:w-[3px] before:rounded-e-full before:bg-[var(--brand-saffron)]'
+          ? 'bg-[var(--rail-active)] font-semibold text-white before:absolute before:inset-y-3 before:start-0 before:w-[3px] before:rounded-e-full before:bg-[var(--brand-saffron)]'
           : 'hover:bg-white/[0.04] hover:text-white',
       )}
     >
@@ -116,7 +115,7 @@ function RailLink({ item, collapsed, active }: { item: NavEntry; collapsed: bool
         strokeWidth={active ? 2.25 : 1.75}
         className={cn('size-[18px] shrink-0 transition-colors', active ? 'text-white' : 'text-rail-ink/80')}
       />
-      {!collapsed && <span className="truncate">{label}</span>}
+      {!collapsed && <span className="min-w-0 leading-snug">{label}</span>}
     </Link>
   );
 }

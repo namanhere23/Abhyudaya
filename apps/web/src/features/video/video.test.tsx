@@ -120,6 +120,31 @@ describe('frame scrubber (P18-T07)', () => {
 });
 
 describe('video capture and review (P18-T07)', () => {
+  it('cancels a selected video without starting a capture', async () => {
+    const { client, calls } = fakeApi(
+      {
+        ...base({ 'video.capture': 'own', 'video.view': 'own' }),
+        [`GET /athletes/${ATHLETE}/videos`]: () => ({ status: 200, body: [] }),
+      },
+      { signedIn: true },
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<AthleteVideosTab athleteId={ATHLETE} />, { client });
+    await user.click(await screen.findByRole('button', { name: 'Measure from a video' }));
+    await user.selectOptions(screen.getByRole('combobox'), 'PUSH_UPS');
+    await user.upload(
+      screen.getByLabelText(/Video file/),
+      new File(['x'], 'jump.mp4', { type: 'video/mp4' }),
+    );
+    expect(screen.getByText('jump.mp4')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Open video' })).toBeEnabled();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Measure from a video' })).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST' && c.path === `/athletes/${ATHLETE}/videos`)).toBe(false);
+  });
+
   it('shows the consent refusal from the server', async () => {
     const posted: unknown[] = [];
     const { client } = fakeApi(
@@ -139,14 +164,17 @@ describe('video capture and review (P18-T07)', () => {
     renderWithProviders(<AthleteVideosTab athleteId={ATHLETE} />, { client });
     expect(await screen.findByText('No videos yet.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Measure from a video' }));
-    expect(screen.getByLabelText(/Frame rate/)).toHaveValue(null);
+    const frameRate = screen.getByLabelText(/Frame rate/);
+    expect(frameRate).toHaveValue(null);
+    expect(frameRate).not.toHaveAccessibleDescription();
     await userEvent.upload(
       screen.getByLabelText(/Video file/),
       new File(['x'], 'jump.mp4', { type: 'video/mp4' }),
     );
     expect(screen.getByRole('button', { name: 'Open video' })).toBeDisabled();
     await userEvent.selectOptions(screen.getByRole('combobox'), 'PUSH_UPS');
-    expect(screen.getByLabelText(/Frame rate/)).toHaveValue(30);
+    expect(frameRate).toHaveValue(30);
+    expect(frameRate).toHaveAccessibleDescription(/At least 30 fps for this test/);
     await userEvent.click(screen.getByRole('button', { name: 'Open video' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'There is no consent for video for this athlete.',

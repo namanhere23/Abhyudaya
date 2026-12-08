@@ -33,7 +33,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('dash.title')} />
+      <PageHeader variant="overview" title={t('dash.title')} />
       {bare && (views.isPending || preferred) ? null : <DashboardView target={{ level, id, period }} />}
       <SavedViews />
     </div>

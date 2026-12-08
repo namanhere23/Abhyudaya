@@ -168,12 +168,12 @@ export function RegisterAthletePage() {
         }}
       />
       <PageHeader title={t('registry.athletes.register')} intro={t('registry.wizard.intro')} />
-      <ol className="flex flex-wrap gap-2" aria-label={t('registry.wizard.steps')}>
+      <ol className="flex flex-wrap gap-x-5 gap-y-2" aria-label={t('registry.wizard.steps')}>
         {STEPS.map((s, i) => (
           <li
             key={s}
             aria-current={s === step ? 'step' : undefined}
-            className={`rounded-full border px-3 py-1 text-sm ${s === step ? 'border-action bg-action-soft text-action' : i < index ? 'border-line text-ink' : 'border-line text-ink-subtle'}`}
+            className={`border-b-2 pb-1.5 text-sm ${s === step ? 'border-action font-semibold text-ink' : i < index ? 'border-line-strong text-ink' : 'border-transparent text-ink-muted'}`}
           >
             {i + 1}. {t(`registry.wizard.${s}`)}
           </li>
@@ -230,7 +230,7 @@ export function RegisterAthletePage() {
       )}
 
       <Card>
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
           {step === 'person' && (
             <>
               <TextField
@@ -347,7 +347,7 @@ export function RegisterAthletePage() {
                 return (
                   <fieldset
                     key={i}
-                    className="grid gap-3 rounded-[var(--radius-card)] border border-line p-3 sm:grid-cols-[1fr_10rem_10rem_auto]"
+                    className="grid min-w-0 gap-3 rounded-[var(--radius-card)] border border-line p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_10rem_10rem_auto]"
                   >
                     <legend className="px-1 text-sm font-medium">
                       {t('registry.guardians.nth', { n: i + 1 })}
@@ -472,7 +472,7 @@ export function RegisterAthletePage() {
           {submit.error.message}
         </p>
       )}
-      <div className="flex justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="ghost" disabled={index === 0} onClick={() => void go(STEPS[index - 1]!)}>
           {t('common.back')}
         </Button>

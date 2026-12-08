@@ -14,11 +14,15 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 921 passed / 0 failed (2026-12-08, Merged competition planning and selection review) |
+| Tests (last full run) | 943 passed / 0 failed (2026-12-08, Signed-in console visual refresh) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
 ## Strategic planning follow-up
+
+Completed the [signed-in console redesign](docs/design/console-visual-polish-plan.md). The toolbar switches between warm light and charcoal dark themes. Home shows the real coach timetable, enrolments and attendance. Dashboard figures share one grid, the rail uses a slim scrollbar, and the athlete video form groups its file and cancellation controls. Verified Home with all seven demo roles, desktop and phone layouts, Hindi, outdoor and forced colors.
+
+Completed (P18 follow-up): styled the native video file chooser as a button in the capture form. All 8 focused video tests passed.
 
 Completed the [conversational competition roadmap](implementation/PHASE_24.md). All roles can use the chat. Scoped coach and athlete reports include event targets, registered coaching assignments, dated preparation checkpoints and PDF export.
 
@@ -90,6 +94,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | P22 usable web workflow — full working tree | 882 | 0 | 134 files; 27 focused API/core/platform checks also passed after final worker/export/replay changes. All workspace type checks, source ESLint, web production build and 234 KB / 250 KB bundle budget passed. Live browser workflow and 1440/768/375px checks passed; Muse Spark passed synthetic-only grounding check. Concurrent web work was present. |
 | 2026-12-08 | Web UI first delivery — full regression | 900 | 0 | 139 files in 245.28 s on Node 24; 17 distinct Playwright checks passed across responsive, accessibility, workspace/draft recovery, coach offline sync and Hindi guardian flows. All seven workspace typechecks, repository lint, production web build and 234.0 KB / 250 KB entry budget passed. Earlier full run: 891 passed and one P22 test-file import failure; canonical locale imports fixed it, 9 targeted tests passed, then this clean full run passed. |
 | 2026-12-08 | Merged competition planning and selection review | 921 | 0 | 145 files on Node 24. All eight targeted Playwright scenarios passed. Both migration histories upgraded successfully in PGlite. Workspace type checks, lint and production web build passed. |
+| 2026-12-08 | Signed-in console visual refresh | 943 | 0 | The initial workspace run passed 942 of 943 tests. After correcting the assertion for whitespace between the two visible scripts in the brand link, the full web suite passed all 205 tests. All 28 active Playwright scenarios passed across the full run and four accessibility reruns. Seven optional screenshot crawlers were skipped. Dark-mode axe checks passed on four screens. Workspace types, lint and the 243.2 KB / 250 KB gzipped first-load budget passed. |
 
 ## Phase log
 

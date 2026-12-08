@@ -108,8 +108,8 @@ export function ChildrenSection({ summary }: { summary: DashboardSummary }) {
   const funnelTitle = t('dash.funnel.title', { level: level.toLowerCase() });
   return (
     <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader title={t(`dash.children.${summary.childLevel}`)} />
+      <section className="grid min-w-0 gap-3" aria-label={t(`dash.children.${summary.childLevel}`)}>
+        <h2 className="text-lg font-semibold text-ink">{t(`dash.children.${summary.childLevel}`)}</h2>
         <DataTable
           data={summary.children}
           columns={columns}
@@ -118,7 +118,7 @@ export function ChildrenSection({ summary }: { summary: DashboardSummary }) {
           initialSorting={[{ id: 'name', desc: false }]}
           maxHeight={480}
         />
-      </Card>
+      </section>
       {summary.childLevel !== 'athlete' &&
         (units.length >= 2 ? (
           <Chart

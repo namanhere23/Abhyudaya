@@ -30,6 +30,50 @@ const base = {
 };
 
 describe('workspace navigation', () => {
+  it('names the brand and unread badge using the text people can see', async () => {
+    const user = userEvent.setup();
+    const api = fakeApi(
+      {
+        ...base,
+        'GET /me': () => ({ status: 200, body: meFor('district_officer', {}) }),
+        'GET /notifications': () => ({ status: 200, body: { items: [], unread: 125 } }),
+      },
+      { signedIn: true },
+    );
+    renderApp(api.client);
+    const bell = await screen.findByRole('button', { name: 'Notifications: 125 unread' });
+    expect(bell).toHaveTextContent('125');
+    const rail = within(screen.getByRole('complementary'));
+    expect(rail.getByRole('link', { name: /^Abhyudaya\s*अभ्युदय$/ })).toBeInTheDocument();
+    await user.click(rail.getByRole('button', { name: i18n.t('shell.collapseNav') }));
+    expect(rail.getByRole('link', { name: 'Abhyudaya' })).toBeInTheDocument();
+  });
+
+  it('persists the toolbar theme and keeps the outdoor profile choice available', async () => {
+    const user = userEvent.setup();
+    const api = fakeApi(
+      { ...base, 'GET /me': () => ({ status: 200, body: meFor('auditor', {}) }) },
+      { signedIn: true },
+    );
+    const app = renderApp(api.client);
+    const toggle = await screen.findByRole('button', { name: 'Theme: Dark' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(localStorage.getItem('kp.theme')).toBe('dark');
+    app.unmount();
+
+    renderApp(api.client);
+    const restored = await screen.findByRole('button', { name: 'Theme: Dark' });
+    expect(restored).toHaveAttribute('aria-pressed', 'true');
+    await user.click(restored);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    await user.click(screen.getByRole('button', { name: /^Profile:/ }));
+    await user.click(screen.getByRole('button', { name: 'Outdoor' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'outdoor');
+    expect(localStorage.getItem('kp.theme')).toBe('outdoor');
+  });
+
   it('chooses role destinations only from the authorized route set and keeps their task order', () => {
     const items = nav(['/assessments', '/', '/athletes', '/alerts', '/today', '/portal', '/notifications']);
     expect(primaryNavigation('coach', items)).toEqual(['/today', '/alerts', '/athletes', '/assessments']);

@@ -61,14 +61,14 @@ export function Chart({
 
   return (
     <Card aria-labelledby={headingId}>
-      <header className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5">
+      <header className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 px-4 pt-4 sm:px-5">
         <div className="min-w-0 max-w-[70ch]">
-          <h2 id={headingId} className="text-base font-semibold text-ink">
+          <h2 id={headingId} className="text-base leading-snug font-semibold text-ink">
             {title}
           </h2>
           {subtitle && <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex max-w-full flex-wrap items-center gap-1">
           <Button
             variant="ghost"
             size="sm"
@@ -158,7 +158,7 @@ export function ChartDataTable({ table, caption }: { table: ChartTable; caption:
               <th
                 key={c.key}
                 scope="col"
-                className={`border-b border-line px-3 py-2 text-xs font-semibold text-ink-muted ${c.numeric ? 'text-end' : 'text-start'}`}
+                className={`border-b border-line-strong px-3 py-2.5 text-xs font-semibold text-ink-muted ${c.numeric ? 'text-end' : 'text-start'}`}
               >
                 {c.label}
               </th>

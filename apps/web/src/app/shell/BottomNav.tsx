@@ -7,6 +7,14 @@ import { Drawer } from '../../components/ui/overlays';
 import type { NavEntry } from './Sidebar';
 import { activeNavigationPath, navigationGroups } from './navigation-presentation';
 
+const tabClass = (active: boolean) =>
+  cn(
+    'relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs leading-tight font-medium transition-colors',
+    active
+      ? 'text-[var(--overview-accent)] before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-[var(--brand-saffron)]'
+      : 'text-rail-ink hover:bg-white/5 hover:text-white',
+  );
+
 /** Primary tasks follow the acting role; every other authorized destination stays in More. */
 export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryPaths: string[] }) {
   const { t } = useTranslation();
@@ -26,7 +34,7 @@ export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryP
     <>
       <nav
         aria-label={t('shell.mainNav')}
-        className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="console-rail fixed inset-x-0 bottom-0 z-30 flex min-h-16 border-t border-white/15 bg-rail pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {primary.map((item) => {
           const Icon = item.icon;
@@ -35,22 +43,10 @@ export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryP
               key={item.path}
               to={item.path}
               aria-current={active === item.path ? 'page' : undefined}
-              className={cn(
-                'relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition-colors',
-                active === item.path
-                  ? 'text-action before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-[var(--brand-saffron)]'
-                  : 'text-ink-muted',
-              )}
+              className={tabClass(active === item.path)}
             >
-              <span
-                className={cn(
-                  'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                  active === item.path && 'bg-action-soft',
-                )}
-              >
-                <Icon aria-hidden className="size-5 shrink-0" />
-              </span>
-              <span className="max-w-full text-center leading-tight">{t(item.labelKey)}</span>
+              <Icon aria-hidden className="size-5 shrink-0" />
+              <span className="max-w-full break-words">{t(item.labelKey)}</span>
             </Link>
           );
         })}
@@ -59,10 +55,8 @@ export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryP
             type="button"
             onClick={() => setOpen(true)}
             aria-expanded={open}
-            className={cn(
-              'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium',
-              inMore ? 'text-action' : 'text-ink-muted',
-            )}
+            data-active={inMore || undefined}
+            className={tabClass(inMore)}
           >
             <Menu aria-hidden className="size-5" />
             {t('nav.more')}

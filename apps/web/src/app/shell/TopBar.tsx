@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Bell, LogOut, Map as MapIcon, MonitorPlay, Users } from 'lucide-react';
+import { Bell, LogOut, Map as MapIcon, MonitorPlay, Moon, Sun, Users } from 'lucide-react';
 import type { Lang } from '@khel/i18n';
 import { Popover } from '../../components/ui/overlays';
 import { Avatar } from '../../components/ui/misc';
@@ -45,11 +45,11 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   const userName = lang === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-[var(--topbar-height)] flex-wrap items-center gap-x-2 border-b border-line bg-surface/90 px-3 py-2 backdrop-blur-md sm:gap-x-3 sm:px-5 lg:flex-nowrap">
+    <header className="sticky top-0 z-20 flex min-h-[var(--topbar-height)] flex-wrap items-center gap-x-1 border-b border-line bg-surface px-3 py-2 sm:gap-x-2 sm:px-6 lg:flex-nowrap xl:px-10">
       <Link to="/" aria-label={t('app.name')} className="shrink-0 rounded-[var(--radius-input)] md:hidden">
         <BrandMark className="size-8 text-action" />
       </Link>
-      <div className="min-w-0 flex-1">
+      <div className="console-search min-w-0 flex-1">
         <GlobalSearch />
       </div>
 
@@ -58,6 +58,18 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
       </div>
 
       <LanguageToggle value={lang === 'hi' ? 'hi' : 'en'} />
+      <IconButton
+        label={`${t('common.theme')}: ${t('shell.theme_dark')}`}
+        aria-pressed={theme === 'dark'}
+        variant="secondary"
+        onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}
+      >
+        {theme === 'dark' ? (
+          <Sun aria-hidden className="size-[18px]" />
+        ) : (
+          <Moon aria-hidden className="size-[18px]" />
+        )}
+      </IconButton>
 
       <Popover
         trigger={
@@ -67,17 +79,17 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
                 ? `${t('common.notifications')}: ${t('alerts.notifications.unread', { count: unread })}`
                 : t('common.notifications')
             }
-            className="relative"
+            className="min-w-fit flex-col"
           >
-            <Bell aria-hidden className="size-5" />
             {unread > 0 && (
               <span
                 aria-hidden
-                className="absolute -end-0.5 -top-0.5 min-w-4 rounded-full bg-action px-1 text-[10px] leading-4 font-semibold text-action-ink tabular"
+                className="z-1 -mb-1 min-w-4 self-end rounded-full bg-action px-1 text-center text-[10px] leading-[14px] font-semibold text-action-ink tabular"
               >
-                {unread > 9 ? '9+' : unread}
+                {unread}
               </span>
             )}
+            <Bell aria-hidden className="size-5 shrink-0" />
           </IconButton>
         }
         className="w-80 max-w-[calc(100vw-2rem)]"

@@ -19,11 +19,13 @@ export function CaptureForm({
   setup,
   initialTestCode,
   onCreated,
+  onCancel,
 }: {
   athleteId: string;
   setup: VideoSetup;
   initialTestCode?: string;
   onCreated: (video: VideoRecord, file: File) => void;
+  onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const { client } = useSession();
@@ -55,7 +57,7 @@ export function CaptureForm({
 
   return (
     <form
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid gap-x-6 gap-y-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (file && kind && Number(fps) >= minFps) create.mutate();
@@ -83,7 +85,11 @@ export function CaptureForm({
           </Select>
         )}
       </Field>
-      <Field label={t('video.fps')} hint={t('video.fpsHint', { min: minFps })} required>
+      <Field
+        label={t('video.fps')}
+        hint={minFps > 0 ? t('video.fpsHint', { min: minFps }) : undefined}
+        required
+      >
         {({ id, describedBy }) => (
           <Input
             id={id}
@@ -98,14 +104,21 @@ export function CaptureForm({
       </Field>
       <Field label={t('video.file')} required className="sm:col-span-2">
         {({ id }) => (
-          <input
-            id={id}
-            type="file"
-            autoFocus={!!initialKind}
-            accept="video/*"
-            className="w-full min-w-0 rounded-[var(--radius-input)] text-sm text-ink-muted file:me-3 file:h-10 file:cursor-pointer file:rounded-[var(--radius-input)] file:border file:border-line-strong file:bg-surface file:px-4 file:font-medium file:text-ink hover:file:border-line-input hover:file:bg-sunken"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
+          <>
+            <input
+              id={id}
+              type="file"
+              autoFocus={!!initialKind}
+              accept="video/*"
+              className={`w-full min-w-0 rounded-[var(--radius-input)] text-ink-muted file:me-3 file:h-10 file:cursor-pointer file:rounded-[var(--radius-input)] file:border file:border-line-input file:bg-surface file:px-4 file:text-sm file:font-medium file:text-ink hover:file:bg-sunken ${file ? 'text-[0px]' : 'text-sm'}`}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+            {file && (
+              <span aria-hidden="true" className="text-sm text-ink-muted [overflow-wrap:anywhere]">
+                {file.name}
+              </span>
+            )}
+          </>
         )}
       </Field>
       {testCode === 'PUSH_UPS' && (
@@ -132,9 +145,12 @@ export function CaptureForm({
           {error}
         </p>
       )}
-      <div className="sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4 sm:col-span-2">
         <Button type="submit" disabled={!file || !kind || Number(fps) < minFps} loading={create.isPending}>
           {t('video.start')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={create.isPending}>
+          {t('common.cancel')}
         </Button>
       </div>
     </form>

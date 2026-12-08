@@ -29,9 +29,9 @@ export function Field({ label, hint, error, required, children, className }: Fie
   const id = useId();
   const hintId = `${id}-hint`;
   const errId = `${id}-err`;
-  const describedBy = [hint ? hintId : null, error ? errId : null].filter(Boolean).join(' ') || undefined;
+  const describedBy = error ? errId : hint ? hintId : undefined;
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
         {required && (
@@ -42,7 +42,7 @@ export function Field({ label, hint, error, required, children, className }: Fie
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && !error && (
-        <p id={hintId} className="text-xs text-ink-muted">
+        <p id={hintId} className="max-w-[65ch] text-xs leading-relaxed text-ink-muted">
           {hint}
         </p>
       )}

@@ -195,3 +195,63 @@
   --ink-subtle: var(--ab-chalk-700);
   --action: var(--ab-navy-950);
 }
+
+/* Keep the web console palette on the document so portalled dialogs, menus and chart canvases
+ * inherit exactly the same colors as their page. The public pages use the base palette. */
+:root:has(.console-shell) {
+  --rail-width: clamp(200px, 17vw, 240px);
+  --topbar-height: 68px;
+  --overview-background: #192c4a;
+  --overview-ink: #ffffff;
+  --overview-muted: #e1e7ec;
+  --overview-accent: #f8c495;
+}
+
+:root:has(.console-shell):not([data-theme='outdoor']) {
+  --page: #f7f7f2;
+  --surface: #fdfdf9;
+  --surface-sunken: #edefea;
+  --surface-raised: #ffffff;
+  --ink: #182538;
+  --ink-muted: #445466;
+  --ink-subtle: #526172;
+  --line: #d8dcd8;
+  --line-strong: #b8c1c1;
+  --line-input: #75828c;
+  --action: #203c63;
+  --action-hover: #162c4c;
+  --action-soft: #e6edf4;
+  --rail: #101a30;
+  --rail-ink: #bac4d3;
+  --rail-active: #26344c;
+  --brand-saffron: #f6a45f;
+  --status-good: #285844;
+  --status-good-soft: #e0eee5;
+  --status-none: #394b64;
+  --status-none-soft: #e9edf2;
+  --chart-grid: var(--line);
+  --chart-axis: var(--ink-subtle);
+}
+
+:root[data-theme='dark']:has(.console-shell) {
+  --page: #121820;
+  --surface: #1b232d;
+  --surface-sunken: #25303b;
+  --surface-raised: #25313d;
+  --ink: #eef2f4;
+  --ink-muted: #c3ced8;
+  --ink-subtle: #afbcca;
+  --line: #364350;
+  --line-strong: #516272;
+  --line-input: #788b9b;
+  --action: #b3d0f2;
+  --action-hover: #d4e6fa;
+  --action-soft: #293e53;
+  --focus: #85baff;
+  --rail: #0b1321;
+  --overview-background: #1b314d;
+  --status-good: #b1e7cc;
+  --status-good-soft: #203d37;
+  --status-none: #c4ddf6;
+  --status-none-soft: #293e53;
+}

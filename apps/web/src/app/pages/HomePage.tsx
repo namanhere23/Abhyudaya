@@ -7,6 +7,7 @@ import { navFor } from '../routes';
 import { positionTitle } from '../shell/PositionSwitcher';
 import { withNotifications } from '../shell/navigation-presentation';
 import { EmptyState, Skeleton } from '../../components/ui/states';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { HOME_ACTIONS, homeMode } from './home-presentation';
 
 const DashboardView = lazy(() =>
@@ -34,18 +35,13 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="border-b border-line pb-5">
-        <p className="mb-2 text-xs font-semibold text-ink-muted">
-          {t('webUi.home.workspace', { role: t(`roles.${me.position.role}`) })}
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t('home.greeting', { name: name.split(' ')[0] })}
-        </h1>
-        <p className="mt-2 max-w-[65ch] text-base text-ink">{t(`webUi.home.${mode}`)}</p>
-        <p className="mt-1 text-sm text-ink-muted">
-          {t('home.scopeLine', { position: positionTitle(me.position, i18n.language) })}
-        </p>
-      </header>
+      <PageHeader
+        variant="overview"
+        eyebrow={t('webUi.home.workspace', { role: t(`roles.${me.position.role}`) })}
+        title={t('home.greeting', { name: name.split(' ')[0] })}
+        intro={mode === 'coach' ? undefined : t(`webUi.home.${mode}`)}
+        scope={t('home.scopeLine', { position: positionTitle(me.position, i18n.language) })}
+      />
 
       {mode === 'coach' && (
         <Suspense fallback={<Skeleton className="h-64" />}>

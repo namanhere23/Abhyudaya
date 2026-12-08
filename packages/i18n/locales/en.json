@@ -1046,7 +1046,15 @@
       "openInjuries_other": "{{count}} athletes with an open injury",
       "wellnessFlags_one": "{{count}} wellness check-in to follow up",
       "wellnessFlags_other": "{{count}} wellness check-ins to follow up",
-      "allClear": "Nothing is waiting for you."
+      "allClear": "Nothing is waiting for you.",
+      "schedule": "Session schedule",
+      "sessionTotal": "Sessions today",
+      "rosterEntries": "Squad enrolments",
+      "loggedMinutes": "Logged minutes",
+      "duration": "{{minutes}} min",
+      "attendance": "Attendance",
+      "noMarks": "No attendance marked today.",
+      "sessionUnmarked": "Attendance unmarked"
     },
     "sessions": {
       "title": "Training sessions",

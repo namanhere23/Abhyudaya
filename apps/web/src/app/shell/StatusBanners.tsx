@@ -79,7 +79,8 @@ export function DemoWatermark() {
           {t('app.demo')}
         </div>
       </div>
-      <p className="bg-insight px-4 py-1 text-center text-xs font-semibold text-white">
+      <p className="flex items-center justify-center gap-2 border-b border-line bg-surface px-4 py-1 text-center text-xs font-medium text-ink-muted">
+        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-insight" />
         {t('shell.demoRibbon')}
       </p>
     </>

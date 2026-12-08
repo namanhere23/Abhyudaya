@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { init } from 'echarts/core';
 import { i18n } from '../../lib/i18n';
 import { renderWithProviders } from '../../test/render';
 import { Chart, tableToCsv } from './Chart';
@@ -9,6 +10,7 @@ import {
   funnelSpec,
   histogramSpec,
   intervalSpec,
+  lineSpec,
   meanFunnelSpec,
   trajectorySpec,
   type ChartPalette,
@@ -79,6 +81,42 @@ describe('Chart', () => {
 });
 
 describe('chart presets', () => {
+  it('preserves series evidence and switches between the legend and direct labels as a trend resizes', () => {
+    const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 375, height: 240 });
+    try {
+      const spec = lineSpec(
+        {
+          categories: ['January', 'February'],
+          series: [
+            { name: 'Coverage', values: [78, 80] },
+            { name: 'Attendance', values: [86, 89] },
+          ],
+          unit: '%',
+          labels: { category: 'Month' },
+        },
+        P,
+      );
+      chart.setOption(spec.option);
+      const series = [
+        { name: 'Coverage', data: [78, 80] },
+        { name: 'Attendance', data: [86, 89] },
+      ];
+      for (const [width, show] of [
+        [375, false],
+        [800, true],
+        [375, false],
+      ] as const) {
+        chart.resize({ width });
+        expect(chart.getOption()).toMatchObject({
+          legend: [{ type: 'scroll' }],
+          series: series.map((s) => ({ ...s, endLabel: { show } })),
+        });
+      }
+    } finally {
+      chart.dispose();
+    }
+  });
+
   it('funnel of means lists units by size and places them against the outer limits', () => {
     const limits = [4, 9].map((n) => ({
       n,

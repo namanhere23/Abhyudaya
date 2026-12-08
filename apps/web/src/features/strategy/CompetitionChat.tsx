@@ -5,6 +5,7 @@ import { ArrowUp, Download, MessageCircle } from 'lucide-react';
 import { roadmapFocus, type ChatContext, type ChatReply, type RoadmapFocus } from '@khel/core';
 import { useSession } from '../../lib/session';
 import { Button } from '../../components/ui/Button';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 interface Turn {
   question: string;
@@ -83,25 +84,28 @@ function Conversation() {
   }
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-5 pb-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{L('title')}</h1>
-          <p className="text-ink-muted">{L('subtitle')}</p>
-        </div>
-        {can('strategy.plan') && (
-          <Link className="text-sm underline" to="/strategy/scenarios">
-            {L('scenarios')}
-          </Link>
-        )}
-      </header>
+      <PageHeader
+        title={L('title')}
+        intro={L('subtitle')}
+        actions={
+          can('strategy.plan') && (
+            <Link
+              className="text-sm font-medium text-action underline underline-offset-4"
+              to="/strategy/scenarios"
+            >
+              {L('scenarios')}
+            </Link>
+          )
+        }
+      />
       {!turns.length && !busy && (
-        <section className="grid gap-3 rounded-xl border border-line bg-surface p-5">
+        <section className="grid gap-3 border-t border-line-strong pt-4">
           <h2 className="flex items-center gap-2 font-semibold">
             <MessageCircle size={18} aria-hidden />
             {L('examples')}
           </h2>
           <button
-            className="w-fit rounded-lg border border-line px-4 py-2 text-left hover:bg-sunken"
+            className="w-fit max-w-full rounded-[var(--radius-input)] border border-line-input bg-surface px-4 py-2 text-start hover:bg-sunken"
             onClick={() => void send(L(personal ? 'examplePersonal' : 'exampleTeam'))}
           >
             {L(personal ? 'examplePersonal' : 'exampleTeam')}
@@ -118,7 +122,7 @@ function Conversation() {
               <span className="sr-only">{L('you')} </span>
               {question}
             </p>
-            <article className="grid min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-6">
+            <article className="grid min-w-0 gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-6">
               <p>{reply.message}</p>
               {r && (
                 <>
@@ -185,7 +189,7 @@ function Conversation() {
         {busy ? L('pending') : failed ? L('retry') : pdfError ? L('pdfError') : null}
       </div>
       <form
-        className="sticky bottom-2 z-10 grid gap-2 rounded-xl border border-line bg-surface p-3 shadow-sm"
+        className="grid gap-2 rounded-[var(--radius-card)] border border-line-strong bg-surface p-4 md:sticky md:bottom-2 md:z-10"
         onSubmit={(e) => {
           e.preventDefault();
           void send(input);
@@ -197,7 +201,7 @@ function Conversation() {
         <textarea
           ref={field}
           id="roadmap-message"
-          className="min-h-16 w-full rounded-lg border border-line bg-surface p-2"
+          className="min-h-16 w-full rounded-[var(--radius-input)] border border-line-input bg-surface px-3 py-2 text-ink"
           value={input}
           maxLength={1200}
           onChange={(e) => setInput(e.target.value)}
@@ -208,7 +212,7 @@ function Conversation() {
             }
           }}
         />
-        <div className="flex justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button type="submit" disabled={!input.trim() || busy} icon={<ArrowUp size={16} />}>
             {L('send')}
           </Button>

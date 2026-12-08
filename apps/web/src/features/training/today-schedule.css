@@ -1,0 +1,108 @@
+.today-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding-block: clamp(0.85rem, 2vw, 1.25rem);
+}
+.today-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-inline: clamp(0.65rem, 2vw, 1.5rem);
+}
+.today-metrics > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+.today-metrics dt {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.today-metrics dd {
+  font-size: clamp(1.75rem, 3.3vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+.today-columns {
+  display: grid;
+  align-items: start;
+  gap: 1.75rem;
+}
+.today-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.today-section-head h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.today-session {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.8rem, 1.7vw, 1.5rem);
+  padding-block: 1.1rem;
+}
+.today-session-time {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.4rem;
+  border-inline-start: 3px solid var(--action);
+  padding-inline-start: 0.7rem;
+}
+.today-session-time .scoreboard {
+  min-width: 3.5rem;
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+}
+.today-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  color: var(--action);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.today-action:hover {
+  text-decoration: underline;
+}
+.today-empty {
+  padding-block: 1rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.today-attendance-meter {
+  display: block;
+  width: 100%;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface-sunken);
+  color: var(--status-good);
+  accent-color: var(--status-good);
+}
+.today-attendance-meter::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface-sunken);
+}
+.today-attendance-meter::-webkit-meter-optimum-value {
+  background: var(--status-good);
+}
+.today-attendance-meter::-moz-meter-bar {
+  background: var(--status-good);
+}
+@media (min-width: 64rem) {
+  .today-columns {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 3.5vw, 3.5rem);
+  }
+}

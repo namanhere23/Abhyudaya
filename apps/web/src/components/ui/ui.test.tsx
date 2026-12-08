@@ -9,9 +9,24 @@ import { useToast } from './Toast';
 import { PercentileBar } from '../data/PercentileBar';
 import { useState } from 'react';
 import { Dialog } from './overlays';
+import { Field, Input } from './fields';
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
+});
+
+it('links an invalid field to its visible error', () => {
+  renderWithProviders(
+    <Field label="Name" hint="Enter the name." error="A name is required.">
+      {({ id, describedBy, invalid }) => (
+        <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} />
+      )}
+    </Field>,
+  );
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute(
+    'aria-describedby',
+    screen.getByRole('alert').id,
+  );
 });
 
 describe('StatusChip', () => {

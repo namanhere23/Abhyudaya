@@ -111,6 +111,36 @@
 }
 
 @layer components {
+  @media (forced-colors: none) {
+    .rail-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--rail-ink) 48%, transparent) transparent;
+    }
+    .console-rail :focus-visible {
+      outline-color: #a6d3ff;
+      outline-offset: -2px;
+    }
+  }
+
+  @media (max-width: 25rem) {
+    .console-search > button {
+      width: 2.5rem;
+      justify-content: center;
+      padding-inline: 0;
+    }
+    .console-search > button > span {
+      @apply sr-only;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .console-rail [aria-current='page']::before,
+    .console-rail button[data-active='true']::before {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+
   /*
    * The one bold element: measurement and KPI numerals set like a stadium results board — Noto Sans
    * condensed (width axis), heavy, tabular. Everything around them stays quiet.

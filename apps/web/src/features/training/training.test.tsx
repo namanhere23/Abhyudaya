@@ -296,8 +296,20 @@ describe('Today and approvals', () => {
               name: 'U14 Morning',
               institutionName: 'Sports Hostel Lucknow',
               athleteCount: 3,
-              scheduled: [{ weekday, start: '06:00', minutes: 90 }],
-              sessions: [],
+              scheduled: [
+                { weekday, start: '06:00', minutes: 90 },
+                { weekday, start: '14:00', minutes: 60 },
+              ],
+              sessions: [
+                {
+                  id: SESSION_ID,
+                  startTime: '14:00',
+                  actualMinutes: 55,
+                  approvalStatus: 'not_required',
+                  present: 2,
+                  marked: 3,
+                },
+              ],
             },
           ],
           tasks: { pendingApprovals: 0, openInjuries: 2, wellnessFlags: 0 },
@@ -305,7 +317,21 @@ describe('Today and approvals', () => {
       }),
     });
     renderApp(api.client, '/today');
-    expect(await screen.findByText('06:00 · 90 min')).toBeInTheDocument();
+    const schedule = within(await screen.findByRole('region', { name: 'Session schedule' }));
+    const rows = schedule.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByText('06:00')).toBeInTheDocument();
+    expect(within(rows[0]!).getByText('90 min')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('14:00')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('55 min')).toBeInTheDocument();
+    expect(within(rows[1]!).getByRole('link', { name: 'Open session' })).toHaveAttribute(
+      'href',
+      `/training/sessions/${SESSION_ID}`,
+    );
+    expect(screen.getByRole('meter', { name: 'Attendance 2 of 3 present' })).toHaveValue(2);
+    expect(screen.getByText('Sessions today').nextElementSibling).toHaveTextContent('2');
+    expect(screen.getByText('Squad enrolments').nextElementSibling).toHaveTextContent('3');
+    expect(screen.getByText('Logged minutes').nextElementSibling).toHaveTextContent('55');
     expect(screen.getByRole('link', { name: 'Log session' })).toHaveAttribute(
       'href',
       `/training/sessions/new?squad=${SQUAD_ID}&date=${today}&start=06:00&minutes=90`,

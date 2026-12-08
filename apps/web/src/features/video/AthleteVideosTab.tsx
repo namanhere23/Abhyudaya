@@ -86,15 +86,13 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
               athleteId={athleteId}
               setup={setup.data}
               initialTestCode={mode === 'push-ups' ? 'PUSH_UPS' : undefined}
+              onCancel={() => setMode('list')}
               onCreated={(v, file) => {
                 void qc.invalidateQueries({ queryKey: ['video', 'athlete', athleteId] });
                 setMode('list');
                 setOpen({ id: v.id, src: URL.createObjectURL(file) });
               }}
             />
-            <Button variant="ghost" size="sm" className="mt-2" onClick={() => setMode('list')}>
-              {t('common.cancel')}
-            </Button>
           </CardBody>
         )}
       </Card>
@@ -126,7 +124,7 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
               )}
               <button
                 type="button"
-                className="flex w-full flex-wrap items-center gap-2 rounded-md border border-line p-3 text-start hover:bg-surface-sunken"
+                className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-card)] border border-line bg-surface p-3 text-start hover:bg-sunken"
                 onClick={() => setOpen({ id: v.id, src: null })}
               >
                 <span className="font-medium">{testLabel(t, v.testCode, setup.data)}</span>

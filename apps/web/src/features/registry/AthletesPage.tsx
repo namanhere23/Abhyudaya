@@ -181,7 +181,7 @@ export function AthletesPage() {
             initialHidden={['squad']}
             empty={t('common.noResults')}
           />
-          <div className="flex items-center justify-between gap-3 text-sm text-ink-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
             <span className="tabular">{t('registry.showing', { shown: rows.length, total })}</span>
             {list.hasNextPage && (
               <Button
