@@ -1,4 +1,5 @@
 import type { ApiClient } from './index';
+import type { ChallengeBoard, CueId } from '@khel/core';
 
 /* ------------------------------- narratives ------------------------------- */
 
@@ -129,7 +130,17 @@ export interface VideoCaptureInput {
 }
 
 export function videoApi(c: ApiClient) {
+  const challenges = (id: string) => `/athletes/${id}/push-up-challenges`;
   return {
+    challenges: (id: string, portal = false) =>
+      c.get<ChallengeBoard>((portal ? '/portal' : '') + challenges(id)),
+    propose: (id: string, baselineId: string) => c.post<{ id: string }>(challenges(id), { baselineId }),
+    decideChallenge: (id: string, experiment: string, cue: CueId | null) =>
+      c.post<{ id: string }>(challenges(id) + '/' + experiment + '/decision', { cue }),
+    evaluateChallenge: (id: string, experiment: string, analysisId: string, tried: boolean) =>
+      c.post<{ id: string }>(challenges(id) + '/' + experiment + '/follow-up', { analysisId, tried }),
+    replayFile: (id: string, experiment: string, videoId: string) =>
+      c.download(challenges(id) + '/' + experiment + '/file/' + videoId),
     setup: () => c.get<VideoSetup>('/video/setup'),
     list: (athleteId: string) => c.get<VideoRecord[]>(`/athletes/${athleteId}/videos`),
     capture: (athleteId: string, body: VideoCaptureInput) =>

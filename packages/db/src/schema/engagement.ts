@@ -13,6 +13,7 @@ import {
 import { isDemo, pk, syncColumns, timestamps, ts } from './_common';
 import { athletes } from './registry';
 import { results } from './assessment';
+import type { ChallengeDetails, PushUpChallenge } from '@khel/core';
 
 /* ---------------------------------- Gamification (P16) ---------------------------------- */
 
@@ -269,6 +270,26 @@ export const videoAnalyses = pgTable(
     ...timestamps,
   },
   (t) => [index('video_analyses_video_id_idx').on(t.videoId)],
+);
+
+export const pushUpExperiments = pgTable(
+  'push_up_experiments',
+  {
+    id: pk(),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    baselineId: uuid('baseline_id')
+      .notNull()
+      .unique()
+      .references(() => videoAnalyses.id, { onDelete: 'cascade' }),
+    state: text('state').$type<PushUpChallenge['state']>().notNull(),
+    details: jsonb('details').$type<ChallengeDetails>().notNull(),
+    approvedBy: uuid('approved_by'),
+    approvedAt: ts('approved_at'),
+    ...timestamps,
+  },
+  (t) => [index('push_up_experiments_athlete_idx').on(t.athleteId)],
 );
 
 export const videoAnnotations = pgTable(

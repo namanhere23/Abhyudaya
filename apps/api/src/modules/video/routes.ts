@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { coachingView } from './coaching';
+import { challengeRoutes } from './challenge-routes';
 import {
   VIDEO_BODY_LIMIT,
   analysisInput,
@@ -20,6 +21,7 @@ const idParams = z.object({ id: z.uuid() });
 
 /** Video measurement (VID): capture records, pose-signal analysis, review and confirmation into results. */
 export async function videoRoutes(app: FastifyInstance) {
+  await challengeRoutes(app);
   const { videos } = app.services;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ['video'];
