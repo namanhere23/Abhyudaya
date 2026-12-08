@@ -206,6 +206,27 @@ describe('voice entry parser (FR-TRN-08)', () => {
     expect(r.ok / r.total).toBeGreaterThanOrEqual(0.85);
   });
 
+  it.each([
+    'Aaj 90 minute technical, sab present the, Ravi absent tha.',
+    'aaj 90 minute technical sab present the Ravi absent tha',
+    'आज ९० मिनट तकनीकी सब प्रेज़ेंट थे रवि एब्सेंट था',
+    'आज नब्बे मिनट टेक्निकल सब प्रेज़ेंट थे रवि एब्सेंट था',
+    'ninety minutes technical everyone was present except Ravi who was absent',
+  ])('extracts the session and named attendance exception from %s', (text) => {
+    expect(parseVoiceLog(text, ROSTER, VOCAB)).toMatchObject({
+      minutes: 90,
+      typeTags: ['technical'],
+      allPresent: true,
+      marks: [{ athleteId: 'ravi', status: 'absent' }],
+    });
+  });
+
+  it('does not mark an athlete present when the coach explicitly says not present', () => {
+    expect(parseVoiceLog('Ravi was not present', ROSTER, VOCAB).marks).toMatchObject([
+      { athleteId: 'ravi', status: 'absent' },
+    ]);
+  });
+
   it('asks the coach when a first name fits two athletes, and uses the surname when given', () => {
     const d = parseVoiceLog('Pooja nahi aayi', ROSTER, VOCAB);
     expect(d.marks).toEqual([]);

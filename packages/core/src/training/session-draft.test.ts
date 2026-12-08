@@ -38,6 +38,18 @@ describe('markForReason', () => {
 });
 
 describe('applyVoiceDraft', () => {
+  it('leaves candidates for an ambiguous exception unmarked when everyone else was present', () => {
+    const { state } = applyVoiceDraft(
+      empty,
+      draft({
+        allPresent: true,
+        ambiguous: [{ heard: 'unclear name', athleteIds: ['asha', 'ravi'] }],
+      }),
+      ROSTER,
+    );
+    expect(Object.keys(state.marks)).toEqual(['mohit']);
+  });
+
   it('fills what was said and marks everyone else present, skipping athletes without consent', () => {
     const r = applyVoiceDraft(
       empty,

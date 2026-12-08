@@ -193,8 +193,19 @@ const ARRIVED = set(
   'came',
   'come',
 );
-const PRESENT = set('present', 'upasthit', 'उपस्थित', 'hazir', 'haazir', 'हाज़िर', 'हाजिर');
-const ABSENT = set('absent', 'anupasthit', 'अनुपस्थित', 'gairhazir', 'गैरहाज़िर', 'missing');
+const PRESENT = set('present', 'प्रेज़ेंट', 'प्रेजेंट', 'upasthit', 'उपस्थित', 'hazir', 'haazir', 'हाज़िर', 'हाजिर');
+const ABSENT = set(
+  'absent',
+  'एब्सेंट',
+  'ऐब्सेंट',
+  'एब्सेन्ट',
+  'anupasthit',
+  'अनुपस्थित',
+  'gairhazir',
+  'गैरहाज़िर',
+  'missing',
+);
+const COPULA = set('was', 'were', 'is', 'are');
 const EVERYONE = set('sab', 'sabhi', 'सब', 'सभी', 'all', 'everyone', 'everybody');
 const EFFORT = set('rpe', 'effort', 'intensity', 'mehnat', 'mehanat', 'मेहनत', 'level');
 const SESSION_CONTEXT = set(
@@ -301,7 +312,9 @@ const tokenMatches = (a: string, b: string): boolean =>
 
 /** Codes whose English or Hindi label appears in the words (multi-word labels match in order). */
 function labelsIn(ws: readonly string[], list: readonly Labelled[], loose = false): string[] {
-  const tokens = ws.map(phoneticToken);
+  // English "chn" in technical terms is pronounced "kn" when dictated in Hindi script.
+  const labelKey = (word: string) => phoneticToken(word.replace(/chn/gi, 'kn'));
+  const tokens = ws.map(labelKey);
   const skel = ws.map(skeleton);
   const found: string[] = [];
   for (const [code, en, hi] of list)
@@ -310,7 +323,7 @@ function labelsIn(ws: readonly string[], list: readonly Labelled[], loose = fals
         .toLowerCase()
         .split(/[\s/()]+/)
         .filter(Boolean);
-      const kt = key.map(phoneticToken);
+      const kt = key.map(labelKey);
       const ks = key.map(skeleton);
       const hit = tokens.some((_, i) =>
         kt.every(
@@ -349,14 +362,16 @@ function namesIn(
   keys: readonly NameKey[],
   heard: string,
   ambiguous: VoiceDraft['ambiguous'],
-): string[] {
+): { ids: string[]; firstNameAt: number } {
   const tokens = ws.map(phoneticToken);
   const ids: string[] = [];
+  let firstNameAt = ws.length;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]!;
     if (t.length < 2 || STOP.has(ws[i]!)) continue;
     const byFirst = keys.filter((k) => k.first.some((f) => tokenMatches(t, f)));
     if (!byFirst.length) continue;
+    firstNameAt = Math.min(firstNameAt, i);
     const next = tokens[i + 1] ?? '';
     const bySurname = byFirst.filter((k) => k.rest.some((r) => tokenMatches(next, r)));
     const pick = bySurname.length ? bySurname : byFirst;
@@ -366,7 +381,7 @@ function namesIn(
     } else if (!ambiguous.some((a) => a.heard === heard))
       ambiguous.push({ heard, athleteIds: pick.map((k) => k.id) });
   }
-  return ids;
+  return { ids, firstNameAt };
 }
 
 /** The status a clause states, from built-in spoken forms and the absence reason labels. */
@@ -375,7 +390,8 @@ function statusIn(
   vocab: VoiceVocabulary,
 ): { status: AttendanceStatus; reason: string | null } | null {
   for (let i = 0; i < ws.length; i++)
-    if (NEGATION.has(ws[i]!) && ARRIVED.has(ws[i + 1] ?? '')) return { status: 'absent', reason: null };
+    if (NEGATION.has(ws[i]!) && (ARRIVED.has(ws[i + 1] ?? '') || PRESENT.has(ws[i + 1] ?? '')))
+      return { status: 'absent', reason: null };
   for (const [status, forms] of STATUS_WORDS)
     if (ws.some((w) => forms.has(w))) return { status, reason: null };
   const [code] = labelsIn(ws, vocab.absenceReasons);
@@ -442,7 +458,7 @@ export function parseVoiceLog(
     // Counts: "25 bachche aaye", "3 nahi aaye", "3 absent", "sab aaye".
     for (let i = 0; i < ws.length; i++) {
       const n = numberAt(ws, i);
-      const tail = ws.slice(i + (n?.len ?? 1), i + 4).filter((w) => !PEOPLE.has(w));
+      const tail = ws.slice(i + (n?.len ?? 1), i + 4).filter((w) => !PEOPLE.has(w) && !COPULA.has(w));
       if (EVERYONE.has(ws[i]!) && (ARRIVED.has(tail[0] ?? '') || PRESENT.has(tail[0] ?? '')))
         draft.allPresent = true;
       if (!n || HOUR.has(tail[0] ?? '') || MINUTE.has(tail[0] ?? '')) continue;
@@ -451,11 +467,12 @@ export function parseVoiceLog(
       else if (ARRIVED.has(tail[0] ?? '') || PRESENT.has(tail[0] ?? '')) draft.presentCount = n.value;
     }
 
-    const ids = namesIn(ws, keys, clause, draft.ambiguous);
+    const { ids, firstNameAt } = namesIn(ws, keys, clause, draft.ambiguous);
+    // Dictation often omits commas between the session description and the first named athlete.
+    for (const code of labelsIn(ws.slice(0, firstNameAt), vocab.sessionTypes))
+      if (!draft.typeTags.includes(code)) draft.typeTags.push(code);
     const whole = statusIn(ws, vocab);
     if (!ids.length) {
-      for (const code of labelsIn(ws, vocab.sessionTypes))
-        if (!draft.typeTags.includes(code)) draft.typeTags.push(code);
       // "3 nahi aaye: Ravi, Asha aur Pooja" — a status with no names applies to the names that follow.
       orphan = whole;
       if (whole && carry.length) {
@@ -470,7 +487,7 @@ export function parseVoiceLog(
     const several = statuses.filter(Boolean).length > 1;
     let pendingIds: string[] = [...carry];
     parts.forEach((p, idx) => {
-      const pIds = namesIn(p, keys, clause, draft.ambiguous);
+      const { ids: pIds } = namesIn(p, keys, clause, draft.ambiguous);
       const st = several ? statuses[idx] : whole;
       if (!st) {
         pendingIds.push(...pIds);

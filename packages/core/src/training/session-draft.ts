@@ -79,7 +79,9 @@ export function applyVoiceDraft(
   }
   if (marked.length) filled.push('marks');
   if (draft.allPresent) {
-    for (const id of recordable) if (!next.marks[id]) next.marks[id] = { status: 'present', reason: null };
+    const unresolved = new Set(draft.ambiguous.flatMap((name) => name.athleteIds));
+    for (const id of recordable)
+      if (!next.marks[id] && !unresolved.has(id)) next.marks[id] = { status: 'present', reason: null };
     filled.push('allPresent');
   }
   return { state: next, filled, blocked, marked };

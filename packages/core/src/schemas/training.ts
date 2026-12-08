@@ -58,7 +58,8 @@ export const injuryUpdateSchema = z.object({
 });
 export type InjuryUpdate = z.infer<typeof injuryUpdateSchema>;
 
+export const VOICE_TRANSCRIPT_MAX_LENGTH = 2000;
 export const voiceParseInputSchema = z.object({
   squadId: z.uuid(),
-  transcript: z.string().trim().min(1).max(2000),
+  transcript: z.string().trim().min(1).max(VOICE_TRANSCRIPT_MAX_LENGTH),
 });

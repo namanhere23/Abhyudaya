@@ -14,9 +14,13 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 952 passed / 0 failed (2026-12-09, Landing district map verification) |
+| Tests (last full run) | 962 passed / 0 failed (2026-12-09, Web spoken training sessions) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
+
+## Spoken training sessions
+
+Web coaches can choose Hindi/Hinglish or Indian English, watch the transcript appear, then stop and correct it. **Fill the form** applies the transcript to the current squad and lists the attendance changes for review. Ambiguous names stay open for the coach to resolve. **Save session** records the reviewed entries. Coaches can also type the transcript when microphone access is unavailable.
 
 ## Landing page district map
 
@@ -116,6 +120,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Web integration follow-up | 952 | 0 | All 148 Vitest files passed. Playwright passed 29 functional checks. The district dashboard measured 424 ms p95 during the concurrent run and 148 ms on a separate run against the 400 ms limit. Seven opt-in screenshot checks were skipped. Workspace type checks, lint and the production web build passed (243.5 KB gzipped). |
 | 2026-12-08 | Sign-in sunrise | 952 | 0 | All 148 Vitest files passed. Both sign-in Playwright checks passed, covering the glow bounds, phone overflow and accessibility. Chrome also verified forced colors. Workspace type checks, lint and the production web build passed (243.8 KB gzipped). |
 | 2026-12-09 | Landing district map verification | 952 | 0 | All 148 Vitest files and both landing Playwright tests passed. Chrome verified the chapter link in animated and reduced-motion views at 1440 and 390 px. Workspace type checks, lint and the 245.3 KB gzipped first-load bundle passed. |
+| 2026-12-09 | Web spoken training sessions | 962 | 0 | All 148 Vitest files and both coach-session Playwright tests passed. Chrome used simulated speech with the real API to fill, correct, save and reload a session. Workspace type checks, lint and the production build passed. First-load JavaScript was 245.7 KB gzipped. |
 
 ## Phase log
 

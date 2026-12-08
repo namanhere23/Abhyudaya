@@ -49,6 +49,7 @@ FR-TRN-01…08 acceptance criteria.
 ## Completion checklist
 - [x] T01 sessions  - [x] T02 attendance  - [x] T03 summaries  - [x] T04 injuries  - [x] T05 wellness
 - [x] T06 voice  - [x] T07 web  - [x] T08 mobile  - [x] T09 tests green
+- [x] Web session dictation supports a spoken language independent of the screen language, live transcript correction after dictation, and review of named attendance exceptions before saving.
 
 ## What was delivered
 * **API** (`modules/training`):

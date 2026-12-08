@@ -70,7 +70,7 @@ export function NewSessionPage() {
         intro={`${squad.data.name} · ${squad.data.institutionName}`}
       />
       <SessionForm
-        key={id}
+        key={`${id}:${squadId}`}
         id={id}
         squad={squad.data}
         roster={squad.data.roster}

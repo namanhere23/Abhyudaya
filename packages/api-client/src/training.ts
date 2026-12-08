@@ -285,8 +285,8 @@ export function trainingApi(c: ApiClient) {
       followUp: (id: string) => c.post<WellnessCheckin>(`/wellness/${id}/follow-up`),
     },
     voice: {
-      parse: (squadId: string, transcript: string) =>
-        c.post<VoiceDraftResult>('/training/voice/parse', { squadId, transcript }),
+      parse: (squadId: string, transcript: string, signal?: AbortSignal) =>
+        c.post<VoiceDraftResult>('/training/voice/parse', { squadId, transcript }, { signal }),
       vocabulary: () => c.get<VoiceVocabularyDto>('/training/voice/vocabulary'),
     },
   };

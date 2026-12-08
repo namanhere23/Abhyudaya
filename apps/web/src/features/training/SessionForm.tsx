@@ -65,6 +65,7 @@ export function SessionForm({
   const toast = useToast();
   const [v, setV] = useState(initial);
   const [usedVoice, setUsedVoice] = useState(false);
+  const [voicePending, setVoicePending] = useState(false);
   const initialEfforts = initial.efforts ?? {};
   const [passAround, setPassAround] = useState(Object.values(initialEfforts).some((e) => e !== null));
   const [efforts, setEfforts] = useState<Record<string, number | null>>(initialEfforts);
@@ -317,7 +318,7 @@ export function SessionForm({
         )}
         {canEdit && (
           <div className="sticky bottom-16 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-surface py-3 md:bottom-0">
-            <Button size="lg" loading={save.isPending} onClick={() => save.mutate()}>
+            <Button size="lg" loading={save.isPending} disabled={voicePending} onClick={() => save.mutate()}>
               {t('training.sessions.save')}
             </Button>
             {save.isError && (
@@ -333,6 +334,7 @@ export function SessionForm({
           <Card>
             <CardBody>
               <VoicePanel
+                onBusyChange={setVoicePending}
                 squadId={squad.squadId}
                 roster={roster}
                 vocabulary={vocab.data}
@@ -343,6 +345,7 @@ export function SessionForm({
                   marks: v.marks,
                 }}
                 onApply={(applied) => {
+                  recovery.changed();
                   setV((x) => ({ ...x, ...applied.state }));
                   setUsedVoice(true);
                 }}

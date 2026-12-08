@@ -62,7 +62,7 @@ production with unsafe values.
 | `RATE_LIMIT_MAX` | requests per minute per user (default 600) |
 | `LOG_LEVEL` | `info` |
 | `META_API_KEY`, `META_COACHING_MODEL` | Set the API process secret to enable push-up coaching. The model defaults to `muse-spark-1.3`. The backend sends anonymous rep measurements to `api.meta.ai` over HTTPS. |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | optional; narratives, score-sheet extraction and voice parsing. Without a key the deterministic fallbacks are used |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional for narratives and score-sheet extraction. Web session dictation uses the browser's speech service and parses the transcript with the shared training rules. |
 | `SMS_PROVIDER=http`, `SMS_API_URL`, `SMS_API_KEY`, `SMS_SENDER_ID` | SMS through a DLT-registered HTTP gateway (sign-in OTPs, escalations). Each SMS template code needs its DLT content-template ID in the `messaging.sms_dlt_templates` setting, or it is not sent |
 | `WHATSAPP_PROVIDER=cloud`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_BASE` | WhatsApp Cloud API. Only templates listed in `messaging.whatsapp_templates` (code → approved name) are sent |
 | `EMAIL_PROVIDER=smtp`, `SMTP_URL`, `EMAIL_FROM` | scheduled reports by email through the department's SMTP relay |

@@ -1,5 +1,5 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { i18n, setLanguage } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
@@ -240,6 +240,98 @@ describe('session attendance', () => {
 });
 
 describe('voice entry', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows revised live words once, preserves a typed prefix, and releases the microphone on exit', async () => {
+    class Engine {
+      static last: Engine;
+      lang = '';
+      interimResults = false;
+      onstart?: () => void;
+      onresult?: (event: { results: { transcript: string }[][] }) => void;
+      onend?: () => void;
+      abort = vi.fn();
+      start() {
+        Engine.last = this;
+        this.onstart?.();
+      }
+      stop() {
+        this.onend?.();
+      }
+    }
+    vi.stubGlobal('webkitSpeechRecognition', Engine);
+    const { unmount } = renderApp(server().client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    const transcript = await screen.findByLabelText('What was said');
+    await user.type(transcript, 'Today');
+    await user.selectOptions(screen.getByLabelText('Spoken language'), 'hi-IN');
+    await user.click(screen.getByRole('button', { name: 'Start speaking' }));
+    const first = Engine.last;
+    expect(first.lang).toBe('hi-IN');
+    expect(first.interimResults).toBe(true);
+    expect(screen.getByRole('button', { name: 'Save session' })).toBeDisabled();
+    act(() => first.onresult?.({ results: [[{ transcript: 'nine' }]] }));
+    expect(transcript).toHaveValue('Today nine');
+    act(() =>
+      first.onresult?.({ results: [[{ transcript: 'ninety minutes' }], [{ transcript: 'technical' }]] }),
+    );
+    expect(transcript).toHaveValue('Today ninety minutes technical');
+    await user.click(screen.getByRole('button', { name: 'Stop' }));
+    await user.click(screen.getByRole('button', { name: 'Start speaking' }));
+    act(() => first.onend?.());
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+    act(() => Engine.last.onresult?.({ results: [[{ transcript: 'Ravi absent' }]] }));
+    expect(transcript).toHaveValue('Today ninety minutes technical Ravi absent');
+    unmount();
+    expect(Engine.last.abort).toHaveBeenCalledOnce();
+  });
+
+  it('keeps typed entry and retry available when microphone permission is denied', async () => {
+    class Denied {
+      start() {
+        throw new DOMException('Microphone denied', 'NotAllowedError');
+      }
+    }
+    vi.stubGlobal('SpeechRecognition', Denied);
+    renderApp(server().client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    const transcript = await screen.findByLabelText('What was said');
+    await user.type(transcript, '60 minutes');
+    await user.click(screen.getByRole('button', { name: 'Start speaking' }));
+    expect(await screen.findByText(/Allow microphone access/)).toBeVisible();
+    expect(transcript).toHaveValue('60 minutes');
+    expect(screen.getByRole('button', { name: 'Fill the form' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Start speaking' })).toBeEnabled();
+  });
+
+  it('keeps the transcript after a rejected parse, and uses loaded vocabulary on an offline retry', async () => {
+    let offline = false;
+    const api = server({
+      'POST /training/voice/parse': () => {
+        if (offline) throw new TypeError('Failed to fetch');
+        return { status: 403, body: { status: 403, title: 'Forbidden' } };
+      },
+    });
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    const transcript = await screen.findByLabelText('What was said');
+    const log = 'Aaj 75 minute technical sab present the Ravi absent tha';
+    await user.type(transcript, log);
+    await user.click(screen.getByRole('button', { name: 'Fill the form' }));
+    expect(await screen.findByText("You don't have permission to do this.")).toBeVisible();
+    expect(screen.getByLabelText(/^Minutes/)).not.toHaveValue(75);
+    expect(transcript).toHaveValue(log);
+    offline = true;
+    await user.click(screen.getByRole('button', { name: 'Fill the form' }));
+    expect(await screen.findByText('Minutes: 75')).toBeVisible();
+    expect(screen.getByText('Ravi Kumar · Absent')).toBeVisible();
+    expect((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Absent' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
   it('fills the form from a spoken log and lists what it filled, without saving', async () => {
     const api = server({
       'POST /training/voice/parse': () => ({
