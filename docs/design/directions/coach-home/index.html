@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101c38" />
+    <title>Coach home · Abhyudaya</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="preview.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-label="skip">Skip to content</a>
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="mark" viewBox="0 0 64 64">
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5">
+            <path d="M8 46a24 24 0 0 1 48 0" />
+            <path opacity=".58" d="M18.5 46a13.5 13.5 0 0 1 27 0" />
+            <path d="M6 55h52" />
+          </g>
+          <circle fill="#ffac5e" cx="32" cy="43" r="5.5" />
+        </symbol>
+        <symbol id="grid" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.3" />
+          <rect x="14" y="3" width="7" height="7" rx="1.3" />
+          <rect x="3" y="14" width="7" height="7" rx="1.3" />
+          <rect x="14" y="14" width="7" height="7" rx="1.3" />
+        </symbol>
+        <symbol id="calendar" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3" />
+        </symbol>
+        <symbol id="squad" viewBox="0 0 24 24">
+          <circle cx="9" cy="8" r="3" />
+          <path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5" />
+        </symbol>
+        <symbol id="checklist" viewBox="0 0 24 24">
+          <rect x="5" y="4" width="14" height="17" rx="2" />
+          <path d="M9 4V2h6v2m-6 9 2 2 4-5" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.2" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+        <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="track" viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="7" />
+          <rect x="5.5" y="8.5" width="13" height="7" rx="3.5" />
+        </symbol>
+        <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 13h5l3-7 4 13 3-8 2 2h3" /></symbol>
+      </defs>
+    </svg>
+    <div class="layout">
+      <aside class="rail">
+        <a href="#overview" class="brand"
+          ><svg aria-hidden="true"><use href="#mark" /></svg
+          ><span><b>Abhyudaya</b><small lang="hi">अभ्युदय</small></span></a
+        >
+        <div class="rail-line"></div>
+        <p class="rail-cap" data-label="workspace">Workspace</p>
+        <nav id="main-nav" aria-label="Workspace navigation"></nav>
+        <div class="rail-foot">
+          <span class="avatar" aria-hidden="true">AR</span
+          ><span
+            ><strong data-label="name">Asha Rawat</strong
+            ><small data-label="role">Athletics coach</small></span
+          >
+        </div>
+      </aside>
+      <div class="workspace" id="overview">
+        <header class="topbar">
+          <a class="mobile-brand" href="#overview"
+            ><svg aria-hidden="true"><use href="#mark" /></svg>Abhyudaya</a
+          >
+          <div class="crumb">
+            <span data-label="workspace">Workspace</span><span aria-hidden="true">/</span
+            ><b data-label="home">Overview</b>
+          </div>
+          <div class="utilities">
+            <span class="date"
+              ><svg class="icon"><use href="#calendar" /></svg
+              ><span data-label="date">Tuesday, 08-12-2026</span></span
+            ><span class="utility-rule"></span>
+            <div class="languages" role="group" aria-label="Language">
+              <button lang="en" data-lang="en" aria-pressed="true">EN</button
+              ><button lang="hi" data-lang="hi" aria-pressed="false">हिं</button>
+            </div>
+          </div>
+        </header>
+        <main id="main">
+          <section class="hero" aria-labelledby="greeting">
+            <svg class="lanes" viewBox="0 0 520 235" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+              <g fill="none" stroke="#6d83a4" stroke-width="1.6">
+                <path d="M-18 280 199 64C252 11 282 16 342 16H560" />
+                <path d="M8 282 214 77C266 25 284 33 344 33H560" />
+                <path d="M36 281 226 91C276 41 290 50 344 50H560" />
+                <path d="M62 282 239 105C286 58 294 67 346 67H560" />
+                <path d="M89 282 251 120C296 75 301 84 348 84H560" />
+                <path d="M116 282 264 135C304 95 311 101 350 101H560" />
+              </g>
+              <path
+                fill="none"
+                stroke="#f6a45f"
+                stroke-width="2"
+                d="M83 235 226 91C276 41 290 50 344 50h82"
+              />
+              <g fill="none" stroke="#acbfd6" opacity=".53"><path d="m182 73 70 68m171-135v106" /></g>
+            </svg>
+            <div class="hero-copy">
+              <div class="eyebrow"><i></i><span data-label="coachWorkspace">Coach workspace</span></div>
+              <h1 id="greeting" data-label="greeting">Good morning, Asha.</h1>
+              <p class="scope">
+                <svg class="icon"><use href="#pin" /></svg
+                ><span data-label="scope">Lucknow district · Athletics</span>
+              </p>
+            </div>
+          </section>
+          <section class="metrics" aria-label="Today's overview" id="metrics"></section>
+          <div class="columns">
+            <section class="schedule" id="sessions" aria-labelledby="schedule-title">
+              <div class="section-head">
+                <h2 id="schedule-title" data-label="schedule">Session schedule</h2>
+                <span class="today" data-label="today">Today</span>
+              </div>
+              <div class="session-list" id="session-list"></div>
+            </section>
+            <div class="side-sections">
+              <section id="squads" aria-labelledby="squads-title">
+                <div class="section-head"><h2 id="squads-title" data-label="squads">My squads</h2></div>
+                <div class="squad-list" id="squad-list"></div>
+              </section>
+              <section id="attendance" aria-labelledby="attendance-title">
+                <div class="section-head">
+                  <h2 id="attendance-title" data-label="attendance">Attendance</h2>
+                </div>
+                <div id="attendance-summary"></div>
+              </section>
+            </div>
+          </div>
+          <footer class="foot">
+            <span class="preview-dot"></span><span data-label="foot">Design preview · Sample data</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="dialog-top">
+        <p class="eyebrow" id="detail-kind"></p>
+        <button class="icon-btn" id="close-detail" aria-label="Close">
+          <svg class="icon"><use href="#close" /></svg>
+        </button>
+      </div>
+      <h2 id="detail-title"></h2>
+      <dl id="detail-body"></dl>
+    </dialog>
+  </body>
+</html>
