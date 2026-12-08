@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { allowsPurpose } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Badge, Card, EmptyState, Row, Score, Screen, SectionTitle, T, type Tone } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Row, Score, Screen, SectionTitle, T, type Tone } from '../components/ui';
 import { SummaryCard } from './narratives/SummaryCard';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athleteAnalytics, athleteDetail } from '../offline/repos';
@@ -32,10 +32,10 @@ const CONSENT_TONE: Record<string, Tone> = {
  * An athlete as stored on this phone: identity, squads, consent and attendance. Guardians' and minors'
  * contact details are never synced to devices, so they are not shown here (web profile only).
  */
-export function AthleteScreen({ id }: { id: string }) {
+export function AthleteScreen({ id, onTracker }: { id: string; onTracker?: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
-  const { reference } = useApp();
+  const { reference, session } = useApp();
   const detail = useLive((s) => athleteDetail(s, id), [id]);
   const analytics = useLive((s) => athleteAnalytics(s, id), [id]);
   if (detail === undefined) return <Screen>{null}</Screen>;
@@ -81,6 +81,9 @@ export function AthleteScreen({ id }: { id: string }) {
         </T>
       </Card>
 
+      {onTracker && session?.capabilities['wearables.view'] && (
+        <Button label={t('wearable.tab')} onPress={onTracker} />
+      )}
       <PerformanceCard
         view={analytics ? performanceView(analytics.progress, analytics.scores, reference) : null}
         scores={analytics?.scores ?? []}

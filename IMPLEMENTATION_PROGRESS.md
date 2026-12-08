@@ -8,14 +8,14 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 94.5% |
+| Overall completion | 94.6% |
 | Phases completed | 22 / 25 |
-| Tasks completed | 208 / 220 |
+| Tasks completed | 209 / 221 |
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 955 passed / 0 failed (2026-12-08, Wearable pilot regression) |
-| Last updated | 2026-12-08 |
+| Tests (last full run) | 959 passed / 0 failed (2026-12-09, Athlete profile fitness tracker) |
+| Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
 ## Strategic planning follow-up
@@ -91,6 +91,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Web UI first delivery — full regression | 900 | 0 | 139 files in 245.28 s on Node 24; 17 distinct Playwright checks passed across responsive, accessibility, workspace/draft recovery, coach offline sync and Hindi guardian flows. All seven workspace typechecks, repository lint, production web build and 234.0 KB / 250 KB entry budget passed. Earlier full run: 891 passed and one P22 test-file import failure; canonical locale imports fixed it, 9 targeted tests passed, then this clean full run passed. |
 | 2026-12-08 | Merged competition planning and selection review | 921 | 0 | 145 files on Node 24. All eight targeted Playwright scenarios passed. Both migration histories upgraded successfully in PGlite. Workspace type checks, lint and production web build passed. |
 | 2026-12-08 | Wearable pilot regression | 955 | 0 | 155 Vitest files with two workers. The focused run passed 17 wearable tests including OAuth, Android replay and offline erasure, plus four progress-tracker checks. All 29 runnable Playwright checks passed across the original run and targeted rerun, with 7 opt-in screenshots skipped. The production web entry measured 244.2 KB (budget 250 KB). An athlete downloaded a 12,961-byte PDF on the running local demo at 390 px without horizontal overflow. |
+| 2026-12-09 | Athlete profile fitness tracker | 959 | 0 | 156 Vitest files passed. All 30 runnable Playwright checks passed, including the coach profile on a phone and the athlete portal. Seven optional screenshots were skipped. Workspace types, lint and production web build passed. |
 
 ## Phase log
 
@@ -524,3 +525,4 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | --- | --- | --- |
 | P29-T01 | Consent, ingestion, athlete and coach analysis, and software regression | ✅ |
 | P29-T02 | Field validation with an adult athlete, physical tracker and live provider account | ⬜ |
+| P29-T03 | Athlete-profile tracker histories, personal comparisons and sharing enforcement | ✅ |

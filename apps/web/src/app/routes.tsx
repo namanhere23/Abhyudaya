@@ -182,6 +182,11 @@ export const featureRoutes: FeatureRoute[] = [
     path: '/wearables',
     element: <WearablesPage />,
     anyOf: ['wearables.view', 'wearables.cohort'],
+  },
+  {
+    path: '/wearables/cohort',
+    element: <WearablesPage />,
+    anyOf: ['wearables.cohort'],
     nav: { labelKey: 'wearable.title', icon: HeartPulse, order: 70 },
   },
   { path: '/strategy', element: <CompetitionChat />, anyOf: ['strategy.chat'], nav: { labelKey: 'roadmap.title', icon: Lightbulb, order: 71 } },

@@ -4,6 +4,7 @@ import { createDb } from './client';
 import { runMigrations } from './migrate';
 import { seedReference } from './seed/reference';
 import { seedDemo } from './seed/demo/generate';
+import { seedTrackerProfiles } from './seed/demo/tracker';
 import { seedRoadmapProgram } from './seed/demo/roadmap';
 import { hasDemoData, resetDemo } from './seed/reset';
 
@@ -25,6 +26,9 @@ async function main() {
         await runMigrations(handle);
         console.log('✔ reference data', await seedReference(handle.db));
         break;
+      case 'seed-tracker-demo':
+        console.log(await seedTrackerProfiles(handle.db));
+        break;
       case 'seed-roadmap-demo':
         await seedRoadmapProgram(handle.db);
         break;
@@ -43,7 +47,7 @@ async function main() {
         break;
       }
       default:
-        console.error('usage: cli.ts migrate | seed-reference | seed-demo | seed-roadmap-demo | reset-demo');
+        console.error('usage: cli.ts migrate | seed-reference | seed-demo | seed-roadmap-demo | seed-tracker-demo | reset-demo');
         process.exitCode = 1;
     }
   } finally {

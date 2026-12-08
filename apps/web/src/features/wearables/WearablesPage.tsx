@@ -9,11 +9,11 @@ import { SleepComparison } from './SleepComparison';
 import { SharingControls } from './SharingControls';
 import { TrainingContext } from './TrainingContext';
 import { TrackerReport } from './TrackerReport';
-export default function WearablesPage() {
+export default function WearablesPage({ athleteId }: { athleteId?: string } = {}) {
   const { me } = useSession();
-  return <Workspace key={me?.position.id + '-' + me?.user.id} />;
+  return <Workspace key={[me?.position.id, me?.user.id, athleteId].join('/')} athleteId={athleteId} />;
 }
-function Workspace() {
+function Workspace({ athleteId }: { athleteId?: string }) {
   const { me, client, can } = useSession(),
     { t } = useTranslation(),
     L = (k: string) => t('wearable.' + k);
@@ -23,7 +23,7 @@ function Workspace() {
   const individual = !!can('wearables.view'),
     self = !!can('wearables.self');
   const [selected, select] = useState(''),
-    [date, setDate] = useState(istToday()),
+    [chosenDate, setDate] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
     [message, setMessage] = useState('');
@@ -44,15 +44,23 @@ function Workspace() {
   );
   const own = useQuery({ queryKey: [...key, 'own'], queryFn: api.own, enabled: self, retry: false });
   const members = useQuery({
-    queryKey: [...key, 'members'],
-    queryFn: api.members,
+    queryKey: [...key, 'members', athleteId],
+    queryFn: () => api.members(athleteId),
+    staleTime: 0,
+    refetchInterval: !self ? 15000 : false,
     enabled: individual,
     retry: false,
   });
-  const person = members.data?.find((x) => x.id === selected) ?? members.data?.[0];
+  const person = members.isSuccess
+    ? (members.data.find((x) => x.id === (athleteId ?? selected)) ??
+      (athleteId ? undefined : members.data[0]))
+    : undefined;
+  const date = chosenDate || (me?.demo && person?.latestDate) || istToday();
   const eraseId = person
     ? own.data?.find((c) => c.athleteId === person.id)?.athleteId
-    : own.data?.[0]?.athleteId;
+    : athleteId
+      ? own.data?.find((c) => c.athleteId === athleteId)?.athleteId
+      : own.data?.[0]?.athleteId;
   const cohort = useQuery({
     queryKey: [...key, 'cohort'],
     queryFn: api.cohort,
@@ -109,7 +117,7 @@ function Workspace() {
           )}
         </section>
       )}
-      {individual && me?.demo && (
+      {!athleteId && individual && me?.demo && (
         <div className="flex flex-wrap gap-2">
           <Button disabled={busy} onClick={() => simulate('baseline')}>
             {L('demo')}
@@ -120,26 +128,28 @@ function Workspace() {
         </div>
       )}
       {individual && members.isPending && <p>{L('loading')}</p>}
-      {individual && members.data?.length === 0 && <p>{L('empty')}</p>}
+      {individual && members.isSuccess && !person && <p>{L(athleteId ? 'unavailable' : 'empty')}</p>}
       {person && (
         <>
           <div className="flex flex-wrap gap-4">
-            <label>
-              {L('athlete')}{' '}
-              <select
-                value={person.id}
-                onChange={(e) => {
-                  select(e.target.value);
-                  setConfirm(false);
-                }}
-              >
-                {members.data?.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!athleteId && !self && (
+              <label>
+                {L('athlete')}{' '}
+                <select
+                  value={person.id}
+                  onChange={(e) => {
+                    select(e.target.value);
+                    setConfirm(false);
+                  }}
+                >
+                  {members.data?.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               {L('date')}{' '}
               <input type="date" value={date} max={istToday()} onChange={(e) => setDate(e.target.value)} />
@@ -214,6 +224,7 @@ function Workspace() {
                       coach,
                       regional,
                     });
+                    if (me?.demo) await api.demo('baseline');
                     setAgree(false);
                   })
                 }

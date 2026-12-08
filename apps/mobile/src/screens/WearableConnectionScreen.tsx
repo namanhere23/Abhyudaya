@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Platform, TurboModuleRegistry } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NetworkError } from '@khel/api-client';
 import { formatDateIST, istToday, type WearableMetric, type WearableTimeline } from '@khel/core';
@@ -7,7 +8,7 @@ import { Screen, T, Button, SwitchRow } from '../components/ui';
 import { readAndroidDays } from '../lib/health-connect';
 import { discardTracker, queueTracker, flushTracker } from '../sync/wearable-outbox';
 
-export function WearableConnectionScreen() {
+export function WearableConnectionScreen({ athleteId }: { athleteId: string }) {
   const { client, session, store } = useApp(),
     { t } = useTranslation(),
     L = (k: string) => t('wearable.' + k);
@@ -21,25 +22,48 @@ export function WearableConnectionScreen() {
   const [report, setReport] = useState<WearableTimeline>(),
     [confirm, setConfirm] = useState(false);
   const [id, setId] = useState<string>();
+  const request = useRef<symbol | null>(null);
+  const [loading, setLoading] = useState(true);
   const refresh = useCallback(async () => {
-    const [member] = await client.wearables.members();
-    setId(member?.id);
-    if (!member?.connected) {
-      setReport(undefined);
-      return;
+    const generation = Symbol();
+    request.current = generation;
+    try {
+      const [member] = await client.wearables.members(athleteId);
+      if (generation !== request.current) return;
+      setId(member?.id);
+      if (!member?.connected) {
+        setReport(undefined);
+        return;
+      }
+      const r = await client.wearables.timeline(member.id, member.latestDate || istToday());
+      if (generation !== request.current) return;
+      setReport(r);
+      if (r.source === 'healthConnect') {
+        setSteps(r.metrics.includes('steps'));
+        setHeart(r.metrics.includes('restingHr'));
+        setSleep(r.metrics.includes('sleepMinutes'));
+        setCoach(r.coach);
+      }
+    } catch (error) {
+      if (generation === request.current) {
+        setReport(undefined);
+        setId(undefined);
+        setMessage(t('wearable.error'));
+      }
+      throw error;
+    } finally {
+      if (generation === request.current) setLoading(false);
     }
-    const r = await client.wearables.timeline(member.id, istToday());
-    setReport(r);
-    if (r.source === 'healthConnect') {
-      setSteps(r.metrics.includes('steps'));
-      setHeart(r.metrics.includes('restingHr'));
-      setSleep(r.metrics.includes('sleepMinutes'));
-      setCoach(r.coach);
-    }
-  }, [client]);
+  }, [client, athleteId, t]);
   useEffect(() => {
-    void refresh().catch(() => setMessage(t('wearable.error')));
-  }, [refresh, t]);
+    const update = () => void refresh().catch(() => undefined);
+    update();
+    const timer = session?.role === 'coach' ? setInterval(update, 15000) : undefined;
+    return () => {
+      request.current = null;
+      clearInterval(timer);
+    };
+  }, [refresh, session?.role]);
   async function sync() {
     setBusy(true);
     try {
@@ -111,25 +135,72 @@ export function WearableConnectionScreen() {
           ))}
         </>
       )}
-      {(!report || report.source === 'healthConnect') && (
-        <>
-          {!report && (
-            <>
-              <SwitchRow label={L('steps')} value={steps} onChange={setSteps} />
-              <SwitchRow label={L('restingHr')} value={heart} onChange={setHeart} />
-              <SwitchRow label={L('sleepMinutes')} value={sleep} onChange={setSleep} />
-              <SwitchRow label={L('coach')} value={coach} onChange={setCoach} />
-            </>
+      {loading && <T>{L('loading')}</T>}
+      {!loading && !report && !id && !message && <T>{L('unavailable')}</T>}
+      {report?.sleepWeek && (
+        <T>
+          {t(
+            'wearable.' +
+              (report.sleepWeek.minutes > 0
+                ? 'weekMore'
+                : report.sleepWeek.minutes < 0
+                  ? 'weekLess'
+                  : 'weekLevel'),
+            { minutes: Math.abs(report.sleepWeek.minutes), days: report.sleepWeek.days },
           )}
-          <SwitchRow label={L('notice')} value={agree} onChange={setAgree} />
-          <Button
-            label={L('sync')}
-            disabled={busy || !id || !agree || (!steps && !heart && !sleep)}
-            onPress={() => void sync()}
-          />
-        </>
+        </T>
       )}
-      {report && id && (
+      {report?.sleepPulse && (
+        <T>
+          {t('wearable.mobilePattern', {
+            minutes: report.sleepPulse.boundary,
+            short: report.sleepPulse.shorter.bpm,
+            long: report.sleepPulse.longer.bpm,
+            n: report.sleepPulse.shorter.days + report.sleepPulse.longer.days,
+          })}
+        </T>
+      )}
+      {report?.sleepPulse?.dailyChange && (
+        <T>{t('wearable.dailyPulseChange', report.sleepPulse.dailyChange)}</T>
+      )}
+      {session?.role === 'athlete' && report && id && (
+        <SwitchRow
+          label={L('coach')}
+          value={report.coach}
+          onChange={async (value) => {
+            try {
+              await client.wearables.share(id, { coach: value, regional: report.regional });
+              await refresh();
+            } catch {
+              setMessage(L('error'));
+            }
+          }}
+        />
+      )}
+      {session?.role === 'athlete' &&
+        id &&
+        Platform.OS === 'android' &&
+        Number(Platform.Version) >= 28 &&
+        !!TurboModuleRegistry.get('HealthConnect') &&
+        (!report || report.source === 'healthConnect') && (
+          <>
+            {!report && (
+              <>
+                <SwitchRow label={L('steps')} value={steps} onChange={setSteps} />
+                <SwitchRow label={L('restingHr')} value={heart} onChange={setHeart} />
+                <SwitchRow label={L('sleepMinutes')} value={sleep} onChange={setSleep} />
+                <SwitchRow label={L('coach')} value={coach} onChange={setCoach} />
+              </>
+            )}
+            <SwitchRow label={L('notice')} value={agree} onChange={setAgree} />
+            <Button
+              label={L('sync')}
+              disabled={busy || !id || !agree || (!steps && !heart && !sleep)}
+              onPress={() => void sync()}
+            />
+          </>
+        )}
+      {session?.role === 'athlete' && report && id && (
         <Button
           label={L(confirm ? 'confirm' : 'erase')}
           disabled={busy}

@@ -2,7 +2,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { istToday, wearableSettings, wearableMetrics, sleepSettings, sleepComparisons } from '@khel/core';
+import { istToday, wearableSettings, sleepSettings, sleepComparisons } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { ForbiddenError, NotFoundError } from '../../lib/errors';
 import { subjectFilter } from './access';
@@ -58,14 +58,28 @@ export async function wearableRoutes(app: FastifyInstance) {
     },
   });
   api.get('/wearables/members', {
+    schema: { querystring: z.object({ athleteId: z.uuid().optional() }) },
     config: access('wearables.view'),
     handler: async (req) => {
       const filter = await subjectFilter(app.services, req.user!, 'wearables.view');
       return db
-        .select({ id: a.id, name: a.nameEn, connected: sql<boolean>`${c.id} is not null` })
+        .select({
+          id: a.id,
+          name: a.nameEn,
+          connected: sql<boolean>`${c.id} is not null`,
+          latestDate: sql<
+            string | null
+          >`(select max(local_date) from wearable_readings where connection_id=${c.id})`,
+        })
         .from(a)
         .leftJoin(c, eq(c.athleteId, a.id))
-        .where(and(filter, req.user!.role === 'coach' ? eq(c.coach, true) : undefined))
+        .where(
+          and(
+            filter,
+            req.query.athleteId ? eq(a.id, req.query.athleteId) : undefined,
+            req.user!.role === 'coach' ? eq(c.coach, true) : undefined,
+          ),
+        )
         .orderBy(a.nameEn, a.id);
     },
   });
@@ -189,25 +203,41 @@ export async function wearableRoutes(app: FastifyInstance) {
         const [person] = await tx
           .select({ id: a.id })
           .from(a)
-          .where(filter)
+          .innerJoin(c, eq(c.athleteId, a.id))
+          .where(
+            and(
+              filter,
+              eq(c.source, 'simulated'),
+              req.user!.role === 'coach' ? eq(c.coach, true) : undefined,
+            ),
+          )
           .orderBy(a.nameEn, a.id)
           .limit(1)
           .for('update');
         if (!person) throw new NotFoundError('Demo athlete');
-        await tx
-          .insert(c)
-          .values({
-            athleteId: person.id,
-            source: 'simulated',
-            notice: 'demo',
-            metrics: [...wearableMetrics],
-            coach: true,
-            regional: true,
-          })
-          .onConflictDoNothing();
         const [row] = await tx.select().from(c).where(eq(c.athleteId, person.id)).for('update');
         if (!row || row.source !== 'simulated' || (req.user!.role === 'coach' && !row.coach))
           throw new ForbiddenError();
+        if (row.notice === 'demo-profile-v1') {
+          const [last] = await tx
+            .select({ date: sql<string | null>`max(local_date)` })
+            .from(s.wearableReadings)
+            .where(eq(s.wearableReadings.connectionId, row.id));
+          const date = last?.date ?? istToday();
+          const [sleep] = await currentPoints(tx, row.id, date, date, 'sleepMinutes');
+          const changes =
+            req.body.stage === 'correction' && sleep?.revision === 1 && sleep.value != null
+              ? [
+                  {
+                    date,
+                    metric: 'sleepMinutes' as const,
+                    value: Math.min(1440, sleep.value + 12),
+                    revision: 2,
+                  },
+                ]
+              : [];
+          return { athleteId: person.id, date, ...(await ingest(tx, row, changes, istToday())) };
+        }
         const date = istToday(row.createdAt);
         const readings = (await simulatedBatch(date, req.body.stage)).filter((p) =>
           row.metrics.includes(p.metric),

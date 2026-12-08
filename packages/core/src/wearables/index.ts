@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { addDays, isoDate } from '../time';
 
+import { sleepPulsePattern } from './pattern';
+import { matchedSleepWeek } from './week';
+export { sleepPulsePattern, matchedSleepWeek };
 export { sleepComparisons } from './sleep';
 export const wearableRetentionDays = z.number().int().min(1).max(3650);
 export const wearableSourcesConfig = z
@@ -107,6 +110,8 @@ export type WearableTimeline = {
   source: WearableSource;
   metrics: WearableMetric[];
   points: (DailyPoint & { revision: number; receivedAt: string })[];
+  sleepWeek?: ReturnType<typeof matchedSleepWeek>;
+  sleepPulse?: ReturnType<typeof sleepPulsePattern>;
   evidence: ReturnType<typeof analyzeWearables>;
   coach: boolean;
   regional: boolean;
@@ -116,6 +121,7 @@ export interface WearableMember {
   id: string;
   name: string;
   connected: boolean;
+  latestDate?: string | null;
 }
 export interface WearableCohort {
   participants: number | null;

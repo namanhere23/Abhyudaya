@@ -17,6 +17,8 @@ beforeAll(async () => {
       WEARABLE_TOKEN_KEY: 'ab'.repeat(32),
     },
   });
+  // These tests convert a synthetic identity to a live one with no prior tracker grant.
+  await h.handle.db.delete(s.wearableConnections);
 }, 180000);
 afterAll(async () => {
   await h?.close();

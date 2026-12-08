@@ -1,3 +1,4 @@
+import { PersonalPattern } from './PersonalPattern';
 import { TrackerHistory } from './TrackerHistory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +32,7 @@ export function TrackerReport({ report }: { report: WearableTimeline }) {
         )}
         <p>{L('context')}</p>
       </header>
+      <PersonalPattern report={report} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {report.evidence.map((row) => (
           <section key={row.metric} className="rounded-xl border bg-surface p-4">

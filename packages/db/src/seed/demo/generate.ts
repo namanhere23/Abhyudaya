@@ -28,6 +28,7 @@ import * as s from '../../schema';
 import { REFERENCE_DIR } from '../reference';
 import { hasDemoData } from '../reset';
 import { Rng } from './rng';
+import { seedTrackerProfiles } from './tracker';
 import { seedRoadmapProgram } from './roadmap';
 
 const DEMO_DIR = join(REFERENCE_DIR, '..', 'demo');
@@ -985,6 +986,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     }
   });
   await seedRoadmapProgram(db);
+  stats.wearableReadings = (await seedTrackerProfiles(db, today)).readings;
   // Give PostgreSQL and PGlite accurate row counts immediately after the bulk demo load.
   // The dashboard's live district aggregates otherwise start with empty-table estimates.
   await db.execute(sql`analyze`);

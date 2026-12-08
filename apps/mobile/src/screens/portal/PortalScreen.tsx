@@ -32,7 +32,7 @@ const pick = (lang: Lang, en: string | null | undefined, hi: string | null | und
  * The athlete and guardian portal on the phone (P19): the same view and calls as the web portal, cached so
  * the family can read the last figures offline. Guardians can withdraw a consent purpose after confirming.
  */
-export function PortalScreen() {
+export function PortalScreen({ onTracker }: { onTracker?: (id: string) => void } = {}) {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language === 'hi' ? 'hi' : 'en') as Lang;
   const { client, store, session } = useApp();
@@ -106,6 +106,9 @@ export function PortalScreen() {
       {v && (
         <>
           <Header v={v} lang={lang} />
+          {session?.role === 'athlete' && onTracker && (
+            <Button label={t('wearable.tab')} onPress={() => onTracker(v.athlete.id)} />
+          )}
           {current?.id === v.athlete.id && current.consentPurposes.includes('video') && (
             <MobileChallenge key={v.athlete.id} athleteId={v.athlete.id} portal />
           )}

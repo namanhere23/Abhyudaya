@@ -26,7 +26,7 @@ export function wearablesApi(c: ApiClient) {
     googleFinish: (id: string, code: string, state: string) =>
       c.post(base + '/' + id + '/google/finish', { code, state }),
     googleSync: (id: string) => c.post<{ accepted: number }>(base + '/' + id + '/google/sync', {}),
-    members: () => c.get<WearableMember[]>(base + '/members'),
+    members: (athleteId?: string) => c.get<WearableMember[]>(base + '/members', athleteId ? { athleteId } : {}),
     cohort: () => c.get<WearableCohort>(base + '/cohort'),
     grant: (id: string, grant: WearableGrant) => c.post<{ id: string }>(base + '/' + id + '/grant', grant),
     erase: (id: string) =>

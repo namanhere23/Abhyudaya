@@ -28,6 +28,43 @@ export function trackerPdf(report: WearableTimeline, user: AuthUser, lang: Lang)
             ]),
           },
         },
+        ...(report.sleepWeek
+          ? [
+              {
+                heading: L('weekTitle'),
+                paragraph: translate(
+                  lang,
+                  'wearable.' +
+                    (report.sleepWeek.minutes > 0
+                      ? 'weekMore'
+                      : report.sleepWeek.minutes < 0
+                        ? 'weekLess'
+                        : 'weekLevel'),
+                  { minutes: Math.abs(report.sleepWeek.minutes), days: report.sleepWeek.days },
+                ),
+              },
+            ]
+          : []),
+        ...(report.sleepPulse
+          ? [
+              {
+                heading: L('sleepPulseTitle'),
+                paragraph: translate(lang, 'wearable.mobilePattern', {
+                  n: report.sleepPulse.shorter.days + report.sleepPulse.longer.days,
+                  minutes: report.sleepPulse.boundary,
+                  short: report.sleepPulse.shorter.bpm,
+                  long: report.sleepPulse.longer.bpm,
+                }),
+                note: [
+                  report.sleepPulse.dailyChange &&
+                    translate(lang, 'wearable.dailyPulseChange', report.sleepPulse.dailyChange),
+                  L('patternMeaning'),
+                ]
+                  .filter(Boolean)
+                  .join(' '),
+              },
+            ]
+          : []),
       ],
       notes: [],
     },

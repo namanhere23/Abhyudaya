@@ -11,18 +11,19 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-For an empty demo database only, run `pnpm db:seed:demo`. This command replaces an existing synthetic dataset. For an existing demo installation, the two commands above install the new tables, configuration and access grants. Keep `DEMO_MODE=true` in the development API environment. Database commands read `PGLITE_DIR` and `DATABASE_URL` from the shell, so set the same values there if you have customized the API's database location.
+On a fresh demo database, run `pnpm db:seed:demo`. To add synthetic tracker histories to an existing demo database, run `pnpm db:seed:trackers`. Use the same `PGLITE_DIR` or `DATABASE_URL` as the API. Keep `DEMO_MODE=true` and start the app with `pnpm dev`.
 
-Run `pnpm dev`, open <http://localhost:5173/wearables>, sign in using the **Coach** demo persona and select **Load simulated tracker**. You can also start from the sidebar under **Fitness tracker analysis**. All the sample readings are included. The simulator and analysis run locally without a watch, a paid service or an LLM key.
+Open <http://localhost:5173>. Sign in as **Athlete**, open **My progress**, then expand **Fitness tracker**. A coach opens **Athletes**, selects an athlete in their squad and chooses the **Fitness tracker** profile tab. A report appears immediately for a shared demo profile. An athlete can turn assigned-coach sharing off in their tracker. The API checks the grant again on every request. A coach with an already-open report gets an access refresh every 15 seconds while the page is active.
 
-| Try this | Expected result |
+Each eligible demo profile gets six weeks of simulated step counts, resting heart rate, sleep and RMSSD (a heart-rate variability measure). The histories have different personal baselines, weekly activity patterns and gaps. Demo consent also varies by athlete. These reports work without a tracker or API key.
+
+| In the report | What to try |
 | --- | --- |
-| Load the simulator | Resting heart rate is 61 bpm on the selected day. The athlete’s median was 56 bpm over 21 earlier days. |
-| Select **Replay delayed sleep and correction** | The missed day gains a sleep reading. Sleep for the selected day updates to 395 minutes. Replaying the same upload adds zero revisions. |
-| Enter 45 minutes and RPE 6 | Planned load is 270 AU. Compare with 30 minutes at the same effort to see a 90 AU reduction. |
-| Select **Flag a coach check-in** | The athlete’s report shows the follow-up. The competition roadmap can include a preparation reminder when its individual roster includes the athlete. Completing the check-in clears it. |
-| Sign in as the demo athlete | Load that athlete’s own simulated tracker, change sharing, view training, or download a personal English or Hindi PDF. |
-| Sign in as a district officer | The dashboard reports authorized cohort sizes. A small group shows a suppression message. |
+| Weekly sleep change | See how many minutes sleep changed per night, comparing only matching days of the week with readings in both weeks. |
+| Sleep and resting heart rate | Compare the athlete's average pulse on days below their sleep midpoint with days at or above it. The report shows how many observations support each average and the average change between consecutive days. |
+| Session planning | Enter 45 minutes at effort 6 to see a planned load of 270 AU. Compare 30 minutes at the same effort for a 90 AU difference. |
+| Coach follow-up | Flag a check-in on a shared report. The athlete sees it and the coach can mark it complete. |
+| Personal export | The athlete can download an English or Hindi PDF from their own report. |
 
 ## Enable an institution to use real readings
 
@@ -61,7 +62,7 @@ pnpm --filter @khel/mobile exec expo prebuild --platform android --no-install
 pnpm --filter @khel/mobile exec expo run:android
 ```
 
-Sign in as the athlete on the personal device. Under **More → Fitness tracker analysis**, choose the types, read the notice, allow Health Connect access and select **Sync tracker**. Data availability depends on the writer. Android sleep totals aggregate by the local calendar day. For a first test, leave the phone in India time. Check an exact date against the Health Connect display.
+Sign in as the athlete on the personal device. From the athlete portal, open **Fitness tracker**, choose the types, read the notice, allow Health Connect access and select **Sync tracker**. Data availability depends on the writer. Android sleep totals aggregate by the local calendar day. For a first test, leave the phone in India time. Check an exact date against the Health Connect display.
 
 The first connection needs the API. After a successful connection the app can capture from its open tracker screen. An upload interrupted by a network failure stays encrypted in local SQLite, bound to the signed-in user and device. The foreground sync scheduler retries after reconnect, checks platform permissions and the current grant, and acknowledges only the snapshot it sent. The device re-reads a bounded 28-day window to reconcile corrections and deletions. Sign-out wipes the local store. To verify removal, delete a source record in Health Connect, sync the phone again and check that date. [Health Connect Toolbox](https://developer.android.com/health-and-fitness/health-connect/test/health-connect-toolbox)
 

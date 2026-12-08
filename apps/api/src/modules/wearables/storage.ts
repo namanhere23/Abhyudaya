@@ -2,6 +2,8 @@ import { and, desc, eq, gte, lte } from 'drizzle-orm';
 import {
   addDays,
   analyzeWearables,
+  sleepPulsePattern,
+  matchedSleepWeek,
   isoDate,
   type WearableMetric,
   type WearableReading,
@@ -79,7 +81,9 @@ export async function timeline(
   knownAt?: Date,
 ): Promise<WearableTimeline> {
   const start = isoDate(addDays(new Date(date + 'T00:00:00Z'), -settings.days));
-  const points = await currentPoints(tx, c.id, start, date, undefined, knownAt);
+  const points = (await currentPoints(tx, c.id, start, date, undefined, knownAt)).filter((p) =>
+    c.metrics.includes(p.metric),
+  );
   return {
     connectionId: c.id,
     date,
@@ -90,6 +94,8 @@ export async function timeline(
     points: points
       .filter((p) => p.value !== null)
       .map((p) => ({ ...p, receivedAt: p.receivedAt.toISOString() })),
+    sleepWeek: matchedSleepWeek(points, date, settings),
+    sleepPulse: sleepPulsePattern(points, date, settings.minDays),
     evidence: analyzeWearables(points, date, settings).filter((p) => c.metrics.includes(p.metric)),
   };
 }
