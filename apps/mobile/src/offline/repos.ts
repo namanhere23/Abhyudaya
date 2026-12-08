@@ -41,6 +41,8 @@ export interface Mark {
   athleteId: string;
   status: string;
   reason?: string | null;
+  /** The athlete's own effort (pass-around mode); null follows the squad effort. */
+  rpe?: number | null;
 }
 
 type Row = Record<string, unknown>;

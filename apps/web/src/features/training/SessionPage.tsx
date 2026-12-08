@@ -112,6 +112,7 @@ export function SessionPage() {
   const marks = Object.fromEntries(
     s.roster.filter((r) => r.mark).map((r) => [r.id, { status: r.mark!.status, reason: r.mark!.reason }]),
   );
+  const efforts = Object.fromEntries(s.roster.filter((r) => r.mark).map((r) => [r.id, r.mark!.rpe ?? null]));
   return (
     <div className="flex flex-col gap-5">
       <Breadcrumbs
@@ -131,6 +132,7 @@ export function SessionPage() {
           typeTags: s.typeTags,
           notes: s.notes ?? '',
           marks,
+          efforts,
         }}
         canEdit={s.canEdit}
       />

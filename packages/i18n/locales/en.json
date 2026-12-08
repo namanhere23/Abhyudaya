@@ -1050,6 +1050,13 @@
         "startTime": "Start",
         "rpe": "Own effort"
       }
+    },
+    "passAround": {
+      "title": "Effort per athlete",
+      "toggle": "Ask each athlete for their own effort (pass-around)",
+      "hint": "Pass the device round. Leave an athlete on \"Squad\" to use the squad effort.",
+      "nobody": "Mark athletes present to give them their own effort.",
+      "squad": "Squad ({{value}})"
     }
   },
   "assessment": {

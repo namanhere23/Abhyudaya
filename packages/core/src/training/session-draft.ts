@@ -98,6 +98,39 @@ export function changedMarks(
     .map(([athleteId, m]) => ({ athleteId, status: m.status, reason: m.reason ?? null }));
 }
 
+/**
+ * The marks to save when efforts may be given per athlete (FR-TRN-03 "pass-around" mode). A mark is sent
+ * when its status, reason or own effort changed. Only athletes present carry an effort, and an effort equal
+ * to the squad's is stored as none, so the athlete follows the squad effort if it is edited later.
+ */
+export function marksToSave(
+  loaded: Readonly<Record<string, (MarkState & { rpe?: number | null }) | null | undefined>>,
+  current: Readonly<Record<string, MarkState>>,
+  efforts: Readonly<Record<string, number | null | undefined>>,
+  squadRpe: number,
+): ({ athleteId: string; rpe: number | null } & MarkState)[] {
+  const own = (id: string, m: MarkState): number | null => {
+    const e = efforts[id];
+    return m.status === 'present' && e !== null && e !== undefined && e !== squadRpe ? e : null;
+  };
+  return Object.entries(current)
+    .filter(([id, m]) => {
+      const was = loaded[id];
+      return (
+        !was ||
+        was.status !== m.status ||
+        (was.reason ?? null) !== (m.reason ?? null) ||
+        (was.rpe ?? null) !== own(id, m)
+      );
+    })
+    .map(([athleteId, m]) => ({
+      athleteId,
+      status: m.status,
+      reason: m.reason ?? null,
+      rpe: own(athleteId, m),
+    }));
+}
+
 /** Present / away / not marked across the recordable roster. */
 export function rosterCounts(
   marks: Readonly<Record<string, MarkState>>,

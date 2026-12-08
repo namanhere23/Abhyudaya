@@ -173,6 +173,24 @@ describe('session attendance', () => {
     });
   });
 
+  it('sends each athlete their own effort in pass-around mode (FR-TRN-03)', async () => {
+    const api = server();
+    renderApp(api.client, `/training/sessions/${SESSION_ID}`);
+    const user = userEvent.setup();
+    await user.click((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Present' }));
+    await user.click(screen.getByRole('switch', { name: /pass-around/ }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ravi Kumar' }), '8');
+    // Asha stays on the squad effort.
+    expect(screen.getByRole('combobox', { name: 'Asha Verma' })).toHaveValue('');
+
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(await screen.findByText('Session saved')).toBeInTheDocument();
+    const put = api.calls.find((c) => c.method === 'PUT');
+    expect((put?.body as { marks: unknown[] }).marks).toEqual([
+      { athleteId: RAVI, status: 'present', reason: null, rpe: 8 },
+    ]);
+  });
+
   it('queues the save on this device when the browser is offline instead of waiting', async () => {
     const api = server({
       [`PUT /training/sessions/${SESSION_ID}`]: () => {

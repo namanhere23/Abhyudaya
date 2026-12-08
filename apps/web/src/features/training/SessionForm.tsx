@@ -8,7 +8,7 @@ import {
   type SessionDetail,
   type SquadRoster,
 } from '@khel/api-client';
-import { changedMarks, needsApproval, type MarkState, type SessionSave } from '@khel/core';
+import { marksToSave, needsApproval, type MarkState, type SessionSave } from '@khel/core';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { useToast } from '../../components/ui/Toast';
@@ -18,6 +18,7 @@ import { offlineQueue } from '../../lib/offline-queue';
 import { useSession } from '../../lib/session';
 import { SelectField, TextField, TextAreaField } from '../registry/form';
 import { pick, problemFields, todayIso, useLang } from '../registry/shared';
+import { PassAroundPanel } from './PassAroundPanel';
 import { RosterGrid } from './RosterGrid';
 import { RpeScale } from './RpeScale';
 import { SessionSide } from './SessionSide';
@@ -32,6 +33,8 @@ export interface SessionFormValues {
   typeTags: string[];
   notes: string;
   marks: Record<string, MarkState>;
+  /** Each athlete's own effort (pass-around mode); missing or null follows the squad effort. */
+  efforts?: Record<string, number | null>;
 }
 
 /** The session and its attendance, saved together; offline saves wait in the device queue. */
@@ -59,6 +62,9 @@ export function SessionForm({
   const toast = useToast();
   const [v, setV] = useState(initial);
   const [usedVoice, setUsedVoice] = useState(false);
+  const initialEfforts = initial.efforts ?? {};
+  const [passAround, setPassAround] = useState(Object.values(initialEfforts).some((e) => e !== null));
+  const [efforts, setEfforts] = useState<Record<string, number | null>>(initialEfforts);
   const vocab = useVocabulary(canEdit);
   const types = useCodes('session_type');
   const templates = useQuery({
@@ -82,7 +88,14 @@ export function SessionForm({
         typeTags: v.typeTags,
         notes: v.notes.trim() || null,
         source: usedVoice ? 'voice' : 'manual',
-        marks: changedMarks(initial.marks, v.marks).map((m) => ({ ...m, rpe: null })),
+        marks: marksToSave(
+          Object.fromEntries(
+            Object.entries(initial.marks).map(([id, m]) => [id, { ...m, rpe: initialEfforts[id] ?? null }]),
+          ),
+          v.marks,
+          passAround ? efforts : {},
+          v.squadRpe,
+        ),
         version: session?.version,
       };
       try {
@@ -235,6 +248,27 @@ export function SessionForm({
             />
           </CardBody>
         </Card>
+        {(canEdit || passAround) && (
+          <Card>
+            <CardHeader title={t('training.passAround.title')} />
+            <CardBody>
+              <PassAroundPanel
+                on={passAround}
+                onToggle={(on) => {
+                  setPassAround(on);
+                  if (!on) setEfforts({});
+                }}
+                roster={roster}
+                marks={v.marks}
+                efforts={efforts}
+                squadRpe={v.squadRpe}
+                anchors={vocab.data?.rpeAnchors ?? []}
+                onChange={setEfforts}
+                disabled={!canEdit}
+              />
+            </CardBody>
+          </Card>
+        )}
         {canEdit && (
           <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-3">
             <Button size="lg" loading={save.isPending} onClick={() => save.mutate()}>

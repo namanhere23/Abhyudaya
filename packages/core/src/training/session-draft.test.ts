@@ -3,6 +3,7 @@ import {
   applyVoiceDraft,
   changedMarks,
   markForReason,
+  marksToSave,
   rosterCounts,
   type SessionDraftState,
 } from './session-draft';
@@ -108,5 +109,31 @@ describe('changedMarks and rosterCounts', () => {
       away: 1,
       unmarked: 1,
     });
+  });
+});
+
+describe('marks to save with per-athlete effort (FR-TRN-03 pass-around, P21-T03)', () => {
+  const present = { status: 'present' as const, reason: null };
+  const loaded = { asha: { ...present, rpe: 7 }, ravi: { ...present, rpe: null } };
+
+  it('sends only marks whose status, reason or own effort changed', () => {
+    const out = marksToSave(loaded, { asha: present, ravi: present }, { asha: 7, ravi: 8 }, 5);
+    expect(out).toEqual([{ athleteId: 'ravi', status: 'present', reason: null, rpe: 8 }]);
+  });
+
+  it('stores an effort equal to the squad effort as none, and clears a removed one', () => {
+    const out = marksToSave(loaded, { asha: present, ravi: present }, { asha: 5, ravi: 5 }, 5);
+    expect(out).toEqual([{ athleteId: 'asha', status: 'present', reason: null, rpe: null }]);
+  });
+
+  it('never gives an absent athlete an effort', () => {
+    const out = marksToSave({}, { mohit: { status: 'absent', reason: null } }, { mohit: 9 }, 5);
+    expect(out).toEqual([{ athleteId: 'mohit', status: 'absent', reason: null, rpe: null }]);
+  });
+
+  it('keeps the old behaviour when no per-athlete effort is given', () => {
+    expect(marksToSave({}, { ravi: present }, {}, 5)).toEqual([
+      { athleteId: 'ravi', status: 'present', reason: null, rpe: null },
+    ]);
   });
 });

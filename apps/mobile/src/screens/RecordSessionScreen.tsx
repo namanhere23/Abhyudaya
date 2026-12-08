@@ -6,6 +6,7 @@ import {
   applyVoiceDraft,
   ATTENDANCE_STATUSES,
   markForReason,
+  marksToSave,
   parseVoiceLog,
   sessionLoad,
   trainingSessionPayloadSchema,
@@ -17,7 +18,7 @@ import {
 } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Badge, Button, Card, Chip, Field, Row, Screen, SectionTitle, T } from '../components/ui';
+import { Badge, Button, Card, Chip, Field, Row, Screen, SectionTitle, SwitchRow, T } from '../components/ui';
 import { displayName, fmtDate, fmtNumber, todayIst } from '../lib/format';
 import { codesOf, vocabularyFrom } from '../lib/training';
 import { attendanceFor, squadAthletes, squads, type Athlete, type Session } from '../offline/repos';
@@ -60,7 +61,10 @@ export function RecordSessionScreen({
   const [typeTags, setTypeTags] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
   const [marks, setMarks] = useState<Record<string, MarkState>>({});
-  const [loaded, setLoaded] = useState<Record<string, MarkState>>({});
+  const [loaded, setLoaded] = useState<Record<string, MarkState & { rpe: number | null }>>({});
+  // Pass-around mode (FR-TRN-03): each athlete present may give their own effort.
+  const [passAround, setPassAround] = useState(false);
+  const [efforts, setEfforts] = useState<Record<string, number | null>>({});
   const [picking, setPicking] = useState<string | null>(null);
   const [voiceText, setVoiceText] = useState('');
   const [voice, setVoice] = useState<{ applied: AppliedDraft; draft: VoiceDraft } | null>(null);
@@ -93,8 +97,11 @@ export function RecordSessionScreen({
         const byAthlete = Object.fromEntries(
           prior.map((m) => [m.athleteId, { status: m.status as AttendanceStatus, reason: m.reason ?? null }]),
         );
+        const own = Object.fromEntries(prior.map((m) => [m.athleteId, m.rpe ?? null]));
         setMarks(byAthlete);
-        setLoaded(byAthlete);
+        setLoaded(Object.fromEntries(prior.map((m) => [m.athleteId, { ...byAthlete[m.athleteId]!, rpe: m.rpe ?? null }])));
+        setEfforts(own);
+        setPassAround(Object.values(own).some((e) => e !== null));
       } else {
         const chosen = mySquads.find((q) => q.id === initialSquad) ?? mySquads[0];
         if (chosen) setSquadId(chosen.id);
@@ -157,15 +164,16 @@ export function RecordSessionScreen({
     try {
       await store.write('training_session', { ...parsed.data, load: sessionLoad(parsed.data.squadRpe, parsed.data.actualMinutes) });
       const markable = new Set((roster ?? []).filter(canMark).map((a) => a.id));
-      for (const [athleteId, mark] of Object.entries(marks)) {
-        if (sameMark(loaded[athleteId], mark)) continue; // unchanged marks are not re-sent
-        if (!markable.has(athleteId)) continue; // consent missing or withdrawn since the mark was made
+      // Only changed marks (status, reason or own effort) are sent.
+      for (const mark of marksToSave(loaded, marks, passAround ? efforts : {}, parsed.data.squadRpe)) {
+        if (!markable.has(mark.athleteId)) continue; // consent missing or withdrawn since the mark was made
         await store.write('attendance', {
           id: uuidv7(),
           sessionId: parsed.data.id,
-          athleteId,
+          athleteId: mark.athleteId,
           status: mark.status,
           reason: mark.reason,
+          rpe: mark.rpe,
         });
       }
       afterWrite();
@@ -393,6 +401,49 @@ export function RecordSessionScreen({
             );
           })}
         </Card>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <SwitchRow
+          label={t('training.passAround.toggle')}
+          hint={t('training.passAround.hint')}
+          value={passAround}
+          onChange={(on) => {
+            setPassAround(on);
+            if (!on) setEfforts({});
+          }}
+        />
+        {passAround
+          ? (roster ?? [])
+              .filter((a) => marks[a.id]?.status === 'present')
+              .map((a) => {
+                const name = displayName(a, lang);
+                const own = efforts[a.id] ?? null;
+                return (
+                  <View key={a.id} style={{ gap: space.xs }}>
+                    <T size="sm" weight="600">
+                      {name}
+                    </T>
+                    <View accessibilityRole="radiogroup" accessibilityLabel={name} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+                      <Chip
+                        label={t('training.passAround.squad', { value: rpe ?? '–' })}
+                        selected={own === null}
+                        onPress={() => setEfforts((e) => ({ ...e, [a.id]: null }))}
+                      />
+                      {RPE_VALUES.map((v) => (
+                        <Chip
+                          key={v}
+                          label={String(v)}
+                          accessibilityLabel={anchors[v] ? `${name}: ${v}, ${anchors[v]}` : `${name}: ${v}`}
+                          selected={own === v}
+                          onPress={() => setEfforts((e) => ({ ...e, [a.id]: v }))}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                );
+              })
+          : null}
       </View>
 
       <Button label={t('mobile.session.save')} onPress={save} loading={saving} disabled={!squadId || rpe === null} />
