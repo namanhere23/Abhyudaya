@@ -1995,6 +1995,10 @@
     "dpr_refused": {
       "title": "Request {{ref}} answered",
       "body": "Your {{kind}} request {{ref}} could not be carried out. Open it to read the reason."
+    },
+    "audit_chain_broken": {
+      "title": "Audit log integrity check failed",
+      "body": "The audit log chain is broken at event {{seq}}. Investigate now."
     }
   },
   "talent": {

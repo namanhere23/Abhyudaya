@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { createDb, runMigrations } from '@khel/db';
 import { buildApp } from './app';
 import { loadEnv } from './env';
+import { AuditCheckJob } from './jobs/audit-check';
 import { Scheduler } from './jobs/scheduler';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
@@ -27,6 +28,8 @@ async function main() {
     gamificationRunner,
     reports,
     videos,
+    db,
+    audit,
   } = app.services;
   const scheduler = new Scheduler(
     handle.db,
@@ -39,6 +42,7 @@ async function main() {
     gamificationRunner,
     reports,
     videos,
+    { auditCheck: new AuditCheckJob(db, config, audit, notifications) },
   );
   const shutdown = async () => {
     scheduler.stop();

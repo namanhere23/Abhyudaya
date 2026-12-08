@@ -8,12 +8,12 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 100% |
-| Phases completed | 20 / 20 |
-| Tasks completed | 181 / 181 |
-| Tasks in progress | 0 |
+| Overall completion | 94.8% |
+| Phases completed | 20 / 21 |
+| Tasks completed | 182 / 192 |
+| Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Current active phase | All phases complete |
+| Current active phase | P21 — PRD gap closure |
 | Tests (last full run) | 757 passed / 0 failed (2026-12-08, P20 full suite) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
@@ -93,6 +93,7 @@
 | P18 AI narratives and video analysis | ✅ | 2026-12-07 | 2026-12-07 | 1088afe |
 | P19 Athlete/guardian portal, privacy and administration | ✅ | 2026-12-08 | 2026-12-08 | d5ff107 |
 | P20 Hardening, regression and final report | ✅ | 2026-12-08 | 2026-12-08 | 7c98453 |
+| P21 PRD gap closure | 🟦 | 2026-12-08 | | |
 
 ---
 
@@ -352,3 +353,18 @@
 | P20-T07 | Demo tour and presenter mode | ✅ |
 | P20-T08 | README, API and deployment docs | ✅ |
 | P20-T09 | Final implementation report | ✅ |
+
+### P21 — PRD gap closure
+| Task | Title | Status |
+| --- | --- | --- |
+| P21-T01 | Daily audit-chain integrity check | ✅ |
+| P21-T02 | Production messaging adapters (SMS, WhatsApp, email) | 🟦 |
+| P21-T03 | Per-athlete effort (pass-around) | ⬜ |
+| P21-T04 | Historical results import | ⬜ |
+| P21-T05 | Restore a full export into a clean instance | ⬜ |
+| P21-T06 | Web idle sign-out and home clean-up | ⬜ |
+| P21-T07 | Profile corrections approved by the institution head | ⬜ |
+| P21-T08 | Guardian monthly summary by WhatsApp or SMS | ⬜ |
+| P21-T09 | What works: intervention outcomes | ⬜ |
+| P21-T10 | Side-by-side video comparison | ⬜ |
+| P21-T11 | Regression, docs and progress | ⬜ |

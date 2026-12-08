@@ -13,6 +13,7 @@ import type { Trials } from '../modules/talent/trials';
 import type { AnalyticsRunner } from './analytics/runner';
 import type { EscalationJob } from './escalation';
 import type { VideoService } from '../modules/video/service';
+import type { AuditCheckJob } from './audit-check';
 
 /** Alert and notification work run in the same tick (P13). */
 export interface AlertJobs {
@@ -26,6 +27,11 @@ export interface TalentJobs {
   runner: TalentRunner;
   nominations: Nominations;
   trials: Trials;
+}
+
+/** Daily jobs added after P20; each runs in its own try/catch so one failure never stops the others. */
+export interface SchedulerExtras {
+  auditCheck?: AuditCheckJob;
 }
 
 export interface SchedulerLog {
@@ -60,6 +66,7 @@ export class Scheduler {
     private readonly gamification?: GamificationRunner,
     private readonly reports?: ReportService,
     private readonly videos?: VideoService,
+    private readonly extras: SchedulerExtras = {},
   ) {}
 
   async start(): Promise<void> {
@@ -118,6 +125,15 @@ export class Scheduler {
       if (this.videos) await this.videoTick(this.videos, now);
     } catch (err) {
       this.log.error(err, 'video purge failed');
+    }
+    try {
+      if (this.extras.auditCheck) {
+        const r = await this.extras.auditCheck.run(now);
+        if (r.ran && !r.ok) this.log.error(r, `audit: chain broken at event ${r.brokenAtSeq}`);
+        else if (r.ran) this.log.info(`audit: chain verified over ${r.checked} event(s)`);
+      }
+    } catch (err) {
+      this.log.error(err, 'audit integrity check failed');
     } finally {
       this.busy = false;
     }

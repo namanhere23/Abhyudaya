@@ -20,6 +20,12 @@
       "value": 30,
       "description": "Refresh-token lifetime; device OTP again after this"
     },
+    {
+      "key": "audit.integrity_check",
+      "category": "governance",
+      "value": { "hourIst": 2, "notifyRoles": ["mis_admin", "directorate"] },
+      "description": "Daily audit-chain integrity check (FR-ADM-03): IST hour it runs from, and the roles told of a broken chain"
+    },
     { "key": "auth.web_idle_minutes", "category": "auth", "value": 30, "description": "Web idle timeout" },
     { "key": "auth.app_lock_minutes", "category": "auth", "value": 15, "description": "Mobile app re-lock" },
     {
