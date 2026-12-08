@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  optimizeDeps: { include: ['@huggingface/transformers'] },
+  worker: { format: 'es' },
   cacheDir: process.env.E2E_ISOLATED ? 'node_modules/.vite-e2e' : undefined,
   // Tailwind runs as a Vite plugin; an explicit empty PostCSS config stops Vite from picking up a
   // postcss.config file from a parent folder outside the repository.
@@ -30,9 +32,14 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/docs/],
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        // Only Latin and Devanagari fonts are needed offline. The landing page's 3D engine is never
-        // needed offline, so phones do not spend data pre-caching it.
-        globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*', '**/RiseScene-*.js'],
+        // Precache the two UI scripts' fonts. Fetch the landing scene and optional speech worker on use.
+        globIgnores: [
+          '**/*-cyrillic*',
+          '**/*-greek*',
+          '**/*-vietnamese*',
+          '**/RiseScene-*.js',
+          '**/session-speech.worker-*.js',
+        ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

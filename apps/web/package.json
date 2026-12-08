@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",
     "@fontsource-variable/noto-sans-devanagari": "^5.3.1",
+    "@huggingface/transformers": "3.8.1",
     "@khel/api-client": "workspace:*",
     "@khel/core": "workspace:*",
     "@khel/i18n": "workspace:*",

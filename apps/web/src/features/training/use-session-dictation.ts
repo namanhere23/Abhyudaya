@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { canDictateOnDevice, DeviceDictation, type DevicePhase } from './device-dictation';
 
 /** Some browsers expose only the prefixed Web Speech API. */
 interface Recognition {
@@ -14,7 +15,7 @@ interface Recognition {
   abort(): void;
 }
 type RecognitionCtor = new () => Recognition;
-type Phase = 'idle' | 'starting' | 'listening' | 'stopping';
+type Phase = 'idle' | 'listening' | 'stopping' | DevicePhase;
 
 function errorKey(code: string) {
   switch (code) {
@@ -47,20 +48,69 @@ export function useSessionDictation() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState('');
   const current = useRef<Recognition | null>(null);
+  const device = useRef<DeviceDictation | null>(null);
+  const [preferDevice, setPreferDevice] = useState(false);
+  const [deviceReady, setDeviceReady] = useState(false);
+  const deviceAvailable = canDictateOnDevice() && window.isSecureContext !== false;
+  const useDevice = deviceAvailable && (preferDevice || !Ctor || error === 'training.voice.network');
 
   useEffect(
     () => () => {
       const engine = current.current;
       current.current = null;
       engine?.abort();
+      device.current?.dispose();
+      device.current = null;
     },
     [],
   );
 
+  function releaseDevice() {
+    device.current?.dispose();
+    device.current = null;
+    setDeviceReady(false);
+    setPhase('idle');
+  }
+
+  function prepareDevice() {
+    setPhase('loadingModel');
+    try {
+      device.current = new DeviceDictation({
+        phase: setPhase,
+        reply(message) {
+          if (message.type === 'error') {
+            if (message.key === 'training.voice.setupFailed') releaseDevice();
+            else setPhase('idle');
+            setError(message.key);
+            return;
+          }
+          setPhase('idle');
+          if (message.type === 'ready') setDeviceReady(true);
+          else if (message.transcript)
+            setText((prefix) => [prefix.trim(), message.transcript].filter(Boolean).join(' '));
+          else setError('training.voice.noSpeech');
+        },
+      });
+    } catch {
+      releaseDevice();
+      setError('training.voice.setupFailed');
+    }
+  }
+
   function start(locale: string) {
-    if (!Ctor || current.current) return;
-    const prefix = text.trim();
+    if (phase !== 'idle' || current.current) return;
     setError('');
+    if (useDevice) {
+      setPreferDevice(true);
+      if (!device.current) prepareDevice();
+      else if (deviceReady) {
+        setPhase('starting');
+        void device.current.record(locale);
+      }
+      return;
+    }
+    if (!Ctor) return;
+    const prefix = text.trim();
     try {
       const engine = new Ctor();
       current.current = engine;
@@ -86,7 +136,16 @@ export function useSessionDictation() {
         setText([prefix, heard].filter(Boolean).join(' '));
       };
       engine.onend = () => finish(heard ? '' : 'training.voice.noSpeech');
-      engine.onerror = ({ error: code }) => finish(code === 'aborted' ? '' : errorKey(code));
+      engine.onerror = ({ error: code }) => {
+        if (current.current !== engine) return;
+        if (
+          canDictateOnDevice() &&
+          ['network', 'service-not-allowed', 'language-not-supported'].includes(code)
+        ) {
+          setPreferDevice(true);
+          finish('training.voice.deviceOffered');
+        } else finish(code === 'aborted' ? '' : errorKey(code));
+      };
       setPhase('starting');
       engine.start();
     } catch (err) {
@@ -98,6 +157,11 @@ export function useSessionDictation() {
   }
 
   function stop() {
+    if (device.current) {
+      if (phase === 'recording') device.current.stop();
+      else releaseDevice();
+      return;
+    }
     if (!current.current) return;
     setPhase('stopping');
     current.current.stop(); // The engine can still deliver a final result before onend.
@@ -109,7 +173,24 @@ export function useSessionDictation() {
   }
 
   return {
-    available: Boolean(Ctor) && window.isSecureContext !== false,
+    available: Boolean(Ctor || useDevice) && window.isSecureContext !== false,
+    useDevice,
+    chooseDevice:
+      deviceAvailable && !useDevice
+        ? () => {
+            setPreferDevice(true);
+            setError('');
+          }
+        : undefined,
+    deviceReady,
+    retryBrowser:
+      Ctor && useDevice
+        ? () => {
+            releaseDevice();
+            setPreferDevice(false);
+            setError('');
+          }
+        : undefined,
     text,
     edit,
     phase,

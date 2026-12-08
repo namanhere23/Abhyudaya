@@ -149,9 +149,7 @@ Sources: [pose-to-signal conversion](../packages/core/src/video/pose.ts), [measu
 
 ### 4.4 Voice entry: actual implementation
 
-Voice entry currently has **no project-selected speech-to-text ML model and no wired Claude voice parser**.
-
-On the web, `VoicePanel` uses the browser's `SpeechRecognition`/`webkitSpeechRecognition` when available. The browser chooses its recognition implementation; the repository does not specify its underlying model or guarantee offline transcription. A transcript can also be typed.
+Web coaches can use the browser's speech service or choose on-device dictation. If the browser service cannot connect, the form offers the on-device option and keeps any existing transcript. On first setup, Transformers.js downloads a pinned, quantized multilingual Whisper Tiny model. A dedicated WebAssembly worker transcribes each microphone clip in Hindi or English. The audio stays on the device. Coaches can also type or correct the transcript.
 
 The transcript then goes through `parseVoiceLog`, a shared rule-based parser for session duration, RPE, attendance, session types and related fields. The server uses this parser by default; the web can use it locally when the API is unreachable. Mobile accepts entered transcript text and uses the same parser locally. Parsed values fill an editable form before saving.
 
@@ -177,7 +175,7 @@ These methods are also central to the product, but are distinct from pretrained 
 
 Paths in this table are relative to [packages/core/src](../packages/core/src). Norms can be fitted from available measurements; demo-derived norms are labelled synthetic and small-sample norms provisional. Talent signals support screening and human review rather than automatic selection.
 
-No training pipeline for a custom deep-learning model was found. PRD alternatives such as MoveNet, RTMPose/RTMW, YOLO pose, Sarvam/Qwen/Gemma language models, IndicConformer and Whisper are not wired into the application. The implemented model integrations are the two Claude use cases and MediaPipe described above.
+The application uses pretrained models for the Claude, MediaPipe and on-device Whisper integrations described above. The repository has no custom deep-learning training pipeline.
 
 Sources: [methodology](methodology.md), [norm selection/fitting job](../apps/api/src/jobs/analytics/norms.ts), [shared analytics](../packages/core/src/analytics), [competition rating](../packages/core/src/competition/glicko2.ts).
 

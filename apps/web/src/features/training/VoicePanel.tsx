@@ -16,6 +16,7 @@ import { Field, Select, Textarea } from '../../components/ui/fields';
 import { pick, useLang } from '../registry/shared';
 import { useCodeLabel } from './shared';
 import { useSessionDictation } from './use-session-dictation';
+import { CLIP_SECONDS } from './device-dictation';
 
 /**
  * Voice entry (FR-TRN-08): speak or type the session log, then fill the form from it. The draft only fills
@@ -154,7 +155,7 @@ export function VoicePanel({
               onClick={speech.stop}
               disabled={speech.phase === 'stopping'}
             >
-              {t('training.voice.stop')}
+              {t(speech.useDevice && speech.phase !== 'recording' ? 'common.cancel' : 'training.voice.stop')}
             </Button>
           ) : (
             <Button
@@ -167,7 +168,13 @@ export function VoicePanel({
                 speech.start(locale);
               }}
             >
-              {t('training.voice.start')}
+              {t(
+                speech.useDevice
+                  ? speech.deviceReady
+                    ? 'training.voice.recordOnDevice'
+                    : 'training.voice.prepareDevice'
+                  : 'training.voice.start',
+              )}
             </Button>
           )
         ) : (
@@ -177,17 +184,52 @@ export function VoicePanel({
         )}
         {listening && (
           <span role="status" className="text-sm text-action">
-            {t(`training.voice.${speech.phase}`)}
+            {t(`training.voice.${speech.phase}`, { seconds: CLIP_SECONDS })}
           </span>
         )}
         <Button loading={busy} disabled={!text || tooLong || listening} onClick={() => void parse()}>
           {t('training.voice.parse')}
         </Button>
       </div>
-      {speech.error && (
-        <p role="alert" className="text-sm text-danger">
+      {speech.chooseDevice && !listening && (
+        <button
+          type="button"
+          disabled={busy}
+          className="self-start text-sm text-action underline"
+          onClick={speech.chooseDevice}
+        >
+          {t('training.voice.chooseDevice')}
+        </button>
+      )}
+      {speech.useDevice && !listening && (
+        <div className="text-sm text-ink-muted">
+          <p>
+            {t(speech.deviceReady ? 'training.voice.deviceReady' : 'training.voice.deviceInfo', {
+              seconds: CLIP_SECONDS,
+            })}
+          </p>
+          {speech.retryBrowser && (
+            <button
+              type="button"
+              disabled={busy}
+              className="mt-1 text-action underline"
+              onClick={speech.retryBrowser}
+            >
+              {t('training.voice.useBrowser')}
+            </button>
+          )}
+        </div>
+      )}
+      {speech.error === 'training.voice.deviceOffered' ? (
+        <p role="status" className="text-sm text-ink-muted">
           {t(speech.error)}
         </p>
+      ) : (
+        speech.error && (
+          <p role="alert" className="text-sm text-danger">
+            {t(speech.error)}
+          </p>
+        )
       )}
       {parseError && (
         <p role="alert" className="text-sm text-danger">

@@ -242,6 +242,64 @@ describe('session attendance', () => {
 describe('voice entry', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('offers device dictation after a network failure and preserves the transcript through setup or cancellation', async () => {
+    class Disconnected {
+      onerror?: (event: { error: string }) => void;
+      start() {
+        this.onerror?.({ error: 'network' });
+      }
+    }
+    class ModelWorker {
+      static latest: ModelWorker;
+      constructor() {
+        ModelWorker.latest = this;
+      }
+      postMessage = vi.fn();
+      terminate = vi.fn();
+      onmessage?: (event: { data: { type: string } }) => void;
+    }
+    let grantPermission!: (stream: MediaStream) => void;
+    const getUserMedia = vi.fn(
+      () =>
+        new Promise<MediaStream>((resolve) => {
+          grantPermission = resolve;
+        }),
+    );
+    vi.stubGlobal('SpeechRecognition', Disconnected);
+    vi.stubGlobal('Worker', ModelWorker);
+    vi.stubGlobal('MediaRecorder', class {});
+    vi.stubGlobal('OfflineAudioContext', class {});
+    const previous = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    try {
+      renderApp(server().client, `/training/sessions/${SESSION_ID}`);
+      const user = userEvent.setup();
+      const transcript = await screen.findByLabelText('What was said');
+      await user.type(transcript, 'Aaj');
+      await user.click(screen.getByRole('button', { name: 'Start speaking' }));
+      const setup = await screen.findByRole('button', { name: 'Set up on-device dictation' });
+      await user.click(setup);
+      expect(getUserMedia).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(ModelWorker.latest.terminate).toHaveBeenCalledOnce();
+      await user.click(screen.getByRole('button', { name: 'Set up on-device dictation' }));
+      act(() => ModelWorker.latest.onmessage?.({ data: { type: 'ready' } }));
+      expect(await screen.findByRole('button', { name: 'Record on this device' })).toBeEnabled();
+      expect(getUserMedia).not.toHaveBeenCalled();
+      expect(transcript).toHaveValue('Aaj');
+      expect(screen.getByRole('button', { name: 'Fill the form' })).toBeEnabled();
+      await user.click(screen.getByRole('button', { name: 'Record on this device' }));
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+      const stop = vi.fn();
+      await act(async () => grantPermission({ getTracks: () => [{ stop }] } as unknown as MediaStream));
+      expect(stop).toHaveBeenCalledOnce();
+      expect(transcript).toHaveValue('Aaj');
+    } finally {
+      if (previous) Object.defineProperty(navigator, 'mediaDevices', previous);
+      else Reflect.deleteProperty(navigator, 'mediaDevices');
+    }
+  });
+
   it('shows revised live words once, preserves a typed prefix, and releases the microphone on exit', async () => {
     class Engine {
       static last: Engine;
