@@ -8,15 +8,19 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 95% |
-| Phases completed | 22 / 24 |
-| Tasks completed | 207 / 218 |
+| Overall completion | 95.1% |
+| Phases completed | 23 / 25 |
+| Tasks completed | 212 / 223 |
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 981 passed / 3 failed (2026-12-09, Web session clarification chat) |
+| Tests (last full run) | 1001 passed / 0 failed (2026-12-09, P25 custom drills, Living Handover and filming) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
+
+## Phase 25 — Completed, 09-12-2026
+
+Custom camera drills, Living Handover and the presentation updates are ready for filming. The [chaptered jury video](docs/media/Abhyudaya-jury-walkthrough.mp4) and [recording guide](docs/recording-walkthrough.md) cover the two new features and existing role journeys. The [phase checklist](implementation/PHASE_25.md) records implementation and verification scope.
 
 ## Spoken training sessions
 
@@ -132,6 +136,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-09 | Web microphone recovery | 963 | 0 | All 148 Vitest files passed. Chrome transcribed synthetic English audio with the actual on-device model after a simulated browser service outage. The real API filled a 60-minute session in both dev and production builds. Verified setup in the Coach preview. Workspace type checks, lint and the 246.0 KB gzipped first-load bundle passed. |
 | 2026-12-09 | Web Meta session entry and template selection | 968 | 0 | All 149 Vitest files and both coach Playwright workflows passed. In Chrome, live Meta transcribed an English clip and drafted the corrected English and mixed Hindi/Hinglish text as 45 minutes at effort 8 and 90 minutes at effort 7. Switching templates kept the selection visible. Drafting made no session saves. Workspace type checks, lint and the 246.8 KB gzipped first-load bundle passed. |
 | 2026-12-09 | Web session clarification chat | 981 | 3 | Full shared-checkout run across 154 files during concurrent development. All three initial failures outside session entry passed on rerun (12 tests). The 53 focused checks, including four new chat checks collected after the full run began, and both coach browser workflows passed. Chrome verified 18 roster selections after confirmation, and an isolated Fastify and live Meta run verified the Hindi effort reply. Workspace type checks and scoped lint passed. |
+| 2026-12-09 | P25 custom drills, Living Handover and filming | 1001 | 0 | Full Vitest run across 158 files. All 35 browser stories passed on fresh demo data. All seven role audits completed across 344 route and viewport checks. Final live district p95 was 125 ms against 400 ms. Workspace typechecks, lint and Android export passed. Production first-load JS was 246.2 KB gzipped against 250 KB. |
 
 ## Phase log
 
@@ -558,3 +563,13 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P24-T02 | Scoped evidence, target allocation and coach assignments | ✅ |
 | P24-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
 | P24-T04 | Regression and browser validation | ✅ |
+
+### P25 — Custom camera drills, coach handovers and demonstration readiness
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P25-T01 | Implementation plan and storage migration | ✅ |
+| P25-T02 | Custom drill builder, recording, scoring and replay | ✅ |
+| P25-T03 | Scoped coach handovers and evidence questions | ✅ |
+| P25-T04 | Page highlights and plain-language presentation | ✅ |
+| P25-T05 | Rehearsal workspace, browser journeys and regression | ✅ |
