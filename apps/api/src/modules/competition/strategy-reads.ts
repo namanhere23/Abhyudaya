@@ -9,6 +9,10 @@ import { ValidationError } from '../../lib/errors';
 import { preparationAssessments } from '../assessment/strategy-evidence';
 import { activeSportEnrolment } from '../registry/strategy-cohort';
 
+export function planningSubject(secret: string, position: string, meet: string, athlete: string) {
+  return createHmac('sha256', secret).update([position, meet, athlete].join('/')).digest('hex').slice(0, 12);
+}
+
 export async function planningMarks(
   db: DbOrTx,
   policy: PolicyService,
@@ -18,6 +22,7 @@ export async function planningMarks(
   secret: string,
   cutoff: string,
   includeCutoff = false,
+  mode: 'scenario' | 'team' | 'personal' = 'scenario',
 ) {
   const events = await db.select().from(s.sportEvents).where(eq(s.sportEvents.sportId, meet.sportId));
   const [sport] = await db
@@ -38,9 +43,16 @@ export async function planningMarks(
     )
       throw new ValidationError('Select an event and age category for this competition');
   const scopes = await Promise.all(
-    ['strategy.plan', 'athletes.view', 'results.view', 'competitions.view'].map(async (cap) =>
-      athleteScope(user, await policy.require(user, cap, db)),
-    ),
+    (mode === 'personal'
+      ? ['strategy.chat', 'portal.view', 'athletes.view']
+      : [
+          'strategy.plan',
+          'athletes.view',
+          'results.view',
+          'competitions.view',
+          ...(mode === 'team' ? ['strategy.chat'] : []),
+        ]
+    ).map(async (cap) => athleteScope(user, await policy.require(user, cap, db))),
   );
   const r = s.competitionResults,
     a = s.athletes,
@@ -108,10 +120,7 @@ export async function planningMarks(
       ? [
           {
             assessment: context.get(r.athleteId + '/' + codes.get(r.eventId)),
-            subject: createHmac('sha256', secret)
-              .update([user.positionId, o.competitionId, r.athleteId].join('/'))
-              .digest('hex')
-              .slice(0, 12),
+            subject: planningSubject(secret, user.positionId, o.competitionId, r.athleteId),
             resultId: r.resultId,
             eventId: r.eventId,
             ageCategory: r.ageCategory,

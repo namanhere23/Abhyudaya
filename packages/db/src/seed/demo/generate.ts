@@ -28,6 +28,7 @@ import * as s from '../../schema';
 import { REFERENCE_DIR } from '../reference';
 import { hasDemoData } from '../reset';
 import { Rng } from './rng';
+import { seedRoadmapProgram } from './roadmap';
 
 const DEMO_DIR = join(REFERENCE_DIR, '..', 'demo');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -983,6 +984,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
         positionId:pos.id,competitionId:meet!.id,label:scenario.label,objective});
     }
   });
+  await seedRoadmapProgram(db);
   // Give PostgreSQL and PGlite accurate row counts immediately after the bulk demo load.
   // The dashboard's live district aggregates otherwise start with empty-table estimates.
   await db.execute(sql`analyze`);

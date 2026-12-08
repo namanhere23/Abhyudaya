@@ -175,8 +175,10 @@ export interface FeatureRoute {
 }
 
 const PlanningPage = lazy(() => import('../features/strategy/PlanningPage'));
+const CompetitionChat = lazy(() => import('../features/strategy/CompetitionChat'));
 export const featureRoutes: FeatureRoute[] = [
-  { path: '/strategy', element: <PlanningPage />, anyOf: ['strategy.plan'], nav: { labelKey: 'strategy.title', icon: Lightbulb, order: 71 } },
+  { path: '/strategy', element: <CompetitionChat />, anyOf: ['strategy.chat'], nav: { labelKey: 'roadmap.title', icon: Lightbulb, order: 71 } },
+  { path: '/strategy/scenarios', element: <PlanningPage />, anyOf: ['strategy.plan'] },
   { path: '/', element: <HomePage />, nav: { labelKey: 'nav.home', icon: House, order: 0, primary: true } },
   // P07 registry
   {

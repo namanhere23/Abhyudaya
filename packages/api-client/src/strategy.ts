@@ -1,4 +1,4 @@
-import type { StrategyObjective, StrategyReport } from '@khel/core';
+import type { ChatTurn, ChatReply, RoadmapFocus, StrategyObjective, StrategyReport } from '@khel/core';
 import type { ApiClient } from './index';
 export interface StrategyAnalysis {
   report: StrategyReport;
@@ -26,6 +26,11 @@ export interface PreparationTask {
 }
 export function strategyApi(c: ApiClient) {
   return {
+    chat: (turn: ChatTurn) => c.post<ChatReply>('/strategy/chat', turn),
+    roadmapPdf: (competitionId: string, target: number, lang: string, focus: RoadmapFocus) =>
+      c.download('/strategy/chat/pdf', { competitionId, target, lang, focus }),
+    unlistedPdf: (custom: { name: string; date: string }, target: number, lang: string) =>
+      c.download('/strategy/chat/unlisted-pdf', undefined, { custom, target, lang }),
     resources: (sportId: string) =>
       c.get<{
         coaches: { id: string; name: string; institutionId: string }[];

@@ -223,8 +223,8 @@ export class ApiClient {
   }
 
   /** A binary or text download (ID card SVG, import template) as raw bytes. */
-  async download(path: string, query?: RequestOptions['query']): Promise<ArrayBuffer> {
-    const res = await this.exchange('GET', path, { query, headers: { accept: '*/*' } });
+  async download(path: string, query?: RequestOptions['query'], body?: unknown): Promise<ArrayBuffer> {
+    const res = await this.exchange(body === undefined ? 'GET' : 'POST', path, { query, body, headers: { accept: '*/*' } });
     if (!res.ok) {
       const text = await res.text();
       const body: unknown = text ? safeJson(text) : null;

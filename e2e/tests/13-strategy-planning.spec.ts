@@ -3,7 +3,7 @@ import { signInAs } from './helpers';
 
 test('an officer compares a preparation closure and saves the revised scenario', async ({ page }) => {
   await signInAs(page, 'Directorate');
-  await page.goto('/strategy');
+  await page.goto('/strategy/scenarios');
   const saved = page.getByLabel('Saved scenario revisions');
   await expect(saved.locator('option')).toHaveCount(2);
   await saved.selectOption({ index: 1 });

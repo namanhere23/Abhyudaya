@@ -2,6 +2,7 @@
   "name": "District athletics preparation meet",
   "nameHi": "जिला एथलेटिक्स तैयारी प्रतियोगिता",
   "ageCategory": "U18",
+  "eventCode": "ATH_100M",
   "daysAhead": 42,
   "label": "100 m preparation",
   "source": "Synthetic meet entry circular",

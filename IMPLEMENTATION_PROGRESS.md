@@ -20,6 +20,8 @@
 
 ## Strategic planning follow-up
 
+In progress — [conversational competition roadmaps](implementation/PHASE_23.md). The chat-first workspace will support personal and team goals, coach assignments, preparation schedules and a printable report.
+
 The operational pilot implements scoped evidence, saved analyses, camp allocation, English/Hindi queries, optional Meta explanations, independent review, milestone tracking and PDF export. Production rollout and validation gates are tracked in the [phase notes](implementation/PHASE_22.md).
 
 ## Documentation follow-up (2026-12-08)
@@ -404,3 +406,12 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P22-T04 | Independent review, verified milestones and governed PDF | ✅ |
 | P22-T05 | Browser demonstration, regression and operational checks | ✅ |
 | P22-T06 | PostgreSQL concurrency validation and Directorate field acceptance | ⬜ |
+
+### P23 — Conversational competition roadmaps
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P23-T01 | Roadmap specification and conversation workflow | ✅ |
+| P23-T02 | Scoped evidence, target allocation and coach assignments | ✅ |
+| P23-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
+| P23-T04 | Regression and browser validation | 🟦 |

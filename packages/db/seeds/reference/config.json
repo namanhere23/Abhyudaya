@@ -1,6 +1,7 @@
 {
   "_note": "Every threshold, weight and business rule. Values marked [A]/[C] in the PRD are initial assumptions for the technical committee to confirm.",
   "settings": [
+    { "key": "strategy.meet_programs", "category": "competition", "value": {}, "description": "Organizer event rules keyed by approved competition ID. Each program has programComplete and categories with eventId, ageCategory, sex, bornFrom, bornThrough, entryLimit, awards, reference and source." },
     { "key": "feature.strategy", "category": "features", "value": false, "description": "Competition planning pilot outside demo mode" },
     { "key": "strategy.pilot_positions", "category": "features", "value": [], "description": "Authorized position IDs enrolled in the competition planning pilot" },
     { "key": "auth.otp_ttl_seconds", "category": "auth", "value": 300, "description": "OTP validity" },

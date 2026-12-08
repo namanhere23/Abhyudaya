@@ -21,6 +21,7 @@ export interface ReportDoc {
   title: string;
   place: string;
   period: string;
+  periodLabel?: string;
   meta: [string, string][];
   sections: ReportSection[];
   notes: string[];
@@ -61,7 +62,10 @@ export function renderReport(
   const pdf = createPdf({ title: `${doc.title} — ${doc.place} — ${doc.period}`, watermark });
   pdf.write(doc.title, { size: 16, bold: true, gap: 0.1 });
   pdf.write(doc.place, { size: 12, gap: 0.1 });
-  pdf.write(`${L.both('reports.pdf.period')}: ${doc.period}`, { color: '#555555', gap: 0.1 });
+  pdf.write(`${doc.periodLabel ?? L.both('reports.pdf.period')}: ${doc.period}`, {
+    color: '#555555',
+    gap: 0.1,
+  });
   for (const [k, v] of doc.meta) pdf.write(`${k}: ${v}`, { color: '#555555', gap: 0.1 });
   pdf.write(`${L.both('reports.pdf.generated')}: ${formatDateTimeIST(generatedAt)}`, {
     color: '#555555',
