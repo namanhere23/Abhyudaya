@@ -26,6 +26,18 @@
       "value": { "hourIst": 2, "notifyRoles": ["mis_admin", "directorate"] },
       "description": "Daily audit-chain integrity check (FR-ADM-03): IST hour it runs from, and the roles told of a broken chain"
     },
+    {
+      "key": "messaging.sms_dlt_templates",
+      "category": "alerts",
+      "value": {},
+      "description": "SMS template code (otp, consent_otp, case_escalated, …) → DLT content-template ID registered by the Directorate [C]. A template missing here is not sent by the HTTP gateway."
+    },
+    {
+      "key": "messaging.whatsapp_templates",
+      "category": "alerts",
+      "value": {},
+      "description": "Template code → name of the WhatsApp template approved by Meta [C]. Only listed templates are sent (FR-INT-02)."
+    },
     { "key": "auth.web_idle_minutes", "category": "auth", "value": 30, "description": "Web idle timeout" },
     { "key": "auth.app_lock_minutes", "category": "auth", "value": 15, "description": "Mobile app re-lock" },
     {

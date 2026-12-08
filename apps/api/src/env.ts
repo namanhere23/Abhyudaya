@@ -14,7 +14,10 @@ export const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_ISSUER: z.string().default('khel-pragati'),
   /** Signs ID-card QR codes (FR-REG-02). Separate from JWT_SECRET so cards survive a token-key rotation. */
-  QR_SIGNING_SECRET: z.string().min(16, 'QR_SIGNING_SECRET must be at least 16 characters').default('dev-only-qr-signing-secret'),
+  QR_SIGNING_SECRET: z
+    .string()
+    .min(16, 'QR_SIGNING_SECRET must be at least 16 characters')
+    .default('dev-only-qr-signing-secret'),
   /** Directory for uploaded files (evidence photos). Empty keeps them in memory: tests and quick demos only. */
   FILE_STORAGE_DIR: z.string().default(''),
   /** Claude reads photographed or scanned result sheets (FR-CMP-04). Empty: only CSV and text sheets are read. */
@@ -24,6 +27,20 @@ export const envSchema = z.object({
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),
   /** Optional Expo access token when the project has enhanced push security enabled. */
   EXPO_PUSH_ACCESS_TOKEN: z.string().default(''),
+  /** SMS (FR-INT-01): `memory` keeps messages in the process; `http` posts to a DLT-registered gateway. */
+  SMS_PROVIDER: z.enum(['memory', 'console', 'http']).default('memory'),
+  SMS_API_URL: z.string().default(''),
+  SMS_API_KEY: z.string().default(''),
+  SMS_SENDER_ID: z.string().default(''),
+  /** WhatsApp (FR-INT-02): `memory`, or `cloud` for the WhatsApp Cloud API. */
+  WHATSAPP_PROVIDER: z.enum(['memory', 'console', 'cloud']).default('memory'),
+  WHATSAPP_API_BASE: z.string().default('https://graph.facebook.com/v21.0'),
+  WHATSAPP_API_TOKEN: z.string().default(''),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().default(''),
+  /** Report email (FR-DSH-04): `memory`, or `smtp` through SMTP_URL (smtp[s]://user:pass@host:port). */
+  EMAIL_PROVIDER: z.enum(['memory', 'smtp']).default('memory'),
+  SMTP_URL: z.string().default(''),
+  EMAIL_FROM: z.string().default(''),
   DEMO_MODE: bool.default(false),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   RATE_LIMIT_MAX: z.coerce.number().int().default(600),
@@ -37,6 +54,22 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid environment: ${issues}`);
   }
+  const need: [boolean, string, string][] = [
+    [parsed.data.SMS_PROVIDER === 'http', 'SMS_API_URL', parsed.data.SMS_API_URL],
+    [parsed.data.SMS_PROVIDER === 'http', 'SMS_API_KEY', parsed.data.SMS_API_KEY],
+    [parsed.data.SMS_PROVIDER === 'http', 'SMS_SENDER_ID', parsed.data.SMS_SENDER_ID],
+    [parsed.data.WHATSAPP_PROVIDER === 'cloud', 'WHATSAPP_API_TOKEN', parsed.data.WHATSAPP_API_TOKEN],
+    [
+      parsed.data.WHATSAPP_PROVIDER === 'cloud',
+      'WHATSAPP_PHONE_NUMBER_ID',
+      parsed.data.WHATSAPP_PHONE_NUMBER_ID,
+    ],
+    [parsed.data.EMAIL_PROVIDER === 'smtp', 'SMTP_URL', parsed.data.SMTP_URL],
+    [parsed.data.EMAIL_PROVIDER === 'smtp', 'EMAIL_FROM', parsed.data.EMAIL_FROM],
+  ];
+  const missing = need.filter(([on, , v]) => on && !v.trim()).map(([, name]) => name);
+  if (missing.length)
+    throw new Error(`Invalid environment: set ${missing.join(', ')} for the chosen provider`);
   if (parsed.data.NODE_ENV === 'production') {
     if (parsed.data.DEMO_MODE) throw new Error('DEMO_MODE must not be enabled in production');
     if (!parsed.data.FILE_STORAGE_DIR) throw new Error('Set FILE_STORAGE_DIR for production');

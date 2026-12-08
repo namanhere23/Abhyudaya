@@ -1,9 +1,11 @@
 import { join } from 'node:path';
 import { createDb, runMigrations } from '@khel/db';
+import { createAdaptersFromEnv, memoryChannels } from './adapters/from-env';
 import { buildApp } from './app';
 import { loadEnv } from './env';
 import { AuditCheckJob } from './jobs/audit-check';
 import { Scheduler } from './jobs/scheduler';
+import { ConfigService } from './modules/config/service';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 
@@ -14,7 +16,11 @@ async function main() {
     dataDir: env.DATABASE_URL ? undefined : join(ROOT, env.PGLITE_DIR),
   });
   await runMigrations(handle);
-  const app = await buildApp({ db: handle.db, env });
+  const channels = createAdaptersFromEnv(env, new ConfigService(handle.db), (m) => console.info(m));
+  const app = await buildApp({ db: handle.db, env, adapters: channels });
+  const inMemory = memoryChannels(channels);
+  if (inMemory.length && env.NODE_ENV === 'production')
+    app.log.warn(`${inMemory.join(', ')} kept in memory: nothing is sent. Set the *_PROVIDER variables.`);
   const {
     config,
     analyticsRunner,
