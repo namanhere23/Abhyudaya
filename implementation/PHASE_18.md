@@ -126,6 +126,8 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
 
 ## Completion checklist
 - [x] Live rep capture, timestamped scoring, local persistence and atomic publication on Stop. The Android camera library builds and both platform JavaScript bundles export. A native iOS build and a coach-counted physical-device trial are pending.
+
+The 9 focused video suites passed all 46 tests. The workspace Vitest run passed 147 of 150 suites and 940 tests. The remaining three suites passed all 20 checks when rerun from feature commit `45cbbbf` in a clean directory. The shared checkout had an additional uncommitted phase in the progress file, and the web tests inherited a PostCSS configuration from the parent Downloads directory.
 - [x] T01 adapter/grounding  - [x] T02 athlete summaries  - [x] T03 report narratives  - [x] T04 jump
 - [x] T05 reps  - [x] T06 sprint  - [x] T07 assets/review  - [x] T08 mobile  - [x] T09 tests green
 
