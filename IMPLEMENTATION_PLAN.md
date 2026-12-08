@@ -186,3 +186,7 @@ final implementation report
 3. User-facing strings in English and Hindi.
 4. No hardcoded business data (reviewed against AGENTS.md §3).
 5. Phase checklist and `IMPLEMENTATION_PROGRESS.md` updated.
+
+## Competition planning pilot
+
+The post-P21 implementation is tracked under [P22](implementation/PHASE_22.md). The [strategic planning proposal](AI_SPORTS_INTELLIGENCE_IMPLEMENTATION_PLAN.md) describes the broader rollout and the separately gated forecast research. See the [pilot guide](docs/strategy-pilot.md) for the current supported workflow and release gates.

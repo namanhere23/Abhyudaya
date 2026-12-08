@@ -8,15 +8,19 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 100% |
-| Phases completed | 21 / 21 |
-| Tasks completed | 192 / 192 |
+| Overall completion | 99.5% |
+| Phases completed | 21 / 22 |
+| Tasks completed | 197 / 198 |
 | Tasks in progress | 0 |
 | Tasks blocked | 0 |
-| Current active phase | All phases complete |
-| Tests (last full run) | 814 passed / 0 failed (2026-12-08, P21 full suite) |
+| Current active phase | P22 — Competition planning pilot |
+| Tests (last full run) | 834 passed / 0 failed (2026-12-08, Competition planning workspace regression) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
+
+## Strategic planning follow-up
+
+The operational pilot implements scoped evidence, saved analyses, camp allocation, English/Hindi queries, optional Meta explanations, independent review, milestone tracking and PDF export. Production rollout and validation gates are tracked in the [phase notes](implementation/PHASE_22.md).
 
 ## Documentation follow-up (2026-12-08)
 
@@ -78,6 +82,7 @@
 | 2026-12-08 | P19 full suite | 739 | 0 | Portal (web+mobile), consent withdrawal, grievances, DPR, consent registry, master data and weights editors, feature flags, audit search, full export, demo reset |
 | 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
 | 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
+| 2026-12-08 | Competition planning workspace regression | 834 | 0 | Node 24, 128 files. All 21 Playwright scenarios passed on the final seed. Workspace types, lint, PWA build and PostgreSQL 18 concurrency smoke passed. |
 
 ## Phase log
 
@@ -388,3 +393,14 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P21-T09 | What works: intervention outcomes | ✅ |
 | P21-T10 | Side-by-side video comparison | ✅ |
 | P21-T11 | Regression, docs and progress | ✅ |
+
+### P22 — Competition planning pilot
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P22-T01 | Position-scoped planning access, immutable revisions and evidence replay | ✅ |
+| P22-T02 | Comparable verified results, assessment context and scoped coverage | ✅ |
+| P22-T03 | Capacity-constrained camps, alternative scenarios and bilingual queries | ✅ |
+| P22-T04 | Independent review, verified milestones and governed PDF | ✅ |
+| P22-T05 | Browser demonstration, regression and operational checks | ✅ |
+| P22-T06 | PostgreSQL concurrency validation and Directorate field acceptance | ⬜ |

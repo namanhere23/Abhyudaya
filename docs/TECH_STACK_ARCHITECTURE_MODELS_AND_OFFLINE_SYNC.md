@@ -1,6 +1,6 @@
 # Khel Pragati: tech stack, architecture, models and offline sync
 
-Reviewed on **08-12-2026** against the repository after Phase 21. This guide describes the implementation in source code. Where the PRD or older phase notes differ from the code, those differences are called out. Package versions below are declarations in the repository, not a claim about the latest available releases or a running deployment.
+Reviewed on **08-12-2026** against the repository through the competition planning pilot. This guide describes the implementation in source code. Where the PRD or older phase notes differ from the code, those differences are called out. Package versions below are declarations in the repository, not a claim about the latest available releases or a running deployment.
 
 ## 1. What the project does
 
@@ -28,7 +28,7 @@ There are three applications: a responsive web console, an Expo mobile app, and 
 | Database access | Drizzle ORM; drizzle-kit; `pg` driver | Typed queries and checked-in SQL migrations |
 | Authentication | `jose`, signed tokens, OTP and device PIN flows | Web/mobile authentication, sessions and device access |
 | Localization | i18next/react-i18next; shared `@khel/i18n` | English and Hindi strings and formatting |
-| Generative AI | Anthropic SDK; configurable Claude model | Narrative drafting and image/PDF result-sheet extraction |
+| Generative AI | Anthropic SDK and Meta HTTPS API; configurable Claude and Meta models | Narrative drafting and image/PDF result-sheet extraction, push-up coaching and ranking grounded planning claims |
 | Computer vision | `@mediapipe/tasks-vision` 1.3.0; Pose Landmarker Lite | Browser pose estimation from sports videos |
 | Reports and interchange | PDFKit, ExcelJS, JSZip, QRCode | PDFs, spreadsheet imports, portable exports and QR cards |
 | External delivery | HTTP SMS gateway, WhatsApp Cloud API, Nodemailer/SMTP, Expo Push | Notifications, OTPs and scheduled communication through adapters |
@@ -108,6 +108,8 @@ Sources: [API composition](../apps/api/src/app.ts), [server startup](../apps/api
 | Claude through the Anthropic API | `ANTHROPIC_MODEL`; default string in code and `.env.example`: `claude-opus-5-5` | Drafting athlete progress summaries and institution/district report narratives in English/Hindi | Server calls the Anthropic API when `ANTHROPIC_API_KEY` is set. Missing/disabled writer, failures or invalid drafts use deterministic bilingual templates |
 | Same configurable Claude model, with image/PDF input | Same `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` | Reading photographed/scanned competition result sheets into structured athlete rows | Server sends images/PDFs and validates structured output. CSV/text always use a deterministic parser. Without AI, photos/PDFs require CSV conversion or manual entry |
 | MediaPipe Pose Landmarker Lite, float16 model asset v1, using the 33-landmark BlazePose layout | DB setting `video.pose_model`: model URL, WASM URL and version; seeded version `mediapipe-pose-lite-1` | Extracting body landmarks for jump measurement, repetition counting and sprint timing | Runs frame by frame in the browser, using the GPU delegate. Shared TypeScript processes the landmarks; mobile currently captures video but does not run pose inference |
+| Meta Muse Spark | `META_COACHING_MODEL` defaults to `muse-spark-1.3` | Push-up coaching feedback based on measured repetitions and the available prior set | The API validates structured coaching output. Video measurements are computed independently. |
+| Meta competition planning | `META_STRATEGY_MODEL` overrides the coaching model for planning. `META_STRATEGY_ENABLED` controls these calls. | Prioritizes a fixed set of evidence-backed claims for a requested focus | Only claim codes and focus leave the server. The API checks exact coverage and uses local bilingual claims on failure. Shared TypeScript computes ceilings, signed gaps and camp allocation. |
 
 The Claude identifier above is the repository's configured default, not evidence that a particular deployment successfully invoked that model. One environment setting selects the model for both Claude adapters. Both adapters also request the provider's default server-side fallback; the repository does not name the model that provider fallback may use.
 
@@ -180,6 +182,8 @@ No training pipeline for a custom deep-learning model was found. PRD alternative
 Sources: [methodology](methodology.md), [norm selection/fitting job](../apps/api/src/jobs/analytics/norms.ts), [shared analytics](../packages/core/src/analytics), [competition rating](../packages/core/src/competition/glicko2.ts).
 
 ## 5. How offline sync works
+
+Competition planning runs on the API. A device's locally captured measurement can contribute after it synchronizes, satisfies verification and matches the planner's comparison rules. The web workspace reads the authorized server evidence when an officer analyzes or refreshes a revision. [Planning pilot](strategy-pilot.md)
 
 ### 5.1 Mobile local storage
 
