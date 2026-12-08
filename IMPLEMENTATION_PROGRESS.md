@@ -76,6 +76,8 @@
 
 ## Phase log
 
+Push-up Breakthrough Coach now matches individual attempts, saves one coach-approved cue, and compares a fresh set with the baseline. The web replay seeks both recordings to the same movement phase. The athlete portal and phone provide English and Hindi cues and measured outcomes. Verified 47 focused video and language tests, the scoped replay API, the production web build, the Android export, the configured Muse Spark model on synthetic measurements and synchronized playback in Chrome. Coach-labelled paired recordings and physical-device voice checks remain pilot work. The full working-tree run passed 845 of 847 tests. Both failing suites passed on rerun after the nested-route test fix and the concurrent selection-module fix.
+
 Side-view push-up reviews flag sustained hip drops and lifts within detected reps, with timestamp jumps on web and intervals in mobile reports. Tested geometry, tracking gaps, insufficient coverage, API persistence, coaching evidence and timestamp selection. The actual local recording yielded five assessable reps and no sustained deviation. The 43 focused tests, affected type checks, lint, web build and Android export passed.
 
 Push-up coaching now teaches the athlete how to perform the next set, with three movement cues and a progression check. Previously saved short reviews regenerate on the first visit. Verified the API, web rendering and translations with 24 focused tests, affected workspace type checks, lint, the web production build and Android export.
