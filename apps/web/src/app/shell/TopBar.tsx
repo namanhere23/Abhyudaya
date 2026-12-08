@@ -17,6 +17,7 @@ import { GlobalSearch } from './GlobalSearch';
 import { PersonaDialog } from './PersonaDialog';
 import { DemoTour } from './DemoTour';
 import { PositionSwitcher, positionTitle } from './PositionSwitcher';
+import { BrandMark } from '../../components/brand/BrandMark';
 export { positionTitle } from './PositionSwitcher';
 
 export interface TopBarProps {
@@ -44,7 +45,10 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   const userName = lang === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
 
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2 border-b border-line bg-surface px-3 py-2 sm:gap-x-3 sm:px-5 lg:flex-nowrap">
+    <header className="sticky top-0 z-20 flex min-h-[var(--topbar-height)] flex-wrap items-center gap-x-2 border-b border-line bg-surface/90 px-3 py-2 backdrop-blur-md sm:gap-x-3 sm:px-5 lg:flex-nowrap">
+      <Link to="/" aria-label={t('app.name')} className="shrink-0 rounded-[var(--radius-input)] md:hidden">
+        <BrandMark className="size-8 text-action" />
+      </Link>
       <div className="min-w-0 flex-1">
         <GlobalSearch />
       </div>
@@ -108,7 +112,7 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
                 aria-pressed={theme === th}
                 onClick={() => onTheme(th)}
                 className={cn(
-                  'h-8 rounded-[4px] text-xs font-medium',
+                  'h-8 rounded-[6px] text-xs font-medium transition-colors',
                   theme === th ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink',
                 )}
               >
@@ -164,13 +168,17 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   );
 }
 
-export function LanguageToggle({ value }: { value: Lang }) {
+/** EN / हि switch. `inverse` is for dark backgrounds (the landing page's night sky). */
+export function LanguageToggle({ value, inverse }: { value: Lang; inverse?: boolean }) {
   const { t } = useTranslation();
   return (
     <div
       role="group"
       aria-label={t('common.language')}
-      className="flex h-9 shrink-0 rounded-[var(--radius-input)] border border-line p-0.5"
+      className={cn(
+        'flex h-9 shrink-0 rounded-[var(--radius-input)] border p-0.5',
+        inverse ? 'border-white/20' : 'border-line',
+      )}
     >
       {(['en', 'hi'] as const).map((l) => (
         <button
@@ -180,8 +188,14 @@ export function LanguageToggle({ value }: { value: Lang }) {
           aria-pressed={value === l}
           onClick={() => void setLanguage(l)}
           className={cn(
-            'min-w-9 rounded-[4px] px-2 text-sm font-medium',
-            value === l ? 'bg-action text-action-ink' : 'text-ink-muted hover:text-ink',
+            'min-w-9 rounded-[6px] px-2 text-sm font-medium transition-colors',
+            value === l
+              ? inverse
+                ? 'bg-white text-[var(--ab-chalk-900)]'
+                : 'bg-action text-action-ink'
+              : inverse
+                ? 'text-white/70 hover:text-white'
+                : 'text-ink-muted hover:text-ink',
           )}
         >
           {l === 'en' ? 'EN' : 'हि'}

@@ -183,7 +183,8 @@
   "app": {
     "name": "Abhyudaya",
     "tagline": "Every athlete's progress, visible and fair",
-    "demo": "DEMO"
+    "demo": "DEMO",
+    "nameAlt": "अभ्युदय"
   },
   "common": {
     "save": "Save",

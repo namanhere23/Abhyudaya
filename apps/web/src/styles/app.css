@@ -6,13 +6,20 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
-  --font-sans: var(--kp-font-sans);
+  --font-sans: var(--ab-font-sans);
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-sunken: var(--surface-sunken);
   --color-raised: var(--surface-raised);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-input: var(--line-input);
+  --color-brand-saffron: var(--brand-saffron);
+  --color-brand-green: var(--brand-green);
+  --color-brand-glow: var(--brand-glow);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-overlay: var(--shadow-overlay);
+  --ease-emphasis: var(--ease-emphasis);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
@@ -51,7 +58,7 @@
 
 @layer base {
   html {
-    font-family: var(--kp-font-sans);
+    font-family: var(--ab-font-sans);
     font-size: 16px;
     background: var(--page);
     color: var(--ink);
@@ -75,6 +82,20 @@
   ::selection {
     background: var(--action-soft);
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.011em;
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+  :lang(hi) h1,
+  :lang(hi) h2,
+  :lang(hi) h3 {
+    letter-spacing: 0;
+  }
   table,
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -95,7 +116,7 @@
    * condensed (width axis), heavy, tabular. Everything around them stays quiet.
    */
   .scoreboard {
-    font-family: 'Noto Sans Variable', var(--kp-font-sans);
+    font-family: 'Noto Sans Variable', var(--ab-font-sans);
     font-variation-settings: 'wdth' 70;
     font-weight: 750;
     font-variant-numeric: tabular-nums lining-nums;
@@ -106,5 +127,76 @@
     font-variation-settings: 'wdth' 90;
     font-weight: 500;
     letter-spacing: 0;
+  }
+
+  /*
+   * Display type for hero headings: the same Noto Sans, condensed and heavy, like a stadium board.
+   * Devanagari falls back to its own face at the same weight, so both scripts carry equal presence.
+   */
+  .display {
+    font-variation-settings: 'wdth' 75;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  :lang(hi) .display {
+    letter-spacing: 0;
+    line-height: 1.15;
+  }
+
+  /* The signature: a hairline in saffron, white and green. Identity in 3 px, never a flag. */
+  .tricolour-rule {
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--brand-saffron) 0 33.33%,
+      var(--brand-white) 33.33% 66.66%,
+      var(--brand-green) 66.66% 100%
+    );
+  }
+
+  /* Pages settle in rather than snapping: 8 px rise and fade, once per navigation. */
+  .page-enter {
+    animation: page-enter var(--motion-slow) var(--ease-emphasis) both;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* Interactive surfaces lift a little on hover; at rest everything stays flat. */
+  .lift {
+    transition:
+      box-shadow var(--motion-base) var(--ease-out),
+      transform var(--motion-base) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out);
+  }
+  .lift:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+    border-color: var(--line-strong);
+  }
+
+  /* Skeletons shimmer left to right (reduced motion turns the sweep off; the block stays). */
+  .skeleton {
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in srgb, var(--surface) 55%, transparent) 50%,
+        transparent 70%
+      )
+      var(--surface-sunken);
+    background-size: 220% 100%;
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton-sweep {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -120% 0;
+    }
   }
 }

@@ -157,7 +157,7 @@ export function InstitutionPage() {
     <div className="flex flex-col gap-5">
       <Breadcrumbs items={[{ label: t('nav.institutions'), to: '/institutions' }, { label: inst.humanId }]} />
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{pick(lang, inst.name, inst.nameHi)}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{pick(lang, inst.name, inst.nameHi)}</h1>
         <p className="mt-1 text-ink-muted">
           <span className="tabular">{inst.humanId}</span> · {t(`registry.institutionType.${inst.type}`)} ·{' '}
           {pick(lang, inst.districtName, inst.districtNameHi)}

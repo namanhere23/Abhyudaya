@@ -24,7 +24,7 @@ import { ProgressRing } from '../../components/ui/misc';
 import { useToast } from '../../components/ui/Toast';
 
 /**
- * Demo-only gallery of the Khel UI components. Values are generated illustrations (seeded, labelled
+ * Demo-only gallery of the Abhyudaya UI components. Values are generated illustrations (seeded, labelled
  * "Sample"), not records: real pages read everything from the API.
  */
 function seeded(seed: number) {
@@ -171,9 +171,9 @@ export function DesignSystemPage() {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('nav2.uiKit')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('nav2.uiKit')}</h1>
         <p className="mt-1 max-w-[70ch] text-ink-muted">
-          Khel UI components with sample values. Status colours appear only on status, always with an icon and
+          Abhyudaya UI components with sample values. Status colours appear only on status, always with an icon and
           a label.
         </p>
       </header>

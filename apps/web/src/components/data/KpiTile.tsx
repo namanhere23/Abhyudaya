@@ -35,7 +35,7 @@ export function KpiTile({
   return (
     <div
       className={cn(
-        'flex flex-col rounded-[var(--radius-card)] border border-line bg-surface px-4 pt-3 pb-3.5',
+        'flex flex-col rounded-[var(--radius-card)] border border-line bg-surface px-5 pt-4 pb-4',
         className,
       )}
     >
@@ -49,9 +49,10 @@ export function KpiTile({
           {delta && (
             <span
               className={cn(
-                'inline-flex items-center gap-0.5 font-semibold tabular',
-                deltaTone === 'good' && 'text-good',
-                deltaTone === 'bad' && 'text-critical',
+                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold tabular',
+                deltaTone === 'good' && 'bg-good-soft text-good',
+                deltaTone === 'bad' && 'bg-critical-soft text-critical',
+                deltaTone === 'neutral' && 'bg-sunken text-ink-muted',
               )}
             >
               <Arrow aria-hidden className="size-3.5" />

@@ -82,7 +82,7 @@ export function T({
   );
 }
 
-/** Measurements and key counts: heavy, tabular figures (the "scoreboard" numerals of Khel UI). */
+/** Measurements and key counts: heavy, tabular figures (the "scoreboard" numerals of Abhyudaya UI). */
 export function Score({ children, size = 'xxl' }: { children: ReactNode; size?: keyof typeof type }) {
   const { c } = useTheme();
   return (

@@ -355,7 +355,7 @@ export function CoachProfilePage() {
       <Breadcrumbs items={[{ label: t('nav.coaches'), to: '/coaches' }, { label: c.humanId }]} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{pick(lang, c.nameEn, c.nameHi)}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{pick(lang, c.nameEn, c.nameHi)}</h1>
           <p className="mt-1 text-ink-muted">
             <span className="tabular">{c.humanId}</span> ·{' '}
             {pick(lang, c.institutionName, c.institutionNameHi)}

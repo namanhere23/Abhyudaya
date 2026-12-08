@@ -38,7 +38,7 @@ export function HomePage() {
         <p className="mb-2 text-xs font-semibold text-ink-muted">
           {t('webUi.home.workspace', { role: t(`roles.${me.position.role}`) })}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {t('home.greeting', { name: name.split(' ')[0] })}
         </h1>
         <p className="mt-2 max-w-[65ch] text-base text-ink">{t(`webUi.home.${mode}`)}</p>

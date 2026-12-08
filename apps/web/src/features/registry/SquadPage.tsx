@@ -36,7 +36,7 @@ export function SquadPage() {
         items={[{ label: sq.institutionName, to: `/institutions/${sq.institutionId}` }, { label: sq.name }]}
       />
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{sq.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{sq.name}</h1>
         <p className="mt-1 text-ink-muted">
           {pick(lang, sq.sportName, sq.sportNameHi)}
           {sq.ageBand && ` · ${sq.ageBand}`}

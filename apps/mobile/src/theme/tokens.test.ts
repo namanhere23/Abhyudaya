@@ -5,7 +5,7 @@ import { dark, light, outdoor, type Palette } from './tokens';
 
 const css = readFileSync(fileURLToPath(new URL('../../../web/src/styles/tokens.css', import.meta.url)), 'utf8');
 
-/** Resolves the web's semantic variables for one theme block (following var(--kp-*) references). */
+/** Resolves the web's semantic variables for one theme block (following var(--ab-*) references). */
 function webTheme(selector: string | null): Record<string, string> {
   const block = (sel: string) => {
     const i = css.indexOf(sel);
