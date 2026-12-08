@@ -86,6 +86,7 @@ finding; changing the tabs is a navigation change, see §1.4.
 | Expo `slug` (`naman`), `owner`, EAS `projectId` | unchanged | Keep: tied to the EAS project. |
 | SQLite file `khel-pragati.db`, web IndexedDB `khel-pragati-queue` | unchanged | Keep: renaming would orphan queued offline work. |
 | QR payload prefix `khel:v1:` | unchanged | Keep: printed on athlete ID cards already issued. |
+| Sync header `x-khel-signature` | unchanged | Keep: the API and every installed app sign pushes with it; renaming needs a server that accepts both during a rollout. |
 | Export format `khel-pragati-full-export` | accepted alongside `abhyudaya-full-export` | Keep for restoring old backups. |
 | Package scope `@khel/*` | unchanged | Keep: internal, touches every import and the lockfile, never seen by users. |
 | API URL `abhyudaya-qchd.onrender.com` | already Abhyudaya | Keep |
@@ -215,8 +216,8 @@ visible, and reduced motion shows the panes with no dawn animation.
 | Phase | State | Notes |
 | --- | --- | --- |
 | 1 Audit and plan | Done | This document |
-| 2 Rename | Next | Revert bundle ID / package (see §1.5), rename the mark asset, app icon, adaptive icon and splash |
-| 3 Design system | Pending | Fonts, tokens, components, icons |
+| 2 Rename | Done | Bundle ID / package restored to `in.gov.up.khelpragati`; `abhyudaya-mark.png`; new app icon, Android adaptive icon (Raat background), splash (Raat, dark `#050916`) and web favicon, rendered from the mark's geometry (script kept in the commit message). Repo-wide search: only the identifiers in §1.5 still say khel. |
+| 3 Design system | Next | Fonts, tokens, components, icons |
 | 4 First launch | Pending | Dawn, onboarding, first arrival |
 | 5 Screens | Pending | Sign-in, PIN, Today, lists, Athlete, Alerts, More, Sync, Dashboard, Portal, Achievements, Test day |
 | 6 QA | Pending | Typecheck, lint, tests, web-build screenshots (small, large, tablet, dark, Hindi, 200%, offline) |

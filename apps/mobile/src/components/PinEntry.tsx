@@ -3,7 +3,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeProvider';
 import { space, TOUCH, type } from '../theme/tokens';
-import mark from '../../assets/khel-mark.png';
+import mark from '../../assets/abhyudaya-mark.png';
 
 export const MAX_PIN_LENGTH = 6;
 export type PinStage = 'create' | 'confirm' | 'unlock';
