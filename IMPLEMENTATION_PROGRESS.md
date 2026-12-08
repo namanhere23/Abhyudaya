@@ -9,18 +9,18 @@
 | Item | Value |
 | --- | --- |
 | Overall completion | 99.5% |
-| Phases completed | 21 / 22 |
-| Tasks completed | 197 / 198 |
+| Phases completed | 22 / 23 |
+| Tasks completed | 201 / 202 |
 | Tasks in progress | 0 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — Competition planning pilot |
-| Tests (last full run) | 834 passed / 0 failed (2026-12-08, Competition planning workspace regression) |
+| Tests (last full run) | 843 passed / 0 failed (2026-12-08, Conversational roadmap regression) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
 ## Strategic planning follow-up
 
-In progress — [conversational competition roadmaps](implementation/PHASE_23.md). The chat-first workspace will support personal and team goals, coach assignments, preparation schedules and a printable report.
+Completed the [conversational competition roadmap](implementation/PHASE_23.md). All roles can use the chat. Scoped coach and athlete reports include event targets, registered coaching assignments, dated preparation checkpoints and PDF export.
 
 The operational pilot implements scoped evidence, saved analyses, camp allocation, English/Hindi queries, optional Meta explanations, independent review, milestone tracking and PDF export. Production rollout and validation gates are tracked in the [phase notes](implementation/PHASE_22.md).
 
@@ -85,6 +85,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
 | 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
 | 2026-12-08 | Competition planning workspace regression | 834 | 0 | Node 24, 128 files. All 21 Playwright scenarios passed on the final seed. Workspace types, lint, PWA build and PostgreSQL 18 concurrency smoke passed. |
+| 2026-12-08 | Conversational roadmap regression | 843 | 0 | Node 24, 130 files. All 23 browser scenarios passed across the suite and the isolated rerun. Eight workspace type checks, lint, PWA build, PDF review and mobile chat accessibility passed. |
 
 ## Phase log
 
@@ -414,4 +415,4 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P23-T01 | Roadmap specification and conversation workflow | ✅ |
 | P23-T02 | Scoped evidence, target allocation and coach assignments | ✅ |
 | P23-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
-| P23-T04 | Regression and browser validation | 🟦 |
+| P23-T04 | Regression and browser validation | ✅ |

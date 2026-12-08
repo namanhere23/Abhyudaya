@@ -17,6 +17,13 @@
 - Each response can be exported as a watermarked working PDF. The server rechecks access and the current data at download time. Team exports use the existing row limits. Official scenario reports continue through independent review.
 - Goal parsing and report composition run locally on the API. Free-text chat and athlete names stay within the application. Instructions for supplying organiser rules and trying the seeded meet are in [the pilot guide](../docs/strategy-pilot.md).
 
+## Verification
+
+- The final Node 24 run passed all 843 tests across 130 files. The eight workspace type checks, ESLint, secret scan and production web/PWA build passed. The initial JavaScript bundle measured 230.1 KB compressed against the 250 KB budget.
+- The 23-scenario Playwright run passed 22 on its first pass. The district dashboard measured 443 ms against a 400 ms limit during concurrent regression tests. A fresh isolated run passed that check at 188 ms, and repeated both new chat journeys successfully. The coach changed a five-medal goal to ten and downloaded the PDF. The athlete opened a personal roadmap on a phone-sized viewport.
+- Live checks covered real squad assignments and personal marks in the synthetic demo, an unlisted competition and a PDF download. Rendered English and Hindi coach PDFs showed the dated actions, athlete pairings and watermark. At a width of 390 px the populated coach chat fit the screen and produced zero serious or critical WCAG A/AA findings in axe.
+- Exercising the restore suite exposed unstable CSV row order after configuration updates. The full exporter now orders serialized rows consistently. The existing restore test verified the full export round trip.
+
 ## Acceptance
 
 A coach can start with “How can my district win 5 medals in [meet]?”, change the goal to 10 in a second message, and export the resulting roadmap. An athlete can ask “How can I win [meet]?” and see preparation steps and only their own personal evidence. A coach assignment must come from a recorded relationship. A roadmap must distinguish an achievable entry count from a predicted medal.
