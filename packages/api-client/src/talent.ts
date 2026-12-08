@@ -1,4 +1,9 @@
 import type {
+  ReviewSetup,
+  ReviewRun,
+  ReviewAnalysis,
+  ReviewResponseInput,
+  SelectionRubric,
   NominationInput,
   PanelMemberInput,
   ProspectInput,
@@ -293,6 +298,22 @@ export type TalentApi = ReturnType<typeof talentApi>;
 
 export function selectionsApi(c: ApiClient) {
   return {
+    reviewSetup: (id: string) => c.get<ReviewSetup>(`/selections/${id}/stress-test`),
+    approveRubric: (
+      id: string,
+      body: { rubric: SelectionRubric; reason: string; expectedRevision: number },
+    ) => c.post<{ id: string }>(`/selections/${id}/rubrics`, body),
+    runReview: (id: string, body: { lang: 'en' | 'hi'; requestId: string }) =>
+      c.post<{ id: string }>(`/selections/${id}/stress-tests`, body),
+    reviewRun: (id: string, runId: string) => c.get<ReviewRun>(`/selections/${id}/stress-tests/${runId}`),
+    reviewScenario: (id: string, runId: string, weights: Record<string, number>) =>
+      c.post<ReviewAnalysis>(`/selections/${id}/stress-tests/${runId}/scenarios`, { weights }),
+    respondReview: (id: string, runId: string, body: ReviewResponseInput) =>
+      c.post<{ id: string }>(`/selections/${id}/stress-tests/${runId}/responses`, body),
+    closeReview: (id: string, runId: string, body: { reason: string }) =>
+      c.post<{ id: string }>(`/selections/${id}/stress-tests/${runId}/review`, body),
+    reviewExport: (id: string, runId: string) =>
+      c.download(`/selections/${id}/stress-tests/${runId}/export.json`),
     list: () => c.get<SelectionSummary[]>('/selections'),
     create: (body: SelectionInput) => c.post<{ id: string; status: SelectionStatus }>('/selections', body),
     get: (id: string, unmask = false) =>

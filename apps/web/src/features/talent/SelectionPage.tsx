@@ -14,6 +14,7 @@ import { useSession } from '../../lib/session';
 import { PageHeader, pick, useLang } from '../registry/shared';
 import { AddPanelDialog, DecisionDialog } from './SelectionDialogs';
 import { ContextLine, FlagBadges, fmt1, MakeupCard, saveBytes, SignalRange } from './shared';
+import { StressTestPanel } from './stress-test/StressTestPanel';
 
 /** One selection: candidate pool, masked comparison, decisions with reasons, make-up and the panel. */
 export function SelectionPage() {
@@ -28,6 +29,7 @@ export function SelectionPage() {
   const [comparing, setComparing] = useState<string[] | null>(null);
   const [deciding, setDeciding] = useState<Candidate | null>(null);
   const [addingPanel, setAddingPanel] = useState(false);
+  const [stressTest, setStressTest] = useState(false);
   const q = useQuery({
     queryKey: ['selections', id, unmask],
     queryFn: () => client.selections.get(id, unmask),
@@ -87,6 +89,14 @@ export function SelectionPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={open ? 'action' : 'neutral'}>{t(`talent.selections.status.${s.status}`)}</Badge>
+            <Button
+              variant="secondary"
+              aria-expanded={stressTest}
+              aria-controls="selection-stress-test"
+              onClick={() => setStressTest((shown) => !shown)}
+            >
+              {t(stressTest ? 'selectionReview.hide' : 'selectionReview.open')}
+            </Button>
             {s.canManage && open && !hasDecisions && (
               <Button variant="secondary" loading={pool.isPending} onClick={() => pool.mutate()}>
                 {s.candidates.length ? t('talent.selection.rebuildPool') : t('talent.selection.buildPool')}
@@ -100,6 +110,11 @@ export function SelectionPage() {
           </div>
         }
       />
+      {stressTest && (
+        <div id="selection-stress-test">
+          <StressTestPanel selectionId={id} />
+        </div>
+      )}
       {s.panelExpiresAt && (
         <p className="text-sm text-ink-muted">
           {t('talent.selections.panelUntil', { date: fmtDate(s.panelExpiresAt) })}

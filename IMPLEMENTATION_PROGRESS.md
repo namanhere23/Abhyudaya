@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 100% |
-| Phases completed | 21 / 21 |
-| Tasks completed | 192 / 192 |
-| Tasks in progress | 0 |
+| Overall completion | 95.2% |
+| Phases completed | 21 / 22 |
+| Tasks completed | 198 / 208 |
+| Tasks in progress | 9 |
 | Tasks blocked | 0 |
-| Current active phase | All phases complete |
-| Tests (last full run) | 814 passed / 0 failed (2026-12-08, P21 full suite) |
+| Current active phase | P22 — AI Selection Stress Test |
+| Tests (last full run) | 882 passed / 0 failed (2026-12-08, P22 usable web workflow — full working tree) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -74,11 +74,46 @@
 | 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
 | 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
 
+| 2026-12-08 | P22 usable web workflow — full working tree | 882 | 0 | 134 files; 27 focused API/core/platform checks also passed after final worker/export/replay changes. All workspace type checks, source ESLint, web production build and 234 KB / 250 KB bundle budget passed. Live browser workflow and 1440/768/375px checks passed; Muse Spark passed synthetic-only grounding check. Concurrent web work was present. |
+
 ## Phase log
 
 The web push-up challenge card now puts the approved cue and the follow-up action first. Completed sets show matched attempts and before-and-after counts beside the replay action. Verified all 851 workspace tests, web type checking, feature lint and the production web build. Browser checks covered the approved and completed states, desktop, tablet and phone widths, and the Hindi phone layout.
 
 Push-up Breakthrough Coach now matches individual attempts, saves one coach-approved cue, and compares a fresh set with the baseline. The web replay seeks both recordings to the same movement phase. The athlete portal and phone provide English and Hindi cues and measured outcomes. Verified 47 focused video and language tests, the scoped replay API, the production web build, the Android export, the configured Muse Spark model on synthetic measurements and synchronized playback in Chrome. Coach-labelled paired recordings and physical-device voice checks remain pilot work. The full working-tree run passed 845 of 847 tests. Both failing suites passed on rerun after the nested-route test fix and the concurrent selection-module fix.
+
+### Implementation — AI Selection Stress Test
+
+2026-12-08: **Phase 22 in progress.** The first increment implements rubric/evidence/finding schemas,
+validated reference settings, a deterministic comparison engine and constrained scenario calculations.
+Selection reads/writes now enforce owning state/division scope, recheck panel conflicts, lock event writes,
+advance review revisions and prevent repeated finalization notifications. Legacy events require explicit,
+transactionally audited scope reconciliation. Migrations 0008/0009 were verified on fresh PGlite test DBs;
+the live database was not migrated. See [Phase 22](implementation/PHASE_22.md) for the deployment procedure.
+
+Validation: 17 new tests pass; the final focused run passed **42/42 in five files**, including all talent
+tests, the security sweep and progress reporter. All eight workspace type checks and ESLint passed.
+The full run recorded **848 passed / 1 failed in 130 files**: the sole failure was the concurrently edited
+video route security-sweep fixture, which passed in the subsequent focused run after its owner corrected
+nested route-ID substitution. A second full run was not performed; Phase 22 is not marked complete.
+Real PostgreSQL concurrency and browser E2E remain pending. Concurrent video work remains separate.
+Foundation code committed as `6a0e981` (`feat(talent): establish selection review contracts and scoped access`).
+
+The second increment delivers an accessible **Stress Test** workspace inside selection events: approved
+rubrics, normalized assessment snapshots, durable reviews, grounded AI priority, masked evidence,
+weight comparisons, panel responses, review closure and JSON packs. Migration 0010 and the new reference
+setting were applied to the existing local demo database; its API was reloaded from current workspace code.
+The configured Muse Spark provider passed a live check with entirely synthetic findings. Demo consent
+was not changed; ordinary demo reviews correctly show the evidence-only fallback.
+
+Validation so far: 7 backend workflow/AI tests; 9 review component tests and 4 existing talent component
+tests; real API/browser approval → review → scenario → export passed at 1440/768/375px. Independent visual
+evaluation passed on the second round. All workspace type checks and source ESLint passed after concurrent
+web edits settled. Full regression passed **882/882 tests in 134 files**. Final focused API/core/platform
+checks passed **27/27**. Production build and its **234 KB / 250 KB** initial-load budget passed.
+Remaining Phase 22 work includes document extraction, automatic scenario exploration, PDF formatting,
+retention/purge, mandatory-review finalization policy, PostgreSQL validation and the department pilot.
+Usage and configuration: [Selection Stress Test](docs/selection-stress-test.md).
 
 Side-view push-up reviews flag sustained hip drops and lifts within detected reps, with timestamp jumps on web and intervals in mobile reports. Tested geometry, tracking gaps, insufficient coverage, API persistence, coaching evidence and timestamp selection. The actual local recording yielded five assessable reps and no sustained deviation. The 43 focused tests, affected type checks, lint, web build and Android export passed.
 
@@ -389,3 +424,24 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P21-T09 | What works: intervention outcomes | ✅ |
 | P21-T10 | Side-by-side video comparison | ✅ |
 | P21-T11 | Regression, docs and progress | ✅ |
+
+### P22 — AI Selection Stress Test
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P22-T01 | Contracts and validated settings | ✅ |
+| P22-T02 | Event and panel authorization | ✅ |
+| P22-T03 | Database migrations and legacy scope handling | 🟦 |
+| P22-T04 | Evidence projections and snapshots | 🟦 |
+| P22-T05 | Approved rubrics | ✅ |
+| P22-T06 | Deterministic challenge engine | ✅ |
+| P22-T07 | Sensitivity scenarios | 🟦 |
+| P22-T08 | Grounded AI writer and fallback | ✅ |
+| P22-T09 | Criteria extraction and confirmation | ⬜ |
+| P22-T10 | Durable worker, API and client | 🟦 |
+| P22-T11 | Responses and finalization | 🟦 |
+| P22-T12 | Responsive bilingual UI | ✅ |
+| P22-T13 | Masked export and retention | 🟦 |
+| P22-T14 | Demo and evaluation | 🟦 |
+| P22-T15 | Regression and performance | 🟦 |
+| P22-T16 | Pilot and documentation | 🟦 |

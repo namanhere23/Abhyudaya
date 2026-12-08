@@ -178,7 +178,28 @@ T01 Playwright demo-story E2E · T02 responsive tests · T03 accessibility · T0
 sweep · T06 offline/sync regression · T07 demo tour + presenter mode · T08 README/API/deployment docs · T09
 final implementation report
 
-**Totals:** 20 phases · 181 tasks.
+**Original P01–P20 totals:** 20 phases · 181 tasks. The delivered P21 extension is recorded in
+`implementation/PHASE_21.md` and `IMPLEMENTATION_PROGRESS.md` (21 phases / 192 delivered tasks).
+
+### P22 — AI Selection Stress Test (P2) · deps: P04, P09, P10, P12, P14, P17–P19
+
+Requested 2026-12-08. Detailed design, dependencies, API/data contracts, rollout and acceptance gates:
+[Phase 22](implementation/PHASE_22.md). Implementation is in progress; the phase document records the
+usable web workflow, validation checkpoint and remaining production-pilot work.
+
+T01 Contracts/settings · T02 Event/panel authorization · T03 Schema/migrations and legacy scope handling ·
+T04 Evidence projections/snapshots · T05 Approved rubrics · T06 Deterministic challenge engine ·
+T07 Weight-sensitivity scenarios · T08 Structured AI writer with grounding/fallback · T09 Criteria extraction
+with human confirmation · T10 Durable worker/API/client · T11 Responses/review/finalization · T12 Responsive
+EN/HI web experience · T13 Masked export/retention · T14 Demo/evaluation · T15 Regression/performance ·
+T16 Pilot/docs.
+
+The feature challenges a provisional shortlist using masked, traceable evidence. AI interprets approved
+criteria and explains supported findings; shared deterministic logic computes scores and scenarios.
+Panels retain all selection decisions. Initial scope is responsive web, one existing event pool, advisory
+review, and no automatic selection, notifications, demographic reweighting or offline panel-data cache.
+
+The 16 tasks are now active in the progress tracker (22 phases / 208 total implementation tasks).
 
 ## 5. Definition of done (every task)
 1. Code + tests merged on `main` with a Conventional Commit.
