@@ -109,6 +109,32 @@ const base = (caps: Record<string, string> = { 'cases.manage': 'own' }) => ({
 });
 
 describe('case inbox', () => {
+  it('preserves a shared queue filter when opening a case and returning to its list', async () => {
+    const seen: URL[] = [];
+    const api = fakeApi(
+      {
+        ...base(),
+        'GET /cases': (_body, url) => {
+          seen.push(url);
+          return { status: 200, body: [summary()] };
+        },
+        [`GET /cases/${K1}`]: () => ({ status: 200, body: detail() }),
+      },
+      { signedIn: true },
+    );
+    const { router } = renderApp(api.client, '/alerts?state=closed&type=absence&mine=1');
+    const list = await screen.findByTestId('case-list');
+    expect(seen[0]?.searchParams.get('state')).toBe('closed');
+    expect(seen[0]?.searchParams.get('mine')).toBe('true');
+    await userEvent.click(within(list).getByRole('link'));
+    expect(router.state.location.search).toBe('?state=closed&type=absence&mine=1');
+    const back = screen.getByRole('link', { name: 'Back' });
+    expect(back).toHaveAttribute('href', '/alerts?state=closed&type=absence&mine=1');
+    await userEvent.click(back);
+    expect(router.state.location.pathname).toBe('/alerts');
+    expect(router.state.location.search).toBe('?state=closed&type=absence&mine=1');
+  });
+
   it('puts overdue cases first, then the soonest deadline', () => {
     const rows = sortInbox([
       summary({ id: K1, deadlineAt: '2026-12-20T00:00:00.000Z' }),

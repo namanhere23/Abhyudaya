@@ -14,7 +14,7 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 882 passed / 0 failed (2026-12-08, P22 usable web workflow — full working tree) |
+| Tests (last full run) | 900 passed / 0 failed (2026-12-08, Web UI first delivery — full regression) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -76,7 +76,39 @@
 
 | 2026-12-08 | P22 usable web workflow — full working tree | 882 | 0 | 134 files; 27 focused API/core/platform checks also passed after final worker/export/replay changes. All workspace type checks, source ESLint, web production build and 234 KB / 250 KB bundle budget passed. Live browser workflow and 1440/768/375px checks passed; Muse Spark passed synthetic-only grounding check. Concurrent web work was present. |
 
+| 2026-12-08 | Web UI first delivery — full regression | 900 | 0 | 139 files in 245.28 s on Node 24; 17 distinct Playwright checks passed across responsive, accessibility, workspace/draft recovery, coach offline sync and Hindi guardian flows. All seven workspace typechecks, repository lint, production web build and 234.0 KB / 250 KB entry budget passed. Earlier full run: 891 passed and one P22 test-file import failure; canonical locale imports fixed it, 9 targeted tests passed, then this clean full run passed. |
+
 ## Phase log
+
+### Implementation — Web UI first delivery
+
+2026-12-08: **First delivery completed.** W1.2–W1.3 and W2.1–W2.3 are complete (5 of the 30 web backlog
+tasks), with partial W1.1/W1.4 work. Role homes now prioritize real work; grouped navigation and acting
+scope work on phones. Account/position changes clear scoped caches and pause owner-bound queue replay.
+Sync recovery supports rejected-write reasons, safe retries and confirmed discard. Registration/session
+forms have validated, limited, 24-hour tab-local recovery and unsaved navigation protection. Shared table
+notices distinguish loaded rows from all matches; alerts, audit, reports and data-quality filters/tabs
+retain URL/history state. English/Hindi copy lives in the shared locale package.
+
+Verified 900 tests in 139 files, all workspace typechecks, repository lint, production build and the
+234.0 KB entry bundle. All 17 selected browser checks passed. Rendered review covered four role homes,
+375/768/1280/1440 widths, Hindi phone layouts, scope/More controls and dark/outdoor phone themes.
+Independent visual review passed using the available same-provider evaluator. Browser fixtures use an
+isolated seeded PGlite DB, API 4115 without scheduler and web 5285. Screenshots/logs remain under
+`.data/web-ui-review/final` and `.data/web-ui-*` locally. A concurrent P22 test import of removed temporary
+locale files was corrected to the canonical shared locales; all other P22/video work was preserved.
+No native-mobile behavior changed. W0/W1 remain partial; W3–W7 and production PWA/real-device/broader
+browser verification remain open in [the plan](docs/WEB_UI_IMPLEMENTATION_PLAN.md). Product phase/task
+completion totals are unchanged by this web backlog delivery.
+
+2026-12-08: **Planning completed.** [Web UI implementation plan](docs/WEB_UI_IMPLEMENTATION_PLAN.md)
+records the review of 64 routes and 19 feature areas, 13 code-grounded findings, and 30 tasks across eight
+delivery stages with dependencies and acceptance gates. Scope is web UI only, including responsive
+web/PWA; native mobile work is excluded. Existing video/P22 changes were preserved. Web baseline:
+149 tests passed in 29 files using installed Node 24.22.3; direct web TypeScript check passed. The default
+pnpm/store and Node 22 test-startup issues are documented in the plan. All 28 relative plan links resolve.
+No application behavior or phase completion counts changed; no new browser audit or full regression
+was performed for this documentation-only task.
 
 The web push-up challenge card now puts the approved cue and the follow-up action first. Completed sets show matched attempts and before-and-after counts beside the replay action. Verified all 851 workspace tests, web type checking, feature lint and the production web build. Browser checks covered the approved and completed states, desktop, tablet and phone widths, and the Hindi phone layout.
 

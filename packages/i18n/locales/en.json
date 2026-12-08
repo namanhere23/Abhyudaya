@@ -4000,5 +4000,71 @@
       "completed": "Completed",
       "failed": "Failed"
     }
+  },
+  "webTable": {
+    "loaded": "Showing {{loaded}} of {{total}} matches.",
+    "partialSort": "Sorting and column filters apply to the loaded rows only. Load more to include other matches.",
+    "serverSort": "Sorting applies to all matches; column filters apply to loaded rows only."
+  },
+  "webUi": {
+    "navigation": {
+      "overview": "Overview",
+      "daily": "Daily work",
+      "people": "Athletes and people",
+      "testing": "Testing and competition",
+      "development": "Talent and development",
+      "insights": "Progress and insights",
+      "administration": "Administration"
+    },
+    "scope": {
+      "explanation": "Choose the position you are working in. Your access and the records you can see will change.",
+      "switching": "Switching your workspace…",
+      "failed": "Your position could not be changed. Check your connection and try again."
+    },
+    "home": {
+      "actions": "Your next actions",
+      "open": "Open {{destination}}",
+      "workspace": "{{role}} workspace",
+      "coach": "Your sessions, your athletes, your next step.",
+      "family": "Progress you can understand. A clear next step.",
+      "official": "See where attention is needed, then follow the evidence.",
+      "administration": "Keep records reliable and access up to date.",
+      "testing": "Open a test day, check the protocol and record results.",
+      "selection": "Review your selection events and the evidence behind each decision.",
+      "general": "Choose a task in your current workspace.",
+      "noActions": "No work areas are assigned to this position yet. Contact your administrator if you need access.",
+      "overview": "Progress in your scope",
+      "allAreas": "All work areas are available in navigation."
+    }
+  },
+  "webRecovery": {
+    "restoreTitle": "A draft from this tab is available",
+    "saved": "Recovery draft saved in this tab",
+    "sessionPolicy": "Attendance and session fields are kept for this account and position. Free-text notes are not saved. Closing this tab removes the draft. Drafts also expire after 24 hours.",
+    "registrationPolicy": "Only placement details are kept in this tab. Personal details, guardian contacts, consent codes and duplicate-review notes must be entered again. Drafts expire after 24 hours or when the tab closes.",
+    "restore": "Restore draft",
+    "discardDraft": "Discard draft",
+    "leaveTitle": "Leave this unfinished form?",
+    "leaveBody": "Only the recovery fields shown above are saved. Other unsaved information will be lost.",
+    "stay": "Keep editing",
+    "leave": "Leave form",
+    "syncTitle": "Changes on this device",
+    "scopeNote": "Only changes made by this account in the current position and scope are shown. Older unverified changes are retained and are never sent automatically.",
+    "authPaused": "Sync is paused. Sign in again or return to the position that saved this work, then retry.",
+    "storageError": "Device storage could not be read or updated. Keep this page open and try again.",
+    "allSent": "There are no pending or rejected changes for this position.",
+    "pending": "Waiting to send",
+    "failed": "Needs attention",
+    "permission": "This position cannot save this change. Check access before recording it again.",
+    "conflict": "The server record has changed. Open the current record and review your correction before saving again.",
+    "temporary": "The server could not accept this change yet. Retry will use the original request key.",
+    "invalid": "This change was rejected. Reopen the form, correct the information, and save again. The rejected copy stays here until you discard it.",
+    "openSource": "Reopen form",
+    "discard": "Discard local copy",
+    "discardTitle": "Discard this local copy?",
+    "discardBody": "This removes the unsent or rejected copy from this device. It does not delete a record already saved on the server.",
+    "reviewChanges": "Review changes",
+    "switching": "Switching workspace…",
+    "placementChanged": "This placement is no longer available in your current scope. Choose an authorized squad or institution again."
   }
 }

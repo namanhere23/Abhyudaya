@@ -18,9 +18,11 @@ const roleRank = (r: string) => {
 /** Demo-only: sign in as any seeded persona. Shows one person per role, with the full list on request. */
 export function PersonaList({ onChosen }: { onChosen?: () => void }) {
   const { t, i18n } = useTranslation();
-  const { client, signedIn } = useSession();
+  const { client, changeIdentity } = useSession();
   const [all, setAll] = useState(false);
   const [filter, setFilter] = useState('');
+  const [choosing, setChoosing] = useState(false);
+  const [chooseError, setChooseError] = useState(false);
   const personas = useQuery({
     queryKey: ['demo-personas'],
     queryFn: () => client.auth.demoPersonas(),
@@ -42,9 +44,17 @@ export function PersonaList({ onChosen }: { onChosen?: () => void }) {
   }, [personas.data, all, filter, t]);
 
   const choose = async (p: DemoPersona) => {
-    await client.auth.demoLogin(p.positionId);
-    await signedIn();
-    onChosen?.();
+    if (choosing) return;
+    setChoosing(true);
+    setChooseError(false);
+    try {
+      await changeIdentity(() => client.auth.demoLogin(p.positionId));
+      onChosen?.();
+    } catch {
+      setChooseError(true);
+    } finally {
+      setChoosing(false);
+    }
   };
 
   if (personas.isPending)
@@ -60,6 +70,16 @@ export function PersonaList({ onChosen }: { onChosen?: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {chooseError && (
+        <p role="alert" className="text-sm text-danger">
+          {t('errors.cantReach')}
+        </p>
+      )}
+      {choosing && (
+        <p role="status" className="text-sm text-ink-muted">
+          {t('common.loading')}
+        </p>
+      )}
       {all && (
         <input
           type="search"
@@ -78,6 +98,7 @@ export function PersonaList({ onChosen }: { onChosen?: () => void }) {
               <button
                 type="button"
                 onClick={() => void choose(p)}
+                disabled={choosing}
                 className="flex w-full items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5 text-start hover:border-action hover:bg-action-soft"
               >
                 <Avatar name={p.displayName} size={40} />

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Tabs } from '../../components/ui/Tabs';
 import { useSession } from '../../lib/session';
+import { useUrlTab } from '../../lib/url-state';
 import { PageHeader } from '../registry/shared';
 import { ApprovalsTab, ExportsTab } from './ExportsTabs';
 import { GenerateTab, MyReportsTab, SchedulesTab } from './ReportsTabs';
@@ -25,10 +26,11 @@ export function ReportsPage() {
       ? [{ value: 'approvals', label: t('reportCentre.tabs.approvals'), content: <ApprovalsTab /> }]
       : []),
   ];
+  const tab = useUrlTab(items.map((item) => item.value));
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('reportCentre.title')} intro={t('reportCentre.intro')} />
-      <Tabs label={t('reportCentre.title')} items={items} />
+      <Tabs label={t('reportCentre.title')} items={items} {...tab} />
     </div>
   );
 }

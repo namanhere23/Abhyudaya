@@ -7,9 +7,12 @@ import { fakeApi, meFor } from '../../../test/fake-api';
 import { renderWithProviders } from '../../../test/render';
 import { SelectionPage } from '../SelectionPage';
 import { StressTestPanel } from './StressTestPanel';
-import en from './strings-en.json';
-import hi from './strings-hi.json';
+import enLocale from '@khel/i18n/locales/en.json';
+import hiLocale from '@khel/i18n/locales/hi.json';
 import { SELECTION_ID, RUN_ID, SOURCE_ID, root, reviewPath, setup, run, selection } from './test-fixtures';
+
+const en = enLocale.selectionReview;
+const hi = hiLocale.selectionReview;
 
 beforeEach(async () => {
   i18n.addResourceBundle('en', 'translation', { selectionReview: en }, true, true);

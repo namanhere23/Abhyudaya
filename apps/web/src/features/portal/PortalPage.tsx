@@ -17,7 +17,7 @@ import { CorrectionCard } from './CorrectionCard';
 import { GrievanceCard, RequestCard } from './PortalForms';
 
 /** The athlete and guardian portal (PRD S12, FR-ATH-01…05): one page, plain words, the family's own data. */
-export function PortalPage() {
+export function PortalPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const lang = useLang();
   const { client, me } = useSession();
@@ -31,32 +31,28 @@ export function PortalPage() {
   if (!list.data.length)
     return (
       <div className="flex flex-col gap-5">
-        <PageHeader title={title} />
+        {embedded ? <h2 className="text-lg font-semibold">{title}</h2> : <PageHeader title={title} />}
         <EmptyState>{t('portal.noAthletes')}</EmptyState>
       </div>
     );
   const current = list.data.find((a) => a.id === chosen) ?? list.data[0]!;
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title={title}
-        actions={
-          list.data.length > 1 && (
-            <Field label={t('portal.chooseChild')}>
-              {({ id }) => (
-                <Select id={id} value={current.id} onChange={(e) => setChosen(e.target.value)}>
-                  {list.data.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {pick(lang, a.nameEn, a.nameHi)}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          )
-        }
-      />
-      <AthletePortal athlete={current} />
+      {embedded ? <h2 className="text-lg font-semibold">{title}</h2> : <PageHeader title={title} />}
+      {list.data.length > 1 && (
+        <Field label={t('portal.chooseChild')}>
+          {({ id }) => (
+            <Select id={id} value={current.id} onChange={(e) => setChosen(e.target.value)}>
+              {list.data.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {pick(lang, a.nameEn, a.nameHi)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
+      <AthletePortal key={current.id} athlete={current} />
     </div>
   );
 }

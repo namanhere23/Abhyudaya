@@ -1,87 +1,99 @@
 import { Link } from 'react-router';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardBody, CardHeader } from '../../components/ui/Card';
-import { Badge } from '../../components/ui/StatusChip';
+import { ArrowUpRight } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { navFor } from '../routes';
-import { positionTitle } from '../shell/TopBar';
-import { Skeleton } from '../../components/ui/states';
+import { positionTitle } from '../shell/PositionSwitcher';
+import { withNotifications } from '../shell/navigation-presentation';
+import { EmptyState, Skeleton } from '../../components/ui/states';
+import { HOME_ACTIONS, homeMode } from './home-presentation';
 
 const DashboardView = lazy(() =>
   import('../../features/dashboards').then((m) => ({ default: m.DashboardView })),
 );
+const TodayPage = lazy(() =>
+  import('../../features/training/TodayPage').then((m) => ({ default: m.TodayPage })),
+);
+const PortalPage = lazy(() =>
+  import('../../features/portal/PortalPage').then((m) => ({ default: m.PortalPage })),
+);
 
-/**
- * Role home: the greeting, then the role's own dashboard (institution, district, division or state) for
- * positions that can view one, and shortcuts to the user's pages.
- */
+/** A useful starting point for the acting position; every number is supplied by existing feature APIs. */
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const { me, can } = useSession();
   if (!me) return null;
-  const lang = i18n.language;
-  const name = lang === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
-  const caps = Object.entries(me.capabilities).sort(([a], [b]) =>
-    t(`capability.${a}`).localeCompare(t(`capability.${b}`)),
-  );
-  const shortcuts = navFor(can, me.demo).filter((n) => n.path !== '/');
+  const name = i18n.language === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
+  const mode = homeMode(me.position.role, can);
+  const destinations = withNotifications(navFor(can, me.demo));
+  const shortcuts = HOME_ACTIONS[mode].flatMap((path) => {
+    const destination = destinations.find((item) => item.path === path);
+    return destination ? [destination] : [];
+  });
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
+      <header className="border-b border-line pb-5">
+        <p className="mb-2 text-xs font-semibold text-ink-muted">
+          {t('webUi.home.workspace', { role: t(`roles.${me.position.role}`) })}
+        </p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {t('home.greeting', { name: name.split(' ')[0] })}
         </h1>
-        <p className="mt-1 text-ink-muted">
-          {t('home.scopeLine', { position: positionTitle(me.position, lang) })}
+        <p className="mt-2 max-w-[65ch] text-base text-ink">{t(`webUi.home.${mode}`)}</p>
+        <p className="mt-1 text-sm text-ink-muted">
+          {t('home.scopeLine', { position: positionTitle(me.position, i18n.language) })}
         </p>
       </header>
 
-      {can('dashboards.view') !== undefined && (
+      {mode === 'coach' && (
         <Suspense fallback={<Skeleton className="h-64" />}>
-          <DashboardView target={{}} compact />
+          <TodayPage embedded />
         </Suspense>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <CardHeader title={t('home.comingUp')} />
-          <CardBody>
-            <p className="max-w-[60ch] text-ink-muted">{t('home.comingUpBody')}</p>
-            {shortcuts.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {shortcuts.map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <li key={s.path}>
-                      <Link
-                        to={s.path}
-                        className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-input)] border border-line-strong px-3 text-sm font-medium hover:bg-sunken"
-                      >
-                        <Icon aria-hidden className="size-4" />
-                        {t(s.labelKey)}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </CardBody>
-        </Card>
+      {mode !== 'family' && (mode !== 'coach' || shortcuts.length > 0) && (
+        <section aria-labelledby="home-actions">
+          <h2 id="home-actions" className="mb-3 text-sm font-semibold text-ink">
+            {t('webUi.home.actions')}
+          </h2>
+          {shortcuts.length ? (
+            <ul className="grid gap-x-6 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-y-0">
+              {shortcuts.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      className="group flex min-h-14 items-center gap-3 py-3 text-sm font-medium text-action hover:underline"
+                    >
+                      <Icon aria-hidden className="size-5 shrink-0" />
+                      <span className="min-w-0 flex-1">{t(item.labelKey)}</span>
+                      <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState>{t('webUi.home.noActions')}</EmptyState>
+          )}
+        </section>
+      )}
 
-        <Card>
-          <CardHeader title={t('home.capabilities')} description={t(`roles.${me.position.role}`)} />
-          <ul className="divide-y divide-line">
-            {caps.map(([cap, rule]) => (
-              <li key={cap} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5">
-                <span>{t(`capability.${cap}`)}</span>
-                <Badge>{t(`rule.${rule}`)}</Badge>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <Suspense fallback={<Skeleton className="h-64" />}>
+        {mode === 'family' ? (
+          <PortalPage embedded />
+        ) : mode === 'official' ? (
+          <section aria-labelledby="home-progress">
+            <h2 id="home-progress" className="mb-3 text-lg font-semibold">
+              {t('webUi.home.overview')}
+            </h2>
+            <DashboardView target={{}} compact />
+          </section>
+        ) : null}
+      </Suspense>
     </div>
   );
 }

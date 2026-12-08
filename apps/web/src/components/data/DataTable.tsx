@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   flexRender,
@@ -14,6 +14,7 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { fmtNumber } from '../../lib/format';
 import { Popover } from '../ui/overlays';
 import { Checkbox } from '../ui/fields';
 import { Button } from '../ui/Button';
@@ -29,7 +30,7 @@ declare module '@tanstack/react-table' {
   }
 }
 
-export interface DataTableProps<T> {
+interface DataTableBaseProps<T> {
   data: T[];
   columns: ColumnDef<T, unknown>[];
   /** Visible caption for screen readers and the table's purpose. */
@@ -44,7 +45,15 @@ export interface DataTableProps<T> {
   density?: 'compact' | 'comfortable';
   empty?: ReactNode;
   toolbar?: ReactNode;
+  /** Total matches on the server, including rows not loaded yet. */
+  totalCount?: number;
 }
+
+export type DataTableProps<T> = DataTableBaseProps<T> &
+  (
+    | { sortingMode?: 'client'; sorting?: never; onSortingChange?: never }
+    | { sortingMode: 'server'; sorting: SortingState; onSortingChange: (sorting: SortingState) => void }
+  );
 
 /**
  * Data table (PRD §13.5): sorting, per-column filters, column chooser, sticky header and virtual rows.
@@ -63,9 +72,16 @@ export function DataTable<T>({
   density = 'compact',
   empty,
   toolbar,
+  totalCount,
+  sortingMode = 'client',
+  sorting: remoteSorting,
+  onSortingChange,
 }: DataTableProps<T>) {
   const { t } = useTranslation();
-  const [sorting, setSorting] = useState<SortingState>(initialSorting);
+  const [localSorting, setSorting] = useState<SortingState>(initialSorting);
+  const sorting = sortingMode === 'server' ? (remoteSorting ?? []) : localSorting;
+  const contextId = useId();
+  const partial = totalCount !== undefined && totalCount > data.length;
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const [visibility, setVisibility] = useState<VisibilityState>(() =>
     Object.fromEntries(initialHidden.map((id) => [id, false])),
@@ -75,7 +91,12 @@ export function DataTable<T>({
     data,
     columns,
     state: { sorting, columnFilters: filters, columnVisibility: visibility },
-    onSortingChange: setSorting,
+    onSortingChange: (update) => {
+      const next = typeof update === 'function' ? update(sorting) : update;
+      if (sortingMode === 'server') onSortingChange?.(next);
+      else setSorting(next);
+    },
+    manualSorting: sortingMode === 'server',
     onColumnFiltersChange: setFilters,
     onColumnVisibilityChange: setVisibility,
     getRowId,
@@ -107,9 +128,15 @@ export function DataTable<T>({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-ink-muted tabular" aria-live="polite">
-          {t('table.rows', { count: rows.length })}
-        </p>
+        <div className="min-w-0 text-sm text-ink-muted tabular" aria-live="polite">
+          <p>{t('table.rows', { count: rows.length })}</p>
+          {partial && (
+            <p id={contextId} className="mt-0.5 max-w-[65ch] text-xs">
+              {t('webTable.loaded', { loaded: fmtNumber(data.length), total: fmtNumber(totalCount) })}{' '}
+              {t(sortingMode === 'client' ? 'webTable.partialSort' : 'webTable.serverSort')}
+            </p>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           {toolbar}
           <Popover
@@ -141,7 +168,10 @@ export function DataTable<T>({
         className="overflow-auto rounded-[var(--radius-card)] border border-line bg-surface"
         style={{ maxHeight }}
       >
-        <table className="w-full border-separate border-spacing-0 text-sm">
+        <table
+          aria-describedby={partial ? contextId : undefined}
+          className="w-full border-separate border-spacing-0 text-sm"
+        >
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 z-10 bg-sunken">
             {table.getHeaderGroups().map((hg) => (
@@ -208,17 +238,40 @@ export function DataTable<T>({
                 <td colSpan={colCount} style={{ height: padTop }} />
               </tr>
             )}
-            {visibleRows.map((row) => (
+            {visibleRows.map((row, index) => (
               <tr
                 key={row.id}
-                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                onKeyDown={onRowClick ? (e) => e.key === 'Enter' && onRowClick(row.original) : undefined}
+                data-index={virtual ? items[index]?.index : undefined}
+                ref={virtual ? virtualizer.measureElement : undefined}
+                onClick={
+                  onRowClick
+                    ? (e) => {
+                        const target = e.target;
+                        if (
+                          target instanceof Element &&
+                          target.closest('a,button,input,select,textarea,[role="button"],[role="checkbox"]')
+                        )
+                          return;
+                        onRowClick(row.original);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          onRowClick(row.original);
+                        }
+                      }
+                    : undefined
+                }
                 tabIndex={onRowClick ? 0 : undefined}
                 className={cn(
-                  'group',
+                  'group h-12',
+                  density === 'compact' && 'md:h-9',
                   onRowClick && 'cursor-pointer hover:bg-action-soft focus-visible:bg-action-soft',
                 )}
-                style={{ height: rowHeight }}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td

@@ -1,71 +1,94 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Menu } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { Drawer } from '../../components/ui/overlays';
 import type { NavEntry } from './Sidebar';
+import { activeNavigationPath, navigationGroups } from './navigation-presentation';
 
-/** Phone navigation under 768 px: up to 4 primary destinations plus "More" for the rest. */
+/** Primary tasks follow the acting role; every other authorized destination stays in More. */
 export function BottomNav({ items, primaryPaths }: { items: NavEntry[]; primaryPaths: string[] }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const primary = items.filter((i) => primaryPaths.includes(i.path)).slice(0, 4);
-  const rest = items.filter((i) => !primary.includes(i));
-  const cls = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium',
-      isActive ? 'text-action' : 'text-ink-muted',
-    );
+  const primary = primaryPaths
+    .map((path) => items.find((item) => item.path === path))
+    .filter((item): item is NavEntry => !!item)
+    .slice(0, 4);
+  const rest = items.filter((item) => !primary.includes(item));
+  const active =
+    pathname === '/' && !primaryPaths.includes('/')
+      ? primary[0]?.path
+      : activeNavigationPath(pathname, items);
+  const inMore = rest.some((item) => item.path === active);
   return (
     <>
       <nav
         aria-label={t('shell.mainNav')}
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {primary.map((it) => {
-          const Icon = it.icon;
+        {primary.map((item) => {
+          const Icon = item.icon;
           return (
-            <NavLink key={it.path} to={it.path} end={it.path === '/'} className={cls}>
-              <Icon aria-hidden className="size-6" />
-              <span className="max-w-full truncate px-1">{t(it.labelKey)}</span>
-            </NavLink>
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={active === item.path ? 'page' : undefined}
+              className={cn(
+                'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium',
+                active === item.path ? 'text-action' : 'text-ink-muted',
+              )}
+            >
+              <Icon aria-hidden className="size-5 shrink-0" />
+              <span className="max-w-full text-center leading-tight">{t(item.labelKey)}</span>
+            </Link>
           );
         })}
         {rest.length > 0 && (
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-ink-muted"
+            aria-expanded={open}
+            className={cn(
+              'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium',
+              inMore ? 'text-action' : 'text-ink-muted',
+            )}
           >
-            <Menu aria-hidden className="size-6" />
+            <Menu aria-hidden className="size-5" />
             {t('nav.more')}
           </button>
         )}
       </nav>
       <Drawer open={open} onOpenChange={setOpen} title={t('nav.more')}>
-        <ul className="flex flex-col p-2">
-          {rest.map((it) => {
-            const Icon = it.icon;
-            return (
-              <li key={it.path}>
-                <NavLink
-                  to={it.path}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex h-12 items-center gap-3 rounded-[var(--radius-input)] px-3 text-base',
-                      isActive ? 'bg-action-soft text-action' : 'text-ink hover:bg-sunken',
-                    )
-                  }
-                >
-                  <Icon aria-hidden className="size-5" />
-                  {t(it.labelKey)}
-                </NavLink>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="flex flex-col gap-4 p-2">
+          {navigationGroups(rest).map((group) => (
+            <section key={group.key}>
+              <h3 className="px-3 pb-1 text-xs font-semibold text-ink-muted">{t(group.labelKey)}</h3>
+              <ul className="flex flex-col">
+                {group.entries.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        onClick={() => setOpen(false)}
+                        aria-current={active === item.path ? 'page' : undefined}
+                        className={cn(
+                          'flex min-h-12 items-center gap-3 rounded-[var(--radius-input)] px-3 py-2 text-base',
+                          active === item.path ? 'bg-action-soft text-action' : 'text-ink hover:bg-sunken',
+                        )}
+                      >
+                        <Icon aria-hidden className="size-5 shrink-0" />
+                        {t(item.labelKey)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </Drawer>
     </>
   );

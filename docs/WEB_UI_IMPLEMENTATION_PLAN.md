@@ -215,8 +215,8 @@ redesign that drops a working action, permission rule or product requirement.
 **Depends on:** W0. **Paths:** `components/`, `lib/`, `app/auth/`, web sync feature; targeted API/client changes.
 
 - [ ] W1.1 Extract neutral layout/form helpers; add consistent error/empty/pending and confirmation patterns to the existing design-system gallery.
-- [ ] W1.2 Define account/position cache boundaries and draft lifetimes; implement protected navigation and recovery for registration/session forms first.
-- [ ] W1.3 Isolate queued writes by owner/scope, handle auth expiry without replay under another user, and expose failed-record recovery.
+- [x] W1.2 Define account/position cache boundaries and draft lifetimes; implement protected navigation and recovery for registration/session forms first.
+- [x] W1.3 Isolate queued writes by owner/scope, handle auth expiry without replay under another user, and expose failed-record recovery.
 - [ ] W1.4 Extend DataTable/filters and chart context/export contracts; migrate one representative list and one chart before expanding usage.
 
 **Exit:** account A's queued records never replay as B; scope changes cannot expose old sensitive data;
@@ -226,9 +226,9 @@ partial dataset sorting is explicit; failed writes remain actionable; protected 
 
 **Depends on:** W1 patterns. **Paths:** `app/pages/HomePage.tsx`, `app/shell/`, navigation presentation mapping.
 
-- [ ] W2.1 Add role-specific home compositions using existing Today/Portal/Dashboard content and real pending work.
-- [ ] W2.2 Add grouped rail/More navigation and explicit phone-browser primary destinations; preserve route registrations and deep links.
-- [ ] W2.3 Make scope/position controls accessible at every width; make loading/refresh behavior after a switch explicit.
+- [x] W2.1 Add role-specific home compositions using existing Today/Portal/Dashboard content and real pending work.
+- [x] W2.2 Add grouped rail/More navigation and explicit phone-browser primary destinations; preserve route registrations and deep links.
+- [x] W2.3 Make scope/position controls accessible at every width; make loading/refresh behavior after a switch explicit.
 
 **Exit:** every role reaches its primary task from home; unauthorized destinations stay absent; tablet/phone
 users can switch their authorized acting position; all old route URLs still resolve appropriately.
@@ -378,5 +378,53 @@ findings and manual checks; a serious/critical-only axe threshold is not a confo
   jsdom emitted canvas-context warnings; these tests do not verify actual chart rendering.
 - All 28 relative document links resolve; 30 implementation task checkboxes remain open.
 
-This plan's completion means the web backlog and acceptance criteria are documented. Implementation
-checkboxes remain open, and product phase/task completion counts remain unchanged.
+The record above describes the planning checkpoint. Subsequent implementation is tracked below;
+product phase/task totals remain separate from this web backlog.
+
+## 11. First web delivery — 2026-12-08
+
+Implemented W1.2–W1.3 and W2.1–W2.3 (5 of 30 backlog tasks), plus parts of W1.1/W1.4:
+
+- Role homes compose existing live Today, Portal and Dashboard views. Coach session work precedes
+  secondary links; family homes retain child selection. Navigation is grouped, phone destinations
+  follow the acting role, nested routes have one active parent, and scope controls work at every width.
+- Account/position changes pause and drain queue replay, cancel queries and clear cached data before
+  revalidating identity. Replay uses frozen credentials and verifies the exact account/position/scope.
+  Unowned legacy writes remain quarantined. Sync details show current-owner pending/rejected records,
+  transient retries, source links and confirmed local discard. Storage errors never claim success.
+- Registration saves only placement details; session recovery excludes free-text notes. Drafts are
+  tab-local, runtime validated, owner scoped and expire after 24 hours. Session versions and authorized
+  placement/roster checks prevent stale recovery. Leaving a dirty form requires confirmation.
+- A neutral PageHeader, controlled server-sort interface, explicit partial-dataset notices and nested
+  row-action handling extend existing components. Alert, audit, data-quality and report state now uses
+  validated URLs and browser history. Global sorting still requires supporting endpoint contracts.
+
+Validation uses installed Node 24.22.3 and existing dependencies. Local browser checks use a separately
+seeded PGlite database and isolated API/web ports (4115/5285); the fixture API has no scheduler. The
+agent-browser CLI was unavailable, so installed Playwright/Chrome provided browser validation.
+
+- 17 distinct Playwright checks passed across responsive, accessibility, workspace, coach offline-sync,
+  sign-in and Hindi guardian suites. One new selector initially matched both language and position
+  buttons; it was narrowed and the workspace suite passed on rerun.
+  The browser recovery test also verifies leave/stay confirmation and restoration of attendance without
+  retaining private session notes.
+- Responsive coverage exercised 15 representative routes at 375/768/1280/1440 pixels. Four role homes
+  were captured at all four widths in English and at 375 pixels in Hindi, explicitly waiting for the
+  language change. No page errors or document overflow occurred in the final screenshot sweep.
+  Coach phone home also passed dark/outdoor theme checks; screenshots were inspected after font loading
+  and scroll reset.
+- Existing serious/critical axe gates and keyboard focus checks passed. These checks do not establish
+  complete WCAG conformance. Independent visual review passed for this delivery using the available
+  same-provider evaluator; full audit details remain local review artifacts.
+- All seven workspace TypeScript checks and repository ESLint passed. Production web build passed;
+  initial JavaScript measured **234.0 KB gzipped**, below the existing 250 KB gate.
+- Final full regression passed **900 tests in 139 files** in 245.28 seconds with four workers. The prior
+  run passed 891 tests but one concurrent P22 test suite could not load its temporary translation imports.
+  Selection-review tests were integrated with canonical shared locale files after their temporary
+  translation imports disappeared in the concurrent P22 commit; all nine affected tests passed.
+
+W0 remains partially open: no complete 64-route rendered/state matrix, comprehensive Hindi detail/dialog
+matrix or permanent Node/pnpm fix is claimed. W1.1 still needs gallery/form coverage; W1.4 still needs
+chart/export integration. W3–W7 remain open. Follow-up list work includes translated enum values and
+more phone identity-column space. P22/video changes are separately owned. Production PWA, other browser
+engines, physical-device checks and broader role/scope combinations remain rollout validation.
