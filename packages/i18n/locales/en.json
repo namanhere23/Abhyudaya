@@ -2030,6 +2030,10 @@
     "correction_rejected": {
       "title": "Correction not accepted for {{athlete}}",
       "body": "{{field}} was not changed: {{reason}}"
+    },
+    "guardian_monthly": {
+      "title": "{{name}}: {{month}} at a glance",
+      "body": "Attended {{attended}} of {{sessions}} training sessions ({{attendancePct}}%). Progress: {{status}}. See more in the Khel Pragati portal."
     }
   },
   "talent": {

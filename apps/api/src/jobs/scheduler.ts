@@ -13,6 +13,7 @@ import type { Trials } from '../modules/talent/trials';
 import type { AnalyticsRunner } from './analytics/runner';
 import type { EscalationJob } from './escalation';
 import type { VideoService } from '../modules/video/service';
+import type { GuardianSummaryJob } from '../modules/portal/guardian-summary';
 import type { AuditCheckJob } from './audit-check';
 
 /** Alert and notification work run in the same tick (P13). */
@@ -32,6 +33,7 @@ export interface TalentJobs {
 /** Daily jobs added after P20; each runs in its own try/catch so one failure never stops the others. */
 export interface SchedulerExtras {
   auditCheck?: AuditCheckJob;
+  guardianSummary?: GuardianSummaryJob;
 }
 
 export interface SchedulerLog {
@@ -134,6 +136,14 @@ export class Scheduler {
       }
     } catch (err) {
       this.log.error(err, 'audit integrity check failed');
+    }
+    try {
+      if (this.extras.guardianSummary) {
+        const r = await this.extras.guardianSummary.run(now);
+        if (r.ran) this.log.info(`guardian summary ${r.month}: ${r.sent} sent, ${r.skipped} skipped`);
+      }
+    } catch (err) {
+      this.log.error(err, 'guardian monthly summary failed');
     } finally {
       this.busy = false;
     }

@@ -134,6 +134,55 @@ export class NotificationService {
     return inserted.find((r) => r.channel === 'in_app')!.id;
   }
 
+  /**
+   * One message to someone without an account (a guardian), sent now and logged in `message_log`. Channels
+   * are tried in order until one succeeds; WhatsApp needs the feature switched on and no opt-out.
+   */
+  async sendDirect(
+    phone: string,
+    lang: Lang,
+    template: string,
+    params: Params,
+    channels: readonly ('whatsapp' | 'sms')[],
+  ): Promise<{ channel: 'whatsapp' | 'sms' } | null> {
+    const title = translate(lang, `notify.${template}.title`, params);
+    const body = translate(lang, `notify.${template}.body`, params);
+    const text = `${title}. ${body}`;
+    const whatsappOn = await this.config.get<boolean>('feature.whatsapp');
+    for (const channel of channels) {
+      if (channel === 'whatsapp' && (!whatsappOn || (await this.optedOut(phone, this.db)))) continue;
+      const adapter = channel === 'sms' ? this.adapters.sms : this.adapters.whatsapp;
+      let error: string | null = null;
+      let ref: string | null = null;
+      try {
+        if (channel === 'sms') await this.adapters.sms.send(phone, template, text);
+        else
+          ref = (
+            await this.adapters.whatsapp.send({
+              to: phone,
+              template,
+              lang,
+              params: Object.values(params).map(String),
+              text,
+            })
+          ).ref;
+      } catch (err) {
+        error = err instanceof Error ? err.message : String(err);
+      }
+      await this.db.insert(s.messageLog).values({
+        channel,
+        recipient: maskPhone(phone),
+        template,
+        body: text,
+        provider: adapter.name,
+        providerRef: ref,
+        status: error ? `failed:${error}` : 'sent',
+      });
+      if (!error) return { channel };
+    }
+    return null;
+  }
+
   /** Sends due push, SMS and WhatsApp rows through the adapters and logs each delivery. */
   async dispatch(now = new Date(), limit = 200): Promise<{ sent: number; failed: number }> {
     const n = s.notifications;

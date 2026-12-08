@@ -4,6 +4,7 @@ import { createAdaptersFromEnv, memoryChannels } from './adapters/from-env';
 import { buildApp } from './app';
 import { loadEnv } from './env';
 import { AuditCheckJob } from './jobs/audit-check';
+import { GuardianSummaryJob } from './modules/portal/guardian-summary';
 import { Scheduler } from './jobs/scheduler';
 import { ConfigService } from './modules/config/service';
 
@@ -48,7 +49,10 @@ async function main() {
     gamificationRunner,
     reports,
     videos,
-    { auditCheck: new AuditCheckJob(db, config, audit, notifications) },
+    {
+      auditCheck: new AuditCheckJob(db, config, audit, notifications),
+      guardianSummary: new GuardianSummaryJob(db, config, audit, notifications),
+    },
   );
   const shutdown = async () => {
     scheduler.stop();

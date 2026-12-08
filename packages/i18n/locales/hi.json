@@ -2030,6 +2030,10 @@
     "correction_rejected": {
       "title": "{{athlete}} का सुधार स्वीकार नहीं हुआ",
       "body": "{{field}} नहीं बदला गया: {{reason}}"
+    },
+    "guardian_monthly": {
+      "title": "{{name}}: {{month}} का सार",
+      "body": "{{sessions}} में से {{attended}} प्रशिक्षण सत्रों में उपस्थित ({{attendancePct}}%)। प्रगति: {{status}}। अधिक जानकारी खेल प्रगति पोर्टल पर देखें।"
     }
   },
   "talent": {
