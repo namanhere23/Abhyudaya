@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PenLine, ScanLine } from 'lucide-react';
-import { signalFromPose, type Landmark } from '@khel/core';
+import { signalFromPose, pushUpBodyLine, type Landmark } from '@khel/core';
 import { ApiError, type VideoSetup } from '@khel/api-client';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -76,12 +76,12 @@ export function VideoReview({
           const d = a.data as { x1: number; x2: number };
           return (d.x1 + d.x2) / 2;
         });
+      const aspect = ref.current?.videoHeight ? ref.current.videoWidth / ref.current.videoHeight : 1;
       return client.video.analyse(videoId, {
-        signal: signalFromPose(
-          test,
-          detected,
-          ref.current?.videoHeight ? ref.current.videoWidth / ref.current.videoHeight : 1,
-        ),
+        signal: signalFromPose(test, detected, aspect),
+        ...(v.testCode === 'PUSH_UPS' && {
+          hipOffsets: detected.map((p) => pushUpBodyLine(p, aspect)?.offset ?? null),
+        }),
         modelVersion: setup.poseModel.version,
         ...(test.kind === 'sprint' && lines.length >= 2 ? { lines } : {}),
       });
@@ -143,6 +143,11 @@ export function VideoReview({
               />
               <SkeletonOverlay
                 pose={poses?.[frame] ?? null}
+                bodyLine={
+                  v.testCode === 'PUSH_UPS' && ref.current?.videoHeight
+                    ? pushUpBodyLine(poses?.[frame] ?? null, ref.current.videoWidth / ref.current.videoHeight)
+                    : null
+                }
                 showSkeleton={showSkeleton}
                 lines={lineMarks}
                 pending={pending}
@@ -164,6 +169,9 @@ export function VideoReview({
           )}
           {url && frames > 0 && (
             <FrameScrubber frame={frame} total={frames} fps={v.frameRate} onChange={setFrame} />
+          )}
+          {url && v.testCode === 'PUSH_UPS' && (
+            <p className="text-sm text-ink-muted">{t('video.form.filmSide')}</p>
           )}
           {url && (
             <div className="flex flex-wrap items-center gap-3">
@@ -254,7 +262,14 @@ export function VideoReview({
           key={a.id}
           a={a}
           testCode={v.testCode}
-          onFrame={url && frames ? (f) => setFrame(Math.min(frames - 1, f)) : undefined}
+          onFrame={
+            url && frames
+              ? (f) => {
+                  setFrame(Math.min(frames - 1, f));
+                  ref.current?.scrollIntoView?.({ block: 'center' });
+                }
+              : undefined
+          }
           onConfirmed={done}
         />
       ))}

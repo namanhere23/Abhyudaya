@@ -129,6 +129,7 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
 - [x] T05 reps  - [x] T06 sprint  - [x] T07 assets/review  - [x] T08 mobile  - [x] T09 tests green
 
 ## Known issues and next steps
+* **Push-up alignment.** Side-view standard push-ups now include shoulder-to-ankle alignment cues, rep numbers and timestamps. Load the new `video.push_up_alignment` reference setting with the normal `pnpm db:seed` release step. The screening thresholds need validation on coach-labelled clips. The model has no landmarks along the spine.
 * **Push-up coaching.** Web reviews and recent confirmed sets on mobile use the same Meta-backed coaching endpoint. It sends anonymous per-rep measurements and recorded classifications, compares the previous confirmed push-up set when available and caches validated advice per analysis and language. The measured result remains available during a provider failure.
 * **Accuracy.** Real-world accuracy (MAE ≤ 2 cm against a jump mat, rep and sprint agreement) needs the validation study with real devices. The algorithms are verified on synthetic data only.
 * **Phone measurement.** The phone does not find the pose. Its recordings are measured on the web review tool, so the file has to reach the reviewer's computer. Adding a native pose module (or a WebView runner) would let the phone measure with the same core functions.

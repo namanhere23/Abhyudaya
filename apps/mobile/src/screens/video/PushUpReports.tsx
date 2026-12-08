@@ -79,6 +79,7 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
     {
       id: string;
       analysisId: string;
+      frameRate: number;
       date: string;
       review: NonNullable<ReturnType<typeof pushUpReview>>;
     }[]
@@ -95,7 +96,17 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
           const detail = await client.video.get(v.id);
           const analysis = detail.analyses.find((a) => a.confirmed && a.resultId === detail.resultId);
           const review = analysis && pushUpReview(detail.testCode, analysis);
-          return analysis && review ? [{ analysisId: analysis.id, id: v.id, date: v.createdAt, review }] : [];
+          return analysis && review
+            ? [
+                {
+                  analysisId: analysis.id,
+                  frameRate: analysis.frameRate,
+                  id: v.id,
+                  date: v.createdAt,
+                  review,
+                },
+              ]
+            : [];
         }),
       );
       setSets(reports.flat());
@@ -110,12 +121,33 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
       <Button label={t('video.form.recent')} onPress={() => void load()} loading={state === 'loading'} />
       {state === 'error' && <T tone="danger">{t('video.form.retry')}</T>}
       {state === 'done' && !sets.length && <T>{t('video.form.empty')}</T>}
-      {sets.map(({ id, analysisId, date, review }) => (
+      {sets.map(({ id, analysisId, date, frameRate, review }) => (
         <Card key={id}>
           <T weight="600">{fmtDate(date)}</T>
           <T>{t('video.form.summary', { valid: review.valid, total: review.total })}</T>
           {review.pace && <T>{t('video.form.paceRange', review.pace)}</T>}
           {review.depth && <T>{t('video.form.depthRange', review.depth)}</T>}
+          <T weight="600">{t('video.form.alignmentTitle')}</T>
+          {review.alignment ? (
+            <>
+              <T>{t('video.form.coverage', review.alignment)}</T>
+              {review.alignment.assessedReps < review.total && <T>{t('video.form.limitedView')}</T>}
+              {review.alignment.assessedReps > 0 && !review.alignment.findings.length && (
+                <T>{t('video.form.noOffset')}</T>
+              )}
+              {review.alignment.findings.map((f) => (
+                <T key={f.peakFrame}>
+                  {t(`video.form.${f.kind}`, {
+                    rep: f.rep,
+                    start: (f.startFrame / frameRate).toFixed(2),
+                    end: (f.endFrame / frameRate).toFixed(2),
+                  })}
+                </T>
+              ))}
+            </>
+          ) : (
+            <T>{t('video.form.oldAlignment')}</T>
+          )}
           {review.cues.map((cue) => (
             <T key={cue.status}>{t(`video.form.${cue.status}`, { rep: cue.rep })}</T>
           ))}

@@ -82,6 +82,34 @@ export function MeasurementCard({
             <p>{t('video.form.summary', { valid: review.valid, total: review.total })}</p>
             {review.pace && <p>{t('video.form.paceRange', review.pace)}</p>}
             {review.depth && <p>{t('video.form.depthRange', review.depth)}</p>}
+            <h4 className="font-semibold">{t('video.form.alignmentTitle')}</h4>
+            {review.alignment ? (
+              <>
+                <p>{t('video.form.coverage', review.alignment)}</p>
+                {review.alignment.assessedReps < review.total && <p>{t('video.form.limitedView')}</p>}
+                {review.alignment.assessedReps > 0 && !review.alignment.findings.length && (
+                  <p>{t('video.form.noOffset')}</p>
+                )}
+                {review.alignment.findings.map((f) => (
+                  <div key={f.peakFrame}>
+                    <p>
+                      {t(`video.form.${f.kind}`, {
+                        rep: f.rep,
+                        start: fmtNumber(f.startFrame / a.frameRate, 2),
+                        end: fmtNumber(f.endFrame / a.frameRate, 2),
+                      })}
+                    </p>
+                    {onFrame && (
+                      <Button variant="ghost" onClick={() => onFrame(f.peakFrame)}>
+                        {t('video.form.show', { seconds: fmtNumber(f.peakFrame / a.frameRate, 2) })}
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </>
+            ) : (
+              <p>{t('video.form.oldAlignment')}</p>
+            )}
             {review.cues.map((cue) => (
               <div key={cue.status}>
                 <p>{t(`video.form.${cue.status}`, { rep: cue.rep })}</p>

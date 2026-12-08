@@ -76,6 +76,8 @@
 
 ## Phase log
 
+Side-view push-up reviews flag sustained hip drops and lifts within detected reps, with timestamp jumps on web and intervals in mobile reports. Tested geometry, tracking gaps, insufficient coverage, API persistence, coaching evidence and timestamp selection. The actual local recording yielded five assessable reps and no sustained deviation. The 43 focused tests, affected type checks, lint, web build and Android export passed.
+
 Push-up coaching now teaches the athlete how to perform the next set, with three movement cues and a progression check. Previously saved short reviews regenerate on the first visit. Verified the API, web rendering and translations with 24 focused tests, affected workspace type checks, lint, the web production build and Android export.
 
 Push-up coaching: saved rep durations, elbow angles and classifications now drive next-set advice on web and mobile. A clean set gets a progression cue; a missed depth or tempo target gets a corresponding practice variation. Verified the existing five-rep draft in Chrome, 39 focused tests, type checks, lint, the web build and the Android bundle export.

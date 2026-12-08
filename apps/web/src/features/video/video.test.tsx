@@ -76,6 +76,11 @@ it('opens the measured bottom frame for a partial push-up', async () => {
           partial: 1,
           invalid: 0,
           reps: [{ status: 'valid' }, { status: 'partial', bottomFrame: 45 }],
+          alignment: {
+            assessedReps: 2,
+            totalReps: 2,
+            findings: [{ kind: 'hipsLow', rep: 1, startFrame: 8, endFrame: 20, peakFrame: 15 }],
+          },
         },
       }}
       onConfirmed={() => {}}
@@ -91,6 +96,9 @@ it('opens the measured bottom frame for a partial push-up', async () => {
   expect(screen.getByText('Add a rep once you can repeat this depth.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: /Review at 1.50 s/ }));
   expect(selected).toBe(45);
+  expect(screen.getByText(/hip tracked below the shoulder-to-ankle line/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /Review at 0.50 s/ }));
+  expect(selected).toBe(15);
 });
 
 describe('frame scrubber (P18-T07)', () => {
