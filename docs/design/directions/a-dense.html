@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A · Dense console · S8 District home (mock-up)</title>
+<link rel="stylesheet" href="../../../apps/web/node_modules/@fontsource-variable/noto-sans/wdth.css" />
+<link rel="stylesheet" href="../../../apps/web/node_modules/@fontsource-variable/noto-sans-devanagari/index.css" />
+<style>
+  /* Semantic tokens copied from apps/web/src/styles/tokens.css (light) + proposed refinements marked NEW */
+  :root {
+    --page: #f4f6f9; /* NEW: one step darker than slate-50 so white cards separate without shadows */
+    --surface: #fff; --surface-sunken: #f1f5f9; --line: #e2e8f0; --line-strong: #cbd5e1;
+    --ink: #0f172a; --ink-muted: #475569; --ink-subtle: #64748b;
+    --action: #1e3a8a; --action-hover: #172554; --action-soft: #eef2fc; --focus: #1e40af;
+    --rail: #172554; --rail-ink: #c7d2f0;
+    --status-good: #15803d; --status-good-soft: #dcfce7; --status-watch: #a16207; --status-watch-soft: #fef9c3;
+    --status-serious: #c2410c; --status-serious-soft: #ffedd5; --status-critical: #b91c1c; --status-critical-soft: #fee2e2;
+    --chart-1: #257de0;
+    --font: 'Noto Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 var(--font); color: var(--ink); background: var(--page); }
+  .tab { font-variant-numeric: tabular-nums; }
+  .shell { display: grid; grid-template-columns: 216px 1fr; min-height: 100vh; }
+  .rail { background: var(--rail); color: var(--rail-ink); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .brand { color: #fff; font-weight: 700; padding: 6px 10px 14px; font-size: 15px; }
+  .brand small { display: block; font-weight: 400; color: var(--rail-ink); font-size: 12px; }
+  .rail a { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; padding: 0 10px; height: 36px; border-radius: 6px; }
+  .rail a.on { background: rgb(255 255 255 / .1); color: #fff; box-shadow: inset 3px 0 0 #fbbf24; }
+  .rail .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 14px 10px 4px; opacity: .7; }
+  .ico { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 4px; flex: none; opacity: .85; }
+  .top { height: 48px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+  .scope { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); border: 1px solid var(--line-strong); border-radius: 6px; height: 32px; padding: 0 10px; }
+  .scope b { color: var(--ink); font-weight: 600; }
+  .search { flex: 1; max-width: 420px; height: 32px; border: 1px solid var(--line-strong); border-radius: 6px; display: flex; align-items: center; padding: 0 10px; color: var(--ink-subtle); font-size: 13px; justify-content: space-between; }
+  kbd { font: 11px var(--font); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; }
+  .demo { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #b45309; border: 1px solid #b45309; border-radius: 999px; padding: 1px 8px; }
+  .lang { font-size: 13px; color: var(--ink-muted); }
+  main { padding: 16px 20px 32px; max-width: 1360px; }
+  .crumbs { font-size: 12px; color: var(--ink-subtle); }
+  .crumbs a { color: var(--action); text-decoration: none; }
+  .ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 2px 0 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+  .ctx { color: var(--ink-muted); font-size: 13px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn { height: 32px; padding: 0 12px; border-radius: 6px; font: 500 13px var(--font); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+  .btn.pri { background: var(--action); color: #fff; border-color: transparent; }
+  .sel { height: 32px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 28px 0 10px; font: 13px var(--font); background: var(--surface); display: inline-flex; align-items: center; }
+  /* KPI strip: one bordered band, cells split by rules (Carbon "data summary") */
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .kpi { padding: 10px 14px 12px; border-left: 1px solid var(--line); }
+  .kpi:first-child { border-left: 0; }
+  .kpi .l { font-size: 12px; color: var(--ink-muted); display: flex; justify-content: space-between; }
+  .kpi .l i { font-style: normal; color: var(--ink-subtle); cursor: help; }
+  .kpi .v { font: 750 28px/1 'Noto Sans Variable', var(--font); font-variation-settings: 'wdth' 70; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 13px; font-weight: 500; color: var(--ink-muted); font-variation-settings: 'wdth' 90; margin-left: 2px; }
+  .kpi .d { font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
+  .d .good { color: var(--status-good); font-weight: 600; } .d .bad { color: var(--status-critical); font-weight: 600; } .d .neu { color: var(--ink); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; margin-top: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+  .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .ch > div { min-width: 0; }
+  .seg { flex: none; }
+  .ch h2 { font-size: 14px; margin: 0; font-weight: 600; }
+  .ch p { margin: 1px 0 0; font-size: 12px; color: var(--ink-muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+  .seg span { font-size: 12px; padding: 3px 10px; color: var(--ink-muted); border-left: 1px solid var(--line-strong); }
+  .seg span:first-child { border-left: 0; } .seg span.on { background: var(--action-soft); color: var(--action); font-weight: 600; }
+  .tb { display: flex; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .tb .q { flex: 1; height: 30px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 10px; display: flex; align-items: center; color: var(--ink-subtle); font-size: 13px; }
+  .tb .ib { height: 30px; min-width: 30px; border: 1px solid var(--line-strong); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-muted); padding: 0 8px; }
+  .tw { overflow: auto; max-height: 446px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+  th { position: sticky; top: 0; background: var(--surface-sunken); font-size: 12px; font-weight: 600; color: var(--ink-muted); text-align: left; padding: 0 12px; height: 32px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; }
+  td a { color: var(--action); text-decoration: none; font-weight: 500; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
+  .chip.serious { background: var(--status-serious-soft); color: var(--status-serious); }
+  .chip.good { background: var(--status-good-soft); color: var(--status-good); }
+  .chip.watch { background: var(--status-watch-soft); color: var(--status-watch); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .mix { display: flex; width: 90px; height: 8px; border-radius: 2px; overflow: hidden; background: var(--line); }
+  .mix i { display: block; }
+  svg { display: block; width: 100%; height: auto; }
+  .cb { padding: 8px 10px 10px; }
+  .foot { display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-subtle); }
+  .foot a { color: var(--action); text-decoration: none; }
+  .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+  .bar .t { height: 10px; background: var(--surface-sunken); border-radius: 2px; position: relative; }
+  .bar .t i { position: absolute; inset: 0 auto 0 0; background: var(--chart-1); border-radius: 2px; }
+  .muted { color: var(--ink-subtle); font-size: 12px; }
+  .note { font-size: 12px; color: var(--ink-muted); }
+  .bn { display: none; }
+  .stamp { text-align: right; padding: 8px 16px; font: 700 11px var(--font); letter-spacing: .1em; color: var(--ink-subtle); }
+  @media (max-width: 760px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail, .search, .lang { display: none; }
+    .top { padding: 0 12px; height: 52px; }
+    main { padding: 12px 12px 96px; }
+    .actions .btn:not(.pri), .actions .sel { display: none; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpi:nth-child(odd) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .grid, .row3 { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    .bn { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; height: 64px; background: var(--surface); border-top: 1px solid var(--line); font-size: 11px; text-align: center; }
+    .bn span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink-muted); }
+    .bn span.on { color: var(--action); font-weight: 600; }
+    
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <div class="brand">Khel Pragati<small>UP Sports Directorate</small></div>
+    <a class="on" href="#"><span class="ico"></span>Home</a>
+    <a href="#"><span class="ico"></span>Alerts <span style="margin-left:auto;font-size:12px">31</span></a>
+    <a href="#"><span class="ico"></span>Athletes</a>
+    <a href="#"><span class="ico"></span>Assessments</a>
+    <a href="#"><span class="ico"></span>Competitions</a>
+    <a href="#"><span class="ico"></span>Talent</a>
+    <div class="grp">Oversight</div>
+    <a href="#"><span class="ico"></span>Coaches</a>
+    <a href="#"><span class="ico"></span>Institutions</a>
+    <a href="#"><span class="ico"></span>Reports</a>
+    <a href="#"><span class="ico"></span>Data quality</a>
+  </nav>
+  <div>
+    <header class="top">
+      <div class="scope">District · <b>Sample District</b> ▾</div>
+      <div class="search">Search athletes, coaches, IDs… <kbd>Ctrl K</kbd></div>
+      <span class="demo">DEMO</span>
+      <span class="lang">हिन्दी</span>
+    </header>
+    <main>
+      <div class="crumbs"><a href="#">Uttar Pradesh</a> › <a href="#">Sample Division</a> › Sample District</div>
+      <div class="ph">
+        <div>
+          <h1>Sample District</h1>
+          <div class="ctx">12 institutions · data as of 07-12-2026 · compared with October 2026</div>
+        </div>
+        <div class="actions">
+          <span class="sel">November 2026 ▾</span>
+          <button class="btn">Save view</button>
+          <button class="btn pri">Export</button>
+        </div>
+      </div>
+
+      <section class="kpis" aria-label="Key figures" id="kpis"></section>
+
+      <div class="grid">
+        <section class="card">
+          <div class="ch"><div><h2>Institutions · 2 need attention</h2><p>Sorted by stalled rate. Click a name to drill in.</p></div>
+            <span class="seg"><span class="on">Compact</span><span>Regular</span></span></div>
+          <div class="tb"><span class="q">Filter institutions…</span><span class="ib">Columns</span><span class="ib hide-sm">⤓ CSV</span></div>
+          <div class="tw"><table>
+            <thead><tr><th>Institution</th><th class="num">Athletes</th><th>Status mix</th><th class="num">Stalled</th><th>vs expected</th><th class="num hide-sm">Tests</th><th class="num hide-sm">Attend.</th><th class="num hide-sm">Cases</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+          <div class="foot"><span>12 of 12 rows</span><a href="#">Open full table →</a></div>
+        </section>
+        <div class="stack">
+          <section class="card">
+            <div class="ch"><div><h2>Only Sample Stadium B is above the expected range</h2><p>Stalled rate against size; dashed lines are 95% and 99.8% limits</p></div>
+              <span class="seg"><span class="on">Chart</span><span>Table</span></span></div>
+            <div class="cb"><svg id="funnel"></svg></div>
+            <div class="foot"><span>Source: assessments · 07-12-2026</span><a href="#">How is this calculated?</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><div><h2>Stalled share fell from 14% to 9% since February</h2></div><span class="seg"><span class="on">Chart</span><span>Table</span></span></div>
+            <div class="cb"><svg id="trend"></svg></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="row3">
+        <section class="card"><div class="ch"><h2>Case deadlines: 81% met on time</h2></div><div class="cb" style="padding:10px 14px">
+          <div class="bar"><span>Acknowledge</span><span class="t"><i style="width:92%"></i></span><span class="num tab">92%</span></div>
+          <div class="bar"><span>Plan</span><span class="t"><i style="width:84%"></i></span><span class="num tab">84%</span></div>
+          <div class="bar"><span>Follow up</span><span class="t"><i style="width:67%"></i></span><span class="num tab">67%</span></div>
+          <p class="note">State target 85% · 6 cases past deadline</p></div></section>
+        <section class="card"><div class="ch"><h2>Talent pipeline: 14 nominated, 3 selected</h2></div><div class="cb" style="padding:10px 14px">
+          <div class="bar"><span>Signals</span><span class="t"><i style="width:100%"></i></span><span class="num tab">46</span></div>
+          <div class="bar"><span>Watchlist</span><span class="t"><i style="width:52%"></i></span><span class="num tab">24</span></div>
+          <div class="bar"><span>Nominated</span><span class="t"><i style="width:30%"></i></span><span class="num tab">14</span></div>
+          <div class="bar"><span>Selected</span><span class="t"><i style="width:7%"></i></span><span class="num tab">3</span></div></div></section>
+        <section class="card"><div class="ch"><h2>Q1-born athletes are 38% of squads</h2></div><div class="cb" style="padding:10px 14px">
+          <div class="bar"><span>Jan–Mar</span><span class="t"><i style="width:76%"></i></span><span class="num tab">38%</span></div>
+          <div class="bar"><span>Apr–Jun</span><span class="t"><i style="width:56%"></i></span><span class="num tab">28%</span></div>
+          <div class="bar"><span>Jul–Sep</span><span class="t"><i style="width:40%"></i></span><span class="num tab">20%</span></div>
+          <div class="bar"><span>Oct–Dec</span><span class="t"><i style="width:28%"></i></span><span class="num tab">14%</span></div>
+          <p class="note">Expected 25% each with no relative-age effect</p></div></section>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bn" aria-label="Main"><span class="on">▢<br>Home</span><span>▢<br>Alerts</span><span>▢<br>Athletes</span><span>▢<br>Talent</span><span>▢<br>More</span></nav>
+<div class="stamp">MOCK-UP · SAMPLE DATA</div>
+<script src="shared.js"></script>
+<script>
+  const S = window.SAMPLE;
+  document.getElementById('kpis').innerHTML = S.kpis.map((k) => `
+    <div class="kpi"><div class="l">${k.label}<i title="Definition">ⓘ</i></div>
+      <div class="v">${k.value}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
+      <div class="d"><span class="${k.tone === 'good' ? 'good' : k.tone === 'bad' ? 'bad' : 'neu'}">${k.dir === 'up' ? '▲' : '▼'} ${k.delta}</span> vs ${k.prev}${k.note ? ` · ${k.note}` : ''}</div></div>`).join('');
+  const sorted = [...S.units].sort((a, b) => b.rate - a.rate);
+  document.getElementById('rows').innerHTML = sorted.map((u, i) => {
+    const st = window.funnelPosition(u);
+    const on = Math.round(70 - u.rate * 120), wa = Math.round(18), sl = 100 - on - wa;
+    return `<tr><td><a href="#">${u.name}</a></td><td class="num">${u.n}</td>
+      <td><span class="mix" title="On track / watch / stalled"><i style="width:${on}%;background:var(--status-good)"></i><i style="width:${wa}%;background:var(--status-watch)"></i><i style="width:${sl}%;background:var(--status-serious)"></i></span></td>
+      <td class="num">${(u.rate * 100).toFixed(0)}%</td><td>${st === 'above' ? '<span class="chip serious"><span class="dot"></span>Above range</span>' : '<span class="muted">Within</span>'}</td>
+      <td class="num hide-sm">${70 + ((i * 7) % 25)}%</td><td class="num hide-sm">${68 + ((i * 5) % 20)}%</td><td class="num hide-sm">${(i * 3) % 7}</td></tr>`;
+  }).join('');
+  const narrow = innerWidth < 760;
+  drawFunnel(document.getElementById('funnel'), { width: narrow ? 340 : 520, height: 250, highlight: 'Sample Stadium B' });
+  drawTrend(document.getElementById('trend'), { width: narrow ? 340 : 520, height: 140 });
+</script>
+</body>
+</html>
