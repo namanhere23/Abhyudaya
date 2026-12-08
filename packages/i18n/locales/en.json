@@ -548,7 +548,10 @@
       "firstSync": "Getting your squads onto this phone…",
       "firstSyncOffline": "Connect to the internet once to load your squads. After that the app works offline.",
       "squadMeta_one": "athlete · {{place}}",
-      "squadMeta_other": "athletes · {{place}}"
+      "squadMeta_other": "athletes · {{place}}",
+      "goodMorning": "Good morning, {{name}}",
+      "goodAfternoon": "Good afternoon, {{name}}",
+      "goodEvening": "Good evening, {{name}}"
     },
     "session": {
       "title": "Record session",
@@ -722,6 +725,30 @@
       "needValue": "Give a performance or a place",
       "recent": "Entered on this device",
       "badNumber": "Type numbers only, for example 12.84 for a time or 3 for a place"
+    },
+    "intro": {
+      "skip": "Skip",
+      "next": "Next",
+      "start": "Continue to sign in",
+      "step": "Step {{step}} of {{total}}",
+      "sceneLabel": "A sun rising over the eight lanes of a running track",
+      "word": "अभ्युदय",
+      "meaning": "Abhyudaya means rise",
+      "lede": "The sports intelligence platform of Uttar Pradesh, from the first training session to the podium.",
+      "panes": {
+        "field": {
+          "title": "Record it on the ground",
+          "body": "Attendance, sessions and tests go in on your phone, even with no network. They sync when the signal returns."
+        },
+        "rise": {
+          "title": "See every athlete rise",
+          "body": "Each result is scored against age and sex norms the moment you save it, so progress shows from the first week."
+        },
+        "language": {
+          "title": "Choose your language",
+          "body": "You can change it any time under {{more}}."
+        }
+      }
     }
   },
   "import": {

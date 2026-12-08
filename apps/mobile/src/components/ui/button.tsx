@@ -36,7 +36,8 @@ export function usePressScale() {
   };
 }
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** `light` and `sun` are for the Raat (night) canvas only: first launch and sign-in. */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light' | 'sun';
 
 /** One action, named for what happens ("Save session", never "Submit"). One primary per screen. */
 export function Button({
@@ -65,8 +66,8 @@ export function Button({
   const { c } = useTheme();
   const script = useScript();
   const press = usePressScale();
-  const bg = { primary: c.action, secondary: c.surface, ghost: 'transparent', danger: c.danger }[variant];
-  const fg = { primary: c.actionInk, secondary: c.action, ghost: c.action, danger: c.inkInverse }[variant];
+  const bg = { primary: c.action, secondary: c.surface, ghost: 'transparent', danger: c.danger, light: '#ffffff', sun: c.brandSaffron }[variant];
+  const fg = { primary: c.actionInk, secondary: c.action, ghost: c.action, danger: c.inkInverse, light: c.rail, sun: c.rail }[variant];
   const off = disabled || loading;
   const iconEl =
     typeof icon === 'function' || (typeof icon === 'object' && icon !== null && 'render' in icon) ? (
