@@ -24,6 +24,8 @@ export const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().default(''),
   ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
   META_API_KEY: z.string().trim().default(''),
+  META_STRATEGY_MODEL: z.string().trim().min(1).optional(),
+  META_STRATEGY_ENABLED: bool.default(true),
   META_COACHING_MODEL: z.string().trim().min(1).default('muse-spark-1.3'),
   /** Push notifications: `memory` keeps them in the process (development); `expo` sends through Expo. */
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),

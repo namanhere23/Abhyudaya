@@ -23,6 +23,7 @@ import { fmtDate, fmtNumber, fmtTime } from '../../lib/format';
 import { STATUS_TONE } from '../../lib/performance';
 import { loadPortal, type PortalResult } from '../../lib/portal';
 import { space } from '../../theme/tokens';
+import { MobileChallenge } from '../video/MobileChallenge';
 
 const pick = (lang: Lang, en: string | null | undefined, hi: string | null | undefined) =>
   (lang === 'hi' && hi ? hi : en) ?? '';
@@ -105,6 +106,9 @@ export function PortalScreen() {
       {v && (
         <>
           <Header v={v} lang={lang} />
+          {current?.id === v.athlete.id && current.consentPurposes.includes('video') && (
+            <MobileChallenge key={v.athlete.id} athleteId={v.athlete.id} portal />
+          )}
           <Tests v={v} lang={lang} />
           <Goals v={v} lang={lang} />
           <Upcoming v={v} lang={lang} />

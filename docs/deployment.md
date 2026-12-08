@@ -21,6 +21,11 @@ pnpm db:migrate     # applies packages/db/migrations in order; safe to run on ev
 pnpm db:seed        # reference data (sports, tests, norms, metrics, rules, badges, access matrix)
 ```
 
+For an installation that previously ran either the competition planner or the selection-review release,
+use the same `pnpm db:migrate` command. Both releases assigned different changes to migration 0007.
+The consolidated journal preserves their original timestamps and SQL. The runner checks each recorded
+timestamp, applies missing changes in order and retains existing rows.
+
 Re-running `db:seed` is safe. Rules an administrator edits (configuration values, metric weights, alert
 rules, badges, leaderboards, KPIs) are only inserted when missing, so their edits are kept. Lookup lists (geography,
 sports, tests and batteries, metric definitions, reason codes and the role-capability matrix) are refreshed
@@ -71,6 +76,14 @@ Keep secrets in the hosting platform's secret store. `.env` files are for develo
 committed (`pnpm security:secrets` checks the tracked files).
 
 ## 3. API
+
+### Push-up Breakthrough Coach
+
+Apply migration `0009_push_up_experiments` and load the `video.breakthrough_comparison` and `video.push_up_alignment` reference settings with the database commands above. The coach can create a baseline from a new analysis or reanalyse an earlier retained clip. Set-level totals from older analyses cannot reconstruct individual attempts.
+
+The API sends the configured Meta model a shortlist of eligible cues, supporting attempt numbers and de-identified summaries from this athlete's earlier sets. It validates the returned cue and rep references and labels a rules-based selection when the provider is unavailable. The coach approves the cue before the follow-up. Keep both recordings with a review reason to enable replay. The replay endpoint checks current consent, athlete access, challenge membership and retention before serving either file.
+
+The web console plays the synchronized footage. Web and mobile read the English or Hindi captions aloud using an installed device voice. Release a new native build with `expo-speech` for mobile voice support. For a smoke test, approve a cue, record another set, open **Compare each attempt**, then open **Breakthrough Replay**. Also check an obscured target rep gives an inconclusive result.
 
 ```sh
 pnpm --filter @khel/api start     # runs src/server.ts with tsx

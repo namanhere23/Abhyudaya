@@ -13,7 +13,7 @@ import { ApprovalBadge } from './shared';
 const linkBtn = 'inline-flex h-10 items-center rounded-[var(--radius-input)] px-4 text-sm font-medium';
 
 /** Today (PRD §10.1): each squad's timetabled slots, what is logged, and follow-ups waiting. */
-export function TodayPage() {
+export function TodayPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const { client, can } = useSession();
   const q = useQuery({ queryKey: ['training', 'today'], queryFn: () => client.training.today() });
@@ -23,10 +23,19 @@ export function TodayPage() {
   const record = can('training.record') !== undefined;
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title={t('training.today.title')}
-        intro={t('training.today.intro', { date: fmtDate(today.date) })}
-      />
+      {embedded ? (
+        <header>
+          <h2 className="text-lg font-semibold">{t('training.today.title')}</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            {t('training.today.intro', { date: fmtDate(today.date) })}
+          </p>
+        </header>
+      ) : (
+        <PageHeader
+          title={t('training.today.title')}
+          intro={t('training.today.intro', { date: fmtDate(today.date) })}
+        />
+      )}
       <Tasks tasks={today.tasks} />
       {today.squads.length === 0 ? (
         <EmptyState>{t('training.today.noSquads')}</EmptyState>

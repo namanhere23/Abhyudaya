@@ -6,7 +6,10 @@ describe('secrets scan', () => {
     const key = ['sk', 'ant', 'api03', 'A'.repeat(40)].join('-');
     expect(scanFile('a.ts', `const k = '${key}';`).map((f) => f.name)).toEqual(['Anthropic API key']);
     expect(scanFile('x/.env', 'A=1').map((f) => f.name)).toEqual(['Forbidden file']);
-    expect(scanFile('db.ts', 'postgres://khel:Sup3rS3cret!@db.internal:5432/khel')).toHaveLength(1);
+    const dbUrl = ['postgres://', 'khel', ':', 'synthetic-password', '@db.internal:5432/khel'].join('');
+    expect(scanFile('db.ts', dbUrl)).toHaveLength(1);
+    const meta = ['LLM', '1'.repeat(10), 'A'.repeat(32)].join('_');
+    expect(scanFile('server.ts', meta).map((finding) => finding.name)).toEqual(['Meta Model API key']);
   });
 
   it('leaves examples, placeholders and local test settings alone', () => {

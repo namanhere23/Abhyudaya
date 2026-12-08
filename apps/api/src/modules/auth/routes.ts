@@ -16,6 +16,8 @@ import {
 } from '@khel/core';
 import { AUTHENTICATED, PUBLIC } from '../../policy/types';
 
+import { planningEnabled } from '../strategy/access';
+
 const tags = ['auth'];
 const bodyPhone = (req: FastifyRequest) => {
   const phone = (req.body as { phone?: string } | undefined)?.phone;
@@ -124,10 +126,14 @@ export async function authRoutes(app: FastifyInstance) {
       security: [{ bearer: [] }],
     },
     config: { permission: AUTHENTICATED },
-    handler: async (req) => ({
-      ...(await auth.me(req.user!, await policy.capabilitiesFor(req.user!.role))),
-      session: { idleMinutes: await config.getNumber('auth.web_idle_minutes') },
-    }),
+    handler: async (req) => {
+      const caps = await policy.capabilitiesFor(req.user!.role);
+      if (caps['strategy.plan'] && !await planningEnabled(app.services,req.user!)) {
+        delete caps['strategy.plan'];
+        delete caps['strategy.review'];
+      }
+      return {...await auth.me(req.user!,caps),session:{idleMinutes:await config.getNumber('auth.web_idle_minutes')}};
+    },
   });
 
   r.get('/auth/devices', {

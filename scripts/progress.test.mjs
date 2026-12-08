@@ -53,7 +53,7 @@ describe('progress reporter', () => {
   it('parses the real progress file', async () => {
     const { readFileSync } = await import('node:fs');
     const s = parseProgress(readFileSync(new URL('../IMPLEMENTATION_PROGRESS.md', import.meta.url), 'utf8'));
-    expect(s.phases).toHaveLength(21);
-    expect(s.totalTasks).toBe(192);
+    expect(s.phases).toHaveLength(24);
+    expect(s.totalTasks).toBe(218);
   });
 });

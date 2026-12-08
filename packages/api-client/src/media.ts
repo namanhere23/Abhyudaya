@@ -1,4 +1,5 @@
 import type { ApiClient } from './index';
+import type { ChallengeBoard, CueId } from '@khel/core';
 
 /* ------------------------------- narratives ------------------------------- */
 
@@ -129,7 +130,17 @@ export interface VideoCaptureInput {
 }
 
 export function videoApi(c: ApiClient) {
+  const challenges = (id: string) => `/athletes/${id}/push-up-challenges`;
   return {
+    challenges: (id: string, portal = false) =>
+      c.get<ChallengeBoard>((portal ? '/portal' : '') + challenges(id)),
+    propose: (id: string, baselineId: string) => c.post<{ id: string }>(challenges(id), { baselineId }),
+    decideChallenge: (id: string, experiment: string, cue: CueId | null) =>
+      c.post<{ id: string }>(challenges(id) + '/' + experiment + '/decision', { cue }),
+    evaluateChallenge: (id: string, experiment: string, analysisId: string, tried: boolean) =>
+      c.post<{ id: string }>(challenges(id) + '/' + experiment + '/follow-up', { analysisId, tried }),
+    replayFile: (id: string, experiment: string, videoId: string, portal = false) =>
+      c.download((portal ? '/portal' : '') + challenges(id) + '/' + experiment + '/file/' + videoId),
     setup: () => c.get<VideoSetup>('/video/setup'),
     list: (athleteId: string) => c.get<VideoRecord[]>(`/athletes/${athleteId}/videos`),
     capture: (athleteId: string, body: VideoCaptureInput) =>
@@ -137,8 +148,15 @@ export function videoApi(c: ApiClient) {
     get: (id: string) => c.get<VideoDetail>(`/videos/${id}`),
     file: (id: string) => c.download(`/videos/${id}/file`),
     remove: (id: string) => c.delete<{ id: string; deleted: boolean }>(`/videos/${id}`),
-    analyse: (id: string, body: { signal: (number | null)[]; modelVersion: string; lines?: number[] }) =>
-      c.post<VideoAnalysis>(`/videos/${id}/analyses`, body),
+    analyse: (
+      id: string,
+      body: {
+        signal: (number | null)[];
+        hipOffsets?: (number | null)[];
+        modelVersion: string;
+        lines?: number[];
+      },
+    ) => c.post<VideoAnalysis>(`/videos/${id}/analyses`, body),
     coaching: (id: string, analysisId: string, lang: 'en' | 'hi') =>
       c.post<PushUpAdvice>(`/videos/${id}/analyses/${analysisId}/coaching`, { lang }),
     confirm: (

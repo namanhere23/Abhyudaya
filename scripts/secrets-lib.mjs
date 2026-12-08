@@ -1,6 +1,7 @@
 // Patterns for credentials that must never be committed (P20-T05). Kept small and specific so the scan
 // has no false alarms on test fixtures: each pattern matches the real shape of a key, not the word "secret".
 export const SECRET_PATTERNS = [
+  { name: 'Meta Model API key', re: /\bLLM_[0-9]{6,}_[A-Za-z0-9_-]{20,}\b/ },
   { name: 'Anthropic API key', re: /sk-ant-[A-Za-z0-9_-]{20,}/ },
   { name: 'OpenAI-style API key', re: /\bsk-[A-Za-z0-9]{32,}\b/ },
   { name: 'AWS access key id', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/ },

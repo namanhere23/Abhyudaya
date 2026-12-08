@@ -129,11 +129,13 @@ FR-NAR-01/02/04, FR-VID-01…06 (accuracy targets validated in pilot; algorithm 
 - [x] T05 reps  - [x] T06 sprint  - [x] T07 assets/review  - [x] T08 mobile  - [x] T09 tests green
 
 ## Known issues and next steps
+* **Breakthrough Coach.** Web reviewers can propose, approve and evaluate a single push-up cue, inspect matched attempts and replay phase-aligned evidence. Athletes and guardians can read approved challenges and outcomes on web and mobile. English and Hindi captions support device speech. The initial matching and alignment thresholds need validation against coach-labelled recordings. See the [deployment guide](../docs/deployment.md#push-up-breakthrough-coach).
+* **Push-up alignment.** Side-view standard push-ups now include shoulder-to-ankle alignment cues, rep numbers and timestamps. Load the new `video.push_up_alignment` reference setting with the normal `pnpm db:seed` release step. The screening thresholds need validation on coach-labelled clips. The model has no landmarks along the spine.
 * **Push-up coaching.** Web reviews and recent confirmed sets on mobile use the same Meta-backed coaching endpoint. It sends anonymous per-rep measurements and recorded classifications, compares the previous confirmed push-up set when available and caches validated advice per analysis and language. The measured result remains available during a provider failure.
 * **Accuracy.** Real-world accuracy (MAE ≤ 2 cm against a jump mat, rep and sprint agreement) needs the validation study with real devices. The algorithms are verified on synthetic data only.
 * **Phone measurement.** The phone does not find the pose. Its recordings are measured on the web review tool, so the file has to reach the reviewer's computer. Adding a native pose module (or a WebView runner) would let the phone measure with the same core functions.
 * **Frame rate on the phone.** expo-camera records at the camera's normal rate (usually 30 fps). That suits rep tests but not jumps (120 fps) or sprints (60 fps). Those need the phone's slow-motion camera, and the file is then reviewed on the web.
 * **Phone video files.** Recordings stay in the app's cache. They are not deleted after `video.retention.deviceDays`, because the app has no file-system module.
 * **Pose model hosting.** The pose model and WebAssembly files load from the URLs in `video.pose_model` (public CDNs by default). A deployment without internet access should host them and change the setting **[C]**.
-* **Not built:** side-by-side video comparison, and an athlete-facing view of video.
+* **Video review.** General side-by-side review is available in P21. The athlete portal limits replay to the recordings from an approved push-up experiment.
 * **LLM cost and latency.** Only the template path is exercised in CI. The Claude path needs `ANTHROPIC_API_KEY`, and should be checked against real data before the pilot.

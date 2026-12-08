@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  cacheDir: process.env.E2E_ISOLATED ? 'node_modules/.vite-e2e' : undefined,
   // Tailwind runs as a Vite plugin; an explicit empty PostCSS config stops Vite from picking up a
   // postcss.config file from a parent folder outside the repository.
   css: { postcss: {} },
@@ -37,6 +38,7 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
+    ...(process.env.E2E_ISOLATED ? { watch: null, hmr: false } : {}),
     proxy: { '/api': { target: process.env.VITE_API_URL ?? 'http://localhost:4000', changeOrigin: true } },
   },
 });

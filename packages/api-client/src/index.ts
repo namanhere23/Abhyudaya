@@ -9,6 +9,8 @@ import {
   type TokenResponse,
 } from '@khel/core';
 import { registryApi, type RegistryApi } from './registry';
+import { strategyApi } from './strategy';
+export type { StrategyRevision,StrategyAnalysis } from './strategy';
 import { trainingApi, type TrainingApi } from './training';
 import { assessmentApi, type AssessmentApi } from './assessment';
 import { analyticsApi, type AnalyticsApi } from './analytics';
@@ -221,8 +223,8 @@ export class ApiClient {
   }
 
   /** A binary or text download (ID card SVG, import template) as raw bytes. */
-  async download(path: string, query?: RequestOptions['query']): Promise<ArrayBuffer> {
-    const res = await this.exchange('GET', path, { query, headers: { accept: '*/*' } });
+  async download(path: string, query?: RequestOptions['query'], body?: unknown): Promise<ArrayBuffer> {
+    const res = await this.exchange(body === undefined ? 'GET' : 'POST', path, { query, body, headers: { accept: '*/*' } });
     if (!res.ok) {
       const text = await res.text();
       const body: unknown = text ? safeJson(text) : null;
@@ -294,6 +296,7 @@ export class ApiClient {
 
   /* -------------------------------- registry -------------------------------- */
   readonly registry: RegistryApi = registryApi(this);
+  readonly strategy = strategyApi(this);
 
   /* -------------------------------- training -------------------------------- */
   readonly training: TrainingApi = trainingApi(this);

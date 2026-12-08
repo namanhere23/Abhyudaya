@@ -173,6 +173,7 @@ export function AthletesPage() {
         <>
           <DataTable
             data={rows}
+            totalCount={total}
             columns={columns}
             caption={t('nav.athletes')}
             getRowId={(a) => a.id}

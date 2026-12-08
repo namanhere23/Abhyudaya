@@ -1,0 +1,1 @@
+ALTER TABLE "strategy_tasks" ADD COLUMN "assessment_id" uuid;

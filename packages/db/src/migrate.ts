@@ -1,20 +1,33 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { sql } from 'drizzle-orm';
-import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
-import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
-import type { DbHandle } from './client';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
+import type { DbHandle, DbOrTx } from './client';
 import { ADVISORY_LOCKS } from './locks';
 
 export const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 
 export async function runMigrations(handle: DbHandle): Promise<void> {
-  const cfg = { migrationsFolder: MIGRATIONS_DIR };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (handle.driver === 'pglite') await migratePglite(handle.db as any, cfg);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  else await migratePg(handle.db as any, cfg);
-  await ensureSyncTriggers(handle);
+  const migrations = readMigrationFiles({ migrationsFolder: MIGRATIONS_DIR });
+  await handle.db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${ADVISORY_LOCKS.migrations})`);
+    await tx.execute(sql`create schema if not exists drizzle`);
+    await tx.execute(sql`create table if not exists drizzle.__drizzle_migrations
+      (id serial primary key, hash text not null, created_at bigint)`);
+    // Both released branches have distinct original journal timestamps. A high-water mark
+    // alone would skip earlier migrations belonging to the other branch.
+    const rows = await tx
+      .select({ timestamp: sql<string>`created_at` })
+      .from(sql`drizzle.__drizzle_migrations`);
+    const applied = new Set(rows.map((row) => Number(row.timestamp)));
+    for (const migration of migrations) {
+      if (applied.has(migration.folderMillis)) continue;
+      for (const statement of migration.sql) await tx.execute(sql.raw(statement));
+      await tx.execute(sql`insert into drizzle.__drizzle_migrations (hash, created_at)
+        values (${migration.hash}, ${migration.folderMillis})`);
+    }
+    await ensureSyncTriggers({ db: tx });
+  });
 }
 
 /**
@@ -27,7 +40,7 @@ export async function runMigrations(handle: DbHandle): Promise<void> {
  *   for every writer (services, sync, admin fixes, SQL).
  * * Soft deletes are updates (`deleted_at`), so tombstones are stamped too.
  */
-export async function ensureSyncTriggers(handle: DbHandle): Promise<void> {
+export async function ensureSyncTriggers(handle: { db: DbOrTx }): Promise<void> {
   await handle.db.execute(sql`CREATE SEQUENCE IF NOT EXISTS sync_seq`);
   await handle.db.execute(sql`
     CREATE OR REPLACE FUNCTION set_server_seq() RETURNS trigger AS $$

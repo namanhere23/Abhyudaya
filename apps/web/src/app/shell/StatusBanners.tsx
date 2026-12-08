@@ -3,47 +3,69 @@ import { useTranslation } from 'react-i18next';
 import { CloudOff, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useOfflineQueue } from '../../lib/online';
 import { useSession } from '../../lib/session';
+import { queueOwner } from '../../lib/offline-queue';
+import { SyncDetails } from '../../features/sync/SyncDetails';
 import { Button } from '../../components/ui/Button';
 
 /** Offline and sync banner (PRD §13.5): says what is happening to the user's work, not just "offline". */
 export function OfflineBanner() {
   const { t } = useTranslation();
-  const { client } = useSession();
-  const q = useOfflineQueue(client);
-  if (q.online && q.pending === 0 && q.failed === 0) return null;
+  const { client, me, expired } = useSession();
+  const owner = me ? queueOwner(me) : '';
+  const q = useOfflineQueue(client, owner, !!me && !expired);
+  const [details, setDetails] = useState(false);
+  if (q.online && q.pending === 0 && q.failed === 0 && !details && !q.storageError) return null;
   const offline = !q.online;
   return (
-    <div
-      role="status"
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:px-5 ${offline ? 'bg-ink text-page' : 'bg-insight-soft text-ink'}`}
-    >
-      {offline ? (
-        <CloudOff aria-hidden className="size-4 shrink-0" />
-      ) : q.failed > 0 ? (
-        <TriangleAlert aria-hidden className="size-4 shrink-0 text-insight" />
-      ) : (
-        <RefreshCw aria-hidden className={`size-4 shrink-0 ${q.syncing ? 'animate-spin' : ''}`} />
-      )}
-      <span className="flex-1">
-        {offline
-          ? q.pending > 0
-            ? t('offline.banner', { count: q.pending })
-            : t('offline.bannerNone')
-          : q.syncing
-            ? t('offline.syncing')
-            : q.pending > 0
-              ? t('shell.pendingChanges', { count: q.pending })
-              : null}
-        {q.failed > 0 && (
-          <span className="ms-2 font-medium">{t('shell.failedChanges', { count: q.failed })}</span>
+    <>
+      <div
+        role="status"
+        className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:px-5 ${offline ? 'bg-ink text-page' : 'bg-insight-soft text-ink'}`}
+      >
+        {offline ? (
+          <CloudOff aria-hidden className="size-4 shrink-0" />
+        ) : q.failed > 0 ? (
+          <TriangleAlert aria-hidden className="size-4 shrink-0 text-insight" />
+        ) : (
+          <RefreshCw aria-hidden className={`size-4 shrink-0 ${q.syncing ? 'animate-spin' : ''}`} />
         )}
-      </span>
-      {!offline && q.pending > 0 && !q.syncing && (
-        <Button size="sm" variant="secondary" onClick={() => void q.flush()}>
-          {t('shell.syncNow')}
-        </Button>
-      )}
-    </div>
+        <span className="flex-1">
+          {offline
+            ? q.pending > 0
+              ? t('offline.banner', { count: q.pending })
+              : t('offline.bannerNone')
+            : q.syncing
+              ? t('offline.syncing')
+              : q.pending > 0
+                ? t('shell.pendingChanges', { count: q.pending })
+                : null}
+          {q.failed > 0 && (
+            <span className="ms-2 font-medium">{t('shell.failedChanges', { count: q.failed })}</span>
+          )}
+        </span>
+        {q.storageError && <span role="alert">{t('webRecovery.storageError')}</span>}
+        {q.paused && <span>{t('webRecovery.authPaused')}</span>}
+        {(q.pending > 0 || q.failed > 0 || q.storageError) && (
+          <Button size="sm" variant="secondary" onClick={() => setDetails(true)}>
+            {t('webRecovery.reviewChanges')}
+          </Button>
+        )}
+        {!offline && (q.pending > 0 || q.storageError) && !q.syncing && (
+          <Button size="sm" variant="secondary" onClick={() => void q.flush()}>
+            {t('shell.syncNow')}
+          </Button>
+        )}
+      </div>
+      <SyncDetails
+        open={details}
+        onOpenChange={setDetails}
+        owner={owner}
+        onFlush={q.flush}
+        syncing={q.syncing}
+        paused={q.paused}
+        online={q.online}
+      />
+    </>
   );
 }
 

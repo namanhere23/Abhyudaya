@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   date,
   doublePrecision,
   index,
@@ -9,6 +10,7 @@ import {
   text,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import type { Sex } from '@khel/core';
 import { isDemo, pk, timestamps, ts } from './_common';
 import { districts } from './geo';
@@ -73,27 +75,43 @@ export const watchlistActions = pgTable(
   (t) => [index('watchlist_actions_athlete_id_idx').on(t.athleteId)],
 );
 
-export const selectionEvents = pgTable('selection_events', {
-  id: pk(),
-  name: text('name').notNull(),
-  nameHi: text('name_hi'),
-  sportId: uuid('sport_id')
-    .notNull()
-    .references(() => sports.id),
-  ageMin: doublePrecision('age_min').notNull(),
-  ageMax: doublePrecision('age_max').notNull(),
-  sex: text('sex').$type<Sex | null>(),
-  intake: integer('intake').notNull(),
-  criteria: jsonb('criteria').$type<Record<string, unknown>>().notNull().default({}),
-  status: text('status')
-    .$type<'draft' | 'pool_built' | 'reviewing' | 'decided' | 'closed'>()
-    .notNull()
-    .default('draft'),
-  closesOn: date('closes_on', { mode: 'string' }),
-  createdBy: uuid('created_by').notNull(),
-  isDemo: isDemo(),
-  ...timestamps,
-});
+export const selectionEvents = pgTable(
+  'selection_events',
+  {
+    id: pk(),
+    // Null on legacy events: scope must be explicitly reconciled, never inferred from a creator's current job.
+    scopeLevel: text('scope_level').$type<'state' | 'division'>(),
+    scopeId: uuid('scope_id'),
+    reviewRevision: integer('review_revision').notNull().default(1),
+    name: text('name').notNull(),
+    nameHi: text('name_hi'),
+    sportId: uuid('sport_id')
+      .notNull()
+      .references(() => sports.id),
+    ageMin: doublePrecision('age_min').notNull(),
+    ageMax: doublePrecision('age_max').notNull(),
+    sex: text('sex').$type<Sex | null>(),
+    intake: integer('intake').notNull(),
+    criteria: jsonb('criteria').$type<Record<string, unknown>>().notNull().default({}),
+    status: text('status')
+      .$type<'draft' | 'pool_built' | 'reviewing' | 'decided' | 'closed'>()
+      .notNull()
+      .default('draft'),
+    closesOn: date('closes_on', { mode: 'string' }),
+    createdBy: uuid('created_by').notNull(),
+    isDemo: isDemo(),
+    ...timestamps,
+  },
+  (t) => [
+    index('selection_events_scope_idx').on(t.scopeLevel, t.scopeId),
+    check(
+      'selection_events_scope_check',
+      sql`coalesce((${t.scopeLevel} is null and ${t.scopeId} is null) or
+    (${t.scopeLevel} = 'state' and ${t.scopeId} is null) or
+    (${t.scopeLevel} = 'division' and ${t.scopeId} is not null), false)`,
+    ),
+  ],
+);
 
 export const selectionCandidates = pgTable(
   'selection_candidates',

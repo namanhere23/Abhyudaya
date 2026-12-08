@@ -114,6 +114,7 @@
     {
       "sport": "ATHLETICS",
       "code": "ATH_100M",
+      "relatedTest": "SPRINT_30M",
       "name": "100 m",
       "nameHi": "100 मीटर",
       "unit": "s",

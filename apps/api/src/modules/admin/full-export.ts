@@ -66,11 +66,12 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
     const res = (await db.execute(
       sql.raw(`select ${cols.map((c) => `"${c.name}"`).join(', ')} from "${t.name}"`),
     )) as unknown as { rows: Record<string, unknown>[] };
-    const lines = [cols.map((c) => cell(c.name)).join(',')];
+    const header = cols.map((c) => cell(c.name)).join(',');
     const json = cols.map((c) => c.getSQLType() === 'jsonb');
-    for (const r of res.rows) lines.push(cols.map((c, i) => cell(r[c.name], json[i])).join(','));
+    // Physical row order changes after updates and restores, including for tables with composite keys.
+    const lines = res.rows.map((r) => cols.map((c, i) => cell(r[c.name], json[i])).join(',')).sort();
     const file = `tables/${t.name}.csv`;
-    zip.file(file, `${lines.join('\r\n')}\r\n`);
+    zip.file(file, [header, ...lines, ''].join('\r\n'));
     manifest.tables.push({
       name: t.name,
       file,

@@ -23,6 +23,7 @@ export async function resetDemo(db: Db): Promise<Record<string, number>> {
     await run('dpr_requests', 'delete from dpr_requests where is_demo');
     await run('selection_events', 'delete from selection_events where is_demo');
     await run('trials', 'delete from trials where is_demo');
+    await tx.execute(sql`update config_settings set value = value - array(select id::text from competitions where is_demo) where key = 'strategy.meet_programs'`);
     await run('competitions', 'delete from competitions where is_demo');
     await run('athletes', 'delete from athletes where is_demo');
     await run('coaches', 'delete from coaches where is_demo');

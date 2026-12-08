@@ -9,6 +9,7 @@ import { Button, Card, Chip, Field, Screen, SectionTitle, T } from '../../compon
 import { athletes as listAthletes, type Athlete } from '../../offline/repos';
 import { radius, space } from '../../theme/tokens';
 import { PushUpReports } from './PushUpReports';
+import { MobileChallenge } from './MobileChallenge';
 import { checkCapture, flushCaptures, loadVideoSetup, minFpsFor, saveCapture } from './capture';
 
 /**
@@ -115,7 +116,10 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
         ))}
       </View>
       {!!athleteId && session?.capabilities['video.view'] && (
-        <PushUpReports key={athleteId} athleteId={athleteId} />
+        <>
+          <MobileChallenge key={'challenge-' + athleteId} athleteId={athleteId} />
+          <PushUpReports key={athleteId} athleteId={athleteId} />
+        </>
       )}
       <SectionTitle>{t('video.test')}</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>

@@ -12,10 +12,12 @@ import {
   selectionInputSchema,
   trialInputSchema,
   trialScoresSchema,
+  selectionScopeInput,
 } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { inArray } from 'drizzle-orm';
 import { evidencePackPdf } from './evidence-pdf';
+import { selectionReviewRoutes } from './stress-test/routes';
 import {
   compareQuery,
   compareView,
@@ -53,6 +55,7 @@ const prospectParams = z.object({ id: z.uuid(), prospectId: z.uuid() });
 
 /** Talent watchlist, nominations, review, selections with panels and trials (TAL). */
 export async function talentRoutes(app: FastifyInstance) {
+  await app.register(selectionReviewRoutes);
   const { db, talentRunner, watchlist, nominations, selections, trials } = app.services;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ['talent'];
@@ -169,6 +172,12 @@ export async function talentRoutes(app: FastifyInstance) {
   });
 
   /* ------------------------------- selections ------------------------------ */
+  r.post('/selections/:id/reconcile-scope', {
+    schema: { tags, security, params: idParams, body: selectionScopeInput, response: { 200: idSaved } },
+    config: { permission: 'selection.manage', audit: false },
+    handler: async (req) =>
+      db.transaction((tx) => selections.reconcileScope(req.user!, req.params.id, req.body, tx)),
+  });
   r.get('/selections', {
     schema: {
       tags,

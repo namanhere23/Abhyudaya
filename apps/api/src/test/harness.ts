@@ -32,13 +32,14 @@ export const TEST_SECRET = 'test-secret-for-khel-pragati-api-0123456789';
 export async function createHarness(
   opts: {
     demoMode?: boolean;
+    demoToday?: string;
     env?: Record<string, string>;
     modules?: ((app: FastifyInstance) => Promise<void>)[];
     /** Replace adapters other than SMS (e.g. a deterministic sheet extractor). */
     adapters?: Omit<Partial<Adapters>, 'sms'>;
   } = {},
 ): Promise<Harness> {
-  const handle = await createTestDb({ demo: true });
+  const handle = await createTestDb({ demo: opts.demoToday ? {today: opts.demoToday} : true });
   const sms = new MemorySmsAdapter();
   const env = loadEnv({
     NODE_ENV: 'test',

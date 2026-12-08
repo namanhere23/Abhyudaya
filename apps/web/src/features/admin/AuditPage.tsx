@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { AuditQuery } from '@khel/api-client';
@@ -8,16 +8,31 @@ import { Field, Input } from '../../components/ui/fields';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { dateParam, textParam, useUrlState } from '../../lib/url-state';
 import { PageHeader } from '../registry/shared';
 
 const PAGE = 50;
+const auditFilters = {
+  action: textParam(/^[\w.:-]*$/),
+  objectType: textParam(/^[\w.-]*$/),
+  from: dateParam,
+  to: dateParam,
+};
 
 /** The audit log (FR-ADM-04): search by action, object and date; check that the hash chain is intact. */
 export function AuditPage() {
   const { t } = useTranslation();
   const { client } = useSession();
-  const [draft, setDraft] = useState<AuditQuery>({});
-  const [filters, setFilters] = useState<AuditQuery>({});
+  const { values, setValues } = useUrlState(auditFilters);
+  const { action, objectType, from, to } = values;
+  const filters: AuditQuery = {
+    action: action || undefined,
+    objectType: objectType || undefined,
+    from: from || undefined,
+    to: to || undefined,
+  };
+  const [draft, setDraft] = useState<AuditQuery>(filters);
+  useEffect(() => setDraft({ action, objectType, from, to }), [action, objectType, from, to]);
   const events = useInfiniteQuery({
     queryKey: ['admin', 'audit', filters],
     initialPageParam: undefined as number | undefined,
@@ -47,18 +62,40 @@ export function AuditPage() {
             : t('audit.verifyBroken', { seq: verify.data.brokenAtSeq, reason: verify.data.reason ?? '' })}
         </p>
       )}
+      {verify.isError && <ErrorState error={verify.error} onRetry={() => verify.mutate()} />}
       <form
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
         onSubmit={(e) => {
           e.preventDefault();
-          setFilters(draft);
+          setValues({
+            action: draft.action ?? '',
+            objectType: draft.objectType ?? '',
+            from: draft.from ?? '',
+            to: draft.to ?? '',
+          });
         }}
       >
         <Field label={t('audit.action')}>
-          {({ id }) => <Input id={id} value={draft.action ?? ''} onChange={set('action')} />}
+          {({ id }) => (
+            <Input
+              id={id}
+              value={draft.action ?? ''}
+              maxLength={80}
+              pattern="[A-Za-z0-9_.:]*(?:-[A-Za-z0-9_.:]*)*"
+              onChange={set('action')}
+            />
+          )}
         </Field>
         <Field label={t('audit.objectType')}>
-          {({ id }) => <Input id={id} value={draft.objectType ?? ''} onChange={set('objectType')} />}
+          {({ id }) => (
+            <Input
+              id={id}
+              value={draft.objectType ?? ''}
+              maxLength={80}
+              pattern="[A-Za-z0-9_.]*(?:-[A-Za-z0-9_.]*)*"
+              onChange={set('objectType')}
+            />
+          )}
         </Field>
         <Field label={t('audit.from')}>
           {({ id }) => <Input id={id} type="date" value={draft.from ?? ''} onChange={set('from')} />}

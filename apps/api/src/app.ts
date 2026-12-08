@@ -59,6 +59,8 @@ import { dashboardRoutes } from './modules/dashboards/routes';
 import { DashboardService } from './modules/dashboards/service';
 import { SavedViews } from './modules/dashboards/saved-views';
 import { facilityRoutes } from './modules/facilities/routes';
+import { strategyRoutes } from './modules/strategy/routes';
+import { roadmapRoutes } from './modules/strategy/chat';
 import { FacilityMonitor } from './modules/facilities/service';
 import { dataQualityRoutes } from './modules/data-quality/routes';
 import { DataQualityService } from './modules/data-quality/service';
@@ -326,6 +328,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(gamificationRoutes);
       await api.register(dashboardRoutes);
       await api.register(facilityRoutes);
+      await api.register(strategyRoutes);
+      await api.register(roadmapRoutes);
       await api.register(dataQualityRoutes);
       await api.register(reportRoutes);
       await api.register(exportRoutes);

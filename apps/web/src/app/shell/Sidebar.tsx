@@ -1,8 +1,9 @@
-import { NavLink } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { activeNavigationPath, navigationGroups } from './navigation-presentation';
 
 export interface NavEntry {
   path: string;
@@ -23,7 +24,7 @@ export function BrandMark({ className }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="50" cy="18" r="4.5" fill="#F59E0B" />
+      <circle cx="50" cy="18" r="4.5" fill="currentColor" />
     </svg>
   );
 }
@@ -39,8 +40,9 @@ export function Sidebar({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
-  const work = items.filter((i) => i.group !== 'admin');
-  const admin = items.filter((i) => i.group === 'admin');
+  const { pathname } = useLocation();
+  const activePath = activeNavigationPath(pathname, items);
+  const groups = navigationGroups(items);
   return (
     <aside
       className={cn(
@@ -63,12 +65,20 @@ export function Sidebar({
         aria-label={t('shell.mainNav')}
         className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-3"
       >
-        {work.map((it) => (
-          <RailLink key={it.path} item={it} collapsed={collapsed} />
-        ))}
-        {admin.length > 0 && <div className="mx-2 my-3 h-px bg-white/10" aria-hidden />}
-        {admin.map((it) => (
-          <RailLink key={it.path} item={it} collapsed={collapsed} />
+        {groups.map((group, index) => (
+          <div key={group.key} className={index ? 'mt-4' : ''}>
+            <p className={cn('px-3 pb-1.5 text-xs font-semibold text-rail-ink', collapsed && 'sr-only')}>
+              {t(group.labelKey)}
+            </p>
+            {collapsed && index > 0 && <div className="mx-2 mb-2 h-px bg-white/15" aria-hidden />}
+            <ul className="flex flex-col gap-0.5">
+              {group.entries.map((item) => (
+                <li key={item.path}>
+                  <RailLink item={item} active={activePath === item.path} collapsed={collapsed} />
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </nav>
       <button
@@ -92,28 +102,26 @@ export function Sidebar({
   );
 }
 
-function RailLink({ item, collapsed }: { item: NavEntry; collapsed: boolean }) {
+function RailLink({ item, collapsed, active }: { item: NavEntry; collapsed: boolean; active: boolean }) {
   const { t } = useTranslation();
   const Icon = item.icon;
   const label = t(item.labelKey);
   return (
-    <NavLink
+    <Link
       to={item.path}
-      end={item.path === '/'}
+      aria-current={active ? 'page' : undefined}
       title={collapsed ? label : undefined}
       aria-label={collapsed ? label : undefined}
-      className={({ isActive }) =>
-        cn(
-          'relative flex h-10 items-center gap-3 rounded-[var(--radius-input)] px-3 text-sm font-medium transition-colors duration-150',
-          collapsed && 'justify-center px-0',
-          isActive
-            ? 'bg-[var(--rail-active)] text-white before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-[#F59E0B]'
-            : 'hover:bg-white/5 hover:text-white',
-        )
-      }
+      className={cn(
+        'relative flex h-10 items-center gap-3 rounded-[var(--radius-input)] px-3 text-sm font-medium transition-colors duration-150',
+        collapsed && 'justify-center px-0',
+        active
+          ? 'bg-[var(--rail-active)] text-white before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-current'
+          : 'hover:bg-white/5 hover:text-white',
+      )}
     >
       <Icon aria-hidden className="size-5 shrink-0" />
       {!collapsed && <span className="truncate">{label}</span>}
-    </NavLink>
+    </Link>
   );
 }
