@@ -4,7 +4,7 @@ export type VideoKind = 'jump' | 'reps' | 'sprint';
 
 export class VideoAnalysisError extends Error {
   constructor(
-    readonly code: 'low_fps' | 'too_short' | 'no_event' | 'bad_signal',
+    readonly code: 'low_fps' | 'too_short' | 'no_event' | 'no_rep_cycle' | 'bad_signal',
     message: string,
   ) {
     super(message);

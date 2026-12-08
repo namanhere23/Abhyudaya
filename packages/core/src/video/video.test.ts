@@ -135,6 +135,15 @@ describe('sprint line crossings (P18-T06)', () => {
 });
 
 describe('measurement from a pose signal', () => {
+  it('distinguishes an unobserved rep cycle from an observed attempt that missed depth', () => {
+    const setup = { kind: 'reps' as const, low: 90, high: 150, minRepMs: 400 };
+    const options = { fps: 30, minFps: 30 };
+    expect(() => measureFromSignal(setup, [170, 170, 170], options)).toThrow(/No complete movement/);
+    expect(measureFromSignal(setup, [170, 110, 170], options)).toMatchObject({
+      value: 0,
+      outputs: { partial: 1 },
+    });
+  });
   it('turns each kind of analysis into the value stored as the result', () => {
     const jump = Array.from({ length: 200 }, (_, i) => {
       const t = (i - 50) / 240;

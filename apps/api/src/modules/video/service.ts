@@ -226,6 +226,9 @@ export class VideoService {
       if (!a) throw new NotFoundError('Analysis');
       if (a.confirmedAt)
         throw new RuleViolationError('already_confirmed', 'This measurement is already a result');
+      const attempts = a.outputs.reps;
+      if (a.kind === 'reps' && Array.isArray(attempts) && !attempts.length)
+        throw new RuleViolationError('no_rep_cycle', 'No complete movement cycle was detected.');
       const [version] = await tx
         .select({ id: s.testVersions.id })
         .from(s.testVersions)

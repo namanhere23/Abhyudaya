@@ -45,6 +45,8 @@ export function VideoReview({
   });
   const url = src ?? remote.data ?? null;
   const ref = useRef<HTMLVideoElement>(null);
+  const detection = useRef<AbortController | null>(null);
+  useEffect(() => () => detection.current?.abort(), []);
   const [frames, setFrames] = useState(0);
   const [frame, setFrame] = useState(0);
   const [poses, setPoses] = useState<(Landmark[] | null)[] | null>(null);
@@ -65,7 +67,7 @@ export function VideoReview({
     onSuccess: done,
   });
   const measure = useMutation({
-    mutationFn: () => {
+    mutationFn: (detected: (Landmark[] | null)[]) => {
       const v = q.data!;
       const test = setup.analysis[v.testCode]!;
       const lines = v.annotations
@@ -77,7 +79,7 @@ export function VideoReview({
       return client.video.analyse(videoId, {
         signal: signalFromPose(
           test,
-          poses ?? [],
+          detected,
           ref.current?.videoHeight ? ref.current.videoWidth / ref.current.videoHeight : 1,
         ),
         modelVersion: setup.poseModel.version,
@@ -88,13 +90,26 @@ export function VideoReview({
   });
   const runPose = useMutation({
     mutationFn: async () => {
+      const video = ref.current!;
+      const controller = new AbortController();
+      detection.current = controller;
+      setPoses(null);
+      measure.reset();
       const run = runner ?? (await createPoseRunner(setup.poseModel));
       setProgress(0);
-      const out = await run(ref.current!, { fps: q.data!.frameRate, frames, onProgress: setProgress });
+      const out = await run(video, {
+        fps: q.data!.frameRate,
+        frames,
+        onProgress: setProgress,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
       setPoses(out);
-      setProgress(null);
+      if (q.data!.testCode === 'PUSH_UPS') measure.mutate(out);
+      if (ref.current) void seek(ref.current, (frame + 0.5) / q.data!.frameRate);
       return out;
     },
+    onSettled: () => setProgress(null),
   });
 
   if (q.isPending) return <Skeleton className="h-96" />;
@@ -156,11 +171,13 @@ export function VideoReview({
                 icon={<ScanLine size={16} />}
                 onClick={() => runPose.mutate()}
                 loading={runPose.isPending}
-                disabled={!frames}
+                disabled={!frames || measure.isPending || (v.testCode === 'PUSH_UPS' && measure.isSuccess)}
               >
                 {progress !== null
                   ? t('video.running', { done: progress, total: frames })
-                  : t('video.runPose')}
+                  : v.testCode === 'PUSH_UPS'
+                    ? t('video.countPushUps')
+                    : t('video.runPose')}
               </Button>
               <Switch checked={showSkeleton} onCheckedChange={setShowSkeleton} label={t('video.skeleton')} />
               <Button
@@ -211,15 +228,24 @@ export function VideoReview({
             </ul>
           )}
           {runPose.isError && <ErrorState error={runPose.error} />}
+          {measure.isError && !measureError && <ErrorState error={measure.error} />}
           {measureError && (
             <p role="alert" className="text-sm text-danger">
               {measureError}
             </p>
           )}
           <div>
-            <Button onClick={() => measure.mutate()} loading={measure.isPending} disabled={!poses}>
-              {measure.isPending ? t('video.measuring') : t('video.measure')}
-            </Button>
+            {v.testCode === 'PUSH_UPS' ? (
+              measure.isPending && <p role="status">{t('video.measuring')}</p>
+            ) : (
+              <Button
+                onClick={() => poses && measure.mutate(poses)}
+                loading={measure.isPending}
+                disabled={!poses || runPose.isPending}
+              >
+                {measure.isPending ? t('video.measuring') : t('video.measure')}
+              </Button>
+            )}
           </div>
         </CardBody>
       </Card>

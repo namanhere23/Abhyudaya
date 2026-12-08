@@ -11,7 +11,7 @@ export function errorMessage(t: TFunction, e: ApiError): string {
 /** "CMJ_VIDEO · Jump": the test code with the kind of analysis. */
 export const testLabel = (t: TFunction, code: string, setup: VideoSetup) => {
   const kind = setup.analysis[code]?.kind;
-  return kind ? `${code} · ${t(`video.kind.${kind}`)}` : code;
+  return t(`video.exercise.${code}`, { defaultValue: kind ? `${code} · ${t(`video.kind.${kind}`)}` : code });
 };
 
 /** Unit of the value each analysis produces, matching the tests' units. */

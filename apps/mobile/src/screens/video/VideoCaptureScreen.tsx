@@ -42,11 +42,6 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
         await flushCaptures(send, store).catch(() => undefined);
         const s = (await loadVideoSetup(() => client.video.setup(), store)).setup;
         setSetup(s);
-        const first = s ? Object.keys(s.analysis)[0] : undefined;
-        if (s && first) {
-          setTestCode((c) => c || first);
-          setFps((f) => f || String(minFpsFor(s, first)));
-        }
         setAll(await listAthletes(store));
       })();
     }, [client, store]),
@@ -127,7 +122,7 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
         {Object.entries(setup?.analysis ?? {}).map(([code, a]) => (
           <Chip
             key={code}
-            label={`${code} · ${t(`video.kind.${a.kind}`)}`}
+            label={t(`video.exercise.${code}`, { defaultValue: `${code} · ${t(`video.kind.${a.kind}`)}` })}
             selected={testCode === code}
             onPress={() => {
               setTestCode(code);
@@ -169,7 +164,7 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
           label={recording ? t('mobileVideo.stop') : t('mobileVideo.record')}
           variant={recording ? 'danger' : 'primary'}
           onPress={() => void record()}
-          disabled={!granted || !athleteId || !!problem}
+          disabled={!recording && (!granted || !athleteId || !setup || !testCode || !!problem)}
         />
         <Button
           label={t('mobileVideo.save')}

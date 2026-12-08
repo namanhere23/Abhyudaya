@@ -113,17 +113,20 @@ describe('video capture and review (P18-T07)', () => {
     renderWithProviders(<AthleteVideosTab athleteId={ATHLETE} />, { client });
     expect(await screen.findByText('No videos yet.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Measure from a video' }));
-    expect(screen.getByLabelText(/Frame rate/)).toHaveValue(120);
+    expect(screen.getByLabelText(/Frame rate/)).toHaveValue(null);
     await userEvent.upload(
       screen.getByLabelText(/Video file/),
       new File(['x'], 'jump.mp4', { type: 'video/mp4' }),
     );
+    expect(screen.getByRole('button', { name: 'Open video' })).toBeDisabled();
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'PUSH_UPS');
+    expect(screen.getByLabelText(/Frame rate/)).toHaveValue(30);
     await userEvent.click(screen.getByRole('button', { name: 'Open video' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'There is no consent for video for this athlete.',
     );
     // The file stays on the device unless the reviewer chooses to keep it.
-    expect(posted[0]).toEqual({ testCode: 'CMJ_VIDEO', frameRate: 120 });
+    expect(posted[0]).toEqual({ testCode: 'PUSH_UPS', frameRate: 30 });
   });
 
   it('finds the pose, sends the signal for measurement and confirms the result', async () => {

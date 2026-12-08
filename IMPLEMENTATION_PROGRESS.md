@@ -78,6 +78,8 @@
 
 Post-P21 video work: the first push-up feedback increment adds depth and tempo cues to web review and recent confirmed sets on mobile. Rectangular-frame angle and occlusion regression tests cover the shared calculations. This uses existing assessment outputs and permissions. Physical-device review and real-clip accuracy checks remain open.
 
+Push-up follow-up: web and mobile capture now require an explicit exercise choice. Web review counts push-ups in one action and detects a missing repetition cycle before saving a measurement. Verified on one 20.65-second local clip in Chrome: 5 counted repetitions, one analysis request, unconfirmed draft. The 37 focused video and localization tests, affected workspace type checks, lint, web production build, and Android bundle export passed.
+
 | Phase | Status | Started | Completed | Commit |
 | --- | --- | --- | --- | --- |
 | P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |

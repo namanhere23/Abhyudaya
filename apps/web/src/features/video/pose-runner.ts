@@ -22,15 +22,19 @@ export async function createPoseRunner(model: VideoSetup['poseModel']): Promise<
   });
   return async (video, o) => {
     const out: (Landmark[] | null)[] = [];
-    for (let i = 0; i < o.frames; i++) {
-      if (o.signal?.aborted) break;
-      await seek(video, (i + 0.5) / o.fps);
-      const res = landmarker.detectForVideo(video, Math.round((i * 1000) / o.fps));
-      const pose = res.landmarks[0];
-      out.push(pose ? pose.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility })) : null);
-      o.onProgress(i + 1);
+    try {
+      for (let i = 0; i < o.frames; i++) {
+        if (o.signal?.aborted) break;
+        await seek(video, (i + 0.5) / o.fps);
+        const res = landmarker.detectForVideo(video, Math.round((i * 1000) / o.fps));
+        const pose = res.landmarks[0];
+        out.push(pose ? pose.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility })) : null);
+        o.onProgress(i + 1);
+      }
+      return out;
+    } finally {
+      landmarker.close();
     }
-    return out;
   };
 }
 

@@ -26,10 +26,10 @@ export function CaptureForm({
   const { t } = useTranslation();
   const { client } = useSession();
   const tests = Object.keys(setup.analysis);
-  const [testCode, setTestCode] = useState(tests[0] ?? '');
+  const [testCode, setTestCode] = useState('');
   const kind = setup.analysis[testCode]?.kind;
   const minFps = kind ? (setup.minFps[kind] ?? 0) : 0;
-  const [fps, setFps] = useState(String(minFps));
+  const [fps, setFps] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [keep, setKeep] = useState(false);
   const [reason, setReason] = useState<(typeof REASONS)[number]>('verification');
@@ -55,7 +55,7 @@ export function CaptureForm({
       className="grid gap-3 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
-        create.mutate();
+        if (file && kind && Number(fps) >= minFps) create.mutate();
       }}
     >
       <Field label={t('video.test')} required>
@@ -69,6 +69,9 @@ export function CaptureForm({
               if (k) setFps(String(setup.minFps[k] ?? fps));
             }}
           >
+            <option value="" disabled>
+              {t('video.chooseTest')}
+            </option>
             {tests.map((c) => (
               <option key={c} value={c}>
                 {testLabel(t, c, setup)}
@@ -83,7 +86,7 @@ export function CaptureForm({
             id={id}
             aria-describedby={describedBy}
             type="number"
-            min={1}
+            min={minFps || 1}
             step="any"
             value={fps}
             onChange={(e) => setFps(e.target.value)}
@@ -126,7 +129,7 @@ export function CaptureForm({
         </p>
       )}
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={!file || !testCode} loading={create.isPending}>
+        <Button type="submit" disabled={!file || !kind || Number(fps) < minFps} loading={create.isPending}>
           {t('video.start')}
         </Button>
       </div>

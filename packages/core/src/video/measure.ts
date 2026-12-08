@@ -47,7 +47,12 @@ export function measureFromSignal(
       high: setup.high,
       minRepMs: setup.minRepMs ?? 0,
     });
-    const share = r.reps.length ? r.count / r.reps.length : 0;
+    if (!r.reps.length)
+      throw new VideoAnalysisError(
+        'no_rep_cycle',
+        'No complete movement cycle was detected. Check the selected exercise and the camera view.',
+      );
+    const share = r.count / r.reps.length;
     return { kind: 'reps', value: r.count, confidence: round(seen * (0.5 + share / 2), 2), outputs: r };
   }
   const lines = o.lines ?? setup.lines;

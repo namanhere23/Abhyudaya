@@ -51,6 +51,12 @@ export function MeasurementCard({
     confirm.error instanceof ApiError &&
     ['big_change', 'implausible'].includes(confirm.error.problem?.code ?? '');
 
+  if (!a.confirmed && a.kind === 'reps' && Array.isArray(a.outputs.reps) && !a.outputs.reps.length)
+    return (
+      <Card>
+        <CardBody>{t('video.errors.no_rep_cycle')}</CardBody>
+      </Card>
+    );
   return (
     <Card>
       <CardBody className="flex flex-col gap-2">

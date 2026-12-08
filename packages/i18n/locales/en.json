@@ -3317,6 +3317,12 @@
     }
   },
   "video": {
+    "chooseTest": "Choose the exercise in your video",
+    "countPushUps": "Count push-ups",
+    "exercise": {
+      "PUSH_UPS": "Push-ups (elbow bend)",
+      "CURL_UPS": "Curl-ups (hip bend)"
+    },
     "form": {
       "record": "Film from the side. Keep the shoulder, elbow and wrist in view from the top position through the return.",
       "title": "Push-up feedback",
@@ -3380,6 +3386,7 @@
     "errors": {
       "low_fps": "This video's frame rate is too low for the test.",
       "consent_required": "There is no consent for video for this athlete.",
+      "no_rep_cycle": "No complete movement cycle was detected. Check the exercise you selected and record from the side through the return to the starting position.",
       "no_event": "The movement was not found in the video. Check the framing and try again.",
       "too_short": "The video is too short.",
       "bad_signal": "Mark the lines needed for this test first."
