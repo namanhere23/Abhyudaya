@@ -47,10 +47,26 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
         <Card key={id}>
           <T weight="600">{fmtDate(date)}</T>
           <T>{t('video.form.summary', { valid: review.valid, total: review.total })}</T>
+          {review.pace && <T>{t('video.form.paceRange', review.pace)}</T>}
+          {review.depth && <T>{t('video.form.depthRange', review.depth)}</T>}
           {review.cues.map((cue) => (
             <T key={cue.status}>{t(`video.form.${cue.status}`, { rep: cue.rep })}</T>
           ))}
           {!review.total && <T>{t('video.form.unassessable')}</T>}
+          {review.coaching && (
+            <>
+              <T weight="600">{t('video.form.nextSet')}</T>
+              <T>
+                {t(`video.form.advice.${review.coaching.focus}`, {
+                  valid: review.valid,
+                  next: review.coaching.nextRep,
+                })}
+              </T>
+              {review.coaching.focus !== 'progress' && (
+                <T>{t(`video.form.drill.${review.coaching.focus}`)}</T>
+              )}
+            </>
+          )}
         </Card>
       ))}
     </Card>

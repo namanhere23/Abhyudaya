@@ -3324,6 +3324,18 @@
       "CURL_UPS": "Curl-ups (hip bend)"
     },
     "form": {
+      "paceRange": "Each repetition took about {{fastest}}–{{slowest}} seconds.",
+      "depthRange": "At the bottom, your estimated elbow angle ranged from {{deepest}}° to {{shallowest}}°.",
+      "nextSet": "What to work on next",
+      "advice": {
+        "progress": "Repeat your set of {{valid}} with the same depth. From the side, check that your chest and hips rise together. Once that feels repeatable, try {{next}} reps and see whether the final rep matches the first.",
+        "depth": "For your next set, focus on the bottom position. Lower your chest and hips together to a comfortable, repeatable depth, then press back up. Aim to reach that depth on every rep before adding another.",
+        "tempo": "For your next set, make the lowering phase deliberate and press up smoothly. Aim to finish each rep at the same pace before increasing the count."
+      },
+      "drill": {
+        "depth": "Practice option: try bent-knee push-ups. Rest your knees on a mat and keep your shoulders, hips and knees in line as you lower. The lighter load lets you practise the full movement.",
+        "tempo": "Practice option: try a paused push-up. Lower slowly, pause briefly at the bottom and press up smoothly. Use the knee-supported version if you need a lighter load."
+      },
       "record": "Film from the side. Keep the shoulder, elbow and wrist in view from the top position through the return.",
       "title": "Push-up feedback",
       "summary": "{{valid}} of {{total}} detected attempts met the depth and tempo targets.",

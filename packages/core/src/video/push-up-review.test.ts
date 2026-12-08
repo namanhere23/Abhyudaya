@@ -17,9 +17,36 @@ describe('push-up review', () => {
       valid: 1,
       total: 3,
       cues: [{ status: 'partial', rep: 2, frame: 52 }],
+      coaching: { focus: 'depth', nextRep: 4 },
+      pace: null,
+      depth: null,
     });
     expect(pushUpReview('CURL_UPS', analysis)).toBeNull();
     expect(pushUpReview('PUSH_UPS', { kind: 'reps', outputs: {} })).toBeNull();
+  });
+
+  it('gives a progression for a complete set using only its recorded depth and timing', () => {
+    const reps = [2467, 2433, 2667, 2600, 2533].map((durationMs, i) => ({
+      status: 'valid',
+      durationMs,
+      minAngle: [84.2, 84.5, 85.1, 87.3, 81.5][i],
+    }));
+    expect(pushUpReview('PUSH_UPS', { kind: 'reps', outputs: { reps } })).toMatchObject({
+      coaching: { focus: 'progress', nextRep: 6 },
+      pace: { fastest: 2.4, slowest: 2.7 },
+      depth: { deepest: 82, shallowest: 87 },
+    });
+  });
+
+  it('prioritizes the most frequent issue and withholds a drill on an unassessable set', () => {
+    const review = (statuses: string[]) =>
+      pushUpReview('PUSH_UPS', {
+        kind: 'reps',
+        outputs: { reps: statuses.map((status, i) => ({ status, bottomFrame: i })) },
+      });
+    expect(review(['partial', 'too_fast', 'too_fast'])?.coaching?.focus).toBe('tempo');
+    expect(review(['too_fast', 'partial'])?.coaching?.focus).toBe('depth');
+    expect(review([])?.coaching).toBeNull();
   });
 
   it('never joins the halves of a rep across a tracking loss', () => {

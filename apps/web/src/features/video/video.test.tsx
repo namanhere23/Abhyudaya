@@ -71,6 +71,7 @@ it('opens the measured bottom frame for a partial push-up', async () => {
     { client },
   );
   expect(await screen.findByText(/Rep 2 reversed/)).toBeInTheDocument();
+  expect(screen.getByText(/try bent-knee push-ups/i)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: /Review at 1.50 s/ }));
   expect(selected).toBe(45);
 });

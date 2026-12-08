@@ -72,6 +72,8 @@ export function MeasurementCard({
           <section className="grid gap-2">
             <h3 className="font-semibold">{t('video.form.title')}</h3>
             <p>{t('video.form.summary', { valid: review.valid, total: review.total })}</p>
+            {review.pace && <p>{t('video.form.paceRange', review.pace)}</p>}
+            {review.depth && <p>{t('video.form.depthRange', review.depth)}</p>}
             {review.cues.map((cue) => (
               <div key={cue.status}>
                 <p>{t(`video.form.${cue.status}`, { rep: cue.rep })}</p>
@@ -83,6 +85,20 @@ export function MeasurementCard({
               </div>
             ))}
             {!review.total && <p>{t('video.form.unassessable')}</p>}
+            {review.coaching && (
+              <>
+                <h4 className="font-semibold">{t('video.form.nextSet')}</h4>
+                <p>
+                  {t(`video.form.advice.${review.coaching.focus}`, {
+                    valid: review.valid,
+                    next: review.coaching.nextRep,
+                  })}
+                </p>
+                {review.coaching.focus !== 'progress' && (
+                  <p>{t(`video.form.drill.${review.coaching.focus}`)}</p>
+                )}
+              </>
+            )}
           </section>
         )}
         {!a.confirmed && (
