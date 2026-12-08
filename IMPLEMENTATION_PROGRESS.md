@@ -14,7 +14,7 @@
 | Tasks in progress | 0 |
 | Tasks blocked | 0 |
 | Current active phase | All phases complete |
-| Tests (last full run) | 814 passed / 0 failed (2026-12-08, P21 full suite) |
+| Tests (last full run) | 824 passed / 0 failed (2026-12-08, P06 PIN redesign full suite) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
@@ -73,8 +73,13 @@
 | 2026-12-08 | P19 full suite | 739 | 0 | Portal (web+mobile), consent withdrawal, grievances, DPR, consent registry, master data and weights editors, feature flags, audit search, full export, demo reset |
 | 2026-12-08 | P20 full suite | 757 | 0 | Vitest 757/757 in 112 files; Playwright 20/20 on a fresh demo DB (smoke + 8 stories, responsive x4 viewports, axe WCAG 2.1 AA + keyboard, API p95); first load 221 KB (gate 250); security sweep over every route; secrets 0; typecheck and lint clean; FINAL_REPORT.md |
 | 2026-12-08 | P21 full suite | 814 | 0 | 123 files in 236 s; typecheck and lint clean. New: audit-check job, messaging adapters, pass-around effort, results import, export restore round trip, idle sign-out, profile corrections, guardian summary, what works, video comparison |
+| 2026-12-08 | P06 PIN redesign full suite | 824 | 0 | Vitest, 125 files. Workspace typecheck and lint passed. |
 
 ## Phase log
+
+The P06 PIN screens now share a safe-area layout and a three-column keypad. Setup and confirmation show the current step. Verified the bilingual flow through demo SMS sign-in, mismatched codes, offline unlock and PIN recovery in the Expo web build. The Android bundle exported successfully.
+
+The separate desktop web-console Playwright run passed 6 of 20 tests. Several flows timed out waiting for sign-in, pages or saves, and the performance check received HTTP 404 for an athlete dashboard. These failures remain open.
 
 Push-up coaching now teaches the athlete how to perform the next set, with three movement cues and a progression check. Previously saved short reviews regenerate on the first visit. Verified the API, web rendering and translations with 24 focused tests, affected workspace type checks, lint, the web production build and Android export.
 

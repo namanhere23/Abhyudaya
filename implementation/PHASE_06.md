@@ -80,6 +80,7 @@ A coach can sign in, go offline, record data, and see it sync when back online.
 ## Completion checklist
 - [x] T01 scaffold/navigation  - [x] T02 theme  - [x] T03 auth  - [x] T04 SQLite repos
 - [x] T05 sync engine  - [x] T06 API sync module  - [x] T07 banner/i18n  - [x] T08 tests green
+- [x] PIN layout follow-up (2026-12-08). Setup, confirmation and unlock respect the device insets and share a three-column keypad. Verified English and Hindi in the Expo web build at 320 and 390 px, including deletion, mismatch, offline unlock and SMS sign-in recovery. Android bundle export passed.
 
 ## Known issues and next steps
 * Background sync (WorkManager / BGTaskScheduler) and native high-frame-rate capture need a dev build, not
