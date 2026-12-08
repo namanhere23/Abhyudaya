@@ -4,6 +4,7 @@
  * link it cannot open.
  */
 import { lazy, type ReactNode } from 'react';
+import { useSession } from '../lib/session';
 import {
   Activity,
   Archive,
@@ -146,6 +147,11 @@ const AnalyticsRunsPage = lazy(() =>
 );
 
 // P19 portal, privacy and administration
+function GrievanceDestination() {
+  const { can } = useSession();
+  return can('portal.view') ? <PortalPage section="grievances" /> : <GrievancesPage />;
+}
+
 const PortalPage = lazy(() => import('../features/portal').then((m) => ({ default: m.PortalPage })));
 const governance = () => import('../features/governance');
 const GrievancesPage = lazy(() => governance().then((m) => ({ default: m.GrievancesPage })));
@@ -431,6 +437,16 @@ export const featureRoutes: FeatureRoute[] = [
     element: <PortalPage />,
     anyOf: ['portal.view'],
     nav: { labelKey: 'nav.portal', icon: HeartHandshake, order: 1, primary: true },
+  },
+  {
+    path: '/portal/grievances',
+    element: <GrievanceDestination />,
+    anyOf: ['portal.view', 'grievances.submit'],
+  },
+  {
+    path: '/portal/requests',
+    element: <PortalPage section="requests" />,
+    anyOf: ['portal.view'],
   },
   {
     path: '/grievances',

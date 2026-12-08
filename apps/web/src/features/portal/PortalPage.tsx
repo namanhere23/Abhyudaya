@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { ConsentPurpose } from '@khel/core';
@@ -17,11 +17,18 @@ import { CorrectionCard } from './CorrectionCard';
 import { GrievanceCard, RequestCard } from './PortalForms';
 
 /** The athlete and guardian portal (PRD S12, FR-ATH-01…05): one page, plain words, the family's own data. */
-export function PortalPage({ embedded = false }: { embedded?: boolean }) {
+export function PortalPage({
+  embedded = false,
+  section,
+}: {
+  embedded?: boolean;
+  section?: 'grievances' | 'requests';
+}) {
   const { t } = useTranslation();
   const lang = useLang();
   const { client, me } = useSession();
-  const [chosen, setChosen] = useState<string>();
+  const [params, setParams] = useSearchParams();
+  const chosen = params.get('athlete');
   const list = useQuery({ queryKey: ['portal', 'athletes'], queryFn: () => client.portal.athletes() });
   const guardian = me?.position.role === 'guardian';
   const title = guardian ? t('portal.guardianTitle') : t('portal.title');
@@ -35,14 +42,33 @@ export function PortalPage({ embedded = false }: { embedded?: boolean }) {
         <EmptyState>{t('portal.noAthletes')}</EmptyState>
       </div>
     );
-  const current = list.data.find((a) => a.id === chosen) ?? list.data[0]!;
+  const matched = list.data.find((a) => a.id === chosen);
+  if (section && chosen && !matched)
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title={title} />
+        <EmptyState>{t('portal.childUnavailable')}</EmptyState>
+        <Link className="text-action underline" to="/portal">
+          {t('nav.portal')}
+        </Link>
+      </div>
+    );
+  const current = matched ?? list.data[0]!;
   return (
     <div className="flex flex-col gap-5">
       {embedded ? <h2 className="text-lg font-semibold">{title}</h2> : <PageHeader title={title} />}
       {list.data.length > 1 && (
         <Field label={t('portal.chooseChild')}>
           {({ id }) => (
-            <Select id={id} value={current.id} onChange={(e) => setChosen(e.target.value)}>
+            <Select
+              id={id}
+              value={current.id}
+              onChange={(e) => {
+                const next = new URLSearchParams(params);
+                next.set('athlete', e.target.value);
+                setParams(next, { replace: true });
+              }}
+            >
               {list.data.map((a) => (
                 <option key={a.id} value={a.id}>
                   {pick(lang, a.nameEn, a.nameHi)}
@@ -52,7 +78,13 @@ export function PortalPage({ embedded = false }: { embedded?: boolean }) {
           )}
         </Field>
       )}
-      <AthletePortal key={current.id} athlete={current} />
+      {section === 'grievances' ? (
+        <GrievanceCard key={current.id} athleteId={current.id} />
+      ) : section === 'requests' ? (
+        <RequestCard key={current.id} athleteId={current.id} />
+      ) : (
+        <AthletePortal key={current.id} athlete={current} />
+      )}
     </div>
   );
 }

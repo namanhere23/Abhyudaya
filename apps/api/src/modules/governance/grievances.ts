@@ -110,7 +110,10 @@ export class GrievanceService {
       user.userId,
       'grievance_received',
       { ack: ackNumber, due },
-      { link: '/portal/grievances' },
+      {
+        institutionId: place.institutionId,
+        link: input.athleteId ? `/portal/grievances?athlete=${input.athleteId}` : '/portal/grievances',
+      },
       tx,
       now,
     );
@@ -119,7 +122,7 @@ export class GrievanceService {
         owner.userId,
         'grievance_new',
         { ack: ackNumber, due },
-        { link: '/grievances' },
+        { institutionId: place.institutionId, link: '/grievances' },
         tx,
         now,
       );
@@ -168,7 +171,13 @@ export class GrievanceService {
           row.submittedByUserId,
           'grievance_resolved',
           { ack: row.ackNumber },
-          { link: '/portal/grievances' },
+          {
+            institutionId: row.institutionId,
+            link:
+              row.subjectType === 'athlete' && row.subjectId
+                ? `/portal/grievances?status=resolved&athlete=${row.subjectId}`
+                : '/portal/grievances?status=resolved',
+          },
           tx,
           now,
         );

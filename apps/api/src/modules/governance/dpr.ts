@@ -59,7 +59,7 @@ export class DprService {
         user.userId,
         'dpr_received',
         (l) => ({ ref, kind: kindName(l, input.kind), due }),
-        { link: '/portal/requests' },
+        { athleteId: input.athleteId, link: `/portal/requests?athlete=${input.athleteId}` },
         tx,
         now,
       );
@@ -81,7 +81,7 @@ export class DprService {
           h.userId!,
           'dpr_new',
           (l) => ({ ref, kind: kindName(l, input.kind), due }),
-          { link: '/privacy' },
+          { link: '/privacy', athleteId: input.athleteId },
           tx,
           now,
         );
@@ -150,7 +150,10 @@ export class DprService {
           row.requestedByUserId,
           input.outcome === 'completed' ? 'dpr_completed' : 'dpr_refused',
           (l) => ({ ref: row.id.slice(-8).toUpperCase(), kind: kindName(l, row.kind as DprKind) }),
-          { link: '/portal/requests' },
+          {
+            athleteId: row.athleteId,
+            link: row.athleteId ? `/portal/requests?athlete=${row.athleteId}` : '/portal/requests',
+          },
           tx,
           now,
         );

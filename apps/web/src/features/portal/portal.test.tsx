@@ -69,7 +69,7 @@ const view: PortalView = {
   },
 };
 
-const setup = (role: 'guardian' | 'athlete', v: PortalView = view) => {
+const setup = (role: 'guardian' | 'athlete', v: PortalView = view, children = [athlete]) => {
   const withdrawn: unknown[] = [];
   const caps: Record<string, string> = { 'portal.view': 'self', 'grievances.submit': 'self' };
   if (role === 'guardian') caps['consent.manage'] = 'self';
@@ -78,7 +78,7 @@ const setup = (role: 'guardian' | 'athlete', v: PortalView = view) => {
       'GET /health': () => ({ status: 200, body: { status: 'ok', version: 't', demo: false } }),
       'GET /me': () => ({ status: 200, body: meFor(role, caps) }),
       'GET /notifications': () => ({ status: 200, body: { items: [], unread: 0 } }),
-      'GET /portal/athletes': () => ({ status: 200, body: [athlete] }),
+      'GET /portal/athletes': () => ({ status: 200, body: children }),
       [`GET /portal/athletes/${ATH}`]: () => ({ status: 200, body: v }),
       [`POST /portal/athletes/${ATH}/consents/withdraw`]: (b) => {
         withdrawn.push(b);
@@ -99,6 +99,27 @@ const setup = (role: 'guardian' | 'athlete', v: PortalView = view) => {
   );
   return { ...api, withdrawn };
 };
+
+describe('family notification destinations', () => {
+  it.each([
+    ['requests', '/privacy/requests'],
+    ['grievances', '/grievances'],
+  ])('opens %s for the linked child', async (section, endpoint) => {
+    const second = { ...athlete, id: '0190a000-0000-7000-8000-00000000f0a2', nameEn: 'Second child' };
+    const api = setup('guardian', view, [athlete, second]);
+    renderApp(api.client, `/portal/${section}?athlete=${second.id}`);
+    expect(await screen.findByRole('combobox', { name: /child/i })).toHaveValue(second.id);
+    await waitFor(() => expect(api.calls.some((c) => c.path === endpoint)).toBe(true));
+    expect(api.calls.some((c) => c.path.startsWith('/portal/athletes/'))).toBe(false);
+  });
+
+  it('does not open a form for another child if the linked athlete is unavailable', async () => {
+    const api = setup('guardian');
+    renderApp(api.client, '/portal/requests?athlete=unavailable');
+    expect(await screen.findByText('This athlete is unavailable in your portal.')).toBeInTheDocument();
+    expect(api.calls.some((c) => c.path === '/privacy/requests')).toBe(false);
+  });
+});
 
 describe('profile corrections (FR-REG-10, P21-T07)', () => {
   it('lets a guardian ask for a date of birth correction and shows it waiting', async () => {

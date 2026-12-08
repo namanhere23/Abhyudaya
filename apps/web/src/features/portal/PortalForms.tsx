@@ -32,6 +32,7 @@ export function GrievanceCard({ athleteId }: { athleteId: string }) {
     queryKey: ['portal', 'grievances'],
     queryFn: () => client.governance.grievances.list(),
   });
+  const grievances = mine.data?.filter((g) => g.subjectType !== 'athlete' || g.subjectId === athleteId);
   const submit = useMutation({
     mutationFn: () =>
       client.governance.grievances.submit({ category, description: description.trim(), athleteId }),
@@ -98,11 +99,11 @@ export function GrievanceCard({ athleteId }: { athleteId: string }) {
             {t('grievance.submit')}
           </Button>
         </form>
-        {!!mine.data?.length && (
+        {!!grievances?.length && (
           <section aria-label={t('grievance.mine')} className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">{t('grievance.mine')}</h3>
             <ul className="flex flex-col divide-y divide-line text-sm">
-              {mine.data.map((g) => (
+              {grievances.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
                     <span className="font-medium tabular">{g.ackNumber}</span> · {label(g.category)}
@@ -134,6 +135,7 @@ export function RequestCard({ athleteId }: { athleteId: string }) {
     queryKey: ['portal', 'requests'],
     queryFn: () => client.governance.requests.list(),
   });
+  const requests = mine.data?.filter((r) => !r.athleteId || r.athleteId === athleteId);
   const file = useMutation({
     mutationFn: () => client.governance.requests.file({ kind, athleteId, details: details.trim() }),
     onSuccess: async (r) => {
@@ -188,9 +190,9 @@ export function RequestCard({ athleteId }: { athleteId: string }) {
             {t('privacy.submit')}
           </Button>
         </form>
-        {!!mine.data?.length && (
+        {!!requests?.length && (
           <ul className="flex flex-col divide-y divide-line text-sm">
-            {mine.data.map((r) => (
+            {requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
                   <span className="font-medium tabular">{r.ref}</span> · {t(`privacy.kindLabel.${r.kind}`)}

@@ -93,6 +93,8 @@ FR-ATH-01…03, FR-ADM-01…08, FR-REG-10, FR-INT-06 acceptance criteria.
 * **Full suite:** 739 passed, 0 failed (712 before this phase). `pnpm typecheck` and `pnpm lint` are clean.
 
 ## Completion checklist
+
+- [x] Family inbox links open the child's grievance or data request. New accounts use the configured language, and institution WhatsApp overrides apply at queuing and delivery.
 - [x] T01 athlete portal  - [x] T02 guardian portal  - [x] T03 consent/DPR  - [x] T04 grievances
 - [x] T05 admin console  - [x] T06 audit viewer  - [x] T07 export/reset  - [x] T08 mobile  - [x] T09 tests green
 

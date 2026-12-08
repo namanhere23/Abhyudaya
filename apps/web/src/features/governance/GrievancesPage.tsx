@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError, type Grievance } from '@khel/api-client';
@@ -37,7 +38,10 @@ export function DueText({
 export function GrievancesPage() {
   const { t } = useTranslation();
   const { client, can } = useSession();
-  const [status, setStatus] = useState<'open' | 'resolved'>('open');
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState<'open' | 'resolved'>(
+    params.get('status') === 'resolved' ? 'resolved' : 'open',
+  );
   const [resolving, setResolving] = useState<Grievance | null>(null);
   const list = useQuery({
     queryKey: ['grievances', status],
