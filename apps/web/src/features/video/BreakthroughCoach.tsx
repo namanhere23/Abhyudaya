@@ -282,6 +282,7 @@ function Experiment({
                     <tr key={a.rep}>
                       <th scope="row" className="text-start">
                         {a.rep}
+                        {a.differentDepth && ' · ' + t('bt.differentDepth')}
                       </th>
                       {[a.before, a.after].map((v, i) => (
                         <td key={i}>{t(v === null ? 'bt.unassessed' : v ? 'bt.flag' : 'bt.inTarget')}</td>

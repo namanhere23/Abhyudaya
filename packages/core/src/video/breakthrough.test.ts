@@ -43,6 +43,12 @@ it('withholds conclusions if the target attempt is missing, obscured or settings
       reason: 'missingTarget',
     });
   const b = set([false, false, false]);
+  b.reps[2]!.status = 'partial';
+  expect(comparePushUpSets(a, b, 'hipsLow', rules)).toMatchObject({
+    outcome: 'inconclusive',
+    reason: 'missingTarget',
+    matched: 2,
+  });
   b.criteria.low = 85;
   expect(comparePushUpSets(a, b, 'hipsLow', rules).reason).toBe('settings');
   expect(challengeCandidates(set([null, null, null]), rules)).toEqual([]);

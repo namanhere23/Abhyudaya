@@ -72,7 +72,9 @@ function Pane({
       if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
   }, [client, athlete, experiment, videoId, portal, onReady]);
-  // Track only this rep on a separate decoder so inference never seeks the visible player.
+  // Highlight the measured evidence frame. Running pose inference through two whole
+  // clips during playback would compete with the visible decoders on phones.
+  const evidenceFrame = phaseFrame(anchors, focus);
   useEffect(() => {
     if (!url || !model) return;
     const controller = new AbortController();
@@ -86,8 +88,8 @@ function Pane({
         const run = await createPoseRunner(model);
         const data = await run(decoder, {
           fps,
-          startFrame: anchors.startFrame,
-          frames: anchors.endFrame - anchors.startFrame + 1,
+          startFrame: evidenceFrame,
+          frames: 1,
           onProgress: () => {},
           signal: controller.signal,
         });
@@ -103,7 +105,7 @@ function Pane({
       decoder.removeAttribute('src');
       decoder.load();
     };
-  }, [url, model, fps, anchors.startFrame, anchors.endFrame]);
+  }, [url, model, fps, evidenceFrame]);
   const sync = () => {
     const el = ref.current;
     if (el && el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - seconds) > 0.001)
@@ -114,7 +116,7 @@ function Pane({
     if (el && el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - seconds) > 0.001)
       el.currentTime = seconds;
   }, [seconds]);
-  const pose = poses[target - anchors.startFrame] ?? null;
+  const pose = target === evidenceFrame ? (poses[0] ?? null) : null;
   return (
     <section className="grid gap-1">
       <h5 className="font-semibold">{label}</h5>

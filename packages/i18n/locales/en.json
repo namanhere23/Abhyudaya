@@ -3318,6 +3318,7 @@
   },
   "bt": {
     "byRep": "Compare each attempt",
+    "differentDepth": "Excluded: different depth category",
     "rep": "Attempt",
     "unassessed": "Unassessed",
     "flag": "Flagged",
@@ -3386,7 +3387,7 @@
     "untried": "The athlete reported that they did not try the cue.",
     "why": {
       "settings": "The measurement settings or pose model differ. Reanalyse both clips with the same settings.",
-      "missingTarget": "The follow-up did not provide a comparable view of a target rep. Record the full set again with your whole body visible.",
+      "missingTarget": "A target attempt was missing, obscured or performed at a different depth. Repeat the full set at comparable depth with your whole body in view.",
       "coverage": "Too few attempts could be matched reliably. Use a level side view and repeat a similar number of reps."
     },
     "listen": "Listen",

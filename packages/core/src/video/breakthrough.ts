@@ -60,7 +60,7 @@ function issue(set: SetEvidence, i: number, cue: CueId, rules: ComparisonRules):
   const r = set.reps[i];
   if (!r || r.elbowCoverage < rules.minElbowCoverage) return null;
   if (cue === 'depth') return r.status === 'partial';
-  if (cue === 'tempo') return r.status === 'too_fast';
+  if (cue === 'tempo') return (r.endFrame - r.startFrame) * 1000 < set.criteria.minRepMs * set.fps;
   if (r.hipCoverage < set.alignment.minCoverage) return null;
   if (cue === 'repeat') return r.status !== 'valid' || r.hipsLow !== null || r.hipsHigh !== null;
   return r[cue] !== null;
@@ -93,6 +93,7 @@ export const comparisonView = z.object({
         rep: z.number().int().positive(),
         before: z.boolean().nullable(),
         after: z.boolean().nullable(),
+        differentDepth: z.boolean().optional(),
       }),
     )
     .default([]),
@@ -151,8 +152,20 @@ export function comparePushUpSets(
   for (let i = 0; i < total; i++) {
     const first = issue(a, i, cue, rules),
       second = issue(b, i, cue, rules);
-    result.attempts.push({ rep: i + 1, before: first, after: second });
-    if (first === null || second === null) {
+    // Changing from full depth to a partial rep changes the movement being assessed.
+    const differentDepth =
+      cue !== 'depth' &&
+      cue !== 'repeat' &&
+      first !== null &&
+      second !== null &&
+      (a.reps[i]!.status === 'partial') !== (b.reps[i]!.status === 'partial');
+    result.attempts.push({
+      rep: i + 1,
+      before: first,
+      after: second,
+      ...(differentDepth && { differentDepth }),
+    });
+    if (first === null || second === null || differentDepth) {
       if (first === true || (cue === 'repeat' && i < a.reps.length)) missedTarget = true;
       continue;
     }
