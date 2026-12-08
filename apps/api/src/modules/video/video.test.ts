@@ -99,7 +99,7 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
           upload: {
             fileName: 'rep.mp4',
             mimeType: 'video/mp4',
-            dataBase64: Buffer.from('replay bytes').toString('base64'),
+            dataBase64: Buffer.from('replay bytes ' + lastOffset).toString('base64'),
           },
         })
       ).json();
@@ -143,6 +143,7 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
       const follow = (analysisId: string) =>
         call('POST', path + '/' + e + '/follow-up', coach, { analysisId, tried: true });
       expect((await follow(baseline)).statusCode).toBe(422);
+      expect((await follow(await record(0.1))).statusCode).toBe(422);
       expect((await follow(await record(null))).statusCode).toBe(200);
       const after = await record(0);
       expect((await follow(after)).statusCode).toBe(200);
@@ -159,7 +160,9 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
       expect(board.json().recordings).toEqual([]);
       const baselineVideo = board.json().challenges[0].videoId;
       const replay = '/portal' + path + '/' + e + '/file/';
-      expect((await call('GET', replay + baselineVideo, self)).rawPayload.toString()).toBe('replay bytes');
+      expect((await call('GET', replay + baselineVideo, self)).rawPayload.toString()).toBe(
+        'replay bytes 0.1',
+      );
       expect((await call('GET', replay + (await capture()).json().id, self)).statusCode).toBe(404);
       await setPurposes(['development_monitoring']);
       expect((await call('GET', replay + baselineVideo, self)).json().code).toBe('consent_required');

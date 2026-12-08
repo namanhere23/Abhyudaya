@@ -30,9 +30,15 @@ export class BreakthroughService {
   }
   private async readSet(db: DbOrTx, id: string, athleteId: string) {
     const [row] = await db
-      .select({ outputs: analysis.outputs, videoId: video.id, createdAt: video.createdAt })
+      .select({
+        outputs: analysis.outputs,
+        videoId: video.id,
+        createdAt: video.createdAt,
+        digest: s.files.sha256,
+      })
       .from(analysis)
       .innerJoin(video, eq(video.id, analysis.videoId))
+      .leftJoin(s.files, eq(s.files.id, video.fileId))
       .where(
         and(
           eq(analysis.id, id),
@@ -148,16 +154,14 @@ export class BreakthroughService {
       this.services.env,
       options.map((o) => ({ ...o, reps: o.reps.slice(0, 24) })),
       history.flatMap((h) =>
-        h.details.trials
-          .slice(-1)
-          .map(({ tried, comparison: c }) => ({
-            cue: h.details.selected,
-            tried,
-            outcome: c.outcome,
-            matched: c.matched,
-            before: c.before,
-            after: c.after,
-          })),
+        h.details.trials.slice(-1).map(({ tried, comparison: c }) => ({
+          cue: h.details.selected,
+          tried,
+          outcome: c.outcome,
+          matched: c.matched,
+          before: c.before,
+          after: c.after,
+        })),
       ),
       previous.flatMap((r) => {
         const p = setEvidence.safeParse(r.outputs.breakthrough);
@@ -222,7 +226,7 @@ export class BreakthroughService {
         throw new ConflictError('An approved challenge is required');
       const a = await this.readSet(tx, e.baselineId, id),
         b = await this.readSet(tx, followup, id);
-      if (a.videoId === b.videoId || b.createdAt <= e.approvedAt)
+      if (a.videoId === b.videoId || (a.digest && a.digest === b.digest) || b.createdAt <= e.approvedAt)
         throw new RuleViolationError('breakthrough_followup', 'Record a new set after approval.');
       const comparison = comparePushUpSets(a.evidence, b.evidence, e.details.selected, e.details.rules);
       const trial = { analysisId: followup, videoId: b.videoId, tried, fps: b.evidence.fps, comparison };
