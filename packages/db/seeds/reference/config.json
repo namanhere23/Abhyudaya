@@ -1,6 +1,11 @@
 {
   "_note": "Every threshold, weight and business rule. Values marked [A]/[C] in the PRD are initial assumptions for the technical committee to confirm.",
   "settings": [
+    { "key": "feature.wearables", "category": "features", "value": false, "description": "Enable adult wearable collection at approved pilot institutions" },
+    { "key": "wearables.sleep_comparison", "category": "analytics", "value": {"days":84,"pairs":12,"weeks":6}, "description": "Exploratory prior-day sleep vs same-protocol mark window and coverage gates" },
+    { "key": "wearables.retention_days", "category": "privacy", "value": 180, "description": "Retained calendar days of daily tracker measurements, including today" },
+    { "key": "wearables.sources", "category": "integrations", "value": {"file":true,"healthConnect":false,"googleHealth":false}, "description": "Allow collection from each live tracker source at enabled institutions" },
+    { "key": "wearables.analysis", "category": "analytics", "value": {"days":28,"minDays":14,"minCell":5}, "description": "Prior calendar days, minimum baseline coverage and minimum publishable cohort" },
     { "key": "strategy.meet_programs", "category": "competition", "value": {}, "description": "Organizer event rules keyed by approved competition ID. Each program has programComplete and categories with eventId, ageCategory, sex, bornFrom, bornThrough, entryLimit, awards, reference and source." },
     { "key": "feature.strategy", "category": "features", "value": false, "description": "Competition planning pilot outside demo mode" },
     { "key": "strategy.pilot_positions", "category": "features", "value": [], "description": "Authorized position IDs enrolled in the competition planning pilot" },

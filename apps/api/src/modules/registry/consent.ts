@@ -1,4 +1,5 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { eraseWearableData } from '../wearables/privacy';
 import {
   activePurposes,
   consentStatusOf,
@@ -95,6 +96,7 @@ export class ConsentService implements CaptureGate {
         updatedAt: new Date(),
       })
       .where(eq(s.athletes.id, athleteId));
+    if (!purposes.includes('development_monitoring')) await eraseWearableData(ex, athleteId);
     return purposes;
   }
 

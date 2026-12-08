@@ -176,7 +176,14 @@ export interface FeatureRoute {
 
 const PlanningPage = lazy(() => import('../features/strategy/PlanningPage'));
 const CompetitionChat = lazy(() => import('../features/strategy/CompetitionChat'));
+const WearablesPage = lazy(() => import('../features/wearables/WearablesPage'));
 export const featureRoutes: FeatureRoute[] = [
+  {
+    path: '/wearables',
+    element: <WearablesPage />,
+    anyOf: ['wearables.view', 'wearables.cohort'],
+    nav: { labelKey: 'wearable.title', icon: HeartPulse, order: 70 },
+  },
   { path: '/strategy', element: <CompetitionChat />, anyOf: ['strategy.chat'], nav: { labelKey: 'roadmap.title', icon: Lightbulb, order: 71 } },
   { path: '/strategy/scenarios', element: <PlanningPage />, anyOf: ['strategy.plan'] },
   { path: '/', element: <HomePage />, nav: { labelKey: 'nav.home', icon: House, order: 0, primary: true } },

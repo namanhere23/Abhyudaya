@@ -26,6 +26,11 @@ export const envSchema = z.object({
   META_API_KEY: z.string().trim().default(''),
   META_STRATEGY_MODEL: z.string().trim().min(1).optional(),
   META_STRATEGY_ENABLED: bool.default(true),
+  WEARABLE_GOOGLE_WEBHOOK_SECRET:z.string().min(32).optional(),
+  WEARABLE_GOOGLE_CLIENT_ID:z.string().optional(),
+  WEARABLE_GOOGLE_CLIENT_SECRET:z.string().optional(),
+  WEARABLE_GOOGLE_REDIRECT_URI:z.url().optional(),
+  WEARABLE_TOKEN_KEY:z.string().regex(/^[0-9a-f]{64}$/i).optional(),
   META_COACHING_MODEL: z.string().trim().min(1).default('muse-spark-1.3'),
   /** Push notifications: `memory` keeps them in the process (development); `expo` sends through Expo. */
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),

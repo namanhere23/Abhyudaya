@@ -137,6 +137,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {
         sync: async () => {
           const report = await engine.sync();
+          if (Platform.OS === 'android' && session.role === 'athlete') {
+            await import('../sync/wearable-outbox')
+              .then(({ flushTracker }) => flushTracker(store, session, client))
+              .catch(() => undefined);
+          }
           await refreshReference().catch(() => undefined);
           return report;
         },

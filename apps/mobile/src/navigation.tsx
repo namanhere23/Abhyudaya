@@ -23,6 +23,7 @@ import { AchievementsScreen } from './screens/gamification/AchievementsScreen';
 import { SummaryScreen, type SummaryTarget } from './screens/dashboards/SummaryScreen';
 import { VideoCaptureScreen } from './screens/video/VideoCaptureScreen';
 import { PortalScreen } from './screens/portal/PortalScreen';
+import { WearableConnectionScreen } from './screens/WearableConnectionScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
 
@@ -35,6 +36,7 @@ export type RootStack = {
   /** Edit `sessionId`, or start a new session (optionally for a timetabled slot of `squadId`). */
   RecordSession: { sessionId?: string; squadId?: string; minutes?: number };
   Sync: undefined;
+  Wearables: undefined;
   Athlete: { id: string };
   Scan: undefined;
   TestDay: undefined;
@@ -100,6 +102,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
           <MoreScreen
             onOpenSync={() => navigation.navigate('Sync')}
             onOpenModule={(key) => {
+              if (key === 'wearables') navigation.navigate('Wearables');
               if (key === 'competitions') navigation.navigate('CompetitionEntry');
               if (key === 'talent') navigation.navigate('Talent');
               if (key === 'my-development') navigation.navigate('CoachReview');
@@ -196,6 +199,7 @@ export function RootNavigation() {
             <Stack.Screen name="VideoCapture" options={{ title: t('mobileVideo.title') }}>
               {({ route }) => <VideoCaptureScreen athleteId={route.params?.athleteId} />}
             </Stack.Screen>
+            <Stack.Screen name="Wearables" component={WearableConnectionScreen} options={{ title: t('wearable.title') }} />
             <Stack.Screen name="Portal" component={PortalScreen} options={{ title: t('mobilePortal.title') }} />
           </>
         )}

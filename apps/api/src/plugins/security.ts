@@ -42,6 +42,7 @@ export const securityPlugin = fp(async (app: FastifyInstance) => {
 
   app.addHook('onRequest', async (req) => {
     req.auditContext = {};
+    if(req.routeOptions.config.googleWebhook === true && req.routeOptions.config.permission === PUBLIC) return;
     const header = req.headers.authorization;
     if (!header) return;
     const [scheme, token] = header.split(' ');

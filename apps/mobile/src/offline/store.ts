@@ -297,6 +297,9 @@ export class OfflineStore {
   setMeta(key: string, value: string | null) {
     return this.tx(() => this.setMetaRaw(key, value));
   }
+  clearMetaIfEqual(key:string,value:string){
+    return this.tx(async()=>{await this.sql.run('delete from meta where key = ? and value = ?',[key,value]);});
+  }
   private async setMetaRaw(key: string, value: string | null) {
     if (value === null) await this.sql.run('delete from meta where key = ?', [key]);
     else

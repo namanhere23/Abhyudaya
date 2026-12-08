@@ -34,8 +34,8 @@ export default tseslint.config(
     },
   },
   {
-    // Metro loads its config with require(); it cannot be an ES module.
-    files: ['apps/mobile/metro.config.js'],
+    // Metro and the Expo prebuild plugin load these configurations as CommonJS.
+    files: ['apps/mobile/metro.config.js', 'apps/mobile/with-wearable-android.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

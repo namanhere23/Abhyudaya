@@ -113,6 +113,41 @@
       "when": 1796736670529,
       "tag": "0015_selection_review_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796748580715,
+      "tag": "0016_wearable_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796748946981,
+      "tag": "0017_wearable_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796749280036,
+      "tag": "0018_wearable_device_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796749470677,
+      "tag": "0019_wearable_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796750906406,
+      "tag": "0020_wearable_provider_delivery",
+      "breakpoints": true
     }
   ]
 }

@@ -39,7 +39,7 @@ export function Sidebar({
       <div aria-hidden className="tricolour-rule opacity-90" />
       <Link
         to="/"
-        aria-label={t('app.name')}
+        aria-label={collapsed ? t('app.name') : undefined}
         className={cn(
           'flex h-[calc(var(--topbar-height)-3px)] items-center px-5',
           collapsed && 'justify-center px-0',

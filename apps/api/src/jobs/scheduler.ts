@@ -34,6 +34,7 @@ export interface TalentJobs {
 export interface SchedulerExtras {
   auditCheck?: AuditCheckJob;
   guardianSummary?: GuardianSummaryJob;
+  wearableRetention?: { run(now: Date): Promise<void> };
 }
 
 export interface SchedulerLog {
@@ -136,6 +137,11 @@ export class Scheduler {
       }
     } catch (err) {
       this.log.error(err, 'audit integrity check failed');
+    }
+    try {
+      await this.extras.wearableRetention?.run(now);
+    } catch (err) {
+      this.log.error(err, 'wearable retention failed');
     }
     try {
       if (this.extras.guardianSummary) {

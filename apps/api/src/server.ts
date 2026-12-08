@@ -5,6 +5,7 @@ import { buildApp } from './app';
 import { loadEnv } from './env';
 import { AuditCheckJob } from './jobs/audit-check';
 import { GuardianSummaryJob } from './modules/portal/guardian-summary';
+import { WearableRetention } from './modules/wearables/retention';
 import { Scheduler } from './jobs/scheduler';
 import { ConfigService } from './modules/config/service';
 
@@ -51,6 +52,7 @@ async function main() {
     videos,
     {
       auditCheck: new AuditCheckJob(db, config, audit, notifications),
+      wearableRetention: new WearableRetention(db, config),
       guardianSummary: new GuardianSummaryJob(db, config, audit, notifications),
     },
   );

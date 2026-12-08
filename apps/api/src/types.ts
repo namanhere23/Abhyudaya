@@ -99,6 +99,8 @@ declare module 'fastify' {
     audit?: RouteAuditConfig | false;
     /** Routes with live object authorization handle their own replay checks. */
     idempotency?: false;
+    /** Google authenticates this callback using its own bearer and payload signature. */
+    googleWebhook?: true;
   }
   interface FastifyInstance {
     services: Services;

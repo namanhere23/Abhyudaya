@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { selectionReviewSettings } from '@khel/core';
+import { selectionReviewSettings, wearableSettings, sleepSettings, wearableSourcesConfig, wearableRetentionDays } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 
@@ -67,6 +67,10 @@ export class ConfigService {
     expectedVersion?: number,
   ): Promise<ConfigEntry> {
     if (!reason.trim()) throw new ValidationError('A reason is required for configuration changes');
+    if (key === 'wearables.sources' && !wearableSourcesConfig.safeParse(value).success) throw new ValidationError('Invalid wearable sources');
+    if (key === 'wearables.retention_days' && !wearableRetentionDays.safeParse(value).success) throw new ValidationError('Invalid wearable retention period');
+    if (key === 'wearables.sleep_comparison' && !sleepSettings.safeParse(value).success) throw new ValidationError('Invalid sleep comparison settings');
+    if (key === 'wearables.analysis' && !wearableSettings.safeParse(value).success) throw new ValidationError('Invalid wearable analysis settings');
     if (key === 'selection.stress_test' && !selectionReviewSettings.safeParse(value).success)
       throw new ValidationError('Invalid selection stress-test settings');
     const updated = await this.db.transaction(async (tx) => {

@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { privateWearableTables } from '../wearables/privacy';
 import { getTableColumns, getTableName, is, sql, type Column } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import { schema, type Db } from '@khel/db';
@@ -32,11 +33,12 @@ function cell(v: unknown, json = false): string {
  */
 export async function fullExport(db: Db, config: ConfigService, meta: { by: string; now?: Date }) {
   const settings = await config.get<FullExportSettings>('exports.full');
+  const excludedTables = [...new Set([...settings.excludeTables, ...privateWearableTables])];
   const zip = new JSZip();
   const tables = (Object.values(schema) as unknown[])
     .filter((t): t is PgTable => is(t, PgTable))
     .map((t) => ({ name: getTableName(t), columns: Object.values(getTableColumns(t)) as Column[] }))
-    .filter((t) => !settings.excludeTables.includes(t.name))
+    .filter((t) => !excludedTables.includes(t.name))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const manifest = {
@@ -46,7 +48,7 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
     generatedBy: meta.by,
     encoding:
       'UTF-8, comma-separated, RFC 4180 quoting; JSON columns as JSON text; timestamps in ISO 8601 UTC',
-    excludedTables: settings.excludeTables,
+    excludedTables,
     /**
      * Where each sequence stands (human ID numbers, the sync cursor), so a restore continues from here and
      * never issues a State Athlete or Coach ID twice.
