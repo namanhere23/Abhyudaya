@@ -93,6 +93,8 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 
 ## Phase log
 
+P03 deployment seed follow-up (2026-12-08). The demo seed applies migrations and reference updates on deploy, then loads the synthetic dataset only when it is absent. Verified first-run and rerun CLI behavior on a disposable PGlite database. A regression test reproduced the Render foreign key error in the explicit reset and confirmed that a rerun preserves the demo institution and its real coach. Database type checking and lint for the changed files passed.
+
 ### Implementation — Mobile PIN redesign
 
 The P06 PIN screens now share a safe-area layout and a three-column keypad. Setup and confirmation show the current step. Verified the bilingual flow through demo SMS sign-in, mismatched codes, offline unlock and PIN recovery in the Expo web build. The Android bundle exported successfully.

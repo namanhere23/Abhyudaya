@@ -34,6 +34,10 @@ synthetic people. Migrations are
 forward-only; take a backup before each release (`pg_dump -Fc`). Point-in-time recovery (WAL archiving)
 is recommended for the RPO in the PRD.
 
+On a dedicated demo deployment, `pnpm db:seed:demo` applies migrations and refreshes reference data on
+every run. It loads synthetic records on the first run and keeps existing records on redeploys. Use
+`pnpm db:reset-demo` only when you intend to wipe and regenerate the synthetic records.
+
 **Portable export and restore (FR-INT-06).** *Administration → Full export* gives every table as CSV in a
 zip with a manifest of columns, types and sequence positions. `pnpm db:restore <export.zip>` loads it into a
 clean instance: one whose `DATABASE_URL` points at an empty database (do not run `db:seed` first). The

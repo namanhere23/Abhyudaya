@@ -24,6 +24,7 @@ import {
 } from '@khel/core';
 import type { Db, Tx } from '../../client';
 import { hashPassword } from '../../crypto';
+import { ADVISORY_LOCKS } from '../../locks';
 import * as s from '../../schema';
 import { REFERENCE_DIR } from '../reference';
 import { hasDemoData } from '../reset';
@@ -79,6 +80,13 @@ async function nextSeqValues(tx: Tx, seq: string, n: number): Promise<number[]> 
 }
 
 export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStats> {
+  const stats = await ensureDemo(db, opts);
+  if (stats === null) throw new Error('Demo data is already loaded; run resetDemo() (pnpm db:reset-demo) instead');
+  return stats;
+}
+
+/** Populate an empty demo environment, preserving existing data on deploy retries. */
+export async function ensureDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStats | null> {
   const rng = new Rng(opts.seed ?? 20261206);
   const scale = opts.scale ?? 1;
   const today = opts.today ?? isoDate(new Date());
@@ -89,7 +97,10 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
   const add = (k: string, n: number) => (stats[k] = (stats[k] ?? 0) + n);
   const passwordHash = hashPassword(DEMO_PASSWORD, 'khel-demo-salt');
 
-  await db.transaction(async (tx) => {
+  const seeded = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${ADVISORY_LOCKS.demoSeed}::bigint)`);
+    if (await hasDemoData(tx)) return false;
+
     /* ------------------------------ lookups ------------------------------ */
     const districts = await tx.select().from(s.districts);
     const divisions = await tx.select().from(s.divisions);
@@ -101,9 +112,6 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     const templates = await tx.select().from(s.sessionTemplates);
     const events = await tx.select().from(s.sportEvents);
     if (!sports.length || !versions.length) throw new Error('Load the reference seed before the demo seed');
-    if (await hasDemoData(tx)) {
-      throw new Error('Demo data is already loaded; run resetDemo() (pnpm db:reset-demo) instead');
-    }
 
     const sportBy = new Map(sports.map((x) => [x.code, x]));
     const sportCodeById = new Map(sports.map((x) => [x.id, x.code]));
@@ -983,8 +991,10 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
       await tx.insert(s.strategyRevisions).values({planId:uuidv7(),revision:1,ownerId:pos.holderUserId,
         positionId:pos.id,competitionId:meet!.id,label:scenario.label,objective});
     }
+    await seedRoadmapProgram(tx);
+    return true;
   });
-  await seedRoadmapProgram(db);
+  if (!seeded) return null;
   // Give PostgreSQL and PGlite accurate row counts immediately after the bulk demo load.
   // The dashboard's live district aggregates otherwise start with empty-table estimates.
   await db.execute(sql`analyze`);
