@@ -10,6 +10,8 @@ import {
 } from '@khel/core';
 import { registryApi, type RegistryApi } from './registry';
 import { strategyApi } from './strategy';
+import { drillApi } from './drills';
+import { handoverApi } from './handovers';
 export type { StrategyRevision,StrategyAnalysis } from './strategy';
 import { trainingApi, type TrainingApi } from './training';
 import { assessmentApi, type AssessmentApi } from './assessment';
@@ -297,6 +299,8 @@ export class ApiClient {
   /* -------------------------------- registry -------------------------------- */
   readonly registry: RegistryApi = registryApi(this);
   readonly strategy = strategyApi(this);
+  readonly drills = drillApi(this);
+  readonly handovers = handoverApi(this);
 
   /* -------------------------------- training -------------------------------- */
   readonly training: TrainingApi = trainingApi(this);

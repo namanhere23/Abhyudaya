@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { isValidHumanId, parseQrPayload } from '@khel/core';
+import { isValidHumanId, istToday, parseQrPayload } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { createHarness, type Harness } from '../../test/harness';
 import { institutionHead, newAthlete } from './fixtures.test-util';
@@ -215,16 +215,51 @@ describe('search and scope (FR-REG-04)', () => {
   it('lets a coach see only the athletes of their own squads', async () => {
     const coach = await h.tokenFor('coach');
     const list = (await h.inject('GET', '/api/v1/athletes?limit=200', { token: coach.token })).json();
-    const [{ n }] = (
-      (await h.handle.db.execute(sql`
-        select count(distinct e.athlete_id)::int as n from enrolments e
-        join squad_coaches sc on sc.squad_id = e.squad_id and sc.valid_from <= current_date and (sc.valid_to is null or sc.valid_to >= current_date)
-        join coaches c on c.id = sc.coach_id
-        where c.user_id = ${coach.userId} and e.status in ('active', 'on_leave') and e.deleted_at is null`)) as unknown as {
-        rows: { n: number }[];
+    const today = istToday();
+    const { rows } = (await h.handle.db.execute(sql`
+      select distinct a.id from athletes a
+      join enrolments e on e.athlete_id = a.id
+      join squad_coaches sc on sc.squad_id = e.squad_id
+      join coaches c on c.id = sc.coach_id
+      where c.user_id = ${coach.userId} and c.deleted_at is null
+        and a.status = 'active' and a.deleted_at is null
+        and e.status = 'active' and e.deleted_at is null
+        and e.start_on <= ${today} and (e.end_on is null or e.end_on >= ${today})
+        and sc.deleted_at is null and sc.valid_from <= ${today}
+        and (sc.valid_to is null or sc.valid_to >= ${today})`)) as { rows: { id: string }[] };
+    expect(list.total).toBe(rows.length);
+    expect(list.items.map((a: { id: string }) => a.id).sort()).toEqual(rows.map((a) => a.id).sort());
+  });
+
+  it('uses the Indian enrolment day throughout the day and excludes an athlete on leave', async () => {
+    const coach = await h.tokenFor(
+      'coach',
+      sql`positions.holder_user_id in (
+      select c.user_id from squad_coaches sc join coaches c on c.id = sc.coach_id
+      where sc.squad_id = ${head.squadId} and c.deleted_at is null and sc.deleted_at is null
+        and sc.valid_from <= ${istToday()} and (sc.valid_to is null or sc.valid_to >= ${istToday()})
+    )`,
+    );
+    const response = await register(newAthlete(head));
+    expect(response.statusCode).toBe(201);
+    const { id } = response.json();
+    const enrolment = eq(s.enrolments.athleteId, id);
+    await h.handle.db.update(s.enrolments).set({ endOn: istToday() }).where(enrolment);
+    const read = () => h.inject('GET', '/api/v1/athletes/' + id, { token: coach.token });
+    const { rows } = (await h.handle.db.execute(sql`select current_setting('TimeZone') zone`)) as {
+      rows: { zone: string }[];
+    };
+    try {
+      // These sessions span different civil dates at every time of day.
+      for (const zone of ['Pacific/Kiritimati', 'Etc/GMT+12']) {
+        await h.handle.db.execute(sql`select set_config('TimeZone', ${zone}, false)`);
+        expect((await read()).statusCode).toBe(200);
       }
-    ).rows as [{ n: number }];
-    expect(list.total).toBe(n);
+      await h.handle.db.update(s.enrolments).set({ status: 'on_leave' }).where(enrolment);
+      expect((await read()).statusCode).toBe(404);
+    } finally {
+      await h.handle.db.execute(sql`select set_config('TimeZone', ${rows[0]!.zone}, false)`);
+    }
   });
 
   it('serves a signed ID card and rejects a forged QR', async () => {

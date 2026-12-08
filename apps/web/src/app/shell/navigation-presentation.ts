@@ -8,6 +8,7 @@ const GROUPS = {
   daily: ['/today', '/training', '/alerts', '/training/injuries', '/training/wellness'],
   people: ['/athletes', '/coaches', '/institutions', '/registry/corrections'],
   testing: [
+    '/drills',
     '/assessments',
     '/assessments/due',
     '/assessments/verification',

@@ -29,6 +29,7 @@ import { REFERENCE_DIR } from '../reference';
 import { hasDemoData } from '../reset';
 import { Rng } from './rng';
 import { seedRoadmapProgram } from './roadmap';
+import handoverExample from '../../../seeds/demo/handover.json';
 
 const DEMO_DIR = join(REFERENCE_DIR, '..', 'demo');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -633,6 +634,17 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     await insertBatched(tx, s.guardians, guardianRows);
     await insertBatched(tx, s.consents, consentRows);
     await insertBatched(tx, s.enrolments, enrolRows);
+    const handoverAthlete = sim.find((athlete) => athlete.plan === 'asha');
+    const handoverAuthor = handoverAthlete && positions.find(
+      (position) => position.role === 'institution_head' && position.scopeId === handoverAthlete.institutionId,
+    )?.holderUserId;
+    if (handoverAthlete && handoverAuthor) {
+      const written = addDays(today, -2);
+      await tx.insert(s.athleteHandovers).values({
+        athleteId: handoverAthlete.id, authorId: handoverAuthor, ...handoverExample,
+        createdAt: written, updatedAt: written, publishedAt: written,
+      });
+    }
     add('users', users.length);
     add('institutions', instRows.length);
     add('facilities', facilityRows.length);

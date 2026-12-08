@@ -6,6 +6,7 @@ import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Badge, Card, EmptyState, Row, Score, Screen, SectionTitle, T, type Tone } from '../components/ui';
 import { SummaryCard } from './narratives/SummaryCard';
+import { AthleteTools } from './athlete-tools';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athleteAnalytics, athleteDetail } from '../offline/repos';
 import {
@@ -86,6 +87,7 @@ export function AthleteScreen({ id }: { id: string }) {
         scores={analytics?.scores ?? []}
         lang={lang}
       />
+      <AthleteTools athleteId={id} />
 
       {analytics ? (
         <GoalsCard

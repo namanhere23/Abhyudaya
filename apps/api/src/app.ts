@@ -70,6 +70,8 @@ import { NarrativeService } from './modules/narratives/service';
 import { narrativeRoutes } from './modules/narratives/routes';
 import { VideoService } from './modules/video/service';
 import { videoRoutes } from './modules/video/routes';
+import { drillRoutes } from './modules/drills/routes';
+import { handoverRoutes } from './modules/handovers/routes';
 import { PushUpCoach } from './modules/video/coaching';
 import { portalRoutes } from './modules/portal/routes';
 import { governanceRoutes } from './modules/governance/routes';
@@ -335,6 +337,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(exportRoutes);
       await api.register(narrativeRoutes);
       await api.register(videoRoutes);
+      await api.register(drillRoutes);
+      await api.register(handoverRoutes);
       await api.register(portalRoutes);
       await api.register(governanceRoutes);
       await api.register(masterDataRoutes);

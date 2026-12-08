@@ -1,12 +1,21 @@
 import { defineConfig } from 'vite';
+import { existsSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const poseManifest = new URL('./public/mediapipe/source.json', import.meta.url);
+
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_LOCAL_POSE_SOURCE': existsSync(poseManifest)
+      ? readFileSync(poseManifest, 'utf8')
+      : 'null',
+  },
   optimizeDeps: { include: ['@huggingface/transformers'] },
   worker: { format: 'es' },
-  cacheDir: process.env.E2E_ISOLATED ? 'node_modules/.vite-e2e' : undefined,
+  cacheDir:
+    process.env.RECORDING_CACHE_DIR || (process.env.E2E_ISOLATED ? 'node_modules/.vite-e2e' : undefined),
   // Tailwind runs as a Vite plugin; an explicit empty PostCSS config stops Vite from picking up a
   // postcss.config file from a parent folder outside the repository.
   css: { postcss: {} },
@@ -34,6 +43,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         // Precache the two UI scripts' fonts. Fetch the landing scene and optional speech worker on use.
         globIgnores: [
+          'mediapipe/**',
           '**/*-cyrillic*',
           '**/*-greek*',
           '**/*-vietnamese*',

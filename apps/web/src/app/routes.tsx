@@ -50,7 +50,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { HomePage } from './pages/HomePage';
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const CameraDrillPage = lazy(() => import('../features/drills/CameraDrillPage').then((m) => ({ default: m.CameraDrillPage })));
 
 // Pages load on demand so the first screen stays small on low-end phones (charts and tables are heavy).
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
@@ -183,6 +184,7 @@ export interface FeatureRoute {
 const PlanningPage = lazy(() => import('../features/strategy/PlanningPage'));
 const CompetitionChat = lazy(() => import('../features/strategy/CompetitionChat'));
 export const featureRoutes: FeatureRoute[] = [
+  { path: '/drills', element: <CameraDrillPage />, anyOf: ['video.capture'], nav: { labelKey: 'nav.cameraDrills', icon: Timer, order: 6 } },
   { path: '/strategy', element: <CompetitionChat />, anyOf: ['strategy.chat'], nav: { labelKey: 'roadmap.title', icon: Lightbulb, order: 71 } },
   { path: '/strategy/scenarios', element: <PlanningPage />, anyOf: ['strategy.plan'] },
   { path: '/', element: <HomePage />, nav: { labelKey: 'nav.home', icon: House, order: 0, primary: true } },

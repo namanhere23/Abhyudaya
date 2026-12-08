@@ -13,6 +13,7 @@ export default tseslint.config(
       'packages/db/migrations/**',
       'apps/mobile/.expo/**',
       'apps/web/dev-dist/**',
+      'apps/web/public/mediapipe/**',
       'e2e/playwright-report/**',
     ],
   },

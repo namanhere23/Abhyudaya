@@ -1,0 +1,11 @@
+{
+  "id": "01a36912-7780-7000-a000-000000000025",
+  "nameEn": "Kiran Demo",
+  "nameHi": "किरण डेमो",
+  "coachPhone": "9000000001",
+  "guardian": { "name": "Demo Guardian", "nameHi": "डेमो अभिभावक", "relationship": "parent", "phone": "9000025025" },
+  "notice": "recording-synthetic-only-v1",
+  "worked": "We drew three chalk marks on the track. Practising the first three steps separately helped Kiran remember the start.",
+  "tried": "Calling several instructions during the start was hard to follow. We kept just one instruction for each attempt.",
+  "checkNext": "Try a start without the chalk marks next week. Ask which step still feels rushed before changing the training plan."
+}

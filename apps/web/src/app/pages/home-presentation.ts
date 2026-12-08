@@ -16,7 +16,7 @@ export function homeMode(role: Role, can: Can): HomeMode {
 
 /** Task ordering only; route capabilities still decide which shortcuts are visible. */
 export const HOME_ACTIONS: Record<HomeMode, string[]> = {
-  coach: ['/assessments/due', '/alerts', '/athletes'],
+  coach: ['/drills', '/assessments/due', '/alerts', '/athletes'],
   family: ['/portal', '/notifications'],
   official: [
     '/alerts',

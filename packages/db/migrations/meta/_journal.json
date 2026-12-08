@@ -120,6 +120,13 @@
       "when": 1796751283212,
       "tag": "0016_notification_institution",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796765236502,
+      "tag": "0017_camera_drills_handovers",
+      "breakpoints": true
     }
   ]
 }

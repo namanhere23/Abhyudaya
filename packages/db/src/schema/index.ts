@@ -13,3 +13,5 @@ export * from './engagement';
 export * from './dashboards';
 export * from './strategy';
 export * from './selection-review';
+export * from './drills';
+export * from './handovers';

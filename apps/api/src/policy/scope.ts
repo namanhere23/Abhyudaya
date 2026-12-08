@@ -5,6 +5,7 @@ import { levelRank, RULE_MAX_LEVEL, type AuthUser, type GrantRule } from './type
 
 const FALSE = sql`false`;
 const TRUE = sql`true`;
+const TODAY_IN_INDIA = sql`(now() at time zone 'Asia/Kolkata')::date`;
 
 /**
  * SQL condition: `institutionCol` is inside the position's scope node. Fails closed when the position is
@@ -41,7 +42,9 @@ const coachAthletes = (userId: string): SQL => sql`(
   join coaches c on c.id = sc.coach_id
   where c.user_id = ${userId} and c.deleted_at is null
     and e.status = 'active' and e.deleted_at is null
-    and sc.valid_from <= current_date and (sc.valid_to is null or sc.valid_to >= current_date))`;
+    and e.start_on <= ${TODAY_IN_INDIA} and (e.end_on is null or e.end_on >= ${TODAY_IN_INDIA})
+    and sc.deleted_at is null
+    and sc.valid_from <= ${TODAY_IN_INDIA} and (sc.valid_to is null or sc.valid_to >= ${TODAY_IN_INDIA}))`;
 
 /** Row filter for `athletes` for a capability rule (FR-REG/PRD §20.2 scope + relationship). */
 export function athleteScope(user: AuthUser, rule: GrantRule): SQL {

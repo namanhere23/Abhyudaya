@@ -15,6 +15,7 @@ import { ConsentBadge, pick, useLang } from './shared';
 
 // P11: the athlete dashboard, goals with the roadmap, and history.
 const profile = () => import('../athlete-profile');
+const HandoverTab = lazy(() => import('../handovers/HandoverTab'));
 const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
 const GoalsTab = lazy(() => profile().then((m) => ({ default: m.GoalsTab })));
 const HistoryTab = lazy(() => profile().then((m) => ({ default: m.HistoryTab })));
@@ -108,6 +109,19 @@ export function AthleteProfilePage() {
               </Suspense>
             ),
           },
+          ...(can('handover.manage') !== undefined
+            ? [
+                {
+                  value: 'handover',
+                  label: t('handover.title'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <HandoverTab key={a.id} athleteId={a.id} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
           ...(can('goals.view') !== undefined
             ? [
                 {

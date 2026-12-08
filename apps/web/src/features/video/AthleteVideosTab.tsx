@@ -72,6 +72,11 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
                   </Button>
                 )}
                 {capture && (
+                  <Button variant="secondary" onClick={() => navigate('/drills?athlete=' + encodeURIComponent(athleteId))}>
+                    {t('drills.title')}
+                  </Button>
+                )}
+                {capture && (
                   <Button icon={<Video size={16} />} onClick={() => setMode('new')}>
                     {t('video.new')}
                   </Button>
