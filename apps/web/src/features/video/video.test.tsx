@@ -39,7 +39,20 @@ function Scrubber() {
 }
 
 it('opens the measured bottom frame for a partial push-up', async () => {
-  const { client } = fakeApi(base({ 'video.view': 'own' }), { signedIn: true });
+  const { client } = fakeApi(
+    {
+      ...base({ 'video.view': 'own' }),
+      [`POST /videos/${VIDEO}/analyses/${VIDEO}/coaching`]: () => ({
+        status: 200,
+        body: {
+          observation: 'One attempt reached depth.',
+          nextSet: 'Practise depth.',
+          exercise: 'Try bent-knee push-ups.',
+        },
+      }),
+    },
+    { signedIn: true },
+  );
   let selected = -1;
   renderWithProviders(
     <MeasurementCard
@@ -71,7 +84,7 @@ it('opens the measured bottom frame for a partial push-up', async () => {
     { client },
   );
   expect(await screen.findByText(/Rep 2 reversed/)).toBeInTheDocument();
-  expect(screen.getByText(/try bent-knee push-ups/i)).toBeInTheDocument();
+  expect(await screen.findByText(/try bent-knee push-ups/i)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: /Review at 1.50 s/ }));
   expect(selected).toBe(45);
 });

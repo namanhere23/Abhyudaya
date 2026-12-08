@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { coachingView } from './coaching';
 import {
   VIDEO_BODY_LIMIT,
   analysisInput,
@@ -123,6 +124,26 @@ export async function videoRoutes(app: FastifyInstance) {
     handler: async (req, reply) => {
       req.auditContext = { objectId: req.params.id };
       return reply.code(201).send(await videos.analyse(req.user!, req.params.id, req.body));
+    },
+  });
+
+  r.post('/videos/:id/analyses/:analysisId/coaching', {
+    schema: {
+      tags,
+      summary: 'Generate or retrieve coaching for a measured push-up set',
+      params: z.object({ id: z.uuid(), analysisId: z.uuid() }),
+      body: z.object({ lang: z.enum(['en', 'hi']) }),
+      response: { 200: coachingView },
+      security,
+    },
+    config: {
+      permission: 'video.view',
+      audit: { object: 'video', action: 'video.coaching', sensitive: true },
+    },
+    handler: async (req, reply) => {
+      req.auditContext = { objectId: req.params.id };
+      reply.header('cache-control', 'no-store');
+      return videos.coaching(req.user!, req.params.id, req.params.analysisId, req.body.lang);
     },
   });
 

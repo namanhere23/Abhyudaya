@@ -109,6 +109,12 @@ export interface VideoAnnotation {
   createdAt: string;
 }
 
+export interface PushUpAdvice {
+  observation: string;
+  nextSet: string;
+  exercise: string | null;
+}
+
 export type VideoDetail = VideoRecord & { analyses: VideoAnalysis[]; annotations: VideoAnnotation[] };
 
 export interface VideoCaptureInput {
@@ -130,6 +136,8 @@ export function videoApi(c: ApiClient) {
     remove: (id: string) => c.delete<{ id: string; deleted: boolean }>(`/videos/${id}`),
     analyse: (id: string, body: { signal: (number | null)[]; modelVersion: string; lines?: number[] }) =>
       c.post<VideoAnalysis>(`/videos/${id}/analyses`, body),
+    coaching: (id: string, analysisId: string, lang: 'en' | 'hi') =>
+      c.post<PushUpAdvice>(`/videos/${id}/analyses/${analysisId}/coaching`, { lang }),
     confirm: (
       id: string,
       analysisId: string,

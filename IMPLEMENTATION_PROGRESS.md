@@ -78,6 +78,8 @@
 
 Push-up coaching: saved rep durations, elbow angles and classifications now drive next-set advice on web and mobile. A clean set gets a progression cue; a missed depth or tempo target gets a corresponding practice variation. Verified the existing five-rep draft in Chrome, 39 focused tests, type checks, lint, the web build and the Android bundle export.
 
+Meta push-up coaching is implemented on web and mobile. The shared server endpoint checks video access and consent, uses anonymous measurements, and saves separate English and Hindi advice for each analysis. Verified live model output in both languages and the saved five-rep set in the browser. The full regression run passed 822 tests. A separate focused run including the new legacy-data and anonymization cases passed 19 tests. Affected workspace type checks, lint, the web production build and Android export passed.
+
 Post-P21 video work: the first push-up feedback increment adds depth and tempo cues to web review and recent confirmed sets on mobile. Rectangular-frame angle and occlusion regression tests cover the shared calculations. This uses existing assessment outputs and permissions. Physical-device review and real-clip accuracy checks remain open.
 
 Push-up follow-up: web and mobile capture now require an explicit exercise choice. Web review counts push-ups in one action and detects a missing repetition cycle before saving a measurement. Verified on one 20.65-second local clip in Chrome: 5 counted repetitions, one analysis request, unconfirmed draft. The 37 focused video and localization tests, affected workspace type checks, lint, web production build, and Android bundle export passed.

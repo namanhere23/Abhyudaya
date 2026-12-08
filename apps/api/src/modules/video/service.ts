@@ -19,6 +19,7 @@ import type { AssessmentService } from '../assessment/service';
 import type { ConfigService } from '../config/service';
 import { FeatureFlags } from '../config/flags';
 import type { ConsentService } from '../registry/consent';
+import type { PushUpCoach } from './coaching';
 
 type VideoRow = typeof s.videoAssets.$inferSelect;
 type AnalysisRow = typeof s.videoAnalyses.$inferSelect;
@@ -46,6 +47,7 @@ export class VideoService {
     private readonly consent: ConsentService,
     private readonly assessment: AssessmentService,
     private readonly storage: FileStorage,
+    private readonly coach: PushUpCoach,
   ) {}
 
   /** What the capture and review screens need: per-test analysis, frame-rate floors and the pose model. */
@@ -179,6 +181,12 @@ export class VideoService {
     return readStoredFile(this.storage, row.fileId, this.db);
   }
 
+  async coaching(user: AuthUser, videoId: string, analysisId: string, lang: 'en' | 'hi') {
+    const video = await this.load(user, videoId, 'video.view');
+    await this.consent.gate(video.athleteId, 'video');
+    return this.coach.read(video, analysisId, lang);
+  }
+
   /** Recomputes the measurement from the pose signal the device sent; never trusts a sent value. */
   async analyse(
     user: AuthUser,
@@ -203,7 +211,14 @@ export class VideoService {
         kind: m.kind,
         modelVersion: input.modelVersion,
         frameRate: row.frameRate,
-        outputs: { value: m.value, ...m.outputs, lines: input.lines ?? test.lines ?? null },
+        outputs: {
+          value: m.value,
+          ...m.outputs,
+          lines: input.lines ?? test.lines ?? null,
+          ...(row.testCode === 'PUSH_UPS' && {
+            criteria: { low: test.low, high: test.high, minRepMs: test.minRepMs ?? 0 },
+          }),
+        },
         confidence: m.confidence,
       })
       .returning();
@@ -334,6 +349,9 @@ export class VideoService {
   }
 
   private analysisView(a: AnalysisRow) {
+    const outputs = { ...a.outputs };
+    delete outputs.coaching_en;
+    delete outputs.coaching_hi;
     return {
       id: a.id,
       videoId: a.videoId!,
@@ -341,7 +359,7 @@ export class VideoService {
       modelVersion: a.modelVersion,
       frameRate: a.frameRate,
       value: (a.outputs as { value: number }).value,
-      outputs: a.outputs,
+      outputs,
       confidence: a.confidence,
       confirmed: a.confirmedAt !== null,
       resultId: a.resultId,

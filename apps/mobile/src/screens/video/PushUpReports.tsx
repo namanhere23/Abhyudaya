@@ -1,17 +1,68 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PushUpAdvice } from '@khel/api-client';
 import { pushUpReview } from '@khel/core';
 import { useApp } from '../../state/AppContext';
 import { Button, Card, T } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 
-export function PushUpReports({ athleteId }: { athleteId: string }) {
+function Coaching({ videoId, analysisId, lang }: { videoId: string; analysisId: string; lang: 'en' | 'hi' }) {
   const { client } = useApp();
   const { t } = useTranslation();
+  const [advice, setAdvice] = useState<PushUpAdvice>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    void client.video.coaching(videoId, analysisId, lang).then(
+      (result) => {
+        if (active) setAdvice(result);
+      },
+      () => {
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [client, videoId, analysisId, lang, attempt]);
+  return (
+    <>
+      <T weight="600">{t('video.form.aiCoach')}</T>
+      {advice ? (
+        <>
+          <T>{advice.observation}</T>
+          <T weight="600">{t('video.form.nextSet')}</T>
+          <T>{advice.nextSet}</T>
+          {advice.exercise && (
+            <>
+              <T weight="600">{t('video.form.exercise')}</T>
+              <T>{advice.exercise}</T>
+            </>
+          )}
+        </>
+      ) : failed ? (
+        <>
+          <T>{t('video.form.coachError')}</T>
+          <Button label={t('video.form.coachRetry')} onPress={() => setAttempt((n) => n + 1)} />
+        </>
+      ) : (
+        <T>{t('video.form.coachLoading')}</T>
+      )}
+    </>
+  );
+}
+
+export function PushUpReports({ athleteId }: { athleteId: string }) {
+  const { client } = useApp();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language.startsWith('hi') ? 'hi' : 'en';
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [sets, setSets] = useState<
     {
       id: string;
+      analysisId: string;
       date: string;
       review: NonNullable<ReturnType<typeof pushUpReview>>;
     }[]
@@ -28,7 +79,7 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
           const detail = await client.video.get(v.id);
           const analysis = detail.analyses.find((a) => a.confirmed && a.resultId === detail.resultId);
           const review = analysis && pushUpReview(detail.testCode, analysis);
-          return review ? [{ id: v.id, date: v.createdAt, review }] : [];
+          return analysis && review ? [{ analysisId: analysis.id, id: v.id, date: v.createdAt, review }] : [];
         }),
       );
       setSets(reports.flat());
@@ -43,7 +94,7 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
       <Button label={t('video.form.recent')} onPress={() => void load()} loading={state === 'loading'} />
       {state === 'error' && <T tone="danger">{t('video.form.retry')}</T>}
       {state === 'done' && !sets.length && <T>{t('video.form.empty')}</T>}
-      {sets.map(({ id, date, review }) => (
+      {sets.map(({ id, analysisId, date, review }) => (
         <Card key={id}>
           <T weight="600">{fmtDate(date)}</T>
           <T>{t('video.form.summary', { valid: review.valid, total: review.total })}</T>
@@ -53,19 +104,8 @@ export function PushUpReports({ athleteId }: { athleteId: string }) {
             <T key={cue.status}>{t(`video.form.${cue.status}`, { rep: cue.rep })}</T>
           ))}
           {!review.total && <T>{t('video.form.unassessable')}</T>}
-          {review.coaching && (
-            <>
-              <T weight="600">{t('video.form.nextSet')}</T>
-              <T>
-                {t(`video.form.advice.${review.coaching.focus}`, {
-                  valid: review.valid,
-                  next: review.coaching.nextRep,
-                })}
-              </T>
-              {review.coaching.focus !== 'progress' && (
-                <T>{t(`video.form.drill.${review.coaching.focus}`)}</T>
-              )}
-            </>
+          {!!review.total && (
+            <Coaching key={analysisId + lang} videoId={id} analysisId={analysisId} lang={lang} />
           )}
         </Card>
       ))}

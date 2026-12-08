@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { GRAVITY } from '@khel/core';
 import { MemoryFileStorage } from '../../adapters';
@@ -31,7 +31,7 @@ const capture = async (body: Record<string, unknown> = {}) =>
   call('POST', `/athletes/${athleteId}/videos`, head, { testCode: 'CMJ_VIDEO', frameRate: 240, ...body });
 
 beforeAll(async () => {
-  h = await createHarness({ adapters: { storage } });
+  h = await createHarness({ adapters: { storage }, env: { META_API_KEY: 'test-only' } });
   const a = await h.tokenFor('athlete');
   self = a.token;
   const [row] = await rows<{ id: string; inst: string }>(
@@ -82,6 +82,46 @@ describe('video capture rules (P18-T07)', () => {
 });
 
 describe('measurement and confirmation (P18-T04, T07)', () => {
+  it('generates scoped coaching, retries failures and caches each language after checking consent', async () => {
+    const { id } = (await capture({ testCode: 'PUSH_UPS', frameRate: 30 })).json();
+    const measured = await call('POST', `/videos/${id}/analyses`, head, {
+      signal: [170, ...Array(24).fill(78), 170, ...Array(24).fill(112), 170],
+      modelVersion: 'pose',
+    });
+    expect(measured.statusCode).toBe(201);
+    const analysisId = measured.json().id;
+    const url = `/videos/${id}/analyses/${analysisId}/coaching`;
+    const advice = {
+      observation: 'One attempt was shallow.',
+      nextSet: 'Focus on a controlled descent.',
+      exercise: null,
+    };
+    const fetcher = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ choices: [] }))
+      .mockImplementation(async () =>
+        Response.json({ choices: [{ message: { content: JSON.stringify(advice) } }] }),
+      );
+    try {
+      expect((await call('POST', url, self, { lang: 'en' })).statusCode).toBe(403);
+      expect((await call('POST', url, head, { lang: 'en' })).statusCode).toBe(503);
+      expect((await call('POST', url, head, { lang: 'en' })).json()).toEqual(advice);
+      expect((await call('POST', url, head, { lang: 'en' })).json()).toEqual(advice);
+      expect((await call('POST', url, head, { lang: 'hi' })).statusCode).toBe(200);
+      expect(fetcher).toHaveBeenCalledTimes(3);
+      const request = JSON.parse(String(fetcher.mock.calls[1]![1]!.body));
+      const facts = JSON.parse(request.messages[1].content);
+      expect(facts.current).toMatchObject({ attempted: 2, accepted: 1, partial: 1 });
+      expect(request.messages[1].content).not.toContain(athleteId);
+      await setPurposes(['development_monitoring']);
+      expect((await call('POST', url, head, { lang: 'en' })).statusCode).toBe(422);
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally {
+      fetcher.mockRestore();
+      await setPurposes(['development_monitoring', 'video']);
+    }
+  });
+
   it('recomputes the jump on the server and confirms it into a video result', async () => {
     const v = (await capture()).json() as { id: string; retentionUntil: string };
     expect(v.retentionUntil > new Date().toISOString().slice(0, 10)).toBe(true);

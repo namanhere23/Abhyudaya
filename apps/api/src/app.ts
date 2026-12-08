@@ -67,6 +67,7 @@ import { NarrativeService } from './modules/narratives/service';
 import { narrativeRoutes } from './modules/narratives/routes';
 import { VideoService } from './modules/video/service';
 import { videoRoutes } from './modules/video/routes';
+import { PushUpCoach } from './modules/video/coaching';
 import { portalRoutes } from './modules/portal/routes';
 import { governanceRoutes } from './modules/governance/routes';
 import { masterDataRoutes } from './modules/admin/master/routes';
@@ -229,7 +230,15 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       narratives,
     ),
     narratives,
-    videos: new VideoService(db, policy, config, consent, assessment, adapters.storage!),
+    videos: new VideoService(
+      db,
+      policy,
+      config,
+      consent,
+      assessment,
+      adapters.storage!,
+      new PushUpCoach(db, env),
+    ),
     exportsService: new ExportService(
       db,
       policy,

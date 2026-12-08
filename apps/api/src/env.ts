@@ -23,6 +23,8 @@ export const envSchema = z.object({
   /** Claude reads photographed or scanned result sheets (FR-CMP-04). Empty: only CSV and text sheets are read. */
   ANTHROPIC_API_KEY: z.string().default(''),
   ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
+  META_API_KEY: z.string().trim().default(''),
+  META_COACHING_MODEL: z.string().trim().min(1).default('muse-spark-1.3'),
   /** Push notifications: `memory` keeps them in the process (development); `expo` sends through Expo. */
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),
   /** Optional Expo access token when the project has enhanced push security enabled. */

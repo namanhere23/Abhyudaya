@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { pushUpReview } from '@khel/core';
 import { ApiError, type VideoAnalysis } from '@khel/api-client';
 import { Button } from '../../components/ui/Button';
@@ -23,7 +23,7 @@ export function MeasurementCard({
   onFrame?: (frame: number) => void;
   onConfirmed: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { client } = useSession();
   const [outlier, setOutlier] = useState(false);
   const confirm = useMutation({
@@ -31,6 +31,14 @@ export function MeasurementCard({
     onSuccess: onConfirmed,
   });
   const review = pushUpReview(testCode, a);
+  const lang = i18n.language.startsWith('hi') ? 'hi' : 'en';
+  const advice = useQuery({
+    queryKey: ['push-up-coaching', a.videoId, a.id, lang],
+    queryFn: () => client.video.coaching(a.videoId, a.id, lang),
+    enabled: !!review?.total,
+    retry: false,
+    staleTime: Infinity,
+  });
   const o = a.outputs as {
     best?: { flightMs: number };
     count?: number;
@@ -85,19 +93,32 @@ export function MeasurementCard({
               </div>
             ))}
             {!review.total && <p>{t('video.form.unassessable')}</p>}
-            {review.coaching && (
-              <>
-                <h4 className="font-semibold">{t('video.form.nextSet')}</h4>
-                <p>
-                  {t(`video.form.advice.${review.coaching.focus}`, {
-                    valid: review.valid,
-                    next: review.coaching.nextRep,
-                  })}
-                </p>
-                {review.coaching.focus !== 'progress' && (
-                  <p>{t(`video.form.drill.${review.coaching.focus}`)}</p>
+            {!!review.total && (
+              <div aria-live="polite">
+                <h4 className="font-semibold">{t('video.form.aiCoach')}</h4>
+                {advice.isPending && <p>{t('video.form.coachLoading')}</p>}
+                {advice.isError && (
+                  <>
+                    <p>{t('video.form.coachError')}</p>
+                    <Button variant="secondary" onClick={() => void advice.refetch()}>
+                      {t('video.form.coachRetry')}
+                    </Button>
+                  </>
                 )}
-              </>
+                {advice.data && (
+                  <>
+                    <p>{advice.data.observation}</p>
+                    <h5 className="font-semibold">{t('video.form.nextSet')}</h5>
+                    <p>{advice.data.nextSet}</p>
+                    {advice.data.exercise && (
+                      <>
+                        <h5 className="font-semibold">{t('video.form.exercise')}</h5>
+                        <p>{advice.data.exercise}</p>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
             )}
           </section>
         )}
