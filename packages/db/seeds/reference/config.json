@@ -50,6 +50,12 @@
       "value": { "dayOfMonth": 2, "hourIst": 10, "channels": ["whatsapp", "sms"], "lang": "hi" },
       "description": "Monthly guardian summary (FR-ATH-02): from this day and hour (IST) last month's attendance and status go to guardians of athletes who consented to guardian messages. Channels in order of preference; lang is for guardians without an account. Add guardian_monthly to the SMS DLT and WhatsApp template lists before switching the providers on."
     },
+    {
+      "key": "alerts.what_works",
+      "category": "alerts",
+      "value": { "minCases": 5, "lookbackDays": 730, "ageCategories": [12, 14, 16, 18, 21] },
+      "description": "What works (FR-ANL-12): resolved cases from the last lookbackDays, by intervention type, sport and age category; groups with fewer than minCases cases are not shown"
+    },
     { "key": "auth.web_idle_minutes", "category": "auth", "value": 30, "description": "Web idle timeout" },
     { "key": "auth.app_lock_minutes", "category": "auth", "value": 15, "description": "Mobile app re-lock" },
     {

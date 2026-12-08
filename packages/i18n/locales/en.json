@@ -95,7 +95,8 @@
     "audit": "Audit log",
     "flags": "Feature flags",
     "dataExport": "Data export",
-    "corrections": "Corrections"
+    "corrections": "Corrections",
+    "whatWorks": "What works"
   },
   "roles": {
     "coach": "Coach",
@@ -3714,5 +3715,24 @@
       "para_classification": "Para classification"
     },
     "show": "Show"
+  },
+  "whatWorks": {
+    "title": "What works",
+    "intro": "How often each kind of intervention was followed by an improvement, on cases resolved in the last {{years}} years in your area.",
+    "caution": "This describes what happened; it does not show that the intervention caused the change. Groups with fewer than {{min}} cases are not shown.",
+    "chartTitle": "Share of cases that improved, by intervention",
+    "definition": "Improved: the case was closed as recovered or improved. Only interventions carried out are counted; a case with two kinds counts under both.",
+    "improved": "Improved",
+    "medianDays": "Median days to close",
+    "cases": "Cases",
+    "intervention": "Intervention",
+    "sport": "Sport",
+    "ageBand": "Age category",
+    "group": "Group",
+    "allSports": "All sports",
+    "allAges": "All ages",
+    "tooFew": "Too few cases to show",
+    "noSport": "No sport recorded",
+    "empty": "No resolved cases with interventions yet."
   }
 }

@@ -19,6 +19,7 @@ import {
   ruleView,
   simulationView,
 } from './schemas';
+import { WhatWorksService } from './what-works';
 
 const security = [{ bearer: [] }];
 const idParams = z.object({ id: z.uuid() });
@@ -29,6 +30,35 @@ export async function alertRoutes(app: FastifyInstance) {
   const { db, alerts, cases } = app.services;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ['alerts'];
+  const whatWorks = new WhatWorksService(db, cases, app.services.config);
+
+  r.get('/alerts/what-works', {
+    schema: {
+      tags,
+      summary: 'Descriptive outcomes of interventions on resolved cases, by type, sport and age category',
+      querystring: z.object({ sport: z.string().max(40).optional(), ageBand: z.string().max(10).optional() }),
+      response: {
+        200: z.object({
+          minCases: z.number(),
+          lookbackDays: z.number(),
+          cells: z.array(
+            z.object({
+              typeCode: z.string(),
+              sport: z.string(),
+              ageBand: z.string(),
+              cases: z.number(),
+              improvedShare: z.number().nullable(),
+              medianDays: z.number().nullable(),
+              suppressed: z.boolean(),
+            }),
+          ),
+        }),
+      },
+      security,
+    },
+    config: { permission: 'cases.manage' },
+    handler: async (req) => whatWorks.summary(req.user!, req.query),
+  });
 
   /* --------------------------------- inbox --------------------------------- */
   r.get('/cases', {

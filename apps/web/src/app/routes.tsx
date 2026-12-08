@@ -30,6 +30,7 @@ import {
   Inbox,
   LayoutDashboard,
   Library,
+  Lightbulb,
   LockKeyhole,
   MessageSquareHeart,
   MessageSquareWarning,
@@ -99,6 +100,7 @@ const alerts = () => import('../features/alerts');
 const InboxPage = lazy(() => alerts().then((m) => ({ default: m.InboxPage })));
 const NotificationsPage = lazy(() => alerts().then((m) => ({ default: m.NotificationsPage })));
 const AlertRulesPage = lazy(() => alerts().then((m) => ({ default: m.AlertRulesPage })));
+const WhatWorksPage = lazy(() => alerts().then((m) => ({ default: m.WhatWorksPage })));
 // P14 talent, selection and trials
 const talent = () => import('../features/talent');
 const WatchlistPage = lazy(() => talent().then((m) => ({ default: m.WatchlistPage })));
@@ -287,6 +289,12 @@ export const featureRoutes: FeatureRoute[] = [
     nav: { labelKey: 'nav.alerts', icon: BellRing, order: 3, primary: true },
   },
   { path: '/alerts/:id', element: <InboxPage />, anyOf: ['cases.manage'] },
+  {
+    path: '/alerts/what-works',
+    element: <WhatWorksPage />,
+    anyOf: ['cases.manage'],
+    nav: { labelKey: 'nav.whatWorks', icon: Lightbulb, order: 4 },
+  },
   { path: '/notifications', element: <NotificationsPage /> },
   // P14 talent, selection and trials
   {

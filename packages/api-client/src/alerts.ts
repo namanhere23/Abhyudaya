@@ -1,4 +1,5 @@
 import type {
+  WhatWorksCell,
   AlertRulePatch,
   CaseSnoozeInput,
   CaseState,
@@ -139,8 +140,18 @@ export interface InboxNotification {
   readAt: string | null;
 }
 
+export type { WhatWorksCell };
+export interface WhatWorksSummary {
+  minCases: number;
+  lookbackDays: number;
+  cells: WhatWorksCell[];
+}
+
 export function alertsApi(c: ApiClient) {
   return {
+    /** Descriptive intervention outcomes (FR-ANL-12): sport is a sport code, ageBand e.g. U14. */
+    whatWorks: (q: { sport?: string; ageBand?: string } = {}) =>
+      c.get<WhatWorksSummary>('/alerts/what-works', { ...q }),
     cases: {
       list: (q: CaseQuery = {}) => c.get<CaseSummary[]>('/cases', { ...q }),
       get: (id: string) => c.get<CaseDetail>(`/cases/${id}`),

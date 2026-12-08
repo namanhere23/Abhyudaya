@@ -284,3 +284,74 @@ describe('notifications', () => {
     );
   });
 });
+
+describe('what works (FR-ANL-12, P21-T09)', () => {
+  it('shows the outcome shares with sample sizes, hides small groups and warns it is descriptive', async () => {
+    const asked: string[] = [];
+    const api = fakeApi(
+      {
+        ...base({ 'cases.manage': 'dist' }),
+        'GET /registry/lookups': () => ({
+          status: 200,
+          body: {
+            sports: [{ id: 's1', code: 'ATH', name: 'Athletics', nameHi: 'एथलेटिक्स', category: 'individual' }],
+            divisions: [],
+            districts: [],
+            blocks: [],
+            facilityTypes: [],
+            reasonCodes: {
+              intervention_type: [
+                { code: 'technique', labelEn: 'Technique work', labelHi: 'तकनीक पर काम' },
+                { code: 'nutrition', labelEn: 'Nutrition referral', labelHi: 'पोषण रेफ़रल' },
+              ],
+            },
+          },
+        }),
+        'GET /alerts/what-works': () => {
+          asked.push('what-works');
+          return {
+            status: 200,
+            body: {
+              minCases: 5,
+              lookbackDays: 730,
+              cells: [
+                {
+                  typeCode: 'nutrition',
+                  sport: 'ATH',
+                  ageBand: 'U14',
+                  cases: 3,
+                  improvedShare: null,
+                  medianDays: null,
+                  suppressed: true,
+                },
+                {
+                  typeCode: 'technique',
+                  sport: 'ATH',
+                  ageBand: 'U14',
+                  cases: 8,
+                  improvedShare: 0.625,
+                  medianDays: 21,
+                  suppressed: false,
+                },
+              ],
+            },
+          };
+        },
+      },
+      { signedIn: true },
+    );
+    renderApp(api.client, '/alerts/what-works');
+    expect(await screen.findByRole('heading', { name: 'What works', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'does not show that the intervention caused the change',
+    );
+    const table = await screen.findByRole('table', { name: 'What works' });
+    const technique = within(table).getByText('Technique work').closest('tr')!;
+    expect(within(technique).getByText('8')).toBeInTheDocument();
+    expect(within(technique).getByText('63%')).toBeInTheDocument();
+    expect(within(technique).getByText('21')).toBeInTheDocument();
+    const nutrition = within(table).getByText('Nutrition referral').closest('tr')!;
+    expect(within(nutrition).getByText('Too few cases to show')).toBeInTheDocument();
+    await waitFor(() => expect(asked.length).toBeGreaterThan(0));
+  });
+});
