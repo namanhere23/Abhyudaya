@@ -75,7 +75,11 @@ export function VideoReview({
           return (d.x1 + d.x2) / 2;
         });
       return client.video.analyse(videoId, {
-        signal: signalFromPose(test, poses ?? []),
+        signal: signalFromPose(
+          test,
+          poses ?? [],
+          ref.current?.videoHeight ? ref.current.videoWidth / ref.current.videoHeight : 1,
+        ),
         modelVersion: setup.poseModel.version,
         ...(test.kind === 'sprint' && lines.length >= 2 ? { lines } : {}),
       });
@@ -220,7 +224,13 @@ export function VideoReview({
         </CardBody>
       </Card>
       {v.analyses.map((a) => (
-        <MeasurementCard key={a.id} a={a} onConfirmed={done} />
+        <MeasurementCard
+          key={a.id}
+          a={a}
+          testCode={v.testCode}
+          onFrame={url && frames ? (f) => setFrame(Math.min(frames - 1, f)) : undefined}
+          onConfirmed={done}
+        />
       ))}
     </div>
   );

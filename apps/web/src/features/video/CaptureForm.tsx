@@ -101,6 +101,9 @@ export function CaptureForm({
           />
         )}
       </Field>
+      {testCode === 'PUSH_UPS' && (
+        <p className="text-sm text-ink-muted sm:col-span-2">{t('video.form.record')}</p>
+      )}
       <div className="flex flex-wrap items-end gap-3 sm:col-span-2">
         <Checkbox checked={keep} onCheckedChange={setKeep} label={t('video.keep')} />
         {keep && (

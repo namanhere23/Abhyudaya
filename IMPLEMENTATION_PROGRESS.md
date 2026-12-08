@@ -76,6 +76,8 @@
 
 ## Phase log
 
+Post-P21 video work: the first push-up feedback increment adds depth and tempo cues to web review and recent confirmed sets on mobile. Rectangular-frame angle and occlusion regression tests cover the shared calculations. This uses existing assessment outputs and permissions. Physical-device review and real-clip accuracy checks remain open.
+
 | Phase | Status | Started | Completed | Commit |
 | --- | --- | --- | --- | --- |
 | P01 Foundation and tooling | ✅ | 2026-12-06 | 2026-12-06 | d91eddb |

@@ -65,7 +65,11 @@ const JOINTS = {
 } as const;
 
 /** One value for one frame, or null when the pose is missing or the needed points are not visible. */
-export function frameValue(setup: VideoTestSetup, frame: readonly Landmark[] | null): number | null {
+export function frameValue(
+  setup: VideoTestSetup,
+  frame: readonly Landmark[] | null,
+  aspectRatio = 1,
+): number | null {
   if (!frame?.length) return null;
   if (setup.kind === 'jump') {
     // Height of the feet: 1 − y, so up is positive; the mean of the visible ankles and heels.
@@ -79,9 +83,15 @@ export function frameValue(setup: VideoTestSetup, frame: readonly Landmark[] | n
   const parts = JOINTS[setup.joint ?? 'elbow'];
   const side = bestSide(frame, parts);
   if (side === null) return null;
-  const [a, b, c] = parts.map((p) => frame[POSE[p][side]]!);
+  const [a, b, c] = parts.map((part) => {
+    const point = frame[POSE[part][side]]!;
+    return { x: point.x * aspectRatio, y: point.y };
+  });
   return jointAngle(a!, b!, c!);
 }
 
-export const signalFromPose = (setup: VideoTestSetup, frames: readonly (readonly Landmark[] | null)[]) =>
-  frames.map((f) => frameValue(setup, f));
+export const signalFromPose = (
+  setup: VideoTestSetup,
+  frames: readonly (readonly Landmark[] | null)[],
+  aspectRatio = 1,
+) => frames.map((f) => frameValue(setup, f, aspectRatio));

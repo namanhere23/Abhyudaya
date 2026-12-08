@@ -8,6 +8,7 @@ import { i18n } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
 import { renderWithProviders } from '../../test/render';
 import { AthleteVideosTab, FrameScrubber, VideoCompare, VideoReview } from './index';
+import { MeasurementCard } from './MeasurementCard';
 
 beforeAll(async () => {
   await import('./index');
@@ -36,6 +37,43 @@ function Scrubber() {
   const [frame, setFrame] = useState(0);
   return <FrameScrubber frame={frame} total={10} fps={240} onChange={setFrame} />;
 }
+
+it('opens the measured bottom frame for a partial push-up', async () => {
+  const { client } = fakeApi(base({ 'video.view': 'own' }), { signedIn: true });
+  let selected = -1;
+  renderWithProviders(
+    <MeasurementCard
+      testCode="PUSH_UPS"
+      a={{
+        id: VIDEO,
+        videoId: VIDEO,
+        kind: 'reps',
+        frameRate: 30,
+        modelVersion: 'test',
+        value: 1,
+        confidence: 1,
+        confirmed: true,
+        resultId: 'result',
+        confirmedAt: null,
+        createdAt: '',
+        outputs: {
+          count: 1,
+          partial: 1,
+          invalid: 0,
+          reps: [{ status: 'valid' }, { status: 'partial', bottomFrame: 45 }],
+        },
+      }}
+      onConfirmed={() => {}}
+      onFrame={(frame) => {
+        selected = frame;
+      }}
+    />,
+    { client },
+  );
+  expect(await screen.findByText(/Rep 2 reversed/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /Review at 1.50 s/ }));
+  expect(selected).toBe(45);
+});
 
 describe('frame scrubber (P18-T07)', () => {
   it('nudges one frame at a time and stops at both ends', async () => {

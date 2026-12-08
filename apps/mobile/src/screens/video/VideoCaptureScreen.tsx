@@ -8,6 +8,7 @@ import { useApp } from '../../state/AppContext';
 import { Button, Card, Chip, Field, Screen, SectionTitle, T } from '../../components/ui';
 import { athletes as listAthletes, type Athlete } from '../../offline/repos';
 import { radius, space } from '../../theme/tokens';
+import { PushUpReports } from './PushUpReports';
 import { checkCapture, flushCaptures, loadVideoSetup, minFpsFor, saveCapture } from './capture';
 
 /**
@@ -17,7 +18,7 @@ import { checkCapture, flushCaptures, loadVideoSetup, minFpsFor, saveCapture } f
  */
 export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string }) {
   const { t, i18n } = useTranslation();
-  const { client, store } = useApp();
+  const { client, store, session } = useApp();
   const [camera, requestCamera] = useCameraPermissions();
   const [mic, requestMic] = useMicrophonePermissions();
   const cam = useRef<CameraView>(null);
@@ -118,6 +119,9 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
           />
         ))}
       </View>
+      {!!athleteId && session?.capabilities['video.view'] && (
+        <PushUpReports key={athleteId} athleteId={athleteId} />
+      )}
       <SectionTitle>{t('video.test')}</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
         {Object.entries(setup?.analysis ?? {}).map(([code, a]) => (
@@ -140,6 +144,7 @@ export function VideoCaptureScreen({ athleteId: initial }: { athleteId?: string 
         value={fps}
         onChangeText={setFps}
       />
+      {testCode === 'PUSH_UPS' && <T tone="muted">{t('video.form.record')}</T>}
       {granted ? (
         <View style={{ aspectRatio: 3 / 4, borderRadius: radius.card, overflow: 'hidden' }}>
           <CameraView

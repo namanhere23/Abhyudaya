@@ -49,7 +49,12 @@ export function countReps(
   let reached = false;
   for (let i = 0; i < a.length; i++) {
     const v = a[i];
-    if (v === null || v === undefined) continue;
+    if (v === null || v === undefined) {
+      // A long occlusion splits attempts; require a fresh top position after it.
+      state = 'top';
+      armed = false;
+      continue;
+    }
     if (state === 'top') {
       if (v >= o.high) {
         armed = true;

@@ -3317,6 +3317,18 @@
     }
   },
   "video": {
+    "form": {
+      "record": "Film from the side. Keep the shoulder, elbow and wrist in view from the top position through the return.",
+      "title": "Push-up feedback",
+      "summary": "{{valid}} of {{total}} detected attempts met the depth and tempo targets.",
+      "partial": "Rep {{rep}} reversed before reaching the depth target. Check the bottom position with your coach.",
+      "too_fast": "Rep {{rep}} was shorter than the configured minimum time. Try a more controlled repetition.",
+      "show": "Review at {{seconds}} s",
+      "unassessable": "No complete movement cycle could be assessed. Record from the side with shoulder, elbow and wrist visible throughout.",
+      "recent": "View recent confirmed push-up sets",
+      "empty": "No confirmed push-up feedback is available yet.",
+      "retry": "Could not load the sets. Check your connection and try again."
+    },
     "title": "Video measurement",
     "intro": "Measure a jump, a rep test or a sprint from a phone video. Pose is found in this browser; the video stays on this device unless you choose to keep it.",
     "none": "No videos yet.",

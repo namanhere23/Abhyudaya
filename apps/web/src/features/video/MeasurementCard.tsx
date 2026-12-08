@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
+import { pushUpReview } from '@khel/core';
 import { ApiError, type VideoAnalysis } from '@khel/api-client';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody } from '../../components/ui/Card';
@@ -11,7 +12,17 @@ import { useSession } from '../../lib/session';
 import { UNIT, errorMessage } from './shared';
 
 /** What the analysis found, the details behind it, and confirmation into a result (FR-VID-05). */
-export function MeasurementCard({ a, onConfirmed }: { a: VideoAnalysis; onConfirmed: () => void }) {
+export function MeasurementCard({
+  a,
+  testCode,
+  onFrame,
+  onConfirmed,
+}: {
+  a: VideoAnalysis;
+  testCode: string;
+  onFrame?: (frame: number) => void;
+  onConfirmed: () => void;
+}) {
   const { t } = useTranslation();
   const { client } = useSession();
   const [outlier, setOutlier] = useState(false);
@@ -19,6 +30,7 @@ export function MeasurementCard({ a, onConfirmed }: { a: VideoAnalysis; onConfir
     mutationFn: () => client.video.confirm(a.videoId, a.id, outlier ? { confirmedOutlier: true } : {}),
     onSuccess: onConfirmed,
   });
+  const review = pushUpReview(testCode, a);
   const o = a.outputs as {
     best?: { flightMs: number };
     count?: number;
@@ -50,6 +62,23 @@ export function MeasurementCard({ a, onConfirmed }: { a: VideoAnalysis; onConfir
           {a.confirmed && <Badge tone="insight">{t('video.confirmed')}</Badge>}
         </div>
         <p className="text-sm text-ink-muted">{detail}</p>
+        {review && (
+          <section className="grid gap-2">
+            <h3 className="font-semibold">{t('video.form.title')}</h3>
+            <p>{t('video.form.summary', { valid: review.valid, total: review.total })}</p>
+            {review.cues.map((cue) => (
+              <div key={cue.status}>
+                <p>{t(`video.form.${cue.status}`, { rep: cue.rep })}</p>
+                {onFrame && (
+                  <Button variant="ghost" onClick={() => onFrame(cue.frame)}>
+                    {t('video.form.show', { seconds: fmtNumber(cue.frame / a.frameRate, 2) })}
+                  </Button>
+                )}
+              </div>
+            ))}
+            {!review.total && <p>{t('video.form.unassessable')}</p>}
+          </section>
+        )}
         {!a.confirmed && (
           <>
             {error && (
