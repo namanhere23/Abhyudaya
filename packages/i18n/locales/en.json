@@ -138,7 +138,8 @@
     "invalidOtp": "That code is not correct. {{remaining}} attempts left.",
     "sessionExpired": "Your session expired. Sign in again — your unsaved input is kept.",
     "demoPersonas": "Demo personas",
-    "switchPersona": "Switch persona"
+    "switchPersona": "Switch persona",
+    "idleSignedOut": "You were signed out after {{minutes}} minutes without activity. Sign in again to continue."
   },
   "offline": {
     "banner": "Offline: {{count}} changes will sync",
@@ -192,7 +193,7 @@
     "greeting": "Namaste, {{name}}",
     "scopeLine": "You are signed in as {{position}}.",
     "comingUp": "Your workspace",
-    "comingUpBody": "Athletes, training, assessments and alerts for your scope will appear here as each module is switched on.",
+    "comingUpBody": "Go straight to the pages your position can open.",
     "capabilities": "What you can do"
   },
   "authx": {

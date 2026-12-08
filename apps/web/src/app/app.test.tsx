@@ -93,6 +93,18 @@ describe('route guard', () => {
   });
 });
 
+describe('idle sign-out (auth.web_idle_minutes)', () => {
+  it('tells the user why they were signed out, once', async () => {
+    sessionStorage.setItem('kp.idleSignedOut', '30');
+    const api = fakeApi({ ...health });
+    renderApp(api.client, '/');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'You were signed out after 30 minutes without activity',
+    );
+    await waitFor(() => expect(sessionStorage.getItem('kp.idleSignedOut')).toBeNull());
+  });
+});
+
 describe('navigation by capability', () => {
   it('hides links the position cannot open and blocks direct visits', async () => {
     const api = fakeApi(

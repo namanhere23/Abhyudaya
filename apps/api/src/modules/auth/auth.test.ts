@@ -39,6 +39,7 @@ describe('OTP sign-in', () => {
     expect(body.position.role).toBe('coach');
 
     const me = await h.inject('GET', '/api/v1/me', { token: body.accessToken });
+    expect(me.json().session).toEqual({ idleMinutes: 30 }); // auth.web_idle_minutes
     expect(me.statusCode).toBe(200);
     expect(me.json().capabilities['training.record']).toBe('own');
     expect(me.json().capabilities['config.manage']).toBeUndefined();

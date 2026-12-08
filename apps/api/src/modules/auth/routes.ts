@@ -24,7 +24,7 @@ const bodyPhone = (req: FastifyRequest) => {
 
 export async function authRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const { auth, policy } = app.services;
+  const { auth, policy, config } = app.services;
   const meta = (
     req: FastifyRequest,
     extra: { platform?: 'web' | 'android' | 'ios'; deviceName?: string } = {},
@@ -124,7 +124,10 @@ export async function authRoutes(app: FastifyInstance) {
       security: [{ bearer: [] }],
     },
     config: { permission: AUTHENTICATED },
-    handler: async (req) => auth.me(req.user!, await policy.capabilitiesFor(req.user!.role)),
+    handler: async (req) => ({
+      ...(await auth.me(req.user!, await policy.capabilitiesFor(req.user!.role))),
+      session: { idleMinutes: await config.getNumber('auth.web_idle_minutes') },
+    }),
   });
 
   r.get('/auth/devices', {

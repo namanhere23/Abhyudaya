@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 import { Tabs } from '../../components/ui/Tabs';
 import { useSession } from '../../lib/session';
+import { IDLE_SIGNED_OUT_KEY } from '../../lib/idle';
 import { BrandMark } from '../shell/Sidebar';
 import { LanguageToggle } from '../shell/TopBar';
 import { PersonaList } from '../shell/PersonaDialog';
@@ -19,12 +21,32 @@ export function useServerInfo() {
   });
 }
 
+/** Minutes of inactivity after which the console signed the user out, shown once on this page. */
+function useIdleSignOutNotice(): string | null {
+  const [minutes] = useState(() => {
+    try {
+      return sessionStorage.getItem(IDLE_SIGNED_OUT_KEY);
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(IDLE_SIGNED_OUT_KEY);
+    } catch {
+      // nothing to clear
+    }
+  }, []);
+  return minutes;
+}
+
 export function SignInPage() {
   const { t, i18n } = useTranslation();
   const { status } = useSession();
   const location = useLocation();
   const server = useServerInfo();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const idleMinutes = useIdleSignOutNotice();
   if (status === 'ready') return <Navigate to={from} replace />;
 
   return (
@@ -66,6 +88,14 @@ export function SignInPage() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <h1 className="text-2xl font-semibold tracking-tight">{t('auth.signInTitle')}</h1>
           <p className="mt-1 mb-6 text-sm text-ink-muted lg:hidden">{t('authx.department')}</p>
+          {idleMinutes && (
+            <p
+              role="status"
+              className="mb-4 rounded-[var(--radius-input)] border border-line bg-sunken px-3 py-2 text-sm lg:mt-4"
+            >
+              {t('auth.idleSignedOut', { minutes: idleMinutes })}
+            </p>
+          )}
           <div className="lg:mt-6">
             <Tabs
               label={t('auth.signInTitle')}

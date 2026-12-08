@@ -100,5 +100,7 @@ export const meResponseSchema = z.object({
   /** capability → rule (own, inst, dist, …) for the active position's role */
   capabilities: z.record(z.string(), z.string()),
   demo: z.boolean(),
+  /** Web console session rules: sign out after this many minutes without activity (`auth.web_idle_minutes`). */
+  session: z.object({ idleMinutes: z.number().positive() }).optional(),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;

@@ -1,8 +1,18 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '@khel/api-client';
 import type { MeResponse } from '@khel/core';
 import { createApiClient } from './api';
+import { IDLE_SIGNED_OUT_KEY, startIdleTimer } from './idle';
 
 export type SessionStatus = 'loading' | 'anonymous' | 'ready';
 
@@ -71,6 +81,20 @@ export function SessionProvider({ children, client: injected }: { children: Reac
     setHasTokens(false);
     queryClient.clear();
   }, [client, queryClient]);
+
+  // Sign out after the configured time without activity in any tab (PRD §12, auth.web_idle_minutes).
+  const idleMinutes = meQuery.data?.session?.idleMinutes;
+  useEffect(() => {
+    if (!idleMinutes) return;
+    return startIdleTimer(idleMinutes, () => {
+      try {
+        sessionStorage.setItem(IDLE_SIGNED_OUT_KEY, String(idleMinutes));
+      } catch {
+        // The notice on the sign-in page is optional.
+      }
+      void signOut();
+    });
+  }, [idleMinutes, signOut]);
 
   const value = useMemo<SessionValue>(
     () => ({
