@@ -3371,6 +3371,19 @@
       "no_event": "The movement was not found in the video. Check the framing and try again.",
       "too_short": "The video is too short.",
       "bad_signal": "Mark the lines needed for this test first."
+    },
+    "compare": {
+      "title": "Compare two videos",
+      "intro": "Step through two attempts side by side. Set a sync point in each (for example the take-off frame), then link stepping so both move together.",
+      "link": "Link stepping",
+      "linkHint": "Both videos move by the same number of frames from their sync points.",
+      "syncHere": "Set sync point here",
+      "syncAt": "Sync point: frame {{frame}}",
+      "paneA": "Video A",
+      "paneB": "Video B",
+      "action": "Compare",
+      "select": "Select {{video}} to compare",
+      "pickTwo": "Choose two videos on the athlete’s Videos tab to compare."
     }
   },
   "mobileVideo": {

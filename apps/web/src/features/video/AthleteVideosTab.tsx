@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Video } from 'lucide-react';
+import { Columns2, Video } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
+import { Checkbox } from '../../components/ui/fields';
 import { Badge } from '../../components/ui/StatusChip';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDate } from '../../lib/format';
@@ -27,6 +29,11 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
   });
   const [mode, setMode] = useState<'list' | 'new'>('list');
   const [open, setOpen] = useState<{ id: string; src: string | null } | null>(null);
+  const navigate = useNavigate();
+  /** Two videos chosen for side-by-side comparison (FR-VID-06). */
+  const [picked, setPicked] = useState<string[]>([]);
+  const pick = (id: string, on: boolean) =>
+    setPicked((cur) => (on ? [...cur.filter((x) => x !== id), id].slice(-2) : cur.filter((x) => x !== id)));
   useEffect(() => () => void (open?.src && URL.revokeObjectURL(open.src)), [open]);
 
   if (setup.isPending) return <Skeleton className="h-40" />;
@@ -51,10 +58,24 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
           title={t('video.title')}
           description={t('video.intro')}
           actions={
-            capture && mode === 'list' ? (
-              <Button icon={<Video size={16} />} onClick={() => setMode('new')}>
-                {t('video.new')}
-              </Button>
+            mode === 'list' ? (
+              <div className="flex flex-wrap gap-2">
+                {(list.data?.length ?? 0) >= 2 && (
+                  <Button
+                    variant="secondary"
+                    icon={<Columns2 size={16} />}
+                    disabled={picked.length !== 2}
+                    onClick={() => navigate(`/videos/compare?a=${picked[0]}&b=${picked[1]}`)}
+                  >
+                    {t('video.compare.action')}
+                  </Button>
+                )}
+                {capture && (
+                  <Button icon={<Video size={16} />} onClick={() => setMode('new')}>
+                    {t('video.new')}
+                  </Button>
+                )}
+              </div>
             ) : undefined
           }
         />
@@ -77,7 +98,20 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
       ) : list.data?.length ? (
         <ul className="flex flex-col gap-2">
           {list.data.map((v) => (
-            <li key={v.id}>
+            <li key={v.id} className="flex items-center gap-3">
+              {list.data.length >= 2 && (
+                <Checkbox
+                  checked={picked.includes(v.id)}
+                  onCheckedChange={(on) => pick(v.id, on)}
+                  label={
+                    <span className="sr-only">
+                      {t('video.compare.select', {
+                        video: `${testLabel(t, v.testCode, setup.data)} ${fmtDate(v.createdAt)}`,
+                      })}
+                    </span>
+                  }
+                />
+              )}
               <button
                 type="button"
                 className="flex w-full flex-wrap items-center gap-2 rounded-md border border-line p-3 text-start hover:bg-surface-sunken"

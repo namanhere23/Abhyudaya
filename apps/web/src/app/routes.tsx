@@ -101,6 +101,9 @@ const InboxPage = lazy(() => alerts().then((m) => ({ default: m.InboxPage })));
 const NotificationsPage = lazy(() => alerts().then((m) => ({ default: m.NotificationsPage })));
 const AlertRulesPage = lazy(() => alerts().then((m) => ({ default: m.AlertRulesPage })));
 const WhatWorksPage = lazy(() => alerts().then((m) => ({ default: m.WhatWorksPage })));
+const VideoComparePage = lazy(() =>
+  import('../features/video').then((m) => ({ default: m.VideoComparePage })),
+);
 // P14 talent, selection and trials
 const talent = () => import('../features/talent');
 const WatchlistPage = lazy(() => talent().then((m) => ({ default: m.WatchlistPage })));
@@ -296,6 +299,7 @@ export const featureRoutes: FeatureRoute[] = [
     nav: { labelKey: 'nav.whatWorks', icon: Lightbulb, order: 4 },
   },
   { path: '/notifications', element: <NotificationsPage /> },
+  { path: '/videos/compare', element: <VideoComparePage />, anyOf: ['video.view'] },
   // P14 talent, selection and trials
   {
     path: '/talent',

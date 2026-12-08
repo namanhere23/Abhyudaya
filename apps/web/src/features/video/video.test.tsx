@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Landmark } from '@khel/core';
 import type { VideoDetail, VideoSetup } from '@khel/api-client';
 import { i18n } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
 import { renderWithProviders } from '../../test/render';
-import { AthleteVideosTab, FrameScrubber, VideoReview } from './index';
+import { AthleteVideosTab, FrameScrubber, VideoCompare, VideoReview } from './index';
 
 beforeAll(async () => {
   await import('./index');
@@ -168,5 +168,103 @@ describe('video capture and review (P18-T07)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm as result' }));
     await waitFor(() => expect(calls.confirm).toBe(1));
     expect(await screen.findByText('Saved as a result')).toBeInTheDocument();
+  });
+});
+
+describe('side-by-side comparison (FR-VID-06, P21-T10)', () => {
+  const A = '0190a000-0000-7000-8000-00000000v0a1';
+  const B = '0190a000-0000-7000-8000-00000000v0b1';
+  const detail = (id: string): VideoDetail => ({
+    id,
+    athleteId: ATHLETE,
+    testCode: 'CMJ_VIDEO',
+    frameRate: 100,
+    durationMs: 100, // 10 frames
+    uploadReason: null,
+    hasFile: false,
+    resultId: null,
+    retentionUntil: '2027-12-07',
+    createdAt: '2026-12-07T05:00:00.000Z',
+    analyses: [],
+    annotations: [],
+  });
+  const render = (bStatus = 200) => {
+    const { client } = fakeApi(
+      {
+        ...base({ 'video.view': 'own' }),
+        [`GET /videos/${A}`]: () => ({ status: 200, body: detail(A) }),
+        [`GET /videos/${B}`]: () =>
+          bStatus === 200
+            ? { status: 200, body: detail(B) }
+            : { status: 404, body: { type: 'x', title: 'Not found', status: 404, errorId: 'e' } },
+      },
+      { signedIn: true },
+    );
+    renderWithProviders(<VideoCompare a={A} b={B} />, { client });
+  };
+  const pane = (name: 'Video A' | 'Video B') => screen.findByRole('region', { name });
+  const step = async (p: HTMLElement, dir: 'Next frame' | 'Previous frame', times = 1) => {
+    for (let i = 0; i < times; i++) await userEvent.click(within(p).getByRole('button', { name: dir }));
+  };
+  const at = (p: HTMLElement, frame: number) =>
+    expect(within(p).getByText(new RegExp(`Frame ${frame} of 10`))).toBeInTheDocument();
+
+  it('steps both videos together from their own sync points when linked', async () => {
+    render();
+    const a = await pane('Video A');
+    const b = await pane('Video B');
+    await within(b).findByText(/Frame 1 of 10/);
+    await step(a, 'Next frame', 3);
+    await userEvent.click(within(a).getByRole('button', { name: 'Set sync point here' }));
+    await step(b, 'Next frame', 5);
+    await userEvent.click(within(b).getByRole('button', { name: 'Set sync point here' }));
+    expect(within(b).getByText('Sync point: frame 6')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Link stepping' }));
+    await step(a, 'Next frame');
+    at(a, 5);
+    at(b, 7);
+    await step(b, 'Previous frame', 2);
+    at(a, 3);
+    at(b, 5);
+  });
+
+  it('steps one video alone when not linked', async () => {
+    render();
+    const a = await pane('Video A');
+    const b = await pane('Video B');
+    await within(b).findByText(/Frame 1 of 10/);
+    await step(a, 'Next frame', 2);
+    at(a, 3);
+    at(b, 1);
+  });
+
+  it('shows a video it cannot open in its own pane and keeps the other working', async () => {
+    render(404);
+    const b = await pane('Video B');
+    expect(await within(b).findByRole('button', { name: 'Retry' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(within(b).queryByRole('button', { name: 'Next frame' })).not.toBeInTheDocument();
+    const a = await pane('Video A');
+    await within(a).findByText(/Frame 1 of 10/);
+    await step(a, 'Next frame');
+    at(a, 2);
+  });
+
+  it('offers Compare once two videos are ticked', async () => {
+    const { client } = fakeApi(
+      {
+        ...base({ 'video.view': 'own' }),
+        [`GET /athletes/${ATHLETE}/videos`]: () => ({ status: 200, body: [detail(A), detail(B)] }),
+      },
+      { signedIn: true },
+    );
+    renderWithProviders(<AthleteVideosTab athleteId={ATHLETE} />, { client });
+    const compare = await screen.findByRole('button', { name: 'Compare' });
+    expect(compare).toBeDisabled();
+    const boxes = screen.getAllByRole('checkbox');
+    await userEvent.click(boxes[0]!);
+    expect(compare).toBeDisabled();
+    await userEvent.click(boxes[1]!);
+    expect(compare).toBeEnabled();
   });
 });
