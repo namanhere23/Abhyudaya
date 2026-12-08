@@ -30,6 +30,25 @@ async function overflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
+test('sign-in keeps the sunrise inside its panel and demo personas fit on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/sign-in');
+  const personas = page.getByRole('region', { name: 'Demo personas' });
+  await expect(personas.getByRole('listitem').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const panel = page.getByRole('complementary');
+  const panelBox = (await panel.boundingBox())!;
+  const glowBox = (await panel.locator('circle[fill="url(#poster-sun)"]').boundingBox())!;
+  expect(glowBox.x).toBeGreaterThan(panelBox.x);
+  expect(glowBox.x + glowBox.width).toBeLessThan(panelBox.x + panelBox.width);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(panel).toBeHidden();
+  await expect(personas.getByRole('listitem').first()).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
 for (const [who, { persona, paths }] of Object.entries(PAGES)) {
   test(`${who}: pages fit every screen and the navigation adapts`, async ({ page }) => {
     test.setTimeout(180_000);

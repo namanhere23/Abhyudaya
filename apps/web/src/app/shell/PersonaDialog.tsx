@@ -90,7 +90,7 @@ export function PersonaList({ onChosen }: { onChosen?: () => void }) {
           className="h-10 rounded-[var(--radius-input)] border border-line-strong bg-surface px-3 text-sm"
         />
       )}
-      <ul className={`grid gap-2 sm:grid-cols-2 ${all ? 'max-h-96 overflow-y-auto pe-1' : ''}`}>
+      <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${all ? 'max-h-96 overflow-y-auto pe-1' : ''}`}>
         {shown.map((p) => {
           const name = hi && p.displayNameHi ? p.displayNameHi : p.displayName;
           return (

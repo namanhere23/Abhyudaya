@@ -14,9 +14,13 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 952 passed / 0 failed (2026-12-08, Web integration follow-up) |
+| Tests (last full run) | 952 passed / 0 failed (2026-12-08, Sign-in sunrise) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
+
+## Sign-in illustration
+
+The sign-in sunrise scales with the branding panel's width. Its glow fades into the track and the lanes taper before the form, even when the demo persona list makes the page tall. Verified desktop light and dark themes, the Hindi layout at 1024 px, keyboard tab navigation and a 390 px phone with the demo personas loaded.
 
 ## Web integration follow-up
 
@@ -106,6 +110,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 
 | 2026-12-08 | Landing sunrise transition | 943 | 0 | All 148 test files passed. The new Playwright check passed on a reduced-motion phone. Chrome checks also covered the animated desktop and phone views. Workspace type checks, lint and production build passed. |
 | 2026-12-08 | Web integration follow-up | 952 | 0 | All 148 Vitest files passed. Playwright passed 29 functional checks. The district dashboard measured 424 ms p95 during the concurrent run and 148 ms on a separate run against the 400 ms limit. Seven opt-in screenshot checks were skipped. Workspace type checks, lint and the production web build passed (243.5 KB gzipped). |
+| 2026-12-08 | Sign-in sunrise | 952 | 0 | All 148 Vitest files passed. Both sign-in Playwright checks passed, covering the glow bounds, phone overflow and accessibility. Chrome also verified forced colors. Workspace type checks, lint and the production web build passed (243.8 KB gzipped). |
 
 ## Phase log
 

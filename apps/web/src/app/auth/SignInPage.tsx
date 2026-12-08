@@ -52,11 +52,16 @@ export function SignInPage() {
   if (status === 'ready') return <Navigate to={from} replace />;
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-[var(--ab-chalk-950)] px-12 py-12 text-white lg:flex">
-        {/* The landing page's closing image, still: a sun half-risen behind the eight lanes. */}
-        <StaticPoster />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[var(--ab-chalk-950)]/90 via-[var(--ab-chalk-950)]/60 to-[var(--ab-chalk-950)]/10" />
+        {/* Size the dawn by panel width so a tall persona list cannot crop its sun. */}
+        <div className="pointer-events-none absolute inset-x-0 top-[65%] aspect-[1000/680] -translate-y-1/2 [mask-image:linear-gradient(90deg,transparent,black_12%,black_76%,transparent)] forced-colors:hidden">
+          <StaticPoster placement="sign-in" />
+        </div>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-r from-[var(--ab-chalk-950)]/90 via-[var(--ab-chalk-950)]/60 to-[var(--ab-chalk-950)]/10"
+        />
         <Link to="/welcome" className="relative self-start rounded-[var(--radius-input)]">
           <BrandLockup inverse />
         </Link>
