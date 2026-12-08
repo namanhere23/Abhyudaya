@@ -129,6 +129,7 @@ export const notifications = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     channel: text('channel').$type<'in_app' | 'push' | 'sms' | 'whatsapp' | 'email'>().notNull(),
     template: text('template').notNull(),
+    institutionId: uuid('institution_id'),
     params: jsonb('params').$type<Record<string, string | number>>().notNull().default({}),
     title: text('title').notNull(),
     body: text('body').notNull(),

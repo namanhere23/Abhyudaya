@@ -259,9 +259,9 @@ export class CoachReviewRunner {
 
     if (notify && created.length) {
       const coachIds = [...new Set(created.map((k) => k.split(':')[0]!))];
-      const people = await rowsOf<{ id: string; user_id: string | null }>(
+      const people = await rowsOf<{ id: string; user_id: string | null; institution_id: string | null }>(
         this.db,
-        sql`select id, user_id from coaches where id in (${sql.join(
+        sql`select id, user_id, primary_institution_id institution_id from coaches where id in (${sql.join(
           coachIds.map((id) => sql`${id}::uuid`),
           sql`, `,
         )})`,
@@ -273,7 +273,7 @@ export class CoachReviewRunner {
             p.user_id,
             'coach_review_ready',
             () => ({ period: periodEnd.split('-').reverse().join('-'), deadline: until }),
-            { link: '/coaching/me', data: { periodEnd } },
+            { institutionId: p.institution_id, link: '/coaching/me', data: { periodEnd } },
             this.db,
             now,
           );

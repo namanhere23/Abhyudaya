@@ -5,6 +5,7 @@ import { translate, type Lang } from '@khel/i18n';
 import type { Adapters } from '../../adapters';
 import { NotFoundError } from '../../lib/errors';
 import type { ConfigService } from '../config/service';
+import { FeatureFlags } from '../config/flags';
 
 export type Channel = 'in_app' | 'push' | 'sms' | 'whatsapp';
 type Params = Record<string, string | number>;
@@ -12,6 +13,8 @@ type Params = Record<string, string | number>;
 export type ParamsFor = Params | ((lang: Lang) => Params);
 
 export interface NotifyOptions {
+  institutionId?: string | null;
+  athleteId?: string | null;
   link?: string | null;
   /** Data for the app when a push is tapped. */
   data?: Record<string, string>;
@@ -33,11 +36,15 @@ export const maskPhone = (p: string) => (p.length > 4 ? `${p.slice(0, 2)}******$
  * they are due, so SMS and WhatsApp held for quiet hours go out at 07:00 IST.
  */
 export class NotificationService {
+  private readonly flags: FeatureFlags;
+
   constructor(
     private readonly db: Db,
     private readonly config: ConfigService,
     private readonly adapters: Required<Pick<Adapters, 'sms' | 'push' | 'whatsapp'>>,
-  ) {}
+  ) {
+    this.flags = new FeatureFlags(db, config);
+  }
 
   async preferences(userId: string, ex: DbOrTx = this.db): Promise<NotificationPreferences> {
     const defaults = await this.config.get<NotificationPreferences>('notifications.defaults', ex);
@@ -107,10 +114,17 @@ export class NotificationService {
     const allowed = opts.channels ?? ALL;
     const prefs = await this.preferences(userId, ex);
     const quiet = await this.config.get<QuietHours>('alerts.quiet_hours', ex);
-    const whatsappOn = await this.config.get<boolean>('feature.whatsapp', ex);
+    let institutionId = opts.institutionId ?? null;
+    if (!institutionId && opts.athleteId) {
+      const [athlete] = await ex
+        .select({ institutionId: s.athletes.primaryInstitutionId })
+        .from(s.athletes)
+        .where(eq(s.athletes.id, opts.athleteId));
+      institutionId = athlete?.institutionId ?? null;
+    }
 
     const rows: (typeof s.notifications.$inferInsert)[] = [];
-    const base = { userId, template, params: p, title, body, link: opts.link ?? null };
+    const base = { userId, template, params: p, title, body, link: opts.link ?? null, institutionId };
     rows.push({ ...base, channel: 'in_app', status: 'sent', sentAt: now });
     if (allowed.includes('push') && prefs.push)
       rows.push({ ...base, channel: 'push', status: 'queued', scheduledFor: now });
@@ -121,9 +135,9 @@ export class NotificationService {
     if (user.phone && allowed.includes('sms') && prefs.sms) wakes('sms');
     if (
       user.phone &&
-      whatsappOn &&
       allowed.includes('whatsapp') &&
       prefs.whatsapp &&
+      (await this.flags.enabled('whatsapp', institutionId, ex)) &&
       !(await this.optedOut(user.phone, ex))
     )
       wakes('whatsapp');
@@ -144,11 +158,12 @@ export class NotificationService {
     template: string,
     params: Params,
     channels: readonly ('whatsapp' | 'sms')[],
+    institutionId: string | null = null,
   ): Promise<{ channel: 'whatsapp' | 'sms' } | null> {
     const title = translate(lang, `notify.${template}.title`, params);
     const body = translate(lang, `notify.${template}.body`, params);
     const text = `${title}. ${body}`;
-    const whatsappOn = await this.config.get<boolean>('feature.whatsapp');
+    const whatsappOn = await this.flags.enabled('whatsapp', institutionId);
     for (const channel of channels) {
       if (channel === 'whatsapp' && (!whatsappOn || (await this.optedOut(phone, this.db)))) continue;
       const adapter = channel === 'sms' ? this.adapters.sms : this.adapters.whatsapp;
@@ -193,6 +208,7 @@ export class NotificationService {
         channel: n.channel,
         template: n.template,
         params: n.params,
+        institutionId: n.institutionId,
         title: n.title,
         body: n.body,
         link: n.link,
@@ -253,7 +269,8 @@ export class NotificationService {
         } else {
           provider = this.adapters.whatsapp.name;
           // Opt-outs recorded after the message was queued still win.
-          if (await this.optedOut(m.phone, this.db)) error = 'opted_out';
+          if (!(await this.flags.enabled('whatsapp', m.institutionId))) error = 'feature_disabled';
+          else if (await this.optedOut(m.phone, this.db)) error = 'opted_out';
           else
             ref = (
               await this.adapters.whatsapp.send({

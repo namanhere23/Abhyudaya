@@ -331,6 +331,40 @@ describe('notifications', () => {
     );
     expect(log!.recipient).toBe('98******10');
 
+    const flagPath = `/api/v1/admin/flags/whatsapp/institutions/${asha.institutionId}`;
+    const toggle = (value: boolean | null) =>
+      h.inject('PUT', flagPath, { token: admin, body: { value, reason: 'Site preference' } });
+    const scoped = {
+      link: '/alerts/scoped',
+      institutionId: asha.institutionId,
+      channels: ['whatsapp'] as const,
+    };
+    try {
+      expect((await toggle(true)).statusCode).toBe(200);
+      await h.app.services.config.set('feature.whatsapp', false, 'Default off', null);
+      await n.notify(coachUser, 'case_opened', params, scoped, h.handle.db, night);
+      expect(
+        await rows(sql`select id from notifications where link = '/alerts/scoped' and channel = 'whatsapp'`),
+      ).toHaveLength(1);
+      expect((await toggle(false)).statusCode).toBe(200);
+      await h.app.services.config.set('feature.whatsapp', true, 'Default on', null);
+      const before = whatsapp.sent.length;
+      await n.dispatch(ist('2026-12-08T07:02:00'));
+      expect(whatsapp.sent.length).toBe(before);
+      await n.notify(coachUser, 'case_opened', params, scoped, h.handle.db, night);
+      expect(
+        await rows(
+          sql`select error from notifications where link = '/alerts/scoped' and channel = 'whatsapp'`,
+        ),
+      ).toEqual([{ error: 'feature_disabled' }]);
+      expect(
+        await n.sendDirect(phone, 'en', 'case_opened', params, ['whatsapp', 'sms'], asha.institutionId),
+      ).toEqual({ channel: 'sms' });
+    } finally {
+      await toggle(null);
+      await h.app.services.config.set('feature.whatsapp', true, 'Restore default', null);
+    }
+
     // Queued before the opt-out, sent after it: the opt-out still wins.
     const morning = ist('2026-12-08T09:00:00');
     await h.handle.db.transaction((tx) =>

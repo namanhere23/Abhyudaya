@@ -31,7 +31,7 @@ Saved revisions retain the objective, evidence cutoff, authorized source result 
 
 ## Operate the pilot
 
-Apply the additive migrations and reference seed before starting the new application. Outside demo mode, set `feature.strategy` to true and enroll the permitted position IDs in `strategy.pilot_positions`. Each position retains its ordinary role and geographic or squad scope. Removing a position disables its access after the configuration cache refresh. Turning the feature off disables the scenario API and hides the scenario planner link on the next session refresh.
+Apply the additive migrations and reference seed before starting the new application. Outside demo mode, enable `feature.strategy` and enroll the permitted position IDs in `strategy.pilot_positions`. The Feature flags page can override the default for a single institution. Institution and squad positions use their institution’s setting. District, division and state positions use the global setting. Every production position still needs pilot enrollment and its ordinary role permissions. To stop the pilot everywhere, clear the enrolled positions. The scenario API checks the effective setting on each request, and the web console updates the scenario link on the next session refresh.
 
 Set `META_API_KEY` in the server environment and optionally set `META_STRATEGY_MODEL`. Set `META_STRATEGY_ENABLED=false` to disable planning calls independently of video coaching. Every report can still run locally. In an incident, disable the pilot, preserve its tables and audit records, and repair forward.
 

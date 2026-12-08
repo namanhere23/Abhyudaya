@@ -194,7 +194,7 @@ export class PortalService {
         user.userId,
         'consent_withdrawn',
         params,
-        { link: '/portal' },
+        { link: '/portal', institutionId: a!.inst },
         tx,
         this.now(),
       );
@@ -217,7 +217,7 @@ export class PortalService {
             h.userId,
             'consent_withdrawn_staff',
             params,
-            { link: `/athletes/${athleteId}` },
+            { link: `/athletes/${athleteId}`, institutionId: a!.inst },
             tx,
             this.now(),
           );

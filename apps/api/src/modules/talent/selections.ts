@@ -671,7 +671,7 @@ export class Selections {
             subject: l === 'hi' && a?.nameHi ? a.nameHi : (a?.nameEn ?? ''),
             decision: translate(l, `talent.decision.${c.decision}`),
           }),
-          { link: `/talent/selections/${id}`, data: { selectionId: id } },
+          { institutionId: a?.institutionId, link: `/talent/selections/${id}`, data: { selectionId: id } },
           tx,
           now,
         );

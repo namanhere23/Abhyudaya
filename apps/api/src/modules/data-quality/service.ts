@@ -136,7 +136,11 @@ export class DataQualityService {
             h.userId,
             'dq_retest',
             () => ({ note }),
-            { link: '/data-quality', data: { issueId: id, kind: issue.kind } },
+            {
+              institutionId: issue.institutionId,
+              link: '/data-quality',
+              data: { issueId: id, kind: issue.kind },
+            },
             tx,
             now,
           );

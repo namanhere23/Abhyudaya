@@ -177,7 +177,7 @@ export class AlertEngine {
           reason: reason(lang),
           deadline: fmt(deadlineAt),
         }),
-        { link: `/alerts/${created.id}`, data: { caseId: created.id } },
+        { link: `/alerts/${created.id}`, institutionId: c.institutionId, data: { caseId: created.id } },
         tx,
         now,
       );

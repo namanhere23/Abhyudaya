@@ -84,7 +84,11 @@ export class Nominations {
         owner.userId,
         'nomination_new',
         (l) => ({ subject: l === 'hi' ? sub.nameHi : sub.nameEn, deadline: istDate(dueAt) }),
-        { link: `/talent/athletes/${input.athleteId}`, data: { nominationId: row!.id } },
+        {
+          institutionId: sub.institutionId,
+          link: `/talent/athletes/${input.athleteId}`,
+          data: { nominationId: row!.id },
+        },
         tx,
         now,
       );
@@ -157,7 +161,11 @@ export class Nominations {
           subject: l === 'hi' ? sub.nameHi : sub.nameEn,
           action: translate(l, `talent.action.${input.action}`),
         }),
-        { link: `/talent/athletes/${athleteId}`, data: { nominationId: n.id } },
+        {
+          institutionId: sub.institutionId,
+          link: `/talent/athletes/${athleteId}`,
+          data: { nominationId: n.id },
+        },
         tx,
         now,
       );
@@ -213,7 +221,11 @@ export class Nominations {
           subject: l === 'hi' ? sub.nameHi : sub.nameEn,
           deadline: istDate(deadline),
         });
-        const link = { link: `/talent/athletes/${n.athleteId}`, data: { nominationId: n.id } };
+        const link = {
+          institutionId: sub.institutionId,
+          link: `/talent/athletes/${n.athleteId}`,
+          data: { nominationId: n.id },
+        };
         if (owner)
           await this.notifications.notify(owner.userId, 'nomination_escalated', params, link, tx, now);
         await this.notifications.notify(n.nominatedBy, 'nomination_waiting', params, link, tx, now);

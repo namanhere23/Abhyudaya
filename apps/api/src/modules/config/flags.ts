@@ -17,13 +17,16 @@ export class FeatureFlags {
   ) {}
 
   async enabled(key: string, institutionId: string | null, ex: DbOrTx = this.db): Promise<boolean> {
-    const fallback = await this.config.get<boolean>(`${PREFIX}${key}`, ex);
-    if (!institutionId) return fallback;
+    return (await this.override(key, institutionId, ex)) ?? this.config.get<boolean>(`${PREFIX}${key}`, ex);
+  }
+
+  async override(key: string, institutionId: string | null, ex: DbOrTx = this.db): Promise<boolean | null> {
+    if (!institutionId) return null;
     const [o] = await ex
       .select({ value: s.institutionFlags.value })
       .from(s.institutionFlags)
       .where(and(eq(s.institutionFlags.institutionId, institutionId), eq(s.institutionFlags.key, key)));
-    return o ? o.value === true : fallback;
+    return o ? o.value === true : null;
   }
 
   async list() {

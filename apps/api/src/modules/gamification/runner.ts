@@ -504,7 +504,10 @@ export class GamificationRunner {
       .select({ athleteId: s.positions.scopeId, userId: s.positions.holderUserId })
       .from(s.positions)
       .where(and(eq(s.positions.role, 'athlete'), eq(s.positions.isActive, true)));
-    const coachUsers = await this.db.select({ id: s.coaches.id, userId: s.coaches.userId }).from(s.coaches);
+    const coachUsers = await this.db
+      .select({ id: s.coaches.id, userId: s.coaches.userId, institutionId: s.coaches.primaryInstitutionId })
+      .from(s.coaches);
+    const coachInstitutions = new Map(coachUsers.map((c) => [c.id, c.institutionId]));
     const userOf = new Map<string, string>();
     for (const u of athleteUsers) if (u.athleteId && u.userId) userOf.set(`athlete:${u.athleteId}`, u.userId);
     for (const u of coachUsers) if (u.userId) userOf.set(`coach:${u.id}`, u.userId);
@@ -519,6 +522,8 @@ export class GamificationRunner {
         (lang) => ({ badge: lang === 'hi' ? d.nameHi : d.nameEn }),
         {
           link: '/achievements',
+          institutionId: w.subjectType === 'coach' ? coachInstitutions.get(w.subjectId) : null,
+          athleteId: w.subjectType === 'athlete' ? w.subjectId : null,
           data: { badge: d.code },
         },
         this.db,

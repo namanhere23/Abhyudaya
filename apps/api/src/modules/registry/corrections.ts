@@ -121,7 +121,7 @@ export class CorrectionService {
             h.userId,
             'correction_requested',
             (l) => ({ athlete: this.name(athlete, l), field: this.fieldLabel(l, field) }),
-            { link: '/registry/corrections' },
+            { link: '/registry/corrections', institutionId: athlete.primaryInstitutionId },
             tx,
             this.now(),
           );
@@ -244,7 +244,7 @@ export class CorrectionService {
             value: c.newValue,
             reason: reason ?? '',
           }),
-          { link: '/portal' },
+          { link: '/portal', institutionId: athlete.primaryInstitutionId },
           tx,
           now,
         );

@@ -15,6 +15,7 @@ const rows = async <T>(q: ReturnType<typeof sql>) =>
 
 beforeAll(async () => {
   h = await createHarness({ adapters: { whatsapp: down } });
+  await h.app.services.config.set('feature.whatsapp', true, 'Exercise provider delivery', null);
 }, 240_000);
 afterAll(() => h?.close());
 

@@ -63,7 +63,7 @@ export class EscalationJob {
         deadline: fmt(deadlineAt),
         role: role ? translate(lang, `roles.${role}`) : '',
       });
-      const link = { link: `/alerts/${k.id}`, data: { caseId: k.id } };
+      const link = { link: `/alerts/${k.id}`, institutionId: k.institutionId, data: { caseId: k.id } };
       await this.db.transaction(async (tx) => {
         const next = nextEscalationRole(ladder, k.ownerRole);
         const owner = next
@@ -134,6 +134,7 @@ export class EscalationJob {
     const due = await this.db
       .selectDistinct({
         id: c.id,
+        institutionId: c.institutionId,
         version: c.version,
         ownerUserId: c.ownerUserId,
         typeEn: s.alertRules.nameEn,
@@ -165,7 +166,7 @@ export class EscalationJob {
             k.ownerUserId,
             'follow_up_due',
             (l) => ({ type: l === 'hi' ? k.typeHi : k.typeEn, subject: l === 'hi' ? k.nameHi : k.nameEn }),
-            { link: `/alerts/${k.id}`, data: { caseId: k.id } },
+            { link: `/alerts/${k.id}`, institutionId: k.institutionId, data: { caseId: k.id } },
             tx,
             now,
           );

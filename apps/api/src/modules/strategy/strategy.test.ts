@@ -50,6 +50,47 @@ it('computes a scoped report, replays a baseline with a closure, and saves a rev
   expect(persisted.json().report).toEqual(closed.report);
   expect((await h.inject('POST', '/api/v1/strategy/revisions', { token, body })).statusCode).toBe(409);
 });
+it('uses the acting coach institution for the planning menu and the planning API', async () => {
+  const coach = await h.tokenFor('coach', eq(s.positions.scopeLevel, 'institution'));
+  const admin = await h.tokenFor('mis_admin');
+  const path = `/api/v1/admin/flags/strategy/institutions/${coach.scopeId}`;
+  const toggle = (value: boolean | null) =>
+    h.inject('PUT', path, { token: admin.token, body: { value, reason: 'Institution pilot' } });
+  try {
+    expect((await toggle(false)).statusCode).toBe(200);
+    expect(
+      (await h.inject('GET', '/api/v1/me', { token: coach.token })).json().capabilities['strategy.plan'],
+    ).toBeUndefined();
+    expect((await h.inject('GET', '/api/v1/strategy/revisions', { token: coach.token })).statusCode).toBe(
+      404,
+    );
+    expect((await h.inject('GET', '/api/v1/strategy/revisions', { token })).statusCode).toBe(200);
+    expect((await toggle(true)).statusCode).toBe(200);
+    expect((await h.inject('GET', '/api/v1/strategy/revisions', { token: coach.token })).statusCode).toBe(
+      200,
+    );
+    const { config } = h.app.services;
+    const positions = await config.get<string[]>('strategy.pilot_positions');
+    const demo = h.env.DEMO_MODE;
+    try {
+      h.env.DEMO_MODE = false;
+      await config.set('strategy.pilot_positions', [], 'Empty pilot', null);
+      expect((await h.inject('GET', '/api/v1/strategy/revisions', { token: coach.token })).statusCode).toBe(
+        404,
+      );
+      await config.set('strategy.pilot_positions', [coach.positionId], 'Coach pilot', null);
+      expect((await h.inject('GET', '/api/v1/strategy/revisions', { token: coach.token })).statusCode).toBe(
+        200,
+      );
+    } finally {
+      h.env.DEMO_MODE = demo;
+      await config.set('strategy.pilot_positions', positions, 'Restore pilot', null);
+    }
+  } finally {
+    await toggle(null);
+  }
+});
+
 it('guards anonymous callers and revision ownership', async () => {
   expect((await h.inject('GET', '/api/v1/strategy/revisions')).statusCode).toBe(401);
   const other = (await h.tokenFor('coach')).token;

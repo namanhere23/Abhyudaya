@@ -86,6 +86,7 @@ export class GuardianSummaryJob {
         nameEn: s.athletes.nameEn,
         nameHi: s.athletes.nameHi,
         guardianUserId: s.guardians.userId,
+        institutionId: s.athletes.primaryInstitutionId,
         phone: s.guardians.phone,
       })
       .from(s.athletes)
@@ -138,7 +139,11 @@ export class GuardianSummaryJob {
           f.guardianUserId,
           'guardian_monthly',
           params,
-          { link: '/portal', channels: ['in_app', ...cfg.channels] as Channel[] },
+          {
+            link: '/portal',
+            institutionId: f.institutionId,
+            channels: ['in_app', ...cfg.channels] as Channel[],
+          },
           this.db,
           now,
         );
@@ -151,6 +156,7 @@ export class GuardianSummaryJob {
           'guardian_monthly',
           params(cfg.lang),
           cfg.channels,
+          f.institutionId,
         );
         if (out) sent++;
         else skipped++;

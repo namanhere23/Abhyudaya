@@ -6,6 +6,8 @@ Scope and acceptance criteria follow [the strategic planning plan](../AI_SPORTS_
 
 ## Delivered
 
+- [x] The scenario workspace applies the active institution or squad’s feature override and checks production pilot enrollment.
+
 - [x] Capability-gated English and Hindi workspace with private immutable revisions, date-bounded evidence handles and live authorization on replay.
 - [x] Category quotas, incomplete-program handling, scoped roster coverage, signed performance gaps, date-deduplicated history and separately identified related assessments.
 - [x] Capacity matching across camps, coach/facility and athlete day conflicts, reserve reassignment, closures and baseline comparisons.

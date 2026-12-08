@@ -140,7 +140,7 @@ export class CoachDevelopment {
           coach.userId,
           'coach_plan_new',
           () => ({ count: input.actions.length }),
-          { link: '/coaching/me', data: { planId: plan!.id } },
+          { link: '/coaching/me', institutionId: coach.institutionId, data: { planId: plan!.id } },
           tx,
           now,
         );
@@ -233,7 +233,7 @@ export class CoachDevelopment {
             coach: l === 'hi' ? (coach.nameHi ?? coach.nameEn) : coach.nameEn,
             deadline: istDate(addDays(now, decisionDays)),
           }),
-          { link: '/coaching/requests', data: { requestId: row!.id } },
+          { link: '/coaching/requests', institutionId: coach.institutionId, data: { requestId: row!.id } },
           tx,
           now,
         );
@@ -304,7 +304,7 @@ export class CoachDevelopment {
             decision: translate(l, `coaching.request.status.${input.decision}`),
             reason: input.reason,
           }),
-          { link: '/coaching/me', data: { requestId } },
+          { link: '/coaching/me', institutionId: coach.institutionId, data: { requestId } },
           tx,
           now,
         );
