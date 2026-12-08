@@ -205,10 +205,46 @@ describe('test day on the phone', () => {
 
   it('finds the previous best on the electronic scale, for celebrating personal bests', () => {
     const results: LocalResult[] = [
-      { id: 'b1', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 8.3, method: 'electronic', measuredOn: '2026-06-01', status: 'valid' },
-      { id: 'b2', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.9, method: 'hand_timed', measuredOn: '2026-09-01', status: 'valid' },
-      { id: 'b3', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.5, method: 'electronic', measuredOn: '2026-10-01', status: 'injured' },
-      { id: 'b4', athleteId: 'a2', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.0, method: 'electronic', measuredOn: '2026-10-01', status: 'valid' },
+      {
+        id: 'b1',
+        athleteId: 'a1',
+        testCode: 'SPRINT_50M',
+        testVersionId: 'v',
+        value: 8.3,
+        method: 'electronic',
+        measuredOn: '2026-06-01',
+        status: 'valid',
+      },
+      {
+        id: 'b2',
+        athleteId: 'a1',
+        testCode: 'SPRINT_50M',
+        testVersionId: 'v',
+        value: 7.9,
+        method: 'hand_timed',
+        measuredOn: '2026-09-01',
+        status: 'valid',
+      },
+      {
+        id: 'b3',
+        athleteId: 'a1',
+        testCode: 'SPRINT_50M',
+        testVersionId: 'v',
+        value: 7.5,
+        method: 'electronic',
+        measuredOn: '2026-10-01',
+        status: 'injured',
+      },
+      {
+        id: 'b4',
+        athleteId: 'a2',
+        testCode: 'SPRINT_50M',
+        testVersionId: 'v',
+        value: 7.0,
+        method: 'electronic',
+        measuredOn: '2026-10-01',
+        status: 'valid',
+      },
     ];
     const best = bestValue(results, PACK.tests, 'a1', 'SPRINT_50M', TODAY, settings.handTiming);
     expect(best).toBe(8.14);

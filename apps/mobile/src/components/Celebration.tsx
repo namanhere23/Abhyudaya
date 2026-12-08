@@ -24,7 +24,16 @@ function Sun({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="-20 -20 40 40">
       {rays.map((a) => (
-        <Line key={a} x1={Math.cos(a) * 11} y1={Math.sin(a) * 11} x2={Math.cos(a) * 17} y2={Math.sin(a) * 17} stroke={c.brandGlow} strokeWidth={2} strokeLinecap="round" />
+        <Line
+          key={a}
+          x1={Math.cos(a) * 11}
+          y1={Math.sin(a) * 11}
+          x2={Math.cos(a) * 17}
+          y2={Math.sin(a) * 17}
+          stroke={c.brandGlow}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
       ))}
       <Circle r={8} fill={c.brandSaffron} />
     </Svg>
@@ -61,13 +70,22 @@ export function Celebration({
     if (level === 'full') {
       show.value = withSequence(
         withTiming(1, { duration: motion.screen, easing: Easing.out(Easing.cubic) }),
-        withDelay(hold, withTiming(0, { duration: motion.state }, (done) => done && runOnJS(finish)())),
+        withDelay(
+          hold,
+          withTiming(0, { duration: motion.state }, (done) => done && runOnJS(finish)()),
+        ),
       );
-      sun.value = withDelay(120, withTiming(1, { duration: motion.celebrate, easing: Easing.out(Easing.back(1.4)) }));
+      sun.value = withDelay(
+        120,
+        withTiming(1, { duration: motion.celebrate, easing: Easing.out(Easing.back(1.4)) }),
+      );
     } else {
       show.value = withSequence(
         withTiming(1, { duration: motion.state }),
-        withDelay(hold, withTiming(0, { duration: motion.state }, (done) => done && runOnJS(finish)())),
+        withDelay(
+          hold,
+          withTiming(0, { duration: motion.state }, (done) => done && runOnJS(finish)()),
+        ),
       );
     }
   }, [detail, level, onDone, show, sun, title, value]);
@@ -86,7 +104,10 @@ export function Celebration({
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[{ position: 'absolute', left: space.lg, right: space.lg, top: top + space.md, zIndex: 20 }, card]}
+      style={[
+        { position: 'absolute', left: space.lg, right: space.lg, top: top + space.md, zIndex: 20 },
+        card,
+      ]}
     >
       <View
         style={{

@@ -71,7 +71,10 @@ export function MoreScreen({
   const problems = (status?.counts.rejected ?? 0) + (status?.counts.conflict ?? 0);
   const name = (prefs.language === 'hi' && session?.nameHi) || session?.name || '';
   // Phone modules first; the ones that live on the web console are listed after, without a chevron.
-  const ordered = [...modules.filter((m) => ON_PHONE.has(m.key)), ...modules.filter((m) => !ON_PHONE.has(m.key))];
+  const ordered = [
+    ...modules.filter((m) => ON_PHONE.has(m.key)),
+    ...modules.filter((m) => !ON_PHONE.has(m.key)),
+  ];
 
   return (
     <Screen>
@@ -82,6 +85,8 @@ export function MoreScreen({
             height: 56,
             borderRadius: radius.card + 4,
             backgroundColor: c.rail,
+            borderWidth: 1,
+            borderColor: c.line,
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -98,7 +103,9 @@ export function MoreScreen({
         <Row
           icon={RefreshCw}
           title={t('mobile.sync.title')}
-          subtitle={status?.counts.pending ? t('mobile.sync.waiting', { count: status.counts.pending }) : undefined}
+          subtitle={
+            status?.counts.pending ? t('mobile.sync.waiting', { count: status.counts.pending }) : undefined
+          }
           right={problems > 0 ? <Badge tone="critical" label={String(problems)} /> : undefined}
           onPress={onOpenSync}
         />

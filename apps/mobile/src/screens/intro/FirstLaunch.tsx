@@ -97,15 +97,31 @@ export function FirstLaunch({ onDone }: { onDone: () => void }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.rail }}>
       <SafeAreaView edges={['top']} style={{ zIndex: 2 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingHorizontal: space.lg,
+          }}
+        >
           <TricolourRule width={28} />
           <Pressable
             accessibilityRole="button"
             onPress={finish}
             hitSlop={8}
-            style={({ pressed }) => ({ minHeight: TOUCH, minWidth: TOUCH, justifyContent: 'center', alignItems: 'flex-end', opacity: pressed ? 0.6 : 1 })}
+            style={({ pressed }) => ({
+              minHeight: TOUCH,
+              minWidth: TOUCH,
+              justifyContent: 'center',
+              alignItems: 'flex-end',
+              opacity: pressed ? 0.6 : 1,
+            })}
           >
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={{ ...fontFor(script, '600'), color: c.railInk, fontSize: type.md }}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={{ ...fontFor(script, '600'), color: c.railInk, fontSize: type.md }}
+            >
               {t('mobile.intro.skip')}
             </Text>
           </Pressable>
@@ -135,7 +151,17 @@ export function FirstLaunch({ onDone }: { onDone: () => void }) {
           style={{ flex: 1 }}
         >
           {PANES.map((id, i) => (
-            <View key={id} style={{ width, paddingHorizontal: space.xl, paddingTop: space.xl }}>
+            <Animated.ScrollView
+              key={id}
+              style={{ width }}
+              contentContainerStyle={{
+                paddingHorizontal: space.xl,
+                paddingTop: space.xl,
+                paddingBottom: space.lg,
+              }}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
               <Animated.View style={[{ gap: space.md, maxWidth: 520 }, i === 0 && textStyle]}>
                 {id === 'word' ? (
                   <>
@@ -163,7 +189,10 @@ export function FirstLaunch({ onDone }: { onDone: () => void }) {
                       {t(`mobile.intro.panes.${id}.body`, { more: t('nav.more') })}
                     </T>
                     {id === 'language' ? (
-                      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+                      <View
+                        accessibilityRole="radiogroup"
+                        style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}
+                      >
                         {(['en', 'hi'] as Lang[]).map((l) => (
                           <Chip
                             key={l}
@@ -177,12 +206,19 @@ export function FirstLaunch({ onDone }: { onDone: () => void }) {
                   </>
                 )}
               </Animated.View>
-            </View>
+            </Animated.ScrollView>
           ))}
         </Animated.ScrollView>
 
-        <Animated.View entering={animate ? FadeIn.delay(2100).duration(500) : undefined} style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.lg, gap: space.md }}>
-          <View accessible accessibilityLabel={t('mobile.intro.step', { step: page + 1, total: PANES.length })} style={{ flexDirection: 'row', gap: 6 }}>
+        <Animated.View
+          entering={animate ? FadeIn.delay(2100).duration(500) : undefined}
+          style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.lg, gap: space.md }}
+        >
+          <View
+            accessible
+            accessibilityLabel={t('mobile.intro.step', { step: page + 1, total: PANES.length })}
+            style={{ flexDirection: 'row', gap: 6 }}
+          >
             {PANES.map((id, i) => (
               <View
                 key={id}

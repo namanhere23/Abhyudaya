@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { motion, radius, space, TOUCH, type } from '../../theme/tokens';
-import { fontFor, MAX_FONT_SCALE } from '../../theme/typography';
+import { fontFor, MAX_FONT_SCALE, qa } from '../../theme/typography';
 import { useMotionLevel } from '../../theme/motion';
 import { useScript } from './text';
 
@@ -64,8 +64,22 @@ export function Button({
   const { c } = useTheme();
   const script = useScript();
   const press = usePressScale();
-  const bg = { primary: c.action, secondary: c.surface, ghost: 'transparent', danger: c.danger, light: '#ffffff', sun: c.brandSaffron }[variant];
-  const fg = { primary: c.actionInk, secondary: c.action, ghost: c.action, danger: c.inkInverse, light: c.rail, sun: c.rail }[variant];
+  const bg = {
+    primary: c.action,
+    secondary: c.surface,
+    ghost: 'transparent',
+    danger: c.danger,
+    light: '#ffffff',
+    sun: c.brandSaffron,
+  }[variant];
+  const fg = {
+    primary: c.actionInk,
+    secondary: c.action,
+    ghost: c.action,
+    danger: c.inkInverse,
+    light: c.rail,
+    sun: c.rail,
+  }[variant];
   const off = disabled || loading;
   const iconEl =
     typeof icon === 'function' || (typeof icon === 'object' && icon !== null && 'render' in icon) ? (
@@ -84,7 +98,11 @@ export function Button({
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       hitSlop={compact ? 4 : undefined}
-      style={[{ borderRadius: radius.card }, style?.alignSelf ? { alignSelf: style.alignSelf } : null, style?.flex !== undefined ? { flex: style.flex } : null]}
+      style={[
+        { borderRadius: radius.card },
+        style?.alignSelf ? { alignSelf: style.alignSelf } : null,
+        style?.flex !== undefined ? { flex: style.flex } : null,
+      ]}
     >
       {({ pressed }) => (
         <Animated.View
@@ -113,7 +131,7 @@ export function Button({
             style={{
               ...fontFor(script, '600'),
               color: fg,
-              fontSize: compact ? type.sm : type.md,
+              fontSize: qa(compact ? type.sm : type.md),
               textAlign: 'center',
               flexShrink: 1,
             }}

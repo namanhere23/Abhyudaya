@@ -68,7 +68,11 @@ function TabIcon({ name, color, focused }: { name: string; color: string; focuse
   const { c } = useTheme();
   const I = TAB_ICON[name]!;
   return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ alignItems: 'center' }}>
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ alignItems: 'center' }}
+    >
       <View
         style={{
           position: 'absolute',
@@ -101,7 +105,12 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         headerTitleAllowFontScaling: false,
         tabBarActiveTintColor: c.action,
         tabBarInactiveTintColor: c.inkMuted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: TOUCH + 16, paddingTop: 6 },
+        tabBarStyle: {
+          backgroundColor: c.surface,
+          borderTopColor: c.line,
+          minHeight: TOUCH + 16,
+          paddingTop: 6,
+        },
         tabBarLabelStyle: { ...fontFor(script, '600'), fontSize: type.xs, marginTop: 2 },
         tabBarAllowFontScaling: true,
         tabBarLabelPosition: 'below-icon',
@@ -157,7 +166,14 @@ export function RootNavigation() {
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme: Theme = {
     ...base,
-    colors: { ...base.colors, primary: c.action, background: c.page, card: c.surface, text: c.ink, border: c.line },
+    colors: {
+      ...base.colors,
+      primary: c.action,
+      background: c.page,
+      card: c.surface,
+      text: c.ink,
+      border: c.line,
+    },
     fonts: {
       regular: { fontFamily: fontFor(script, '400').fontFamily!, fontWeight: '400' },
       medium: { fontFamily: fontFor(script, '600').fontFamily!, fontWeight: '600' },
@@ -212,13 +228,21 @@ export function RootNavigation() {
             <Stack.Screen name="Scan" options={{ title: t('mobile.scan.title') }}>
               {({ navigation }) => <ScanScreen onFound={(id) => navigation.replace('Athlete', { id })} />}
             </Stack.Screen>
-            <Stack.Screen name="TestDay" component={TestDayScreen} options={{ title: t('mobile.testDay.title') }} />
+            <Stack.Screen
+              name="TestDay"
+              component={TestDayScreen}
+              options={{ title: t('mobile.testDay.title') }}
+            />
             <Stack.Screen
               name="CompetitionEntry"
               component={CompetitionEntryScreen}
               options={{ title: t('mobile.competition.competitions') }}
             />
-            <Stack.Screen name="Talent" component={TalentScreen} options={{ title: t('talent.mobile.title') }} />
+            <Stack.Screen
+              name="Talent"
+              component={TalentScreen}
+              options={{ title: t('talent.mobile.title') }}
+            />
             <Stack.Screen
               name="CoachReview"
               component={CoachReviewScreen}
@@ -241,7 +265,11 @@ export function RootNavigation() {
             <Stack.Screen name="VideoCapture" options={{ title: t('mobileVideo.title') }}>
               {({ route }) => <VideoCaptureScreen athleteId={route.params?.athleteId} />}
             </Stack.Screen>
-            <Stack.Screen name="Portal" component={PortalScreen} options={{ title: t('mobilePortal.title') }} />
+            <Stack.Screen
+              name="Portal"
+              component={PortalScreen}
+              options={{ title: t('mobilePortal.title') }}
+            />
           </>
         )}
       </Stack.Navigator>

@@ -69,7 +69,11 @@ export function AlertsScreen() {
               : t('mobile.alerts.offlineNever')}
           </Notice>
         )}
-        {message && <Notice icon={CircleCheck} tone="good">{message}</Notice>}
+        {message && (
+          <Notice icon={CircleCheck} tone="good">
+            {message}
+          </Notice>
+        )}
         {error && <T tone="danger">{error}</T>}
         {!inbox && loading ? <SkeletonRows count={3} /> : null}
         {inbox && !rows.length && !inbox.offline ? (
@@ -194,7 +198,16 @@ function CaseCard({
   return (
     <Card style={{ paddingLeft: space.lg + 4 }}>
       {/* Severity edge: red when overdue, Chakra otherwise; the badge says the same in words. */}
-      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: c.overdue ? col.danger : col.action }} />
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 4,
+          backgroundColor: c.overdue ? col.danger : col.action,
+        }}
+      />
       <View style={{ gap: space.xs }}>
         <View
           style={{

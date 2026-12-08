@@ -1,7 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '../theme/ThemeProvider';
 import { useMotionLevel } from '../theme/motion';
 import { radius, space } from '../theme/tokens';
@@ -16,7 +22,11 @@ function Horizon({ size, sunStyle }: { size: number; sunStyle: object }) {
   const { c } = useTheme();
   const lanes = [0.34, 0.46, 0.58, 0.7];
   return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size * 0.62 }}>
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ width: size, height: size * 0.62 }}
+    >
       <Svg width={size} height={size * 0.62} viewBox="0 0 100 62">
         {lanes.map((r, i) => (
           <Path
@@ -29,7 +39,12 @@ function Horizon({ size, sunStyle }: { size: number; sunStyle: object }) {
           />
         ))}
       </Svg>
-      <Animated.View style={[{ position: 'absolute', left: size / 2 - size * 0.09, top: size * 0.62 - size * 0.2 }, sunStyle]}>
+      <Animated.View
+        style={[
+          { position: 'absolute', left: size / 2 - size * 0.09, top: size * 0.62 - size * 0.2 },
+          sunStyle,
+        ]}
+      >
         <Svg width={size * 0.18} height={size * 0.18} viewBox="0 0 20 20">
           <Circle cx={10} cy={10} r={9} fill={c.brandSaffron} />
         </Svg>
@@ -43,7 +58,15 @@ function Horizon({ size, sunStyle }: { size: number; sunStyle: object }) {
  * very first arrival after sign-in the sun rises into place (the end of the first-launch story); every
  * later visit shows it already risen.
  */
-export function DawnBand({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: ReactNode }) {
+export function DawnBand({
+  title,
+  eyebrow,
+  children,
+}: {
+  title: string;
+  eyebrow?: string;
+  children?: ReactNode;
+}) {
   const { c } = useTheme();
   const level = useMotionLevel();
   const [first, setFirst] = useState<boolean | null>(null);
@@ -81,13 +104,23 @@ export function DawnBand({ title, eyebrow, children }: { title: string; eyebrow?
       style={{
         backgroundColor: c.rail,
         borderRadius: radius.card + 4,
+        // In dark mode Raat sits almost on the page colour: a hairline keeps the band's edge.
+        borderWidth: 1,
+        borderColor: c.line,
         padding: space.lg,
         paddingBottom: space.lg,
         overflow: 'hidden',
         gap: space.md,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.md }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: space.md,
+        }}
+      >
         {eyebrow ? (
           <T size="sm" weight="600" style={{ color: c.railInk, paddingBottom: space.xs }}>
             {eyebrow}
@@ -101,7 +134,10 @@ export function DawnBand({ title, eyebrow, children }: { title: string; eyebrow?
         {title}
       </T>
       {/* Horizon rule: the tricolour, as on the first launch. */}
-      <View style={{ flexDirection: 'row', height: 2, marginHorizontal: -space.lg }} importantForAccessibility="no-hide-descendants">
+      <View
+        style={{ flexDirection: 'row', height: 2, marginHorizontal: -space.lg }}
+        importantForAccessibility="no-hide-descendants"
+      >
         <View style={{ flex: 1, backgroundColor: c.brandSaffron }} />
         <View style={{ flex: 1, backgroundColor: 'rgba(201,212,242,0.35)' }} />
         <View style={{ flex: 1, backgroundColor: c.brandGreen }} />

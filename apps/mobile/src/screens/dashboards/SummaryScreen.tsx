@@ -133,27 +133,27 @@ export function SummaryScreen({
               {s.dataAsOf ? t('dash.dataAsOf', { date: fmtDate(s.dataAsOf) }) : t('dash.notComputed')}
             </T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            {kpiLines(s, lang).map((k) => (
-              <Card key={k.code} style={{ flexGrow: 1, flexBasis: 150 }}>
-                <View style={{ gap: space.xs }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+              {kpiLines(s, lang).map((k) => (
+                <Card key={k.code} style={{ flexGrow: 1, flexBasis: 150 }}>
+                  <View style={{ gap: space.xs }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+                      <T size="sm" tone="muted">
+                        {k.name}
+                      </T>
+                      {k.trend && k.change && (
+                        <Badge
+                          label={`${k.change} · ${t(`dash.trend.${k.trend}`)}`}
+                          tone={k.trend === 'better' ? 'good' : k.trend === 'worse' ? 'watch' : 'none'}
+                        />
+                      )}
+                    </View>
+                    <Score size="xl">{k.value}</Score>
                     <T size="sm" tone="muted">
-                      {k.name}
+                      {k.previous === null ? t('dash.noPrevious') : t('dash.previous', { value: k.previous })}
                     </T>
-                    {k.trend && k.change && (
-                      <Badge
-                        label={`${k.change} · ${t(`dash.trend.${k.trend}`)}`}
-                        tone={k.trend === 'better' ? 'good' : k.trend === 'worse' ? 'watch' : 'none'}
-                      />
-                    )}
                   </View>
-                  <Score size="xl">{k.value}</Score>
-                  <T size="sm" tone="muted">
-                    {k.previous === null ? t('dash.noPrevious') : t('dash.previous', { value: k.previous })}
-                  </T>
-                </View>
-              </Card>
-            ))}
+                </Card>
+              ))}
             </View>
             {s.children.length > 0 && (
               <Section title={t(`dash.children.${s.childLevel}`)}>

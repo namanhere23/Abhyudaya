@@ -37,7 +37,9 @@ export function SyncScreen() {
           </T>
         </View>
         <T tone="muted">
-          {last ? t('mobile.sync.lastSynced', { time: `${fmtDate(last)} ${fmtTime(last, lang)}` }) : t('mobile.sync.neverSynced')}
+          {last
+            ? t('mobile.sync.lastSynced', { time: `${fmtDate(last)} ${fmtTime(last, lang)}` })
+            : t('mobile.sync.neverSynced')}
         </T>
         {phaseLine ? <T tone="danger">{phaseLine}</T> : null}
         {nextSyncAt && status?.phase !== 'syncing' ? (
@@ -89,7 +91,11 @@ export function SyncScreen() {
                       await syncNow();
                     }}
                   />
-                  <Button variant="secondary" label={t('mobile.sync.discard')} onPress={() => void store?.discard(p.clientId)} />
+                  <Button
+                    variant="secondary"
+                    label={t('mobile.sync.discard')}
+                    onPress={() => void store?.discard(p.clientId)}
+                  />
                 </>
               )}
             </View>

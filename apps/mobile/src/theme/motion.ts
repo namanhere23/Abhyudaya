@@ -13,7 +13,11 @@ export type MotionLevel = 'full' | 'lite';
 const LOW_END_BYTES = 3 * 1024 ** 3;
 const LOW_END_ANDROID_API = 29;
 
-export function isLowEndDevice(info: { os: string; totalMemory: number | null; apiLevel: number | null }): boolean {
+export function isLowEndDevice(info: {
+  os: string;
+  totalMemory: number | null;
+  apiLevel: number | null;
+}): boolean {
   if (info.totalMemory !== null && info.totalMemory > 0 && info.totalMemory < LOW_END_BYTES) return true;
   if (info.os === 'android' && info.apiLevel !== null && info.apiLevel < LOW_END_ANDROID_API) return true;
   return false;

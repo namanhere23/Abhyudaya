@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Delete } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { dark, radius, space, TOUCH, type } from '../theme/tokens';
-import { fontFor, MAX_FONT_SCALE } from '../theme/typography';
+import { fontFor, HEADLINE_MAX_SCALE, MAX_FONT_SCALE, qa, qaHeadline } from '../theme/typography';
 import { haptic } from '../lib/haptics';
 import { useScript } from './ui';
 import { BrandMark, TricolourRule } from './brand';
@@ -35,13 +35,24 @@ interface PinEntryProps {
   onRecover: () => void;
 }
 
-export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, onSubmit, onRecover }: PinEntryProps) {
+export function PinEntry({
+  stage,
+  name,
+  length,
+  canSubmit,
+  busy,
+  error,
+  onKey,
+  onSubmit,
+  onRecover,
+}: PinEntryProps) {
   const { t, i18n } = useTranslation();
   const { c, scheme } = useTheme();
   const script = useScript();
   const { bottom } = useSafeAreaInsets();
   const disabled = !canSubmit || busy;
-  const hint = stage === 'unlock' && !name ? t('mobile.pin.unlockOffline') : t(`mobile.pin.${stage}Hint`, { name });
+  const hint =
+    stage === 'unlock' && !name ? t('mobile.pin.unlockOffline') : t(`mobile.pin.${stage}Hint`, { name });
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: c.rail }]}>
@@ -49,7 +60,12 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
         <View style={styles.frame}>
           <View style={styles.brand}>
             <BrandMark size={30} color="#ffffff" />
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.wordmark, fontFor(script, '700'), { color: ON_NIGHT.title }]}>{t('app.name')}</Text>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={[styles.wordmark, fontFor(script, '700'), { color: ON_NIGHT.title }]}
+            >
+              {t('app.name')}
+            </Text>
           </View>
 
           <View style={styles.intro}>
@@ -57,9 +73,17 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
               <View style={styles.step}>
                 <View style={styles.track} aria-hidden>
                   <View style={[styles.segment, { backgroundColor: c.brandSaffron }]} />
-                  <View style={[styles.segment, { backgroundColor: stage === 'confirm' ? c.brandSaffron : 'rgba(201,212,242,0.3)' }]} />
+                  <View
+                    style={[
+                      styles.segment,
+                      { backgroundColor: stage === 'confirm' ? c.brandSaffron : 'rgba(201,212,242,0.3)' },
+                    ]}
+                  />
                 </View>
-                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.stepLabel, fontFor(script, '600'), { color: c.railInk }]}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
+                  style={[styles.stepLabel, fontFor(script, '600'), { color: c.railInk }]}
+                >
                   {t('mobile.pin.step', { step: stage === 'create' ? 1 : 2 })}
                 </Text>
               </View>
@@ -67,13 +91,35 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
             {stage === 'unlock' && <TricolourRule width={36} style={{ marginBottom: space.md }} />}
             <Text
               accessibilityRole="header"
-              maxFontSizeMultiplier={MAX_FONT_SCALE}
-              style={[styles.title, fontFor(script, '800'), { color: ON_NIGHT.title, letterSpacing: i18n.language === 'hi' ? 0 : -1.2, lineHeight: Math.round(type.display * (script === 'hi' ? 1.5 : 1.15)) }]}
+              maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
+              style={[
+                styles.title,
+                fontFor(script, '800'),
+                {
+                  color: ON_NIGHT.title,
+                  fontSize: qaHeadline(type.display),
+                  letterSpacing: i18n.language === 'hi' ? 0 : -1.2,
+                  lineHeight: qaHeadline(Math.round(type.display * (script === 'hi' ? 1.5 : 1.15))),
+                },
+              ]}
             >
               {t(`mobile.pin.${stage}Title`)}
             </Text>
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.hint, fontFor(script, '400'), { color: c.railInk, lineHeight: script === 'hi' ? 28 : 24 }]}>{hint}</Text>
-            <View style={styles.slots} accessible accessibilityLabel={t('mobile.pin.entered', { count: length })}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={[
+                styles.hint,
+                fontFor(script, '400'),
+                { color: c.railInk, fontSize: qa(type.md), lineHeight: qa(script === 'hi' ? 28 : 24) },
+              ]}
+            >
+              {hint}
+            </Text>
+            <View
+              style={styles.slots}
+              accessible
+              accessibilityLabel={t('mobile.pin.entered', { count: length })}
+            >
               {Array.from({ length: MAX_PIN_LENGTH }, (_, i) => {
                 const current = i === length;
                 const filled = i < length;
@@ -90,15 +136,40 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                       },
                     ]}
                   >
-                    <View style={[filled ? styles.dot : styles.dash, { backgroundColor: filled ? '#ffffff' : current ? c.brandSaffron : 'rgba(201,212,242,0.5)' }]} />
+                    <View
+                      style={[
+                        filled ? styles.dot : styles.dash,
+                        {
+                          backgroundColor: filled
+                            ? '#ffffff'
+                            : current
+                              ? c.brandSaffron
+                              : 'rgba(201,212,242,0.5)',
+                        },
+                      ]}
+                    />
                   </View>
                 );
               })}
             </View>
-            {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, fontFor(script, '600'), { color: ON_NIGHT.error }]}>{error}</Text>}
+            {error && (
+              <Text
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={[styles.error, fontFor(script, '600'), { color: ON_NIGHT.error }]}
+              >
+                {error}
+              </Text>
+            )}
           </View>
 
-          <View style={[styles.controls, { backgroundColor: c.surface, borderColor: c.line, paddingBottom: space.lg + bottom }]}>
+          <View
+            style={[
+              styles.controls,
+              { backgroundColor: c.surface, borderColor: c.line, paddingBottom: space.lg + bottom },
+            ]}
+          >
             <View style={styles.pad}>
               {KEY_ROWS.map((row) => (
                 <View key={row[1]} style={styles.row}>
@@ -120,7 +191,13 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                           style={({ pressed }) => [
                             styles.key,
                             {
-                              backgroundColor: pressed ? c.actionSoft : deleting ? 'transparent' : scheme === 'dark' ? c.page : c.surfaceSunken,
+                              backgroundColor: pressed
+                                ? c.actionSoft
+                                : deleting
+                                  ? 'transparent'
+                                  : scheme === 'dark'
+                                    ? c.page
+                                    : c.surfaceSunken,
                               borderColor: scheme === 'outdoor' && !deleting ? c.lineStrong : 'transparent',
                             },
                           ]}
@@ -128,7 +205,11 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                           {deleting ? (
                             <Delete aria-hidden size={26} color={c.inkMuted} strokeWidth={1.75} />
                           ) : (
-                            <Text aria-hidden maxFontSizeMultiplier={1.4} style={[styles.digit, fontFor('en', '600'), { color: c.ink }]}>
+                            <Text
+                              aria-hidden
+                              maxFontSizeMultiplier={1.4}
+                              style={[styles.digit, fontFor('en', '600'), { color: c.ink }]}
+                            >
                               {key}
                             </Text>
                           )}
@@ -145,10 +226,22 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
               accessibilityState={{ disabled, busy }}
               disabled={disabled}
               onPress={onSubmit}
-              style={({ pressed }) => [styles.primary, { backgroundColor: disabled ? c.surfaceSunken : c.action, opacity: pressed ? 0.85 : 1 }]}
+              style={({ pressed }) => [
+                styles.primary,
+                { backgroundColor: disabled ? c.surfaceSunken : c.action, opacity: pressed ? 0.85 : 1 },
+              ]}
             >
               {busy && <ActivityIndicator color={c.inkMuted} />}
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.actionText, fontFor(script, '700'), { color: disabled ? c.inkMuted : c.actionInk }]}>{t(`mobile.pin.${stage}Action`)}</Text>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={[
+                  styles.actionText,
+                  fontFor(script, '700'),
+                  { color: disabled ? c.inkMuted : c.actionInk },
+                ]}
+              >
+                {t(`mobile.pin.${stage}Action`)}
+              </Text>
             </Pressable>
             {stage === 'unlock' && (
               <Pressable
@@ -158,7 +251,12 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                 onPress={onRecover}
                 style={({ pressed }) => [styles.recover, { opacity: pressed ? 0.7 : 1 }]}
               >
-                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.recoverText, fontFor(script, '600'), { color: c.action }]}>{t('mobile.pin.forgot')}</Text>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
+                  style={[styles.recoverText, fontFor(script, '600'), { color: c.action }]}
+                >
+                  {t('mobile.pin.forgot')}
+                </Text>
               </Pressable>
             )}
           </View>
@@ -172,7 +270,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scroll: { flexGrow: 1, alignItems: 'center' },
   frame: { width: '100%', maxWidth: 440, flexGrow: 1 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.lg, marginHorizontal: space.xl },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: space.lg,
+    marginHorizontal: space.xl,
+  },
   wordmark: { flexShrink: 1, fontSize: type.lg, fontWeight: '700', letterSpacing: -0.4 },
   intro: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xl, paddingVertical: space.xxl },
   step: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: space.md },
@@ -182,17 +286,47 @@ const styles = StyleSheet.create({
   title: { fontSize: type.display },
   hint: { marginTop: space.sm, fontSize: type.md, lineHeight: 24 },
   slots: { flexDirection: 'row', gap: space.sm, marginTop: space.xl },
-  slot: { flex: 1, height: 52, maxWidth: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card },
+  slot: {
+    flex: 1,
+    height: 52,
+    maxWidth: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.card,
+  },
   dot: { width: 10, height: 10, borderRadius: 5 },
   dash: { width: 8, height: 2, borderRadius: 1 },
   error: { marginTop: space.md, fontSize: type.sm, lineHeight: 21 },
-  controls: { borderTopLeftRadius: radius.sheet + 8, borderTopRightRadius: radius.sheet + 8, borderTopWidth: 0, paddingHorizontal: space.xl, paddingTop: space.xl },
+  controls: {
+    borderTopLeftRadius: radius.sheet + 8,
+    borderTopRightRadius: radius.sheet + 8,
+    borderTopWidth: 0,
+    paddingHorizontal: space.xl,
+    paddingTop: space.xl,
+  },
   pad: { width: '100%', maxWidth: 312, alignSelf: 'center', gap: space.sm },
   row: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  key: { width: 66, maxWidth: '100%', minHeight: 62, justifyContent: 'center', alignItems: 'center', borderRadius: 26, borderWidth: 1 },
+  key: {
+    width: 66,
+    maxWidth: '100%',
+    minHeight: 62,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 26,
+    borderWidth: 1,
+  },
   digit: { fontSize: type.xxl, fontVariant: ['tabular-nums'], textAlign: 'center' },
-  primary: { minHeight: 54, marginTop: space.xl, padding: space.md, borderRadius: radius.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  primary: {
+    minHeight: 54,
+    marginTop: space.xl,
+    padding: space.md,
+    borderRadius: radius.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+  },
   actionText: { fontWeight: '700', fontSize: type.md, textAlign: 'center', flexShrink: 1 },
   recover: { minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
   recoverText: { fontSize: type.sm, fontWeight: '600', textAlign: 'center' },

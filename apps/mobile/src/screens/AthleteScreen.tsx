@@ -5,7 +5,21 @@ import { allowsPurpose } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Building2, UsersRound } from 'lucide-react-native';
-import { Badge, Card, EmptyState, Icon, LaneBar, Row, Score, Screen, Section, SectionTitle, Skeleton, T, type Tone } from '../components/ui';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  Icon,
+  LaneBar,
+  Row,
+  Score,
+  Screen,
+  Section,
+  SectionTitle,
+  Skeleton,
+  T,
+  type Tone,
+} from '../components/ui';
 import { SummaryCard } from './narratives/SummaryCard';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athleteAnalytics, athleteDetail } from '../offline/repos';
@@ -64,7 +78,14 @@ export function AthleteScreen({ id }: { id: string }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View
             importantForAccessibility="no-hide-descendants"
-            style={{ width: 56, height: 56, borderRadius: radius.card + 4, backgroundColor: c.action, alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: radius.card + 4,
+              backgroundColor: c.action,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <T size="lg" weight="800" tone="inverse">
               {a.nameEn
@@ -81,7 +102,11 @@ export function AthleteScreen({ id }: { id: string }) {
               {name}
             </T>
             <T size="sm" tone="muted" selectable>
-              {[a.humanId, t('mobile.athletes.age', { age: ageOn(a.dateOfBirth, todayIst()) }), t(`sex.${a.sex}`)].join(' · ')}
+              {[
+                a.humanId,
+                t('mobile.athletes.age', { age: ageOn(a.dateOfBirth, todayIst()) }),
+                t(`sex.${a.sex}`),
+              ].join(' · ')}
             </T>
           </View>
         </View>
@@ -94,7 +119,15 @@ export function AthleteScreen({ id }: { id: string }) {
           </View>
         ) : null}
         <View style={{ gap: space.xs, paddingTop: space.md, borderTopWidth: 1, borderTopColor: c.line }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: space.sm,
+              flexWrap: 'wrap',
+            }}
+          >
             <T weight="600">{t('mobile.consent.title')}</T>
             <Badge label={t(`mobile.consent.${status}`)} tone={CONSENT_TONE[status] ?? 'none'} />
           </View>
@@ -119,7 +152,9 @@ export function AthleteScreen({ id }: { id: string }) {
 
       <Section title={t('mobile.athlete.squads')}>
         {detail.squads.length ? (
-          detail.squads.map((q) => <Row key={q.id} icon={UsersRound} title={q.name} subtitle={q.institutionName} />)
+          detail.squads.map((q) => (
+            <Row key={q.id} icon={UsersRound} title={q.name} subtitle={q.institutionName} />
+          ))
         ) : (
           <View style={{ padding: space.lg }}>
             <T tone="muted">{t('mobile.athlete.noSquad')}</T>
@@ -222,8 +257,22 @@ function PerformanceCard({
                     </T>
                     <Score size="xl">{m.score === null ? '—' : String(Math.round(m.score))}</Score>
                     {m.score !== null ? (
-                      <View style={{ height: 6, borderRadius: radius.pill, backgroundColor: c.surfaceSunken, overflow: 'hidden' }}>
-                        <View style={{ height: 6, width: `${Math.max(0, Math.min(100, m.score))}%`, backgroundColor: c.action, borderRadius: radius.pill }} />
+                      <View
+                        style={{
+                          height: 6,
+                          borderRadius: radius.pill,
+                          backgroundColor: c.surfaceSunken,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <View
+                          style={{
+                            height: 6,
+                            width: `${Math.max(0, Math.min(100, m.score))}%`,
+                            backgroundColor: c.action,
+                            borderRadius: radius.pill,
+                          }}
+                        />
                       </View>
                     ) : null}
                     <T size="xs" tone="muted">

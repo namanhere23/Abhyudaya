@@ -76,14 +76,32 @@ function Lane({
 }
 
 /** Two runners, saffron and green, lapping their lanes: athletes in motion, never stopping. */
-function Runner({ cx, horizon, r, color, period }: { cx: number; horizon: number; r: number; color: string; period: number }) {
+function Runner({
+  cx,
+  horizon,
+  r,
+  color,
+  period,
+}: {
+  cx: number;
+  horizon: number;
+  r: number;
+  color: string;
+  period: number;
+}) {
   const length = Math.PI * r;
   const dash = Math.max(10, length * 0.08);
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(1400, withRepeat(withTiming(1, { duration: period, easing: Easing.inOut(Easing.sin) }), -1, true));
+    t.value = withDelay(
+      1400,
+      withRepeat(withTiming(1, { duration: period, easing: Easing.inOut(Easing.sin) }), -1, true),
+    );
   }, [t, period]);
-  const props = useAnimatedProps(() => ({ strokeDashoffset: interpolate(t.value, [0, 1], [dash, -length + dash]), strokeOpacity: Math.min(1, t.value * 6) }));
+  const props = useAnimatedProps(() => ({
+    strokeDashoffset: interpolate(t.value, [0, 1], [dash, -length + dash]),
+    strokeOpacity: Math.min(1, t.value * 6),
+  }));
   return (
     <APath
       d={`M ${cx - r} ${horizon} A ${r} ${r} 0 0 1 ${cx + r} ${horizon}`}
@@ -160,7 +178,10 @@ export function DawnScene({
     const t = Math.min(1, Math.max(0, (play.value - 1500) / 600));
     return {
       opacity: t * (0.45 + 0.55 * Math.min(1, progress.value / Math.max(1, steps))),
-      transform: [{ translateX: g.cx - raysBox / 2 }, { translateY: sunY(play.value, progress.value) - raysBox / 2 }],
+      transform: [
+        { translateX: g.cx - raysBox / 2 },
+        { translateY: sunY(play.value, progress.value) - raysBox / 2 },
+      ],
     };
   });
   const horizonProps = useAnimatedProps(() => {
@@ -168,7 +189,9 @@ export function DawnScene({
     return { strokeDashoffset: (1 - t) * width };
   });
   // Lanes drift a little against the swipe: parallax at about a twentieth of the page movement.
-  const lanesStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -progress.value * width * 0.04 }] }));
+  const lanesStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: -progress.value * width * 0.04 }],
+  }));
 
   const rays = useMemo(
     () =>
@@ -197,21 +220,46 @@ export function DawnScene({
       <Animated.View style={[layer, lanesStyle]}>
         <Svg width={width} height={height}>
           {Array.from({ length: LANES }, (_, i) => (
-            <Lane key={i} i={i} cx={g.cx} horizon={g.horizon} r={g.r0 + g.gap * i} play={play} animate={animate} />
+            <Lane
+              key={i}
+              i={i}
+              cx={g.cx}
+              horizon={g.horizon}
+              r={g.r0 + g.gap * i}
+              play={play}
+              animate={animate}
+            />
           ))}
           {animate ? (
             <>
-              <Runner cx={g.cx} horizon={g.horizon} r={g.r0 + g.gap * 2} color={c.brandSaffron} period={5200} />
+              <Runner
+                cx={g.cx}
+                horizon={g.horizon}
+                r={g.r0 + g.gap * 2}
+                color={c.brandSaffron}
+                period={5200}
+              />
               <Runner cx={g.cx} horizon={g.horizon} r={g.r0 + g.gap * 5} color={c.brandGreen} period={6800} />
             </>
           ) : null}
         </Svg>
       </Animated.View>
-      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: raysBox, height: raysBox }, raysStyle]}>
+      <Animated.View
+        style={[{ position: 'absolute', left: 0, top: 0, width: raysBox, height: raysBox }, raysStyle]}
+      >
         <Svg width={raysBox} height={raysBox}>
           <G x={raysBox / 2} y={raysBox / 2}>
             {rays.map((r, k) => (
-              <Line key={k} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} stroke={c.brandGlow} strokeWidth={2} strokeLinecap="round" />
+              <Line
+                key={k}
+                x1={r.x1}
+                y1={r.y1}
+                x2={r.x2}
+                y2={r.y2}
+                stroke={c.brandGlow}
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
             ))}
           </G>
         </Svg>
@@ -228,8 +276,20 @@ export function DawnScene({
           strokeDasharray={[width, width]}
           animatedProps={horizonProps}
         />
-        <APath d={`M0 ${g.horizon} H${third}`} stroke={c.brandSaffron} strokeWidth={3} strokeDasharray={[width, width]} animatedProps={horizonProps} />
-        <APath d={`M${third * 2} ${g.horizon} H${width}`} stroke={c.brandGreen} strokeWidth={3} strokeDasharray={[width, width]} animatedProps={horizonProps} />
+        <APath
+          d={`M0 ${g.horizon} H${third}`}
+          stroke={c.brandSaffron}
+          strokeWidth={3}
+          strokeDasharray={[width, width]}
+          animatedProps={horizonProps}
+        />
+        <APath
+          d={`M${third * 2} ${g.horizon} H${width}`}
+          stroke={c.brandGreen}
+          strokeWidth={3}
+          strokeDasharray={[width, width]}
+          animatedProps={horizonProps}
+        />
       </Svg>
     </View>
   );

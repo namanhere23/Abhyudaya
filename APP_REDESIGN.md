@@ -220,4 +220,84 @@ visible, and reduced motion shows the panes with no dawn animation.
 | 3 Design system | Done | `theme/typography.ts` (roles, Noto Sans + Noto Sans Devanagari, per-script leading, 200% cap), `theme/fonts.ts`, `theme/motion.ts` (reduce-motion + low-end detection), `lib/haptics.ts`, tokens (`lineInput`, brand colours, `xxxl`, sheet radius, motion), `components/brand.tsx` (SVG mark, tricolour rule), `components/ui/` (text, button, fields, surfaces, feedback, lane), Lucide tab icons with the saffron marker, Noto headers. Font loading lands with phase 4 (App root). |
 | 4 First launch | Done | `screens/intro/DawnScene.tsx` (lanes draw, sun rises, rays and tricolour horizon, two runners lapping; stacked layers moved by view transforms so web and native behave alike), `screens/intro/FirstLaunch.tsx` (four panes, the sun climbs with each, Skip, language choice, `kp.introSeen`), App root (fonts behind the native splash with a 4 s safety, gesture root, intro only for a signed-out new install). Reduced motion, low-end phones and screen readers get the finished frame. The first-arrival band lands with the Today screen in phase 5. |
 | 5 Screens | Done | Sign-in and PIN on Raat with the form or keypad on a chalk sheet; Today (header hidden, `DawnBand` hero whose sun rises on the first arrival, squad tiles, "Record the 06:00 session" slot actions, sticky thumb-zone button); Athletes (search, initials, virtualised list, sticky Scan button); Tests; Athlete (hero, lanes for scores, goals and attendance, skeleton); Alerts (notices, skeleton, severity edge, success haptic); More (grouped rows with icons, phone modules first); Sync; Dashboard (two-up KPIs, skeleton, error with retry, grouped drill-down); Portal (percentile lanes with a median tick, goal lanes); Achievements (lanes); Test day (personal-best celebration, `bestValue` and `isPersonalBest` with tests); success haptics on saves. Remaining screens (Talent, Coach review, Competition, Video, Record session) inherit the kit. |
-| 6 QA | Next | Typecheck, lint, tests, web-build screenshots (small, large, tablet, dark, Hindi, 200%, offline) |
+| 6 QA | Done | See §4. |
+
+---
+
+## 4. QA (phase 6)
+
+**Checks:** `pnpm typecheck` clean in every workspace; ESLint clean on `apps/mobile`; mobile tests 78/78
+(including the new personal-best helper tests and the web-token sync test), i18n 5/5 (English and Hindi
+parity), web 200/200.
+
+**Screenshots:** `apps/mobile/scripts/qa-shots.mjs` drives the Expo web build with Playwright against the
+demo API: first launch (dawn, three panes), SMS sign-in with the demo code, PIN creation, Today, Alerts,
+Athletes, Tests, More and an athlete profile. Contact sheets per variant are in `docs/design/mobile/`:
+`small` (360×740), `large` (412×915), `tablet` (800×1280), `dark`, `hindi`, `large-text` (200%) and
+`offline`. Every variant ran the whole flow, signing in as the demo coach against the real API.
+
+**Found in screenshots and fixed:**
+
+| Problem | Fix |
+| --- | --- |
+| Every primary button invisible on web (an animated `Pressable` lost its style function) | `Button` is a plain `Pressable` around an animated view |
+| SVG groups moved with `translateX` props are rejected by react-native-svg on web | Dawn scene split into layers moved by view transforms |
+| Lane fill wrong on tablet (36/40 drawn at 25%) | Lane measures its track and animates a pixel width |
+| Today greeting wrapped to three lines beside the sunrise; duplicate "Today" header | Date and sunrise on one row, greeting full width; header hidden |
+| Dark theme: Raat almost equals the page, so the band, avatar and sign-in sheet lost their edges | Hairline borders; sign-in sheet on the raised surface in dark mode |
+| Athletes list full-width on tablets while its search box was centred | List content in the same centred 720 dp column |
+| 200%: onboarding text ran under the footer, headlines broke mid-word, PIN title did not grow | Panes scroll vertically; headlines scale to 1.3× at most (body text reaches 200%) |
+| Hindi headlines had over-generous leading | Large Devanagari roles at 1.45× line height; running text keeps 1.75× |
+
+**Not verified (no device or emulator on this machine):** frame rate on a mid-range Android phone, native
+haptics, the native splash and adaptive icon on a launcher, and TalkBack/VoiceOver. These need one EAS
+preview build on a real phone (see §5).
+
+---
+
+## 5. Final report
+
+### Direction
+
+"A running track at dawn." Lanes are the structure (lists, the one chart style), the saffron sun is the
+one warm thing that moves (the first launch, the current tab, personal bests), and night indigo (Raat) is
+where the day begins (launch, sign-in, PIN). Working screens are chalk-white and calm. Tokens are the
+web's: Raat `#0A1230`, Chakra `#1B3A93`, chalk `#F6F5F1`, ink `#12141C`, Kesari `#F08A24` (text-safe
+`#B4500A`), Hara `#128A4A`; Noto Sans and Noto Sans Devanagari; 4 dp spacing; radii 8/12/20/pill; motion
+120/200/320 ms.
+
+### Screens changed
+
+Sign-in, Create PIN and Unlock, Today, Athletes, Tests, Athlete, Alerts, More, Sync, Dashboard summary,
+Portal, Achievements and Test day (with the personal-best celebration). Record session, Competition
+entry, Talent, Coach review and Video capture keep their layouts and pick up the new kit (type, buttons,
+fields, chips, rows, badges, states) plus success haptics on save. New: the first-launch sequence and the
+Today dawn band.
+
+### Renamed, and kept on purpose
+
+Renamed: every user-facing string (English and Hindi), app name, icon, adaptive icon, splash, favicon, mark
+asset, docs. Kept, with reasons in §1.5: `ios.bundleIdentifier` / `android.package`
+(`in.gov.up.khelpragati`), Expo `slug` / `owner` / EAS `projectId`, the SQLite file and web IndexedDB
+names, the `khel:v1:` ID-card QR prefix, the `x-khel-signature` sync header, the old export format name
+(still restorable) and the internal `@khel/*` package scope. The deep-link `scheme` is now `abhyudaya`
+(nothing linked to the old one).
+
+### Outside the code
+
+- **Store listings / EAS:** the app is still `in.gov.up.khelpragati`. If you want the ID to say Abhyudaya,
+  do it before any store release: create the new ID in EAS (new Android keystore, new iOS bundle), and
+  note that installed preview builds will not update in place.
+- **Firebase / OAuth:** none are configured in this app (no `google-services.json`, no OAuth redirects), so
+  nothing to change.
+- **A real-device pass:** run one EAS preview build (`eas build -p android --profile preview`) on a
+  mid-range Android phone to confirm 60 fps for the dawn, haptics, the adaptive icon and TalkBack labels.
+
+### Known limitations
+
+- Tabs are the same for every role (A-15): an athlete or guardian still reaches their portal through More.
+  This needs a product decision.
+- The first-launch sequence and celebration were checked on the web build only; the reduced-motion and
+  low-end paths were checked by code, not on a device.
+- `EXPO_PUBLIC_QA_FONT_SCALE` exists only so the web build can preview 200% text; it is unset in real
+  builds.

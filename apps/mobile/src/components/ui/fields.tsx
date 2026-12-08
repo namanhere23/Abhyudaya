@@ -3,7 +3,7 @@ import { Pressable, Switch, Text, TextInput, View, type TextInputProps } from 'r
 import { Search } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { radius, space, TOUCH, type } from '../../theme/tokens';
-import { fontFor, MAX_FONT_SCALE } from '../../theme/typography';
+import { fontFor, MAX_FONT_SCALE, qa } from '../../theme/typography';
 import { haptic } from '../../lib/haptics';
 import { Icon } from './button';
 import { T, useScript } from './text';
@@ -21,7 +21,7 @@ function useInputStyle(focused: boolean, error?: boolean) {
     backgroundColor: c.surface,
     color: c.ink,
     ...fontFor(script, '400'),
-    fontSize: type.md,
+    fontSize: qa(type.md),
   } as const;
 }
 
@@ -70,7 +70,15 @@ export function Field({
 }
 
 /** Search box with a leading icon; the placeholder doubles as the accessible name. */
-export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
+export function SearchField({
+  value,
+  onChangeText,
+  placeholder,
+}: {
+  value: string;
+  onChangeText: (v: string) => void;
+  placeholder: string;
+}) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   const style = useInputStyle(focused);
@@ -135,7 +143,7 @@ export function Chip({
     >
       <Text
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={{ ...fontFor(script, '600'), color: selected ? c.inkInverse : c.ink, fontSize: type.sm }}
+        style={{ ...fontFor(script, '600'), color: selected ? c.inkInverse : c.ink, fontSize: qa(type.sm) }}
       >
         {label}
       </Text>
@@ -156,7 +164,15 @@ export function SwitchRow({
 }) {
   const { c } = useTheme();
   return (
-    <View style={{ minHeight: TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm }}>
+    <View
+      style={{
+        minHeight: TOUCH + 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        paddingVertical: space.sm,
+      }}
+    >
       <View style={{ flex: 1, gap: 2 }}>
         <T weight="600">{label}</T>
         {hint ? (

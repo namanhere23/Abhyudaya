@@ -43,7 +43,11 @@ export function TodayScreen({ onRecord }: { onRecord: (params: RecordParams) => 
   return (
     <Screen
       topInset
-      footer={hasSquads ? <Button label={t('mobile.today.recordSession')} icon={NotebookPen} onPress={() => onRecord({})} /> : undefined}
+      footer={
+        hasSquads ? (
+          <Button label={t('mobile.today.recordSession')} icon={NotebookPen} onPress={() => onRecord({})} />
+        ) : undefined
+      }
     >
       <DawnBand title={t(`mobile.today.${greetingKey()}`, { name: firstName })} eyebrow={fmtDate(today)}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>

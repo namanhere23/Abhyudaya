@@ -5,7 +5,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { BadgeView, GamInsights } from '@khel/api-client';
 import type { Lang } from '@khel/i18n';
 import { useApp } from '../../state/AppContext';
-import { useTheme } from '../../theme/ThemeProvider';
 import { Badge, Card, EmptyState, Screen, Score, SectionTitle, T, LaneBar } from '../../components/ui';
 import {
   badgeSummary,
@@ -15,7 +14,7 @@ import {
   type AchievementsResult,
 } from '../../lib/gamification';
 import { fmtDate, fmtNumber, fmtTime } from '../../lib/format';
-import { radius, space } from '../../theme/tokens';
+import { space } from '../../theme/tokens';
 
 const pick = (lang: Lang, en: string, hi: string | null) => (lang === 'hi' && hi ? hi : en);
 

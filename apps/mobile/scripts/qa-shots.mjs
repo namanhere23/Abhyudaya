@@ -16,7 +16,7 @@ const require = createRequire(new URL('../../../e2e/package.json', import.meta.u
 const { chromium } = require('@playwright/test');
 
 const BASE = process.env.APP_URL ?? 'http://localhost:8081';
-const COACH_PHONE = '9000000001';
+const COACH_PHONE = process.env.QA_PHONE ?? '9000000001';
 const PIN = '2580';
 const out = process.argv[2] ?? 'qa-shots';
 const wanted = process.argv.slice(3);
@@ -26,6 +26,7 @@ const VARIANTS = {
   large: { viewport: { width: 412, height: 915 } },
   tablet: { viewport: { width: 800, height: 1280 } },
   dark: { viewport: { width: 390, height: 844 }, colorScheme: 'dark' },
+  'large-text': { viewport: { width: 390, height: 844 } },
   hindi: { viewport: { width: 390, height: 844 }, language: 'hi' },
   offline: { viewport: { width: 390, height: 844 }, offline: true },
 };
@@ -40,6 +41,7 @@ async function tap(page, name) {
   await page.getByRole('button', { name, exact: true }).first().click();
 }
 
+let current = null;
 async function run(variant, cfg) {
   const dir = join(out, variant);
   mkdirSync(dir, { recursive: true });
@@ -55,14 +57,18 @@ async function run(variant, cfg) {
   });
   if (cfg.language) {
     await ctx.addInitScript((lang) => {
-      if (!localStorage.getItem('kp.prefs')) localStorage.setItem('kp.prefs', JSON.stringify({ language: lang, outdoor: false }));
+      if (!localStorage.getItem('kp.prefs'))
+        localStorage.setItem('kp.prefs', JSON.stringify({ language: lang, outdoor: false }));
     }, cfg.language);
   }
   const page = await ctx.newPage();
+  current = { page, dir };
+  page.setDefaultTimeout(15_000);
   const hi = cfg.language === 'hi';
   const L = (en, hiText) => (hi ? hiText : en);
 
-  await page.goto(BASE);
+  await page.goto(BASE, { timeout: 180_000 });
+  await page.getByRole('button').first().waitFor({ timeout: 180_000 });
   await page.waitForTimeout(900);
   await shot(page, dir, '01-launch-dawn-early');
   await page.waitForTimeout(2600);
@@ -77,20 +83,24 @@ async function run(variant, cfg) {
   await shot(page, dir, '04-sign-in');
 
   await page.getByLabel(L('Mobile number', 'मोबाइल नंबर')).first().fill(COACH_PHONE);
-  await tap(page, L('Send OTP', 'OTP भेजें'));
+  await tap(page, L('Send OTP', 'ओटीपी भेजें'));
   const demo = page.getByText(/\b\d{6}\b/).first();
   await demo.waitFor({ timeout: 20_000 });
   const code = (await demo.textContent()).match(/\d{6}/)[0];
   await shot(page, dir, '05-sign-in-code');
   await page.getByLabel(L('6-digit code', '6 अंकों का कोड')).first().fill(code);
-  await tap(page, L('Verify and sign in', 'सत्यापित करें और साइन इन करें'));
+  await tap(page, L('Verify and sign in', 'पुष्टि करें और साइन इन करें'));
 
   await page.waitForTimeout(2500);
   await shot(page, dir, '06-pin-create');
   for (const pass of [0, 1]) {
     for (const d of PIN) await page.getByRole('button', { name: d, exact: true }).click();
     if (pass === 0) await shot(page, dir, '06b-pin-filled');
-    await page.getByRole('button').filter({ hasText: pass ? L('Save PIN', 'PIN सहेजें') : L('Continue', 'जारी रखें') }).last().click();
+    await page
+      .getByRole('button')
+      .filter({ hasText: pass ? L('Save PIN', 'पिन सहेजें') : L('Continue', 'आगे बढ़ें') })
+      .last()
+      .click();
     await page.waitForTimeout(600);
   }
   await page.waitForTimeout(4000);
@@ -102,18 +112,26 @@ async function run(variant, cfg) {
   const tabs = [
     ['08-alerts', L('Alerts', 'अलर्ट')],
     ['09-athletes', L('Athletes', 'खिलाड़ी')],
-    ['10-tests', L('Tests', 'परीक्षण')],
+    ['10-tests', L('Tests', 'टेस्ट')],
     ['11-more', L('More', 'और')],
   ];
   for (const [name, label] of tabs) {
-    await page.getByRole('tab', { name: new RegExp(label) }).first().click().catch(async () => {
-      await page.getByText(label, { exact: true }).last().click();
-    });
+    await page
+      .getByRole('tab', { name: new RegExp(label) })
+      .first()
+      .click()
+      .catch(async () => {
+        await page.getByText(label, { exact: true }).last().click();
+      });
     await page.waitForTimeout(1200);
     await shot(page, dir, name);
   }
 
-  await page.getByRole('tab', { name: new RegExp(L('Athletes', 'खिलाड़ी')) }).first().click().catch(() => undefined);
+  await page
+    .getByRole('tab', { name: new RegExp(L('Athletes', 'खिलाड़ी')) })
+    .first()
+    .click()
+    .catch(() => undefined);
   await page.waitForTimeout(800);
   const firstAthlete = page.locator('[role=button]').filter({ hasText: /UPA-/ }).first();
   if (await firstAthlete.count()) {
@@ -133,6 +151,7 @@ for (const v of list) {
   try {
     await run(v, VARIANTS[v]);
   } catch (err) {
+    await current?.page.screenshot({ path: join(current.dir, 'zz-failure.png') }).catch(() => undefined);
     console.error(`${v} failed: ${err.message.split('\n')[0]}`);
   }
 }

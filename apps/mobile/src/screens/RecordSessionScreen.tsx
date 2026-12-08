@@ -55,7 +55,10 @@ export function RecordSessionScreen({
   const { c } = useTheme();
   const { store, afterWrite, setting, reference } = useApp();
   const mySquads = useLive((s) => squads(s), []);
-  const existing = useLive((s) => (sessionId ? s.get<Session>('training_sessions', sessionId) : Promise.resolve(null)), [sessionId]);
+  const existing = useLive(
+    (s) => (sessionId ? s.get<Session>('training_sessions', sessionId) : Promise.resolve(null)),
+    [sessionId],
+  );
   const [squadId, setSquadId] = useState<string | null>(null);
   const [minutes, setMinutes] = useState('');
   const [rpe, setRpe] = useState<number | null>(null);
@@ -76,10 +79,9 @@ export function RecordSessionScreen({
 
   const squad = mySquads?.find((q) => q.id === squadId) ?? null;
   const roster = useLive((s) => (squadId ? squadAthletes(s, squadId) : Promise.resolve([])), [squadId]);
-  const anchors = (setting<[number, string, string][]>('training.rpe_anchors') ?? []).reduce<Record<number, string>>(
-    (acc, [v, en, hi]) => ({ ...acc, [v]: lang === 'hi' ? hi : en }),
-    {},
-  );
+  const anchors = (setting<[number, string, string][]>('training.rpe_anchors') ?? []).reduce<
+    Record<number, string>
+  >((acc, [v, en, hi]) => ({ ...acc, [v]: lang === 'hi' ? hi : en }), {});
   const sessionTypes = codesOf(reference, 'session_type');
   const reasonCodes = codesOf(reference, 'absence_reason');
   const label = (r: { labelEn: string; labelHi: string }) => (lang === 'hi' ? r.labelHi : r.labelEn);
@@ -100,7 +102,11 @@ export function RecordSessionScreen({
         );
         const own = Object.fromEntries(prior.map((m) => [m.athleteId, m.rpe ?? null]));
         setMarks(byAthlete);
-        setLoaded(Object.fromEntries(prior.map((m) => [m.athleteId, { ...byAthlete[m.athleteId]!, rpe: m.rpe ?? null }])));
+        setLoaded(
+          Object.fromEntries(
+            prior.map((m) => [m.athleteId, { ...byAthlete[m.athleteId]!, rpe: m.rpe ?? null }]),
+          ),
+        );
         setEfforts(own);
         setPassAround(Object.values(own).some((e) => e !== null));
       } else {
@@ -118,15 +124,25 @@ export function RecordSessionScreen({
     defaultsFor.current = squad.id;
     setMarks(
       Object.fromEntries(
-        squad.defaultPresent ? roster.filter(canMark).map((a) => [a.id, { status: 'present' as const, reason: null }]) : [],
+        squad.defaultPresent
+          ? roster.filter(canMark).map((a) => [a.id, { status: 'present' as const, reason: null }])
+          : [],
       ),
     );
   }, [roster, squad, existing]);
 
-  const load = useMemo(() => (rpe !== null && minutes ? sessionLoad(rpe, Number(minutes)) : null), [rpe, minutes]);
+  const load = useMemo(
+    () => (rpe !== null && minutes ? sessionLoad(rpe, Number(minutes)) : null),
+    [rpe, minutes],
+  );
 
   function fillFromVoice() {
-    const people = (roster ?? []).map((a) => ({ id: a.id, nameEn: a.nameEn, nameHi: a.nameHi, canRecord: canMark(a) }));
+    const people = (roster ?? []).map((a) => ({
+      id: a.id,
+      nameEn: a.nameEn,
+      nameHi: a.nameHi,
+      canRecord: canMark(a),
+    }));
     const draft = parseVoiceLog(voiceText, people, vocabularyFrom(reference));
     const applied = applyVoiceDraft(
       { actualMinutes: Number(minutes) || 0, squadRpe: rpe ?? 0, typeTags, marks },
@@ -163,7 +179,10 @@ export function RecordSessionScreen({
     }
     setSaving(true);
     try {
-      await store.write('training_session', { ...parsed.data, load: sessionLoad(parsed.data.squadRpe, parsed.data.actualMinutes) });
+      await store.write('training_session', {
+        ...parsed.data,
+        load: sessionLoad(parsed.data.squadRpe, parsed.data.actualMinutes),
+      });
       const markable = new Set((roster ?? []).filter(canMark).map((a) => a.id));
       // Only changed marks (status, reason or own effort) are sent.
       for (const mark of marksToSave(loaded, marks, passAround ? efforts : {}, parsed.data.squadRpe)) {
@@ -199,7 +218,9 @@ export function RecordSessionScreen({
         text: statusLabel(s),
         mark: { status: s, reason: null } as MarkState,
       }));
-  const pickingName = picking ? displayName((roster ?? []).find((a) => a.id === picking) ?? { nameEn: '' }, lang) : '';
+  const pickingName = picking
+    ? displayName((roster ?? []).find((a) => a.id === picking) ?? { nameEn: '' }, lang)
+    : '';
   const personName = (id: string) => {
     const a = (roster ?? []).find((x) => x.id === id);
     return a ? displayName(a, lang) : id;
@@ -213,7 +234,10 @@ export function RecordSessionScreen({
       {mySquads && mySquads.length > 1 && !existing ? (
         <View style={{ gap: space.sm }}>
           <SectionTitle>{t('mobile.session.squad')}</SectionTitle>
-          <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <View
+            accessibilityRole="radiogroup"
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}
+          >
             {mySquads.map((q) => (
               <Chip key={q.id} label={q.name} selected={q.id === squadId} onPress={() => setSquadId(q.id)} />
             ))}
@@ -228,7 +252,12 @@ export function RecordSessionScreen({
         <T size="sm" tone="muted">
           {t('training.voice.intro')}
         </T>
-        <Field label={t('training.voice.transcript')} value={voiceText} onChangeText={setVoiceText} multiline />
+        <Field
+          label={t('training.voice.transcript')}
+          value={voiceText}
+          onChangeText={setVoiceText}
+          multiline
+        />
         <Button
           variant="secondary"
           label={t('training.voice.parse')}
@@ -265,7 +294,9 @@ export function RecordSessionScreen({
                 {voice.applied.filled.includes('marks') ? (
                   <T size="sm">{t('training.voice.filled.marks', { count: voice.applied.marked.length })}</T>
                 ) : null}
-                {voice.applied.filled.includes('allPresent') ? <T size="sm">{t('training.voice.filled.allPresent')}</T> : null}
+                {voice.applied.filled.includes('allPresent') ? (
+                  <T size="sm">{t('training.voice.filled.allPresent')}</T>
+                ) : null}
               </>
             )}
             {voice.draft.ambiguous.map((a) => (
@@ -298,7 +329,10 @@ export function RecordSessionScreen({
 
       <View style={{ gap: space.sm }}>
         <SectionTitle>{t('mobile.session.rpe')}</SectionTitle>
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <View
+          accessibilityRole="radiogroup"
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}
+        >
           {RPE_VALUES.map((v) => (
             <Chip
               key={v}
@@ -311,7 +345,10 @@ export function RecordSessionScreen({
         </View>
         {rpe !== null ? (
           <T size="sm" tone="muted">
-            {[nearestAnchor(anchors, rpe), load !== null ? t('mobile.session.load', { load: fmtNumber(load, lang) }) : null]
+            {[
+              nearestAnchor(anchors, rpe),
+              load !== null ? t('mobile.session.load', { load: fmtNumber(load, lang) }) : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </T>
@@ -328,7 +365,9 @@ export function RecordSessionScreen({
                 label={label(r)}
                 selected={typeTags.includes(r.code)}
                 onPress={() =>
-                  setTypeTags((tags) => (tags.includes(r.code) ? tags.filter((x) => x !== r.code) : [...tags, r.code]))
+                  setTypeTags((tags) =>
+                    tags.includes(r.code) ? tags.filter((x) => x !== r.code) : [...tags, r.code],
+                  )
                 }
               />
             ))}
@@ -336,7 +375,12 @@ export function RecordSessionScreen({
         </View>
       ) : null}
 
-      <Field label={`${t('mobile.session.notes')} (${t('common.optional')})`} value={notes} onChangeText={setNotes} multiline />
+      <Field
+        label={`${t('mobile.session.notes')} (${t('common.optional')})`}
+        value={notes}
+        onChangeText={setNotes}
+        multiline
+      />
 
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -371,31 +415,45 @@ export function RecordSessionScreen({
                     !canMark(a) ? (
                       <Badge label={t('mobile.consent.none')} tone="watch" />
                     ) : (
-                    <View accessibilityRole="radiogroup" accessibilityLabel={name} style={{ flexDirection: 'row', gap: space.xs }}>
-                      <Chip
-                        label="P"
-                        tone="good"
-                        accessibilityLabel={t('mobile.session.athleteStatus', { name, status: statusLabel('present') })}
-                        selected={status === 'present'}
-                        onPress={() => setMarks((m) => ({ ...m, [a.id]: { status: 'present', reason: null } }))}
-                      />
-                      <Chip
-                        label="A"
-                        tone="danger"
-                        accessibilityLabel={t('mobile.session.athleteStatus', { name, status: statusLabel('absent') })}
-                        selected={status === 'absent'}
-                        onPress={() => setMarks((m) => ({ ...m, [a.id]: { status: 'absent', reason: null } }))}
-                      />
-                      <Chip
-                        label={other ? markLabel(mark) : '…'}
-                        accessibilityLabel={t('mobile.session.athleteStatus', {
-                          name,
-                          status: other ? markLabel(mark) : t('training.roster.more'),
-                        })}
-                        selected={other}
-                        onPress={() => setPicking(a.id)}
-                      />
-                    </View>
+                      <View
+                        accessibilityRole="radiogroup"
+                        accessibilityLabel={name}
+                        style={{ flexDirection: 'row', gap: space.xs }}
+                      >
+                        <Chip
+                          label="P"
+                          tone="good"
+                          accessibilityLabel={t('mobile.session.athleteStatus', {
+                            name,
+                            status: statusLabel('present'),
+                          })}
+                          selected={status === 'present'}
+                          onPress={() =>
+                            setMarks((m) => ({ ...m, [a.id]: { status: 'present', reason: null } }))
+                          }
+                        />
+                        <Chip
+                          label="A"
+                          tone="danger"
+                          accessibilityLabel={t('mobile.session.athleteStatus', {
+                            name,
+                            status: statusLabel('absent'),
+                          })}
+                          selected={status === 'absent'}
+                          onPress={() =>
+                            setMarks((m) => ({ ...m, [a.id]: { status: 'absent', reason: null } }))
+                          }
+                        />
+                        <Chip
+                          label={other ? markLabel(mark) : '…'}
+                          accessibilityLabel={t('mobile.session.athleteStatus', {
+                            name,
+                            status: other ? markLabel(mark) : t('training.roster.more'),
+                          })}
+                          selected={other}
+                          onPress={() => setPicking(a.id)}
+                        />
+                      </View>
                     )
                   }
                 />
@@ -426,7 +484,11 @@ export function RecordSessionScreen({
                     <T size="sm" weight="600">
                       {name}
                     </T>
-                    <View accessibilityRole="radiogroup" accessibilityLabel={name} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+                    <View
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel={name}
+                      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}
+                    >
                       <Chip
                         label={t('training.passAround.squad', { value: rpe ?? '–' })}
                         selected={own === null}
@@ -448,9 +510,19 @@ export function RecordSessionScreen({
           : null}
       </View>
 
-      <Button label={t('mobile.session.save')} onPress={save} loading={saving} disabled={!squadId || rpe === null} />
+      <Button
+        label={t('mobile.session.save')}
+        onPress={save}
+        loading={saving}
+        disabled={!squadId || rpe === null}
+      />
 
-      <Modal visible={picking !== null} transparent animationType="fade" onRequestClose={() => setPicking(null)}>
+      <Modal
+        visible={picking !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPicking(null)}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}

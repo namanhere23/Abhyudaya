@@ -36,16 +36,26 @@ export function LaneBar({
   const { c } = useTheme();
   const level = useMotionLevel();
   const [open, setOpen] = useState(false);
+  const [trackW, setTrackW] = useState(0);
   const clamped = Math.max(0, Math.min(1, Number.isFinite(share) ? share : 0));
   const w = useSharedValue(level === 'full' ? 0 : clamped);
   useEffect(() => {
-    w.value = level === 'full' ? withTiming(clamped, { duration: 420, easing: Easing.out(Easing.cubic) }) : clamped;
+    w.value =
+      level === 'full' ? withTiming(clamped, { duration: 420, easing: Easing.out(Easing.cubic) }) : clamped;
   }, [clamped, level, w]);
-  const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
+  // Pixel width from the measured track: percentage widths animate unreliably on some renderers.
+  const fill = useAnimatedStyle(() => ({ width: w.value * trackW }));
   const pct = Math.round(clamped * 100);
   const content = (
     <View style={{ gap: space.xs + 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: space.sm,
+        }}
+      >
         <T size="sm" weight="600" style={{ flexShrink: 1 }}>
           {label}
         </T>
@@ -55,8 +65,18 @@ export function LaneBar({
           </T>
         ) : null}
       </View>
-      <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceSunken, overflow: 'hidden' }}>
-        <Animated.View style={[{ height: 10, borderRadius: radius.pill, backgroundColor: tone ?? c.action }, fill]} />
+      <View
+        onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
+        style={{
+          height: 10,
+          borderRadius: radius.pill,
+          backgroundColor: c.surfaceSunken,
+          overflow: 'hidden',
+        }}
+      >
+        <Animated.View
+          style={[{ height: 10, borderRadius: radius.pill, backgroundColor: tone ?? c.action }, fill]}
+        />
         {tick !== undefined ? (
           <View
             style={{
@@ -81,7 +101,12 @@ export function LaneBar({
   const a11y = {
     accessibilityRole: 'progressbar' as const,
     accessibilityLabel: label,
-    accessibilityValue: { min: 0, max: 100, now: pct, text: [valueText, detail].filter(Boolean).join(', ') || undefined },
+    accessibilityValue: {
+      min: 0,
+      max: 100,
+      now: pct,
+      text: [valueText, detail].filter(Boolean).join(', ') || undefined,
+    },
   };
   if (!detail) return <View {...a11y}>{content}</View>;
   return (

@@ -48,7 +48,10 @@ export function Screen({
     ? { paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: space.xxxl, gap: space.xl }
     : undefined;
   return (
-    <SafeAreaView edges={topInset ? ['top', 'left', 'right'] : ['left', 'right']} style={{ flex: 1, backgroundColor: c.page }}>
+    <SafeAreaView
+      edges={topInset ? ['top', 'left', 'right'] : ['left', 'right']}
+      style={{ flex: 1, backgroundColor: c.page }}
+    >
       {header}
       {scroll ? (
         <ScrollView contentContainerStyle={[body, column]} keyboardShouldPersistTaps="handled">
@@ -114,7 +117,15 @@ export function Card({
 /** Section heading: sentence case at 18 dp, with an optional trailing action. Never all caps. */
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: space.sm,
+        flexWrap: 'wrap',
+      }}
+    >
       <T size="lg" weight="700" role="header" style={{ flexShrink: 1 }}>
         {children}
       </T>
@@ -153,8 +164,13 @@ export function Section({
         }}
       >
         {rows.map((row, i) => (
-          <View key={row.key ?? i} style={i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : undefined}>
-            {row.type === Row ? cloneElement(row as ReactElement<{ divider?: boolean }>, { divider: false }) : row}
+          <View
+            key={row.key ?? i}
+            style={i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : undefined}
+          >
+            {row.type === Row
+              ? cloneElement(row as ReactElement<{ divider?: boolean }>, { divider: false })
+              : row}
           </View>
         ))}
       </View>

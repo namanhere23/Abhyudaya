@@ -50,7 +50,9 @@ function PinScreen({ setup }: { setup: boolean }) {
         if (!result.ok) {
           setPin('');
           haptic.warn();
-          setError(result.lockedOut ? t('mobile.pin.locked') : t('mobile.pin.wrong', { count: result.remaining }));
+          setError(
+            result.lockedOut ? t('mobile.pin.locked') : t('mobile.pin.wrong', { count: result.remaining }),
+          );
         }
       }
     } catch {

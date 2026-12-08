@@ -22,8 +22,19 @@ function StateIcon({ icon, tone }: { icon: LucideIcon; tone?: string }) {
   const { c } = useTheme();
   return (
     <View style={{ width: 88, height: 88, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ position: 'absolute', inset: 0, borderRadius: 44, borderWidth: 1, borderColor: c.line, opacity: 0.6 }} />
-      <View style={{ position: 'absolute', inset: 14, borderRadius: 30, borderWidth: 1, borderColor: c.line }} />
+      <View
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: 44,
+          borderWidth: 1,
+          borderColor: c.line,
+          opacity: 0.6,
+        }}
+      />
+      <View
+        style={{ position: 'absolute', inset: 14, borderRadius: 30, borderWidth: 1, borderColor: c.line }}
+      />
       <View
         style={{
           width: 44,
@@ -55,7 +66,9 @@ export function EmptyState({
   icon?: LucideIcon;
 }) {
   return (
-    <View style={{ paddingVertical: space.xxl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.sm }}>
+    <View
+      style={{ paddingVertical: space.xxl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.sm }}
+    >
       <StateIcon icon={icon} />
       {title ? (
         <T weight="700" center style={{ marginTop: space.sm }}>
@@ -67,7 +80,9 @@ export function EmptyState({
           {children}
         </T>
       ) : null}
-      {action ? <View style={{ marginTop: space.md, alignSelf: 'stretch', alignItems: 'center' }}>{action}</View> : null}
+      {action ? (
+        <View style={{ marginTop: space.md, alignSelf: 'stretch', alignItems: 'center' }}>{action}</View>
+      ) : null}
     </View>
   );
 }
@@ -86,12 +101,17 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       ? error.message
       : t('common.somethingWentWrong');
   return (
-    <View accessibilityLiveRegion="polite" style={{ paddingVertical: space.xl, alignItems: 'center', gap: space.sm }}>
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ paddingVertical: space.xl, alignItems: 'center', gap: space.sm }}
+    >
       <StateIcon icon={offline ? CloudOff : TriangleAlert} tone={offline ? c.inkMuted : c.danger} />
       <T center style={{ maxWidth: 420, marginTop: space.sm }}>
         {message}
       </T>
-      {onRetry ? <Button variant="secondary" compact icon={RotateCw} label={t('common.retry')} onPress={onRetry} /> : null}
+      {onRetry ? (
+        <Button variant="secondary" compact icon={RotateCw} label={t('common.retry')} onPress={onRetry} />
+      ) : null}
     </View>
   );
 }
@@ -129,7 +149,11 @@ export function Skeleton({
 export function SkeletonRows({ count = 4 }: { count?: number }) {
   const { t } = useTranslation();
   return (
-    <View accessible accessibilityLabel={t('common.loading')} style={{ gap: space.lg, paddingVertical: space.md }}>
+    <View
+      accessible
+      accessibilityLabel={t('common.loading')}
+      style={{ gap: space.lg, paddingVertical: space.md }}
+    >
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <Skeleton width={36} height={36} rounded={10} />

@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Languages, MessageSquareText } from 'lucide-react-native';
@@ -20,7 +27,7 @@ const RESEND_SECONDS = 30;
  */
 export function SignInScreen() {
   const { t } = useTranslation();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { height } = useWindowDimensions();
   const { client, signedIn, setPrefs, prefs } = useApp();
   const [phone, setPhone] = useState('');
@@ -90,9 +97,21 @@ export function SignInScreen() {
     <View style={{ flex: 1, backgroundColor: c.rail }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <SafeAreaView edges={['top', 'left', 'right']} style={{ paddingHorizontal: space.xl, paddingBottom: space.xxl }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TOUCH + 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <SafeAreaView
+            edges={['top', 'left', 'right']}
+            style={{ paddingHorizontal: space.xl, paddingBottom: space.xxl }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                rowGap: space.sm,
+                minHeight: TOUCH + 8,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}>
                 <BrandMark size={30} color="#ffffff" />
                 <T weight="700" size="lg" style={{ color: '#ffffff' }}>
                   {t('app.name')}
@@ -131,7 +150,8 @@ export function SignInScreen() {
           <View
             style={{
               flexGrow: 1,
-              backgroundColor: c.page,
+              // Dark mode: the raised surface, so the sheet stands off the night canvas.
+              backgroundColor: scheme === 'dark' ? c.surface : c.page,
               borderTopLeftRadius: radius.sheet + 8,
               borderTopRightRadius: radius.sheet + 8,
               paddingHorizontal: space.xl,
@@ -155,7 +175,12 @@ export function SignInScreen() {
                     maxLength={14}
                     onSubmitEditing={sendCode}
                   />
-                  <Button label={t('auth.sendOtp')} icon={MessageSquareText} onPress={sendCode} loading={busy} />
+                  <Button
+                    label={t('auth.sendOtp')}
+                    icon={MessageSquareText}
+                    onPress={sendCode}
+                    loading={busy}
+                  />
                 </>
               ) : (
                 <>
@@ -188,8 +213,20 @@ export function SignInScreen() {
                     onSubmitEditing={verify}
                     style={{ letterSpacing: 6, fontVariant: ['tabular-nums'] }}
                   />
-                  <Button label={t('auth.verify')} onPress={verify} loading={busy} disabled={code.length !== 6} />
-                  <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <Button
+                    label={t('auth.verify')}
+                    onPress={verify}
+                    loading={busy}
+                    disabled={code.length !== 6}
+                  />
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      gap: space.sm,
+                      flexWrap: 'wrap',
+                      justifyContent: 'center',
+                    }}
+                  >
                     <Button
                       variant="ghost"
                       compact

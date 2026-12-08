@@ -210,7 +210,10 @@ function Goals({ v, lang }: { v: PortalView; lang: Lang }) {
                 share={g.percent / 100}
                 label={pick(lang, g.titleEn, g.titleHi)}
                 valueText={`${fmtNumber(g.percent, lang)}%`}
-                detail={t('portal.goalProgress', { percent: fmtNumber(g.percent, lang), date: fmtDate(g.targetDate) })}
+                detail={t('portal.goalProgress', {
+                  percent: fmtNumber(g.percent, lang),
+                  date: fmtDate(g.targetDate),
+                })}
               />
             ) : (
               <T weight="600">{pick(lang, g.titleEn, g.titleHi)}</T>

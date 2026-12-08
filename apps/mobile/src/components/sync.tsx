@@ -45,7 +45,13 @@ export function SyncBanner({ onOpen }: { onOpen: () => void }) {
       accessibilityLiveRegion="polite"
       accessibilityLabel={text}
       onPress={onOpen}
-      style={{ backgroundColor: bg, paddingHorizontal: space.lg, paddingVertical: space.sm, minHeight: 48, justifyContent: 'center' }}
+      style={{
+        backgroundColor: bg,
+        paddingHorizontal: space.lg,
+        paddingVertical: space.sm,
+        minHeight: 48,
+        justifyContent: 'center',
+      }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: fg }} />
