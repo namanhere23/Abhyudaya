@@ -103,7 +103,7 @@ export function CaptureForm({
             type="file"
             autoFocus={!!initialKind}
             accept="video/*"
-            className="text-sm"
+            className="w-full min-w-0 rounded-[var(--radius-input)] text-sm text-ink-muted file:me-3 file:h-10 file:cursor-pointer file:rounded-[var(--radius-input)] file:border file:border-line-strong file:bg-surface file:px-4 file:font-medium file:text-ink hover:file:border-line-input hover:file:bg-sunken"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         )}
