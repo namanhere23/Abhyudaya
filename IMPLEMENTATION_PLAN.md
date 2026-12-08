@@ -212,6 +212,10 @@ The 16 tasks are now active in the progress tracker (22 phases / 208 total imple
 
 [P24](implementation/PHASE_24.md) introduces the coach and athlete chat, event targets, recorded coach pairings, preparation calendar and working PDF.
 
+## Camera drills and coach handovers
+
+The [Phase 25 implementation plan](implementation/PHASE_25.md) covers custom camera drills, athlete handovers, presentation changes and verification for recording.
+
 ## Competition planning pilot
 
 The post-P21 implementation is tracked under [P23](implementation/PHASE_23.md). The [strategic planning proposal](AI_SPORTS_INTELLIGENCE_IMPLEMENTATION_PLAN.md) describes the broader rollout and the separately gated forecast research. See the [pilot guide](docs/strategy-pilot.md) for the current supported workflow and release gates.
