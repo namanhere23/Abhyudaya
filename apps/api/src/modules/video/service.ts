@@ -6,6 +6,7 @@ import {
   istToday,
   measureFromSignal,
   assessPushUpAlignment,
+  buildSetEvidence,
   alignmentSettings,
   uuidv7,
   type VideoKind,
@@ -211,9 +212,16 @@ export class VideoService {
       throw err;
     }
     let alignment;
+    let breakthrough;
     if (row.testCode === 'PUSH_UPS' && input.hipOffsets && 'reps' in m.outputs) {
       const settings = alignmentSettings.parse(await this.config.get('video.push_up_alignment'));
       alignment = assessPushUpAlignment(input.hipOffsets, m.outputs.reps, row.frameRate, settings);
+      breakthrough = buildSetEvidence(m.outputs.reps, input.signal, input.hipOffsets, alignment, {
+        model: input.modelVersion,
+        fps: row.frameRate,
+        alignment: settings,
+        criteria: { low: test.low!, high: test.high!, minRepMs: test.minRepMs ?? 0, minFps },
+      });
     }
     const [a] = await this.db
       .insert(s.videoAnalyses)
@@ -227,6 +235,7 @@ export class VideoService {
           value: m.value,
           ...m.outputs,
           ...(alignment && { alignment }),
+          ...(breakthrough && { breakthrough }),
           lines: input.lines ?? test.lines ?? null,
           ...(row.testCode === 'PUSH_UPS' && {
             criteria: { low: test.low, high: test.high, minRepMs: test.minRepMs ?? 0 },
