@@ -216,8 +216,8 @@ visible, and reduced motion shows the panes with no dawn animation.
 | Phase | State | Notes |
 | --- | --- | --- |
 | 1 Audit and plan | Done | This document |
-| 2 Rename | Done | Bundle ID / package restored to `in.gov.up.khelpragati`; `abhyudaya-mark.png`; new app icon, Android adaptive icon (Raat background), splash (Raat, dark `#050916`) and web favicon, rendered from the mark's geometry (script kept in the commit message). Repo-wide search: only the identifiers in §1.5 still say khel. |
-| 3 Design system | Next | Fonts, tokens, components, icons |
-| 4 First launch | Pending | Dawn, onboarding, first arrival |
+| 2 Rename | Done | Bundle ID / package restored to `in.gov.up.khelpragati`; `abhyudaya-mark.png`; new app icon, Android adaptive icon (Raat background), splash (Raat, dark `#050916`) and web favicon, rendered from the mark's geometry (script: `apps/mobile/scripts/make-icons.py`). Repo-wide search: only the identifiers in §1.5 still say khel. |
+| 3 Design system | Done | `theme/typography.ts` (roles, Noto Sans + Noto Sans Devanagari, per-script leading, 200% cap), `theme/fonts.ts`, `theme/motion.ts` (reduce-motion + low-end detection), `lib/haptics.ts`, tokens (`lineInput`, brand colours, `xxxl`, sheet radius, motion), `components/brand.tsx` (SVG mark, tricolour rule), `components/ui/` (text, button, fields, surfaces, feedback, lane), Lucide tab icons with the saffron marker, Noto headers. Font loading lands with phase 4 (App root). |
+| 4 First launch | Next | Dawn, onboarding, first arrival; App root (fonts behind splash, gesture root) |
 | 5 Screens | Pending | Sign-in, PIN, Today, lists, Athlete, Alerts, More, Sync, Dashboard, Portal, Achievements, Test day |
 | 6 QA | Pending | Typecheck, lint, tests, web-build screenshots (small, large, tablet, dark, Hindi, 200%, offline) |
