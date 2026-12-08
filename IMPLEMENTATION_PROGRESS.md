@@ -18,6 +18,11 @@
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
 
+## Documentation follow-up (2026-12-08)
+
+* Completed: [technology, architecture, models and offline-sync guide](docs/TECH_STACK_ARCHITECTURE_MODELS_AND_OFFLINE_SYNC.md), checked against package manifests, adapters, model settings, shared analytics, mobile sync and the web queue. Records differences from older plans, including rule-based voice parsing and separate web/mobile sync paths. This is documentation work after P21; implementation task totals stay unchanged.
+* Validation: all 56 local source links resolve; Markdown structure and `git diff --check` pass. Runtime tests/typechecking/lint were not rerun for this documentation-only change; the last recorded full suite remains 814 passed / 0 failed. Prettier could not run because pnpm and local dependencies are unavailable in this checkout.
+
 ## Outstanding issues
 
 | ID | Phase | Issue | Status |
