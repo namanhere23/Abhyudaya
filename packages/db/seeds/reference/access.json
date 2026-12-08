@@ -1,6 +1,8 @@
 {
   "_note": "Permission matrix (PRD §20.3) extended with the platform's other capabilities. rule: own | inst | dist | div | state | self | read_only | own_only | approve | edit",
   "grants": {
+    "strategy.review": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
+    "strategy.plan": { "coach": "own", "institution_head": "inst", "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "training.record": { "coach": "own", "institution_head": "inst", "test_admin": "inst" },
     "training.view": {
       "coach": "own",

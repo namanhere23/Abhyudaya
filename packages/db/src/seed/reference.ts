@@ -102,7 +102,7 @@ export async function seedReference(db: Db): Promise<ReferenceSeedStats> {
         })
         .onConflictDoUpdate({
           target: s.sportEvents.code,
-          set: excludedSet(['name', 'name_hi', 'unit', 'direction']),
+          set: {...excludedSet(['name', 'name_hi', 'unit', 'direction']), relatedTestCode: sql`coalesce(${s.sportEvents.relatedTestCode}, excluded.related_test_code)`},
         });
       count('sport_events', 1);
     }

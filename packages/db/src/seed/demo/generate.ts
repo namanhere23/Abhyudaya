@@ -966,6 +966,22 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
     add('competitions', compRows.length);
     add('competition_results', compResultRows.length);
     add('bouts', boutRows.length);
+    // A future program and starting assumptions only. All report rows come from the planner.
+    const scenario = loadDemo('strategy.json');
+    const startOn = isoDate(addDays(today, scenario.daysAhead));
+    const [meet] = await tx.insert(s.competitions).values({
+      name:scenario.name, nameHi:scenario.nameHi, sportId:ev100.sportId,level:'district',
+      districtId:demoDistricts[0]!.id,ageCategories:[scenario.ageCategory],startOn,endOn:startOn,isDemo:true
+    }).returning({id:s.competitions.id});
+    for(const pos of await tx.select().from(s.positions)){
+      if(!pos.holderUserId || !pos.isDemo || !['division_officer','district_officer','directorate','coach'].includes(pos.role))continue;
+      const objective = {competitionId:meet!.id,target:scenario.target,preparationSlots:scenario.preparationSlots,
+        programComplete:true,categories:(['F','M'] as const).map(sex=>({eventId:ev100.id,sex,ageCategory:scenario.ageCategory,
+        entryLimit:scenario.entryLimit,awards:scenario.awards,source:scenario.source,reference:scenario.reference,
+        bornFrom:String(Number(startOn.slice(0,4))-17)+'-01-01',bornThrough:startOn}))};
+      await tx.insert(s.strategyRevisions).values({planId:uuidv7(),revision:1,ownerId:pos.holderUserId,
+        positionId:pos.id,competitionId:meet!.id,label:scenario.label,objective});
+    }
   });
   return stats;
 }

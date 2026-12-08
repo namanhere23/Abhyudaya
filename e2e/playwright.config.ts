@@ -20,6 +20,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: WEB,
+    channel: process.env.E2E_BROWSER_CHANNEL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'en-IN',
@@ -41,6 +42,7 @@ export default defineConfig({
         PORT: String(API_PORT),
         PGLITE_DIR: '.data/e2e',
         DEMO_MODE: 'true',
+        META_API_KEY: '',
         JWT_SECRET: 'e2e-only-jwt-secret-not-for-any-real-deployment',
         QR_SIGNING_SECRET: 'e2e-only-qr-signing-secret',
         CORS_ORIGINS: WEB,
@@ -49,12 +51,12 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm --filter @khel/web exec vite --port ${WEB_PORT} --strictPort`,
+      command: `pnpm --filter @khel/web exec vite --port ${WEB_PORT} --strictPort --bypass-lock`,
       url: WEB,
       timeout: 120_000,
       reuseExistingServer: !!process.env.E2E_REUSE,
       stdout: 'ignore',
-      env: { VITE_API_URL: API },
+      env: { VITE_API_URL: API, E2E_ISOLATED: '1' },
     },
   ],
 });

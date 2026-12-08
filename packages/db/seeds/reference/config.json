@@ -1,6 +1,8 @@
 {
   "_note": "Every threshold, weight and business rule. Values marked [A]/[C] in the PRD are initial assumptions for the technical committee to confirm.",
   "settings": [
+    { "key": "feature.strategy", "category": "features", "value": false, "description": "Competition planning pilot outside demo mode" },
+    { "key": "strategy.pilot_positions", "category": "features", "value": [], "description": "Authorized position IDs enrolled in the competition planning pilot" },
     { "key": "auth.otp_ttl_seconds", "category": "auth", "value": 300, "description": "OTP validity" },
     {
       "key": "auth.otp_max_attempts",

@@ -34,3 +34,5 @@ export * from './dashboards';
 export * from './narrative';
 export * from './video';
 export * from './admin';
+export * from './strategy';
+export * from './strategy/intent';
