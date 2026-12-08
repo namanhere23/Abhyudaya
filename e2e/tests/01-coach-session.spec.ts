@@ -39,6 +39,12 @@ test('coach dictates, corrects and saves a session after reviewing the draft', a
   await page.getByRole('button', { name: 'Fill the form' }).click();
   await expect(page.getByText('Minutes: 80', { exact: true })).toBeVisible();
   await expect(page.getByLabel(/^Minutes/)).toHaveValue('80');
+  await expect(page.getByRole('button', { name: 'Present', exact: true }).first()).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: 'Save session' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Use 13:47', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Technical', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

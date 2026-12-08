@@ -27,6 +27,7 @@ import { RpeScale } from './RpeScale';
 import { SessionSide } from './SessionSide';
 import { ApprovalBadge, useCodes, useVocabulary } from './shared';
 import { VoicePanel } from './VoicePanel';
+import type { ChatField } from './session-chat';
 
 export interface SessionFormValues {
   sessionDate: string;
@@ -67,6 +68,28 @@ export function SessionForm({
   const [templateId, setTemplateId] = useState('');
   const [usedVoice, setUsedVoice] = useState(false);
   const [voicePending, setVoicePending] = useState(false);
+  const [known, setKnown] = useState<ReadonlySet<ChatField>>(
+    () =>
+      new Set(
+        session
+          ? ([
+              'minutes',
+              'rpe',
+              'date',
+              'start',
+              ...(initial.typeTags.length ? ['type' as const] : []),
+            ] as ChatField[])
+          : [],
+      ),
+  );
+  const confirm = (fields: ChatField[]) => setKnown((previous) => new Set([...previous, ...fields]));
+  const unconfirm = (field: ChatField) =>
+    setKnown((previous) => {
+      const next = new Set(previous);
+      next.delete(field);
+      return next;
+    });
+  const confirmed = (field: ChatField) => !usedVoice || known.has(field);
   const initialEfforts = initial.efforts ?? {};
   const [passAround, setPassAround] = useState(Object.values(initialEfforts).some((e) => e !== null));
   const [efforts, setEfforts] = useState<Record<string, number | null>>(initialEfforts);
@@ -92,8 +115,17 @@ export function SessionForm({
     staleTime: 30 * 60_000,
   });
   const late = needsApproval(v.sessionDate, todayIso(), squad.lateEntryDays);
-  const set = <K extends keyof SessionFormValues>(k: K, val: SessionFormValues[K]) =>
+  const set = <K extends keyof SessionFormValues>(k: K, val: SessionFormValues[K]) => {
+    const field = {
+      actualMinutes: 'minutes',
+      squadRpe: 'rpe',
+      typeTags: 'type',
+      sessionDate: 'date',
+      startTime: 'start',
+    } as const;
+    if (k in field) confirm([field[k as keyof typeof field]]);
     setV((x) => ({ ...x, [k]: val }));
+  };
 
   const save = useMutation({
     mutationFn: async () => {
@@ -172,6 +204,7 @@ export function SessionForm({
               );
               setV({ ...draft, marks, notes: v.notes });
               setTemplateId('');
+              setKnown(new Set());
               setEfforts(ownEfforts);
               setPassAround(Object.keys(draft.efforts ?? {}).length > 0);
             }
@@ -196,13 +229,15 @@ export function SessionForm({
                 onChange={(tid) => {
                   setTemplateId(tid);
                   const tpl = templates.data?.find((x) => x.id === tid);
-                  if (tpl)
+                  if (tpl) {
+                    confirm(['minutes', 'rpe', 'type']);
                     setV((x) => ({
                       ...x,
                       actualMinutes: tpl.defaultMinutes,
                       squadRpe: tpl.defaultRpe,
                       typeTags: tpl.typeTags,
                     }));
+                  }
                 }}
                 options={(templates.data ?? []).map((x) => ({
                   value: x.id,
@@ -214,15 +249,18 @@ export function SessionForm({
               <TextField
                 label={t('training.sessions.date')}
                 type="date"
-                value={v.sessionDate}
-                onChange={(d) => set('sessionDate', d)}
+                value={confirmed('date') ? v.sessionDate : ''}
+                onChange={(d) => {
+                  set('sessionDate', d);
+                  if (!d) unconfirm('date');
+                }}
                 error={errs.sessionDate}
                 required
               />
               <TextField
                 label={t('training.sessions.start')}
                 type="time"
-                value={v.startTime}
+                value={confirmed('start') ? v.startTime : ''}
                 onChange={(s) => set('startTime', s)}
                 error={errs.startTime}
               />
@@ -230,8 +268,11 @@ export function SessionForm({
                 label={t('training.sessions.minutes')}
                 type="number"
                 inputMode="numeric"
-                value={String(v.actualMinutes)}
-                onChange={(m) => set('actualMinutes', Math.max(0, Math.round(Number(m) || 0)))}
+                value={confirmed('minutes') ? String(v.actualMinutes) : ''}
+                onChange={(m) => {
+                  set('actualMinutes', Math.max(0, Math.round(Number(m) || 0)));
+                  if (!m) unconfirm('minutes');
+                }}
                 error={errs.actualMinutes}
                 required
               />
@@ -243,14 +284,16 @@ export function SessionForm({
             )}
             <RpeScale
               label={t('training.sessions.rpe')}
-              value={v.squadRpe}
+              value={confirmed('rpe') ? v.squadRpe : null}
               onChange={(r) => set('squadRpe', r)}
               anchors={vocab.data?.rpeAnchors ?? []}
               disabled={!canEdit}
             />
-            <p className="text-sm text-ink-muted tabular">
-              {t('training.sessions.load', { load: fmtNumber(load) })} · {t('training.sessions.loadHint')}
-            </p>
+            {confirmed('minutes') && confirmed('rpe') && (
+              <p className="text-sm text-ink-muted tabular">
+                {t('training.sessions.load', { load: fmtNumber(load) })} · {t('training.sessions.loadHint')}
+              </p>
+            )}
             <fieldset>
               <legend className="text-sm font-medium">{t('training.sessions.types')}</legend>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -332,24 +375,29 @@ export function SessionForm({
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-5">
+      <div className="order-first flex flex-col gap-5 xl:order-none">
         {canEdit && (
           <Card>
             <CardBody>
               <VoicePanel
                 onBusyChange={setVoicePending}
+                loadingVocabulary={vocab.isLoading}
                 squadId={squad.squadId}
                 roster={roster}
                 vocabulary={vocab.data}
+                known={known}
                 state={{
+                  sessionDate: v.sessionDate,
+                  startTime: v.startTime,
                   actualMinutes: v.actualMinutes,
                   squadRpe: v.squadRpe,
                   typeTags: v.typeTags,
                   marks: v.marks,
                 }}
-                onApply={(applied) => {
+                onApply={(applied, _draft, schedule, confirmed) => {
                   recovery.changed();
-                  setV((x) => ({ ...x, ...applied.state }));
+                  setV((x) => ({ ...x, ...applied.state, ...schedule }));
+                  confirm(confirmed);
                   setUsedVoice(true);
                 }}
               />

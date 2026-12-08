@@ -14,11 +14,13 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 968 passed / 0 failed (2026-12-09, Web Meta session entry and template selection) |
+| Tests (last full run) | 981 passed / 3 failed (2026-12-09, Web session clarification chat) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
 ## Spoken training sessions
+
+Web session entry now keeps a conversation beside the editable form. A clear group attendance statement marks the eligible roster. A matching headcount asks for confirmation, and a partial tally asks for names. Conflicting marks and ambiguous names get a follow-up. New drafts show missing duration, effort and schedule fields as blank until confirmed. Coaches can reply by typing, dictation, quick replies or direct form edits before saving.
 
 Web session entry uses the configured Meta API key for microphone transcription and transcript drafting. Coaches can review the transcript, then choose **Fill the form** to apply session duration, effort, type and attendance. The API validates quoted evidence and matches athlete names against the squad locally. The form labels a rules-based fallback when Meta is unavailable. Selecting or changing a session template now keeps its name visible and applies its defaults.
 
@@ -129,6 +131,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-09 | Web spoken training sessions | 962 | 0 | All 148 Vitest files and both coach-session Playwright tests passed. Chrome used simulated speech with the real API to fill, correct, save and reload a session. Workspace type checks, lint and the production build passed. First-load JavaScript was 245.7 KB gzipped. |
 | 2026-12-09 | Web microphone recovery | 963 | 0 | All 148 Vitest files passed. Chrome transcribed synthetic English audio with the actual on-device model after a simulated browser service outage. The real API filled a 60-minute session in both dev and production builds. Verified setup in the Coach preview. Workspace type checks, lint and the 246.0 KB gzipped first-load bundle passed. |
 | 2026-12-09 | Web Meta session entry and template selection | 968 | 0 | All 149 Vitest files and both coach Playwright workflows passed. In Chrome, live Meta transcribed an English clip and drafted the corrected English and mixed Hindi/Hinglish text as 45 minutes at effort 8 and 90 minutes at effort 7. Switching templates kept the selection visible. Drafting made no session saves. Workspace type checks, lint and the 246.8 KB gzipped first-load bundle passed. |
+| 2026-12-09 | Web session clarification chat | 981 | 3 | Full shared-checkout run across 154 files during concurrent development. All three initial failures outside session entry passed on rerun (12 tests). The 53 focused checks, including four new chat checks collected after the full run began, and both coach browser workflows passed. Chrome verified 18 roster selections after confirmation, and an isolated Fastify and live Meta run verified the Hindi effort reply. Workspace type checks and scoped lint passed. |
 
 ## Phase log
 

@@ -17,7 +17,7 @@ export function RpeScale({
   disabled,
   label,
 }: {
-  value: number;
+  value: number | null;
   onChange: (v: number) => void;
   anchors: readonly (readonly [number, string, string])[];
   disabled?: boolean;
@@ -26,7 +26,7 @@ export function RpeScale({
   const { t } = useTranslation();
   const lang = useLang();
   const move = (group: HTMLElement, delta: number) => {
-    onChange(Math.max(0, Math.min(10, value + delta)));
+    onChange(Math.max(0, Math.min(10, (value ?? 0) + delta)));
     // Roving focus: keep the keyboard on the chosen value.
     requestAnimationFrame(() => group.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
   };
@@ -57,7 +57,7 @@ export function RpeScale({
                 role="radio"
                 aria-checked={selected}
                 aria-label={t('training.rpe.value', { value: v, label: anchorFor(anchors, v, lang) })}
-                tabIndex={selected ? 0 : -1}
+                tabIndex={selected || (value === null && v === 0) ? 0 : -1}
                 disabled={disabled}
                 onClick={() => onChange(v)}
                 className={cn(

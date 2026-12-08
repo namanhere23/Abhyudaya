@@ -360,13 +360,14 @@ export async function trainingRoutes(app: FastifyInstance) {
   r.post('/training/voice/parse', {
     schema: {
       tags,
-      summary: 'Turn a spoken session log into an editable draft (nothing is saved)',
+      summary: 'Draft session fields from a coach’s message or follow-up reply',
       body: voiceParseInputSchema,
       response: { 200: voiceDraftSchema },
       security,
     },
     config: { permission: 'training.record' },
-    handler: async (req) => voice.parse(req.user!, req.body.squadId, req.body.transcript, req.body.useMeta),
+    handler: async (req) =>
+      voice.parse(req.user!, req.body.squadId, req.body.transcript, req.body.useMeta, req.body.replyTo),
   });
 
   // Vocabulary for parsing on a device (the mobile app parses offline with the same core parser).

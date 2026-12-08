@@ -47,6 +47,7 @@ A coach can log a 30-athlete session with three absences in under 20 seconds of 
 FR-TRN-01…08 acceptance criteria.
 
 ## Completion checklist
+- [x] Web session chat accepts spoken or typed follow-up answers. An explicit group statement fills eligible roster rows. A headcount alone prompts for confirmation or names. The coach can resolve conflicting attendance, confirm missing fields or explicitly leave optional details blank before saving.
 - [x] T01 sessions  - [x] T02 attendance  - [x] T03 summaries  - [x] T04 injuries  - [x] T05 wellness
 - [x] T06 voice  - [x] T07 web  - [x] T08 mobile  - [x] T09 tests green
 - [x] Web session dictation supports a spoken language independent of the screen language, live transcript correction after dictation, and review of named attendance exceptions before saving.

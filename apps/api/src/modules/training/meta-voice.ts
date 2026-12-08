@@ -7,6 +7,7 @@ import {
   VOICE_TRANSCRIPT_MAX_LENGTH,
   type RosterName,
   type VoiceDraft,
+  type VoiceReplyField,
   type VoiceVocabulary,
 } from '@khel/core';
 import type { Env } from '../../env';
@@ -100,7 +101,11 @@ function toDraft(
       throw new Error('Invalid athlete detail');
     const ids = resolveSpokenName(a.name, roster);
     if (ids.length !== 1) {
-      draft.ambiguous.push({ heard: a.name, athleteIds: ids });
+      draft.ambiguous.push({
+        heard: a.name,
+        athleteIds: ids,
+        ...(a.status && { status: a.status, reason: a.reason }),
+      });
       if (!ids.length) draft.allPresent = false;
       continue;
     }
@@ -180,11 +185,17 @@ export class MetaSessionVoice {
     }
   }
 
-  async draft(transcript: string, roster: RosterName[], vocabulary: VoiceVocabulary) {
+  async draft(
+    transcript: string,
+    roster: RosterName[],
+    vocabulary: VoiceVocabulary,
+    replyTo?: VoiceReplyField,
+  ) {
     const result = await this.complete(
       this.env.META_COACHING_MODEL,
-      systemPrompt,
-      JSON.stringify({ transcript, vocabulary, statuses: ATTENDANCE_STATUSES }),
+      systemPrompt +
+        ' The optional replyTo field identifies what the coach was just asked. Interpret a short numeric reply in that context only. A headcount alone does not identify individual athletes. Set allPresent for an explicit statement such as everyone attended or sabhi khiladi aaye. Leave uncertain, negated or conflicting group statements open for clarification.',
+      JSON.stringify({ transcript, replyTo, vocabulary, statuses: ATTENDANCE_STATUSES }),
       true,
     );
     return toDraft(extraction.parse(JSON.parse(result)), transcript, roster, vocabulary);

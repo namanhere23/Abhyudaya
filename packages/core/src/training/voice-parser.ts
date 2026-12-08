@@ -1,4 +1,5 @@
 import type { AttendanceStatus } from '../codes';
+import type { VoiceReplyField } from '../schemas/training';
 import { jaroWinkler } from '../text/similarity';
 import { foldLatin, phoneticToken, transliterate } from '../text/transliterate';
 import { markForReason } from './session-draft';
@@ -46,7 +47,7 @@ export interface VoiceDraft {
   marks: DraftMark[];
   injuries: { athleteId: string; bodyArea: string | null; heard: string }[];
   /** Names heard that match more than one athlete; the coach picks. */
-  ambiguous: { heard: string; athleteIds: string[] }[];
+  ambiguous: { heard: string; athleteIds: string[]; status?: AttendanceStatus; reason?: string | null }[];
   /** Which fields the parser filled, to highlight them in the draft. */
   filled: ('minutes' | 'rpe' | 'typeTags' | 'attendance' | 'injuries')[];
 }
@@ -192,6 +193,7 @@ const ARRIVED = set(
   'आये',
   'came',
   'come',
+  'attended',
 );
 const PRESENT = set('present', 'प्रेज़ेंट', 'प्रेजेंट', 'upasthit', 'उपस्थित', 'hazir', 'haazir', 'हाज़िर', 'हाजिर');
 const ABSENT = set(
@@ -423,17 +425,33 @@ const clausesOf = (text: string): string[] =>
 
 /* ---------------------------------- parse ---------------------------------- */
 
+/** A number by itself answers only the quantity the coach was just asked about. */
+export function numericVoiceReply(text: string, field?: VoiceReplyField): number | null {
+  if (field !== 'rpe' && field !== 'minutes') return null;
+  const tokens = words(text);
+  const n = numberAt(tokens, 0);
+  return n &&
+    n.len === tokens.length &&
+    Number.isInteger(n.value) &&
+    n.value <= (field === 'rpe' ? 10 : 600) &&
+    !/^\s*[-−]/.test(text)
+    ? n.value
+    : null;
+}
+
 export function parseVoiceLog(
   transcript: string,
   roster: readonly RosterName[],
   vocab: VoiceVocabulary,
+  replyTo?: VoiceReplyField,
 ): VoiceDraft {
   const all = words(transcript);
   const keys = nameKeys(roster);
-  const minutes = readMinutes(all);
+  const answer = numericVoiceReply(transcript, replyTo);
+  const minutes = readMinutes(all) ?? (replyTo === 'minutes' ? answer : null);
   const draft: VoiceDraft = {
     minutes,
-    rpe: readRpe(all, vocab, minutes !== null),
+    rpe: readRpe(all, vocab, minutes !== null) ?? (replyTo === 'rpe' ? answer : null),
     typeTags: [],
     allPresent: false,
     presentCount: null,
@@ -472,7 +490,12 @@ export function parseVoiceLog(
     for (let i = 0; i < ws.length; i++) {
       const n = numberAt(ws, i);
       const tail = ws.slice(i + (n?.len ?? 1), i + 4).filter((w) => !PEOPLE.has(w) && !COPULA.has(w));
-      if (EVERYONE.has(ws[i]!) && (ARRIVED.has(tail[0] ?? '') || PRESENT.has(tail[0] ?? '')))
+      if (
+        EVERYONE.has(ws[i]!) &&
+        !ws.slice(0, i).some((w) => NEGATION.has(w)) &&
+        (ARRIVED.has(tail[0] ?? '') || PRESENT.has(tail[0] ?? '')) &&
+        !NEGATION.has(tail[1] ?? '')
+      )
         draft.allPresent = true;
       if (!n || HOUR.has(tail[0] ?? '') || MINUTE.has(tail[0] ?? '')) continue;
       if ((NEGATION.has(tail[0] ?? '') && ARRIVED.has(tail[1] ?? '')) || ABSENT.has(tail[0] ?? ''))
@@ -485,6 +508,10 @@ export function parseVoiceLog(
     for (const code of labelsIn(ws.slice(0, firstNameAt), vocab.sessionTypes))
       if (!draft.typeTags.includes(code)) draft.typeTags.push(code);
     const whole = statusIn(ws, vocab);
+    if (whole) {
+      const ambiguous = draft.ambiguous.find((entry) => entry.heard === clause);
+      if (ambiguous && !ids.length) Object.assign(ambiguous, whole);
+    }
     if (!ids.length) {
       // "3 nahi aaye: Ravi, Asha aur Pooja" — a status with no names applies to the names that follow.
       orphan = whole;

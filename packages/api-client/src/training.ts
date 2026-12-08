@@ -4,6 +4,7 @@ import type {
   InjuryUpdate,
   SessionSave,
   VoiceDraft,
+  VoiceReplyField,
   WellnessInput,
 } from '@khel/core';
 import type { ApiClient } from './index';
@@ -292,10 +293,16 @@ export function trainingApi(c: ApiClient) {
           { squadId, audio, locale },
           { signal },
         ),
-      parse: (squadId: string, transcript: string, signal?: AbortSignal, useMeta = false) =>
+      parse: (
+        squadId: string,
+        transcript: string,
+        signal?: AbortSignal,
+        useMeta = false,
+        replyTo?: VoiceReplyField,
+      ) =>
         c.post<VoiceDraftResult>(
           '/training/voice/parse',
-          { squadId, transcript, ...(useMeta && { useMeta }) },
+          { squadId, transcript, ...(useMeta && { useMeta }), replyTo },
           { signal },
         ),
       vocabulary: () => c.get<VoiceVocabularyDto>('/training/voice/vocabulary'),

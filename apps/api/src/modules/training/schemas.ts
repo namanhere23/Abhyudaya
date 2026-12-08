@@ -201,7 +201,14 @@ export const voiceDraftSchema = z.object({
     }),
   ),
   injuries: z.array(z.object({ athleteId: z.string(), bodyArea: z.string().nullable(), heard: z.string() })),
-  ambiguous: z.array(z.object({ heard: z.string(), athleteIds: z.array(z.string()) })),
+  ambiguous: z.array(
+    z.object({
+      heard: z.string(),
+      athleteIds: z.array(z.string()),
+      status: z.enum(ATTENDANCE_STATUSES).optional(),
+      reason: z.string().nullable().optional(),
+    }),
+  ),
   filled: z.array(z.string()),
   parser: z.string(),
 });

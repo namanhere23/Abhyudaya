@@ -72,8 +72,11 @@ export const voiceAudioInputSchema = z.object({
     .max(4 * Math.ceil(SESSION_WAV_MAX_BYTES / 3))
     .base64(),
 });
+const voiceReplyFieldSchema = z.enum(['minutes', 'rpe', 'type', 'attendance']);
+export type VoiceReplyField = z.infer<typeof voiceReplyFieldSchema>;
 export const voiceParseInputSchema = z.object({
   squadId: z.uuid(),
   transcript: z.string().trim().min(1).max(VOICE_TRANSCRIPT_MAX_LENGTH),
   useMeta: z.boolean().optional(),
+  replyTo: voiceReplyFieldSchema.optional(),
 });

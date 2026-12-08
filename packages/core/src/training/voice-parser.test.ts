@@ -230,7 +230,9 @@ describe('voice entry parser (FR-TRN-08)', () => {
   it('asks the coach when a first name fits two athletes, and uses the surname when given', () => {
     const d = parseVoiceLog('Pooja nahi aayi', ROSTER, VOCAB);
     expect(d.marks).toEqual([]);
-    expect(d.ambiguous).toEqual([{ heard: 'Pooja nahi aayi', athleteIds: ['pooja-y', 'pooja-s'] }]);
+    expect(d.ambiguous).toEqual([
+      { heard: 'Pooja nahi aayi', athleteIds: ['pooja-y', 'pooja-s'], status: 'absent', reason: null },
+    ]);
     expect(parseVoiceLog('Pooja Singh nahi aayi', ROSTER, VOCAB).marks).toMatchObject([
       { athleteId: 'pooja-s', status: 'absent' },
     ]);

@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { parseVoiceLog, type Labelled, type VoiceVocabulary } from '@khel/core';
+import { parseVoiceLog, type Labelled, type VoiceReplyField, type VoiceVocabulary } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
 import type { ConfigService } from '../config/service';
 import type { PolicyService } from '../../policy/service';
@@ -52,17 +52,23 @@ export class VoiceService {
     return this.meta.transcribe(audio, locale);
   }
 
-  async parse(user: AuthUser, squadId: string, transcript: string, useMeta = false) {
+  async parse(
+    user: AuthUser,
+    squadId: string,
+    transcript: string,
+    useMeta = false,
+    replyTo?: VoiceReplyField,
+  ) {
     await this.policy.assertSquad(user, 'training.record', squadId);
     const roster = await this.reads.roster(squadId);
     const vocabulary = await this.vocabulary();
     if (useMeta && this.meta.configured) {
       try {
-        return { ...(await this.meta.draft(transcript, roster, vocabulary)), parser: 'meta' };
+        return { ...(await this.meta.draft(transcript, roster, vocabulary, replyTo)), parser: 'meta' };
       } catch {
         // A rejected or ungrounded response still leaves the coach an editable local draft.
       }
     }
-    return { ...parseVoiceLog(transcript, roster, vocabulary), parser: 'rules' };
+    return { ...parseVoiceLog(transcript, roster, vocabulary, replyTo), parser: 'rules' };
   }
 }

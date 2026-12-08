@@ -1,46 +1,28 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square } from 'lucide-react';
-import { ApiError, NetworkError, type RosterEntry, type VoiceVocabularyDto } from '@khel/api-client';
-import {
-  applyVoiceDraft,
-  parseVoiceLog,
-  VOICE_TRANSCRIPT_MAX_LENGTH,
-  type AppliedDraft,
-  type SessionDraftState,
-  type VoiceDraft,
-} from '@khel/core';
+import { Mic, Send, Square } from 'lucide-react';
+import { VOICE_TRANSCRIPT_MAX_LENGTH } from '@khel/core';
 import { Button } from '../../components/ui/Button';
 import { useSession } from '../../lib/session';
 import { Field, Select, Textarea } from '../../components/ui/fields';
-import { pick, useLang } from '../registry/shared';
-import { useCodeLabel } from './shared';
+import { useLang } from '../registry/shared';
 import { useSessionDictation } from './use-session-dictation';
 import { CLIP_SECONDS } from './device-dictation';
+import { useSessionChat, type ChatProps } from './use-session-chat';
+import { SessionChatThread } from './SessionChatThread';
+import { SessionDraftSummary } from './SessionDraftSummary';
 
-/**
- * Voice entry (FR-TRN-08): speak or type the session log, then fill the form from it. The draft only fills
- * the form; the coach checks the roster and saves. An offline draft uses the same parsing rules and
- * the squad vocabulary already loaded in the form.
- */
 export function VoicePanel({
-  squadId,
-  roster,
-  state,
-  vocabulary,
-  onApply,
   onBusyChange,
-}: {
-  squadId: string;
-  roster: RosterEntry[];
-  state: SessionDraftState;
-  vocabulary: VoiceVocabularyDto | undefined;
-  onApply: (applied: AppliedDraft, draft: VoiceDraft) => void;
-  onBusyChange: (busy: boolean) => void;
-}) {
+  loadingVocabulary,
+  ...props
+}: ChatProps & { onBusyChange: (busy: boolean) => void; loadingVocabulary: boolean }) {
+  const { squadId, vocabulary, roster } = props;
   const { t } = useTranslation();
   const lang = useLang();
   const { client } = useSession();
+  const chat = useSessionChat(props);
+  const { active, busy, question } = chat;
   const metaEnabled = vocabulary?.metaAvailable === true;
   const speech = useSessionDictation(
     metaEnabled
@@ -52,84 +34,40 @@ export function VoicePanel({
   const listening = speech.phase !== 'idle';
   const text = speech.text.trim();
   const tooLong = text.length > VOICE_TRANSCRIPT_MAX_LENGTH;
-  const [parseError, setParseError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const pending = listening || busy || Boolean(text) || (active && question !== null);
   useEffect(() => {
-    onBusyChange(listening || busy);
+    onBusyChange(pending);
     return () => onBusyChange(false);
-  }, [listening, busy, onBusyChange]);
-  const [result, setResult] = useState<{
-    applied: AppliedDraft;
-    draft: VoiceDraft;
-    providerLabel?: string;
-  } | null>(null);
-  const request = useRef<AbortController | null>(null);
-  const latestState = useRef(state);
-  useLayoutEffect(() => {
-    latestState.current = state;
-  }, [state]);
-  useEffect(() => () => request.current?.abort(), []);
-  const area = useCodeLabel();
+  }, [pending, onBusyChange]);
 
-  const parse = async () => {
-    if (request.current || !text || tooLong || listening) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setParseError('');
-    setBusy(true);
-    try {
-      let draft: VoiceDraft;
-      let parser = 'rules';
-      try {
-        const response = await client.training.voice.parse(squadId, text, controller.signal, metaEnabled);
-        draft = response;
-        parser = response.parser;
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        if (!(err instanceof NetworkError) || !vocabulary) throw err;
-        draft = parseVoiceLog(text, roster, vocabulary); // offline: same rules on the device
-      }
-      if (controller.signal.aborted) return;
-      const applied = applyVoiceDraft(latestState.current, draft, roster);
-      const providerLabel = metaEnabled
-        ? parser === 'meta'
-          ? 'training.voice.metaDraft'
-          : 'training.voice.rulesDraft'
-        : undefined;
-      setResult({ applied, draft, providerLabel });
-      if (applied.filled.length) onApply(applied, draft);
-    } catch (err) {
-      if (!controller.signal.aborted)
-        setParseError(
-          err instanceof ApiError && err.status === 403 ? 'errors.forbidden' : 'training.voice.parseFailed',
-        );
-    } finally {
-      request.current = null;
-      if (!controller.signal.aborted) setBusy(false);
-    }
-  };
-
-  const name = (id: string) => {
-    const r = roster.find((x) => x.id === id);
-    return r ? pick(lang, r.nameEn, r.nameHi) : id;
-  };
-  const filled = result?.applied.filled ?? [];
-  const nothing = result && !result.draft.filled.length && !filled.length && !result.draft.ambiguous.length;
-  const presentNow = Object.values(result?.applied.state.marks ?? {}).filter(
-    (m) => m.status === 'present',
-  ).length;
+  async function send(message: string) {
+    if (!message || message.length > VOICE_TRANSCRIPT_MAX_LENGTH || listening || busy || loadingVocabulary)
+      return;
+    if (await chat.send(message)) speech.edit('');
+  }
 
   return (
     <section aria-labelledby="voice-title" className="flex flex-col gap-3">
       <div>
         <h2 id="voice-title" className="font-semibold">
-          {t('training.voice.title')}
+          {t('training.voice.chatUi.title')}
         </h2>
-        <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.intro')}</p>
+        {!active && (
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.chatUi.intro')}</p>
+        )}
         {metaEnabled && (
-          <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.metaDraftInfo')}</p>
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.chatUi.metaInfo')}</p>
         )}
       </div>
+      {active && (
+        <SessionChatThread
+          turns={chat.turns}
+          question={question}
+          choices={chat.choices}
+          reply={(value) => void send(value)}
+          disabled={busy || loadingVocabulary || listening || Boolean(text)}
+        />
+      )}
       {speech.available && (
         <Field label={t('training.voice.language')}>
           {({ id }) => (
@@ -146,22 +84,32 @@ export function VoicePanel({
         </Field>
       )}
       <Field
-        label={t('training.voice.transcript')}
+        label={t(active ? 'training.voice.chatUi.reply' : 'training.voice.transcript')}
         error={tooLong ? t('training.voice.tooLong', { limit: VOICE_TRANSCRIPT_MAX_LENGTH }) : undefined}
       >
         {({ id, invalid, describedBy }) => (
           <Textarea
             id={id}
-            rows={3}
+            rows={active ? 2 : 3}
             lang={locale}
             value={speech.text}
             readOnly={listening || busy}
             aria-invalid={invalid}
-            aria-describedby={describedBy}
-            onChange={(e) => {
-              speech.edit(e.target.value);
-              setParseError('');
-              setResult(null);
+            aria-describedby={
+              [active && 'session-chat-question', describedBy].filter(Boolean).join(' ') || undefined
+            }
+            aria-keyshortcuts={active ? 'Enter' : 'Control+Enter Meta+Enter'}
+            onChange={(e) => speech.edit(e.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                (active || event.ctrlKey || event.metaKey) &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                void send(text);
+              }
             }}
           />
         )}
@@ -189,11 +137,7 @@ export function VoicePanel({
               variant="secondary"
               disabled={busy}
               icon={<Mic aria-hidden className="size-4" />}
-              onClick={() => {
-                setParseError('');
-                setResult(null);
-                speech.start(locale);
-              }}
+              onClick={() => speech.start(locale)}
             >
               {t(
                 speech.useMeta
@@ -223,8 +167,13 @@ export function VoicePanel({
             )}
           </span>
         )}
-        <Button loading={busy} disabled={!text || tooLong || listening} onClick={() => void parse()}>
-          {t('training.voice.parse')}
+        <Button
+          icon={active ? <Send aria-hidden className="size-4" /> : undefined}
+          loading={busy}
+          disabled={!text || tooLong || listening || loadingVocabulary}
+          onClick={() => void send(text)}
+        >
+          {t(active ? 'training.voice.chatUi.send' : 'training.voice.parse')}
         </Button>
       </div>
       {speech.chooseMeta && !listening && (
@@ -277,80 +226,12 @@ export function VoicePanel({
           </p>
         )
       )}
-      {parseError && (
+      {chat.error && (
         <p role="alert" className="text-sm text-danger">
-          {t(parseError)}
+          {t(chat.error)}
         </p>
       )}
-      {result && (
-        <div
-          role="status"
-          className="rounded-[var(--radius-card)] border border-line bg-sunken px-4 py-3 text-sm"
-        >
-          {result.providerLabel && <p>{t(result.providerLabel)}</p>}
-          {nothing ? (
-            <p>{t('training.voice.notFound')}</p>
-          ) : (
-            filled.length > 0 && (
-              <>
-                <p className="font-medium">{t('training.voice.filledTitle')}</p>
-                <ul className="mt-1 list-disc ps-5">
-                  {filled.includes('minutes') && (
-                    <li>{t('training.voice.filled.minutes', { value: result.draft.minutes })}</li>
-                  )}
-                  {filled.includes('rpe') && (
-                    <li>{t('training.voice.filled.rpe', { value: result.draft.rpe })}</li>
-                  )}
-                  {filled.includes('typeTags') && (
-                    <li>
-                      {t('training.voice.filled.typeTags', {
-                        value: result.draft.typeTags.map((c) => area('session_type', c)).join(', '),
-                      })}
-                    </li>
-                  )}
-                  {result.applied.marked.map((id) => (
-                    <li key={id}>
-                      {name(id)} · {t(`training.status.${result.applied.state.marks[id]!.status}`)}
-                    </li>
-                  ))}
-                  {filled.includes('allPresent') && <li>{t('training.voice.filled.allPresent')}</li>}
-                </ul>
-              </>
-            )
-          )}
-          {result.draft.ambiguous.map((a) => (
-            <p key={a.heard} className="mt-2">
-              {t(a.athleteIds.length ? 'training.voice.ambiguous' : 'training.voice.unmatched', {
-                heard: a.heard,
-              })}{' '}
-              {a.athleteIds.map(name).join(' / ')}
-            </p>
-          ))}
-          {result.draft.injuries.map((i) => (
-            <p key={`${i.athleteId}-${i.heard}`} className="mt-2">
-              {t('training.voice.injury', {
-                name: name(i.athleteId),
-                area: area('body_area', i.bodyArea) || '—',
-              })}
-            </p>
-          ))}
-          {result.applied.blocked.map((id) => (
-            <p key={id} className="mt-2">
-              {name(id)}: {t('training.roster.noConsent')}
-            </p>
-          ))}
-          {result.draft.presentCount !== null && (
-            <p className="mt-2 font-medium">
-              {result.draft.presentCount === presentNow
-                ? t('training.voice.reportedPresent', { count: presentNow })
-                : t('training.voice.countCheck', { said: result.draft.presentCount, marked: presentNow })}
-            </p>
-          )}
-          {result.draft.absentCount !== null && (
-            <p className="mt-2">{t('training.voice.reportedAbsent', { count: result.draft.absentCount })}</p>
-          )}
-        </div>
-      )}
+      {chat.result && <SessionDraftSummary result={chat.result} roster={roster} marks={props.state.marks} />}
     </section>
   );
 }

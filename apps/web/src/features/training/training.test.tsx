@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, within, waitFor } from '@testing-library/react';
+import { parseVoiceLog } from '@khel/core';
 import userEvent from '@testing-library/user-event';
 import { i18n, setLanguage } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
@@ -468,6 +469,58 @@ describe('voice entry', () => {
       'aria-pressed',
       'true',
     );
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('asks before turning a headcount into roster marks and collects omitted details over multiple replies', async () => {
+    const api = server({
+      'POST /training/voice/parse': (body) => {
+        const { transcript, replyTo } = body as { transcript: string; replyTo?: 'rpe' | 'minutes' };
+        return {
+          status: 200,
+          body: {
+            ...parseVoiceLog(
+              transcript,
+              ROSTER,
+              { sessionTypes: [], absenceReasons: [], bodyAreas: [], rpeAnchors: [] },
+              replyTo,
+            ),
+            parser: 'rules',
+          },
+        };
+      },
+    });
+    renderApp(api.client, `/training/sessions/new?squad=${SQUAD_ID}`);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('What was said'), '45 minutes, 2 present');
+    await user.click(screen.getByRole('button', { name: 'Fill the form' }));
+    expect(await screen.findByText(/You reported 2 present, which matches/)).toBeVisible();
+    expect((await rowOf('Asha Verma')).getByRole('button', { name: 'Present' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    const save = screen.getByRole('button', { name: 'Save session' });
+    expect(save).toBeDisabled();
+    await user.type(screen.getByLabelText('Your reply'), 'yes');
+    await user.click(screen.getByRole('button', { name: 'Send reply' }));
+    expect(await screen.findByText(/How hard was the session for the squad/)).toBeVisible();
+    for (const name of ['Asha Verma', 'Ravi Kumar'])
+      expect((await rowOf(name)).getByRole('button', { name: 'Present' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    expect(screen.queryByRole('group', { name: 'Neha Singh' })).toBeNull();
+    await user.type(screen.getByLabelText('Your reply'), 'eight');
+    await user.click(screen.getByRole('button', { name: 'Send reply' }));
+    const questions = await screen.findByRole('group', { name: 'What type of session was it?' });
+    await user.click(within(questions).getByRole('button', { name: 'Technical' }));
+    await user.type(screen.getByLabelText('Your reply'), '04-12-2026');
+    await user.click(screen.getByRole('button', { name: 'Send reply' }));
+    await user.click(await screen.findByRole('button', { name: 'Leave start time blank' }));
+    await waitFor(() => expect(save).toBeEnabled());
+    expect(screen.getByLabelText(/^Minutes/)).toHaveValue(45);
+    expect(screen.getByLabelText(/^Date/)).toHaveValue('2026-12-04');
+    expect(screen.getByRole('radio', { name: /8 –/ })).toHaveAttribute('aria-checked', 'true');
     expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 });
