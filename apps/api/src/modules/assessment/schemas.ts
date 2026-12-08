@@ -96,6 +96,7 @@ export const eventView = z.object({
 const resultStatus = z.enum(['valid', 'absent', 'injured', 'invalid']);
 const stationResult = z.object({
   id: z.uuid(),
+  measuredOn: z.iso.date(),
   testVersionId: z.uuid(),
   attempts: z.array(z.number()),
   value: z.number().nullable(),
@@ -127,6 +128,7 @@ export const normRow = z.object({
 });
 
 export const stationView = z.object({
+  retestWindowDays: z.number().int().nonnegative(),
   event: eventView,
   tests: z.array(testDefinition),
   batteries: z.array(

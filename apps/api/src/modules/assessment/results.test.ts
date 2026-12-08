@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
+import { addDays, isoDate, istToday } from '@khel/core';
 import { createHarness, type Harness } from '../../test/harness';
 import {
   activeNorm,
@@ -202,6 +203,44 @@ describe('exceptional results', () => {
 });
 
 describe('submitting and locking a test day', () => {
+  it('checks actual retest dates against the configured window and permits late transcription and same-day corrections', async () => {
+    const day = isoDate(addDays(istToday(), -12));
+    const { id } = await createEvent(h, w.coach.token, {
+      institutionId: w.institutionId,
+      squadId: w.squadId,
+      scheduledOn: day,
+    });
+    const key = 'assessment.retest_window_days';
+    const previous = await h.app.services.config.getNumber(key);
+    const record = (offset: number, supersedesId?: string) =>
+      post(
+        w.coach.token,
+        resultBody(w.athletes[0]!, jump, [], {
+          method: 'manual',
+          status: 'absent',
+          eventId: id,
+          measuredOn: isoDate(addDays(day, offset)),
+          supersedesId,
+        }),
+      );
+    try {
+      await h.app.services.config.set(key, 2, 'Short window', null);
+      const first = await record(0);
+      expect(first.statusCode, first.body).toBe(200);
+      expect((await record(3, first.json().id)).json().code).toBe('retest_window');
+      const retest = await record(2, first.json().id);
+      expect(retest.statusCode, retest.body).toBe(200);
+      const station = await h.inject('GET', `/api/v1/assessments/events/${id}/station`, {
+        token: w.coach.token,
+      });
+      expect(station.json()).toMatchObject({ retestWindowDays: 2, event: { heldOn: day } });
+      await h.app.services.config.set(key, 0, 'Same day only', null);
+      expect((await record(2, retest.json().id)).statusCode).toBe(200);
+    } finally {
+      await h.app.services.config.set(key, previous, 'Restore window', null);
+    }
+  });
+
   it('moves planned → submitted → locked, closes the event to new results, and keeps locking for supervisors', async () => {
     const { event } = await createEvent(h, w.coach.token, {
       institutionId: w.institutionId,

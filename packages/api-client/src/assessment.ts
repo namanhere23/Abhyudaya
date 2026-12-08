@@ -103,6 +103,7 @@ export interface AssessmentEvent {
 }
 
 export interface StationResult {
+  measuredOn: string;
   id: string;
   testVersionId: string;
   attempts: number[];
@@ -133,6 +134,7 @@ export interface StationAthlete {
 }
 
 export interface StationView {
+  retestWindowDays: number;
   event: AssessmentEvent;
   tests: TestDefinition[];
   batteries: { id: string; code: string; nameEn: string; nameHi: string; tests: string[] }[];

@@ -27,7 +27,7 @@ const createOfficialSchema = z.object({
   email: z.email().optional(),
   password: z.string().min(10, 'Use at least 10 characters').max(200).optional(),
   requiresOtp: z.boolean().default(true),
-  preferredLang: z.enum(['en', 'hi']).default('en'),
+  preferredLang: z.enum(['en', 'hi']).optional(),
   role: z.enum(ROLES),
   scopeLevel: z.enum(SCOPE_LEVELS),
   scopeId: z.uuid().nullable(),
@@ -64,7 +64,11 @@ export async function usersRoutes(app: FastifyInstance) {
     },
     config: { permission: 'users.manage', audit: { object: 'user', action: 'user.created' } },
     handler: async (req, reply) => {
-      const created = await users.createOfficial(req.user!, req.body);
+      const created = await users.createOfficial(req.user!, {
+        ...req.body,
+        preferredLang:
+          req.body.preferredLang ?? (await app.services.config.get<'en' | 'hi'>('ui.default_language')),
+      });
       req.auditContext.objectId = created.userId;
       req.auditContext.details = {
         role: req.body.role,

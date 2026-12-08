@@ -17,6 +17,7 @@ export type StationResult = Pick<
   | 'attempts'
   | 'value'
   | 'method'
+  | 'measuredOn'
   | 'status'
   | 'statusReason'
   | 'exceptional'
@@ -71,11 +72,12 @@ export class TestStation {
       .where(and(roster, eq(a.status, 'active'), sql`${a.deletedAt} is null`, inScope))
       .orderBy(asc(a.nameEn));
 
-    const [allBatteries, tests, canCapture, settings] = await Promise.all([
+    const [allBatteries, tests, canCapture, settings, retestWindowDays] = await Promise.all([
       this.library.batteries(),
       this.library.list(),
       this.consent.capturePredicate('result'),
       this.context.settings(),
+      this.context.retestWindowDays(),
     ]);
     const fixed = event.batteryId ? (allBatteries.find((b) => b.id === event.batteryId) ?? null) : null;
     const assigned = people.map((p) => {
@@ -126,6 +128,7 @@ export class TestStation {
 
     return {
       event,
+      retestWindowDays,
       tests: tests.filter((t) => codes.includes(t.testCode)),
       batteries: usedBatteries.map((b) => ({
         id: b.id,
@@ -156,6 +159,7 @@ export class TestStation {
               attempts: r.attempts,
               value: r.value,
               method: r.method,
+              measuredOn: r.measuredOn,
               status: r.status,
               statusReason: r.statusReason,
               exceptional: r.exceptional,

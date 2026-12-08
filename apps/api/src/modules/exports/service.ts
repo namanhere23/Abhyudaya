@@ -118,7 +118,12 @@ export class ExportService {
             rows: athletes,
             dataset: translate(l, `exports.dataset.${input.dataset}`),
           }),
-          { link: '/reports?tab=approvals', data: { exportId: row!.id } },
+          {
+            institutionId:
+              input.filters.institutionId ?? (user.scopeLevel === 'institution' ? user.scopeId : null),
+            link: '/reports?tab=approvals',
+            data: { exportId: row!.id },
+          },
           this.db,
           now,
         );
@@ -171,6 +176,11 @@ export class ExportService {
       .where(and(eq(s.exportRequests.id, id), eq(s.exportRequests.status, 'pending')))
       .returning();
     if (!row) throw new NotFoundError('Pending export');
+    const filters = row.filters as ExportFilters;
+    const [position] = await this.db
+      .select({ level: s.positions.scopeLevel, id: s.positions.scopeId })
+      .from(s.positions)
+      .where(eq(s.positions.id, row.positionId));
     const decision = approve ? 'approved' : 'rejected';
     await this.notifications.notify(
       row.userId,
@@ -180,7 +190,11 @@ export class ExportService {
         dataset: translate(l, `exports.dataset.${row.dataset}`),
         note: row.decisionNote ?? '',
       }),
-      { link: '/reports?tab=exports', data: { exportId: id } },
+      {
+        institutionId: filters.institutionId ?? (position?.level === 'institution' ? position.id : null),
+        link: '/reports?tab=exports',
+        data: { exportId: id },
+      },
       this.db,
       now,
     );
@@ -206,14 +220,19 @@ export class ExportService {
     const table = await loadTable(this.db, this.dashboards, user, row.dataset as Dataset, scope, filters);
     const settings = await this.config.get<ExportSettings>('exports.settings');
     const canApprove = !!(await this.policy.ruleFor(user.role, 'exports.approve'));
-    // The scope may have grown since the request was approved: never hand out more than was agreed.
+    if (table.rows.length > settings.maxRows)
+      throw new RuleViolationError(
+        'export_too_large',
+        `Exports are limited to ${settings.maxRows} rows; narrow the filters`,
+      );
+    // Recheck automatic approvals against today's policy. A Directorate decision covers the approved cohort size.
     if (
-      row.rowCount < table.athleteRows &&
+      (!row.decidedBy || row.rowCount < table.athleteRows) &&
       exportNeedsApproval(table.athleteRows, settings.approvalRows, canApprove)
     )
       throw new RuleViolationError(
         'export_grew',
-        'This export is now larger than approved; request it again',
+        'This export now requires Directorate approval; request it again',
         [{ path: 'id', message: `${table.athleteRows} athletes` }],
       );
     const [u] = await rowsOf<{ name: string | null; title: string | null }>(

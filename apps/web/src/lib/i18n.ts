@@ -44,9 +44,18 @@ export async function startLanguage(): Promise<void> {
   applyHtmlLang(i18n.language);
 }
 
-export async function setLanguage(lang: Lang): Promise<void> {
+/** Use the account default until the user chooses a language on this device. */
+export async function applyAccountLanguage(lang: Lang, active: () => boolean): Promise<void> {
+  if (localStorage.getItem(STORAGE_KEY) || i18n.language === lang) return;
   await loadLanguage(lang);
+  if (!active() || localStorage.getItem(STORAGE_KEY)) return;
+  await i18n.changeLanguage(lang);
+  applyHtmlLang(lang);
+}
+
+export async function setLanguage(lang: Lang): Promise<void> {
   localStorage.setItem(STORAGE_KEY, lang);
+  await loadLanguage(lang);
   await i18n.changeLanguage(lang);
   applyHtmlLang(lang);
 }

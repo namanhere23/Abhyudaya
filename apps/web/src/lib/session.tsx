@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '@khel/api-client';
 import type { MeResponse } from '@khel/core';
 import { createApiClient } from './api';
+import { applyAccountLanguage } from './i18n';
 import { IDLE_SIGNED_OUT_KEY, startIdleTimer } from './idle';
 import { offlineQueue, queueOwner } from './offline-queue';
 
@@ -178,6 +179,13 @@ export function SessionProvider({ children, client: injected }: { children: Reac
     else if (meQuery.isError && !expired) status = 'anonymous';
   }
   const me = transitioning ? null : (meQuery.data ?? null);
+  useEffect(() => {
+    let active = true;
+    if (me) void applyAccountLanguage(me.user.preferredLang, () => active).catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [me]);
   const value = useMemo<SessionValue>(
     () => ({
       client,

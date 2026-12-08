@@ -19,6 +19,7 @@ import type { AuthUser } from '../../policy/types';
 import { issueHumanId } from './ids';
 import { decodeOffset, encodeOffset, likeTerm } from './paging';
 import type { QrService } from './qr';
+import type { ConfigService } from '../config/service';
 
 export interface CoachListQuery {
   q?: string;
@@ -43,6 +44,7 @@ export class CoachService {
     private readonly db: Db,
     private readonly policy: PolicyService,
     private readonly qr: QrService,
+    private readonly config: ConfigService,
   ) {}
 
   async list(user: AuthUser, q: CoachListQuery) {
@@ -242,7 +244,7 @@ export class CoachService {
           displayNameHi: input.nameHi?.trim() || null,
           phone,
           requiresOtp: true,
-          preferredLang: 'hi',
+          preferredLang: await this.config.get<'en' | 'hi'>('ui.default_language', ex),
           isDemo: demo,
         })
         .returning();

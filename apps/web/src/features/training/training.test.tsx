@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { i18n } from '../../lib/i18n';
+import { i18n, setLanguage } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
 import { renderApp } from '../../test/render';
 
@@ -227,7 +227,7 @@ describe('session attendance', () => {
   });
 
   it('shows the effort scale with Hindi anchor words in Hindi', async () => {
-    await i18n.changeLanguage('hi');
+    await setLanguage('hi');
     renderApp(server().client, `/training/sessions/${SESSION_ID}`);
     const scale = await screen.findByRole('radiogroup', { name: 'सत्र की मेहनत (RPE)' });
     expect(await within(scale).findByRole('radio', { name: '6 – कठिन' })).toHaveAttribute(

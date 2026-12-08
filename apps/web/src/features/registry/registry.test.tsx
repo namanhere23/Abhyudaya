@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { i18n } from '../../lib/i18n';
+import { i18n, setLanguage } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
 import { renderApp } from '../../test/render';
 
@@ -101,7 +101,7 @@ describe('athlete list', () => {
   });
 
   it('shows Hindi names in Hindi', async () => {
-    await i18n.changeLanguage('hi');
+    await setLanguage('hi');
     const api = server({
       'GET /athletes': () => ({ status: 200, body: { items: [ATHLETE], total: 1, nextCursor: null } }),
     });

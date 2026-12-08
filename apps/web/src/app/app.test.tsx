@@ -145,6 +145,16 @@ describe('navigation by capability', () => {
 });
 
 describe('language', () => {
+  it('starts in the account language when this browser has no saved choice', async () => {
+    localStorage.removeItem('kp.lang');
+    const me = meFor('coach', { 'training.record': 'own' });
+    me.user.preferredLang = 'hi';
+    const api = fakeApi({ ...health, 'GET /me': () => ({ status: 200, body: me }) }, { signedIn: true });
+    renderApp(api.client, '/');
+    expect(await screen.findByRole('heading', { name: 'नमस्ते, मीरा' })).toBeInTheDocument();
+    expect(localStorage.getItem('kp.lang')).toBeNull();
+  });
+
   it('switches the interface to Hindi and remembers the choice', async () => {
     const user = userEvent.setup();
     const api = fakeApi(

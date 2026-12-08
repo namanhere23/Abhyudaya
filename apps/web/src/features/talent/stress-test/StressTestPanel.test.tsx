@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
-import { i18n } from '../../../lib/i18n';
+import { i18n, setLanguage } from '../../../lib/i18n';
 import { fakeApi, meFor } from '../../../test/fake-api';
 import { renderWithProviders } from '../../../test/render';
 import { SelectionPage } from '../SelectionPage';
@@ -214,7 +214,7 @@ describe('selection stress test', () => {
   });
 
   it('explains disabled access and empty findings in Hindi without overstating fairness', async () => {
-    await i18n.changeLanguage('hi');
+    await setLanguage('hi');
     const original = run();
     const api = fixtureApi(
       setup({ enabled: false }),

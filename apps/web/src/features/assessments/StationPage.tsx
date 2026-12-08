@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { cn } from '../../lib/cn';
 import { useSession } from '../../lib/session';
 import { SelectField } from '../registry/form';
-import { pick, problemFields, todayIso, useLang } from '../registry/shared';
+import { pick, problemFields, useLang } from '../registry/shared';
 import { EventControls } from './EventControls';
 import { ResultEntry, type ResultDraft } from './ResultEntry';
 import { ReviewGrid } from './ReviewGrid';
@@ -64,12 +64,7 @@ export function StationPage() {
   const athlete = takers.find((a) => a.id === athleteId);
 
   const save = useMutation({
-    mutationFn: (d: ResultDraft) => {
-      const ev = q.data!.event;
-      const today = todayIso();
-      const measuredOn = ev.heldOn ?? (ev.scheduledOn < today ? ev.scheduledOn : today);
-      return client.assessment.results.record({ ...d, eventId: ev.id, measuredOn });
-    },
+    mutationFn: (d: ResultDraft) => client.assessment.results.record({ ...d, eventId: id }),
     onSuccess: async (r, d) => {
       const a = takers.find((x) => x.id === d.athleteId)!;
       toast({

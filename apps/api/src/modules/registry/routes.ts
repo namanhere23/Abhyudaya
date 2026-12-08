@@ -49,7 +49,7 @@ export async function registryRoutes(app: FastifyInstance) {
     enrolments,
     athletes: new AthleteService(db, policy, consent, duplicates, enrolments, qr),
     institutions: new InstitutionService(db, policy, config),
-    coaches: new CoachService(db, policy, qr),
+    coaches: new CoachService(db, policy, qr, config),
     squads: new SquadService(db, policy),
   };
 

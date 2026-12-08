@@ -13,6 +13,10 @@ export class FeedbackContext {
     private readonly config: ConfigService,
   ) {}
 
+  retestWindowDays(ex: DbOrTx = this.db) {
+    return this.config.getNumber('assessment.retest_window_days', ex);
+  }
+
   async settings(ex: DbOrTx = this.db): Promise<FeedbackSettings> {
     const [outlier, percentile, hand, values] = await Promise.all([
       this.config.getNumber('assessment.outlier_typical_errors', ex),

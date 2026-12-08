@@ -1369,6 +1369,7 @@
       },
       "reason": "Reason",
       "correct": "Correct this result",
+      "measurementDate": "Date the measurement was taken",
       "correcting": "You are correcting the saved result. The old value stays in the history.",
       "nothingToTest": "No athlete on this test day takes this test.",
       "closed": "This test day is submitted. Reopen it to add or correct results.",
@@ -3029,6 +3030,7 @@
       "notShown": "Not shown: too few athletes or too short",
       "none": "None in this period.",
       "proposedLayout": "Proposed layout: the department's current format will replace it once shared.",
+      "timetableBasis": "Expected sessions use the squad timetable on file when this report was generated.",
       "confidential": "Restricted: for official use within the Sports Directorate."
     },
     "mail": {
@@ -3798,6 +3800,7 @@
   "portal": {
     "title": "My progress",
     "guardianTitle": "Your child's progress",
+    "childUnavailable": "This athlete is unavailable in your portal.",
     "chooseChild": "Choose a child",
     "noAthletes": "No athlete is linked to your account yet. Ask the institution to link you.",
     "status": "Status",

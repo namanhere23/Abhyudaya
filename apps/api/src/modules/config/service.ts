@@ -1,7 +1,20 @@
-import { eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import { selectionReviewSettings } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
+
+const approvalKey = 'privacy.export_max_rows_without_approval';
+const exportKey = 'exports.settings';
+const count = z.number().int().nonnegative();
+const exportSettings = z.object({ approvalRows: count, maxRows: count.positive() }).passthrough();
+const settingSchemas: Record<string, z.ZodType> = {
+  [approvalKey]: count,
+  [exportKey]: exportSettings,
+  'assessment.retest_window_days': count,
+  'ui.default_language': z.enum(['en', 'hi']),
+  'selection.stress_test': selectionReviewSettings,
+};
 
 export interface ConfigEntry {
   key: string;
@@ -33,6 +46,19 @@ export class ConfigService {
     if (Date.now() - this.loadedAt < this.ttlMs && this.cache.size) return this.cache;
     const rows = await ex.select().from(s.configSettings);
     this.cache = new Map(rows.map((r) => [r.key, r as ConfigEntry]));
+    // Older installations could edit these thresholds independently. A customised threshold wins over
+    // an untouched seed. When both were customised, preserve the more restrictive approval policy.
+    const privacy = this.cache.get(approvalKey);
+    const exports = this.cache.get(exportKey);
+    const settings = exportSettings.safeParse(exports?.value);
+    const limit = count.safeParse(privacy?.value);
+    if (exports && privacy && settings.success && limit.success) {
+      const old = settings.data.approvalRows;
+      const effective =
+        privacy.version === 1 ? old : exports.version === 1 ? limit.data : Math.min(old, limit.data);
+      this.cache.set(approvalKey, { ...privacy, value: effective });
+      this.cache.set(exportKey, { ...exports, value: { ...settings.data, approvalRows: effective } });
+    }
     this.loadedAt = Date.now();
     return this.cache;
   }
@@ -67,14 +93,17 @@ export class ConfigService {
     expectedVersion?: number,
   ): Promise<ConfigEntry> {
     if (!reason.trim()) throw new ValidationError('A reason is required for configuration changes');
-    if (key === 'selection.stress_test' && !selectionReviewSettings.safeParse(value).success)
-      throw new ValidationError('Invalid selection stress-test settings');
+    if (Object.hasOwn(settingSchemas, key) && !settingSchemas[key]!.safeParse(value).success)
+      throw new ValidationError(`Invalid value for '${key}'`);
+    const linked = key === approvalKey || key === exportKey;
     const updated = await this.db.transaction(async (tx) => {
-      const [current] = await tx
+      const rows = await tx
         .select()
         .from(s.configSettings)
-        .where(eq(s.configSettings.key, key))
+        .where(inArray(s.configSettings.key, linked ? [approvalKey, exportKey] : [key]))
+        .orderBy(asc(s.configSettings.key))
         .for('update');
+      const current = rows.find((r) => r.key === key);
       if (!current) throw new NotFoundError('Setting');
       if (expectedVersion !== undefined && current.version !== expectedVersion) {
         throw new ConflictError(
@@ -86,15 +115,30 @@ export class ConfigService {
           `Setting '${key}' must stay a ${Array.isArray(current.value) ? 'list' : typeof current.value}`,
         );
       }
-      await tx
-        .insert(s.configChanges)
-        .values({ key, oldValue: current.value, newValue: value, reason, changedBy });
-      const [row] = await tx
-        .update(s.configSettings)
-        .set({ value, version: current.version + 1, updatedBy: changedBy, updatedAt: new Date() })
-        .where(eq(s.configSettings.key, key))
-        .returning();
-      return row!;
+      const write = async (entry: typeof current, next: unknown) => {
+        await tx.insert(s.configChanges).values({
+          key: entry.key,
+          oldValue: entry.value,
+          newValue: next,
+          reason,
+          changedBy,
+        });
+        const [saved] = await tx
+          .update(s.configSettings)
+          .set({ value: next, version: entry.version + 1, updatedBy: changedBy, updatedAt: new Date() })
+          .where(eq(s.configSettings.key, entry.key))
+          .returning();
+        return saved!;
+      };
+      const peer = rows.find((r) => r.key !== key);
+      if (peer) {
+        const settings = exportSettings.parse(key === exportKey ? value : peer.value);
+        if (key === exportKey && peer.value !== settings.approvalRows)
+          await write(peer, settings.approvalRows);
+        if (key === approvalKey && settings.approvalRows !== value)
+          await write(peer, { ...settings, approvalRows: value });
+      }
+      return write(current, value);
     });
     this.invalidate();
     return updated as ConfigEntry;

@@ -80,7 +80,40 @@ export class AssessmentService {
       throw new ValidationError('Say why the result is not valid', [
         { path: 'statusReason', message: 'Required for injured or invalid' },
       ]);
-    if (p.eventId) await this.assertEventOpen(p.eventId, ctx);
+
+    let eventId = p.eventId ?? null;
+    let sameMeasurement = false;
+    if (p.supersedesId) {
+      const [old] = await tx
+        .select({
+          athleteId: s.results.athleteId,
+          testCode: s.results.testCode,
+          eventId: s.results.eventId,
+          measuredOn: s.results.measuredOn,
+          superseded: s.results.superseded,
+        })
+        .from(s.results)
+        .where(eq(s.results.id, p.supersedesId))
+        .for('update');
+      if (
+        !old ||
+        old.athleteId !== p.athleteId ||
+        old.testCode !== test.testCode ||
+        (eventId !== null && old.eventId !== eventId)
+      )
+        throw new RuleViolationError(
+          'bad_correction',
+          'A correction must replace a result of the same athlete, test and event',
+        );
+      if (old.superseded)
+        throw new RuleViolationError(
+          'stale_result',
+          'This result has already been corrected. Reload the station.',
+        );
+      eventId = old.eventId;
+      sameMeasurement = old.measuredOn === p.measuredOn;
+    }
+    if (eventId) await this.assertEventOpen(eventId, ctx, p.measuredOn, sameMeasurement);
 
     const value =
       p.status === 'valid'
@@ -130,24 +163,12 @@ export class AssessmentService {
         );
     }
 
-    if (p.supersedesId) {
-      const [old] = await tx
-        .select({ id: s.results.id, athleteId: s.results.athleteId, testCode: s.results.testCode })
-        .from(s.results)
-        .where(eq(s.results.id, p.supersedesId));
-      if (!old || old.athleteId !== p.athleteId || old.testCode !== test.testCode)
-        throw new RuleViolationError(
-          'bad_correction',
-          'A correction must replace a result of the same athlete and test',
-        );
-    }
-
     const exceptional = feedback?.exceptional ?? false;
     const [row] = await tx
       .insert(s.results)
       .values({
         id: p.id,
-        eventId: p.eventId ?? null,
+        eventId,
         athleteId: p.athleteId,
         testVersionId: test.id,
         testCode: test.testCode,
@@ -204,23 +225,45 @@ export class AssessmentService {
   }
 
   /** Results go into an event only while it is planned or in progress; the first one starts it. */
-  private async assertEventOpen(eventId: string, ctx: WriteContext) {
+  private async assertEventOpen(
+    eventId: string,
+    ctx: WriteContext,
+    measuredOn: string,
+    sameMeasurement: boolean,
+  ) {
+    const scope = await this.policy.eventFilter(ctx.user, 'results.enter', ctx.tx);
     const [event] = await ctx.tx
-      .select({ status: s.assessmentEvents.status, heldOn: s.assessmentEvents.heldOn })
+      .select({
+        status: s.assessmentEvents.status,
+        heldOn: s.assessmentEvents.heldOn,
+        scheduledOn: s.assessmentEvents.scheduledOn,
+      })
       .from(s.assessmentEvents)
-      .where(and(eq(s.assessmentEvents.id, eventId), sql`${s.assessmentEvents.deletedAt} is null`));
+      .where(and(eq(s.assessmentEvents.id, eventId), sql`${s.assessmentEvents.deletedAt} is null`, scope))
+      .for('update');
     if (!event) throw new NotFoundError('Assessment event');
     if (event.status === 'submitted' || event.status === 'locked')
       throw new RuleViolationError(
         'event_closed',
         'This test day has been submitted. Ask for it to be reopened to add or correct results.',
       );
-    if (event.status === 'planned')
+    const day = event.heldOn ?? (event.status === 'planned' ? measuredOn : event.scheduledOn);
+    if (day !== measuredOn && !sameMeasurement) {
+      const elapsed = daysBetween(day, measuredOn);
+      const window = await this.context.retestWindowDays(ctx.tx);
+      if (elapsed < 0 || elapsed > window)
+        throw new RuleViolationError(
+          'retest_window',
+          'Measurement date falls outside the event retest window',
+          [{ path: 'measuredOn', message: `Use the test day or a retest within ${window} days` }],
+        );
+    }
+    if (event.status === 'planned' || !event.heldOn)
       await ctx.tx
         .update(s.assessmentEvents)
         .set({
           status: 'in_progress',
-          heldOn: event.heldOn ?? istToday(),
+          heldOn: day,
           version: sql`${s.assessmentEvents.version} + 1`,
           updatedAt: new Date(),
         })

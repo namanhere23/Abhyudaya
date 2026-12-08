@@ -1,10 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { resultFeedback, scoreAttempts, uuidv7, type MeasurementMethod } from '@khel/core';
+import {
+  addDays,
+  daysBetween,
+  resultFeedback,
+  scoreAttempts,
+  uuidv7,
+  type MeasurementMethod,
+} from '@khel/core';
 import type { ResultStatus, StationAthlete, StationView, TestDefinition } from '@khel/api-client';
 import { Button } from '../../components/ui/Button';
 import { cn } from '../../lib/cn';
 import { SelectField, TextField } from '../registry/form';
+import { todayIso } from '../registry/shared';
+import { Input } from '../../components/ui/fields';
 import { NumericKeypad } from './NumericKeypad';
 import { Stopwatch } from './Stopwatch';
 import { ValidationStrip } from './ValidationStrip';
@@ -13,6 +22,7 @@ import { fmtValue } from './shared';
 const STATUSES: ResultStatus[] = ['valid', 'absent', 'injured', 'invalid'];
 
 export interface ResultDraft {
+  measuredOn: string;
   id: string;
   athleteId: string;
   testVersionId: string;
@@ -44,6 +54,11 @@ export function ResultEntry({
 }) {
   const { t } = useTranslation();
   const saved = athlete.results[test.testCode];
+  const today = todayIso();
+  const day = station.event.heldOn ?? (station.event.scheduledOn < today ? station.event.scheduledOn : today);
+  const [measuredOn, setMeasuredOn] = useState(saved?.measuredOn ?? day);
+  const maximumOffset = Math.min(station.retestWindowDays ?? 0, Math.max(0, daysBetween(day, today)));
+  const lastDay = addDays(day, maximumOffset).toISOString().slice(0, 10);
   const defaultMethod =
     station.event.timingMethod && test.methods.includes(station.event.timingMethod)
       ? station.event.timingMethod
@@ -82,6 +97,8 @@ export function ResultEntry({
   const needsReason = status === 'injured' || status === 'invalid';
   const canSave =
     !saving &&
+    !!measuredOn &&
+    (measuredOn === saved?.measuredOn || (measuredOn >= day && measuredOn <= lastDay)) &&
     (status === 'valid'
       ? value !== null && (!feedback?.needsConfirmation || confirmed)
       : !needsReason || reason.trim().length > 0);
@@ -89,6 +106,7 @@ export function ResultEntry({
   const save = () =>
     onSave({
       id: uuidv7(),
+      measuredOn,
       athleteId: athlete.id,
       testVersionId: test.id,
       attempts: status === 'valid' ? attempts : [],
@@ -107,6 +125,19 @@ export function ResultEntry({
         if (canSave) save();
       }}
     >
+      {saved && (
+        <label className="flex flex-col gap-1 text-sm">
+          <span>{t('assessment.station.measurementDate')}</span>
+          <Input
+            type="date"
+            required
+            value={measuredOn}
+            min={saved.measuredOn < day ? saved.measuredOn : day}
+            max={saved.measuredOn > lastDay ? saved.measuredOn : lastDay}
+            onChange={(e) => setMeasuredOn(e.target.value)}
+          />
+        </label>
+      )}
       {saved && <p className="text-sm text-ink-muted">{t('assessment.station.correcting')}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField

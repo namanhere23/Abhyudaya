@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { i18n } from '../../lib/i18n';
 import { fakeApi, meFor } from '../../test/fake-api';
@@ -111,6 +111,7 @@ const EVENT = {
   held: 0,
 };
 const STATION = {
+  retestWindowDays: 7,
   event: EVENT,
   tests: [JUMP, SPRINT],
   batteries: [
@@ -235,6 +236,32 @@ describe('test station', () => {
     });
     // The next athlete still to test is selected; Neha has no consent and is skipped.
     expect(await screen.findByRole('button', { name: /Ravi Kumar/, current: true })).toBeInTheDocument();
+  });
+
+  it('sends the actual retest date and the result being replaced', async () => {
+    const first = {
+      ...STATION.athletes[0]!,
+      results: { BROAD_JUMP: { id: HELD, measuredOn: '2025-12-01', method: 'manual', value: 180 } },
+    };
+    const station = {
+      ...STATION,
+      event: { ...EVENT, heldOn: '2025-12-01' },
+      retestWindowDays: 3,
+      athletes: [first],
+    };
+    const api = server({
+      [`GET /assessments/events/${EVENT_ID}/station`]: () => ({ status: 200, body: station }),
+    });
+    const user = userEvent.setup();
+    renderApp(api.client, `/assessments/events/${EVENT_ID}`);
+    await user.click(await screen.findByRole('button', { name: /Asha Verma/ }));
+    const date = screen.getByLabelText('Date the measurement was taken');
+    expect(date).toHaveAttribute('max', '2025-12-04');
+    fireEvent.change(date, { target: { value: '2025-12-04' } });
+    await user.type(screen.getByRole('textbox', { name: 'Attempt 1' }), '186');
+    await user.click(screen.getByRole('button', { name: 'Save and next' }));
+    const post = await until(() => api.calls.find((c) => c.path === '/results' && c.method === 'POST'));
+    expect(post.body).toMatchObject({ measuredOn: '2025-12-04', supersedesId: HELD, eventId: EVENT_ID });
   });
 
   it('blocks a big change until the tester confirms it', async () => {

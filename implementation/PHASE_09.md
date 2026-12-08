@@ -145,6 +145,8 @@ FR-ASM-01…08 acceptance criteria.
     test-day repositories.
 
 ## Completion checklist
+
+- [x] The web station records the measurement date for a retest. The API enforces the configured event window and preserves same-date corrections in open events.
 - [x] T01 library  - [x] T02 batteries  - [x] T03 events/results  - [x] T04 validation  - [x] T05 exceptional
 - [x] T06 schedules  - [x] T07 sheets  - [x] T08 web  - [x] T09 mobile  - [x] T10 tests green
 

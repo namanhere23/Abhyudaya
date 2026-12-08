@@ -132,8 +132,14 @@ describe('exports within scope (P17-T07)', () => {
 
 describe('Directorate approval above the limit', () => {
   it('a large athlete export waits for approval, notifies, then downloads', async () => {
-    await h.app.services.config.set('exports.settings', { approvalRows: 2, maxRows: 50000 }, 'test', null);
+    const automatic = await request(district.token, { dataset: 'athletes' });
+    expect(automatic.json().status).toBe('approved');
+    await h.app.services.config.set('privacy.export_max_rows_without_approval', 2, 'test', null);
+    expect(await h.app.services.config.get('exports.settings')).toEqual({ approvalRows: 2, maxRows: 50000 });
     try {
+      expect((await inject('GET', `/exports/${automatic.json().id}/file`, district.token)).statusCode).toBe(
+        422,
+      );
       expect((await request(district.token, { dataset: 'athletes' })).statusCode).toBe(422);
       const res = await request(district.token, { dataset: 'athletes', reason: 'District talent census' });
       expect(res.statusCode, res.body).toBe(201);
@@ -184,6 +190,7 @@ describe('Directorate approval above the limit', () => {
         null,
       );
     }
+    expect(await h.app.services.config.getNumber('privacy.export_max_rows_without_approval')).toBe(1000);
     const mine = (await inject('GET', '/exports', district.token)).json() as { status: string }[];
     expect(mine.map((m) => m.status)).toContain('rejected');
   });

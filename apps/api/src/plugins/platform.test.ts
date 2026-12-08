@@ -196,6 +196,41 @@ describe('idempotency keys and ETags', () => {
 });
 
 describe('user and position administration (FR-ADM-01)', () => {
+  it('applies the configured language to new accounts and preserves an explicit choice', async () => {
+    const key = 'ui.default_language';
+    const put = (value: string) =>
+      h.inject('PUT', `/api/v1/admin/config/${key}`, {
+        token: mis,
+        body: { value, reason: 'Language pilot' },
+      });
+    const before = await h.app.services.config.get<string>(key);
+    try {
+      expect((await put('hi')).statusCode).toBe(200);
+      expect((await put('unknown')).statusCode).toBe(400);
+      for (const [i, preferredLang] of [undefined, 'en'].entries()) {
+        const created = await h.inject('POST', '/api/v1/users', {
+          token: mis,
+          body: {
+            displayName: 'Language test',
+            phone: `955559900${i}`,
+            preferredLang,
+            role: 'directorate',
+            scopeLevel: 'state',
+            scopeId: null,
+            title: 'Director',
+          },
+        });
+        expect(created.statusCode, created.body).toBe(201);
+        const token = await h.tokenForPosition(created.json().positionId);
+        expect((await h.inject('GET', '/api/v1/me', { token })).json().user.preferredLang).toBe(
+          preferredLang ?? 'hi',
+        );
+      }
+    } finally {
+      await put(before);
+    }
+  });
+
   it('lets a district officer create positions in their own district only', async () => {
     const lko = await h.tokenFor(
       'district_officer',
