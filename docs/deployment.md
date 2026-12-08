@@ -61,13 +61,16 @@ production with unsafe values.
 | `CORS_ORIGINS` | the web console's origin, e.g. `https://abhyudaya.up.gov.in` |
 | `RATE_LIMIT_MAX` | requests per minute per user (default 600) |
 | `LOG_LEVEL` | `info` |
-| `META_API_KEY`, `META_COACHING_MODEL` | Set the API process secret to enable push-up coaching. The model defaults to `muse-spark-1.3`. The backend sends anonymous rep measurements to `api.meta.ai` over HTTPS. |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional for narratives and score-sheet extraction. Web session dictation supports browser speech and on-device Whisper. Both use the shared training rules to parse the transcript. |
+| `META_API_KEY`, `META_COACHING_MODEL` | Server-only credential for Meta features. The coaching model defaults to `muse-spark-1.3` and processes reviewed session transcripts and push-up coaching requests. |
+| `META_TRANSCRIPTION_MODEL` | Audio-capable Meta model for web session dictation. Defaults to `muse-spark-1.2`. Ending a recording sends up to 30 seconds of audio through the API to Meta. |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional for narratives and score-sheet extraction. |
 | `SMS_PROVIDER=http`, `SMS_API_URL`, `SMS_API_KEY`, `SMS_SENDER_ID` | SMS through a DLT-registered HTTP gateway (sign-in OTPs, escalations). Each SMS template code needs its DLT content-template ID in the `messaging.sms_dlt_templates` setting, or it is not sent |
 | `WHATSAPP_PROVIDER=cloud`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_BASE` | WhatsApp Cloud API. Only templates listed in `messaging.whatsapp_templates` (code → approved name) are sent |
 | `EMAIL_PROVIDER=smtp`, `SMTP_URL`, `EMAIL_FROM` | scheduled reports by email through the department's SMTP relay |
 | `PUSH_PROVIDER=expo`, `EXPO_PUSH_ACCESS_TOKEN` | push notifications through Expo |
 | `OTP_PROVIDER=twilio_verify`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` | sign-in codes and the officials' second step through Twilio Verify, which generates, sends and checks the code (the API keeps only attempts, expiry and single use). Account SID (`AC…`) and Auth Token are on the Twilio console home page; create the Verify service (`VA…`) under **Verify → Services**. Without DLT registration Twilio uses its international route; trial accounts reach verified numbers only. Demo people keep on-screen codes because their numbers are synthetic. Guardian consent codes still go through `SMS_PROVIDER`. Default `local`: the API makes the code and sends it by SMS |
+
+On the web session form, **Fill the form** sends the coach's reviewed transcript and the configured training vocabulary to Meta when a key is configured. The API matches names against the squad locally. Coaches can also type or use on-device Whisper. If Meta drafting is unavailable, the form identifies the rules-based draft. **Save session** records the coach's reviewed form.
 
 With a provider left at `memory` nothing is sent on that channel; the API logs a warning at start-up in
 production. The API refuses to start when a provider is chosen without its credentials.

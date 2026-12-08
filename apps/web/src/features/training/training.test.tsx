@@ -144,6 +144,41 @@ function server(extra: Parameters<typeof fakeApi>[0] = {}, caps: Record<string, 
 const rowOf = async (name: string) => within(await screen.findByRole('group', { name }));
 
 describe('session attendance', () => {
+  it('keeps the selected template visible when its defaults are applied or edited', async () => {
+    const templates = [
+      {
+        id: 'speed-template',
+        name: 'Speed drills',
+        nameHi: 'गति अभ्यास',
+        defaultMinutes: 45,
+        defaultRpe: 6,
+        typeTags: ['speed'],
+      },
+      {
+        id: 'technical-template',
+        name: 'Technical skills',
+        nameHi: 'तकनीकी कौशल',
+        defaultMinutes: 75,
+        defaultRpe: 8,
+        typeTags: ['technical'],
+      },
+    ];
+    const api = server({ 'GET /training/templates': () => ({ status: 200, body: templates }) });
+    renderApp(api.client, `/training/sessions/new?squad=${SQUAD_ID}`);
+    const user = userEvent.setup();
+    const select = await screen.findByLabelText('Start from a template');
+    await user.selectOptions(select, 'speed-template');
+    expect(select).toHaveValue('speed-template');
+    expect(screen.getByLabelText(/^Minutes/)).toHaveValue(45);
+    await user.selectOptions(select, 'technical-template');
+    expect(select).toHaveValue('technical-template');
+    expect(screen.getByLabelText(/^Minutes/)).toHaveValue(75);
+    await user.click(screen.getByRole('radio', { name: /5 –/ }));
+    expect(select).toHaveValue('technical-template');
+    await user.selectOptions(select, '');
+    expect(select).toHaveValue('');
+    expect(screen.getByLabelText(/^Minutes/)).toHaveValue(75);
+  });
   it('toggles marks, records a reason from the sheet, and saves only what changed', async () => {
     const api = server();
     renderApp(api.client, `/training/sessions/${SESSION_ID}`);
@@ -365,6 +400,7 @@ describe('voice entry', () => {
   it('keeps the transcript after a rejected parse, and uses loaded vocabulary on an offline retry', async () => {
     let offline = false;
     const api = server({
+      'GET /training/voice/vocabulary': () => ({ status: 200, body: { ...VOCAB, metaAvailable: true } }),
       'POST /training/voice/parse': () => {
         if (offline) throw new TypeError('Failed to fetch');
         return { status: 403, body: { status: 403, title: 'Forbidden' } };
@@ -382,6 +418,7 @@ describe('voice entry', () => {
     offline = true;
     await user.click(screen.getByRole('button', { name: 'Fill the form' }));
     expect(await screen.findByText('Minutes: 75')).toBeVisible();
+    expect(screen.getByText(/The training rules filled the form/)).toBeVisible();
     expect(screen.getByText('Ravi Kumar · Absent')).toBeVisible();
     expect((await rowOf('Ravi Kumar')).getByRole('button', { name: 'Absent' })).toHaveAttribute(
       'aria-pressed',
@@ -392,6 +429,7 @@ describe('voice entry', () => {
 
   it('fills the form from a spoken log and lists what it filled, without saving', async () => {
     const api = server({
+      'GET /training/voice/vocabulary': () => ({ status: 200, body: { ...VOCAB, metaAvailable: true } }),
       'POST /training/voice/parse': () => ({
         status: 200,
         body: {
@@ -405,7 +443,7 @@ describe('voice entry', () => {
           injuries: [],
           ambiguous: [],
           filled: [],
-          parser: 'rules',
+          parser: 'meta',
         },
       }),
     });
@@ -418,6 +456,8 @@ describe('voice entry', () => {
     await user.click(screen.getByRole('button', { name: 'Fill the form' }));
 
     expect(await screen.findByText('Minutes: 75')).toBeInTheDocument();
+    expect(screen.getByText('Draft prepared by Meta AI.')).toBeInTheDocument();
+    expect(api.calls.find((c) => c.path === '/training/voice/parse')?.body).toMatchObject({ useMeta: true });
     expect(screen.getByLabelText(/^Minutes/)).toHaveValue(75);
     expect(screen.getByRole('button', { name: 'Speed' })).toHaveAttribute('aria-pressed', 'true');
     expect((await rowOf('Asha Verma')).getByRole('button', { name: 'Other reason' })).toHaveAttribute(

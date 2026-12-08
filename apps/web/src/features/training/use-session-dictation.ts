@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { canDictateOnDevice, DeviceDictation, type DevicePhase } from './device-dictation';
+import {
+  canDictateOnDevice,
+  canRecordClip,
+  SessionRecorder,
+  type TranscribeClip,
+  type DevicePhase,
+} from './device-dictation';
 
 /** Some browsers expose only the prefixed Web Speech API. */
 interface Recognition {
@@ -38,7 +44,7 @@ function errorKey(code: string) {
   }
 }
 
-export function useSessionDictation() {
+export function useSessionDictation(metaTranscribe?: TranscribeClip) {
   const browser = window as Window & {
     SpeechRecognition?: RecognitionCtor;
     webkitSpeechRecognition?: RecognitionCtor;
@@ -48,11 +54,14 @@ export function useSessionDictation() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState('');
   const current = useRef<Recognition | null>(null);
-  const device = useRef<DeviceDictation | null>(null);
-  const [preferDevice, setPreferDevice] = useState(false);
+  const device = useRef<SessionRecorder | null>(null);
+  const [preference, setPreference] = useState<'device' | 'browser' | 'meta'>();
   const [deviceReady, setDeviceReady] = useState(false);
   const deviceAvailable = canDictateOnDevice() && window.isSecureContext !== false;
-  const useDevice = deviceAvailable && (preferDevice || !Ctor || error === 'training.voice.network');
+  const metaAvailable = Boolean(metaTranscribe && canRecordClip() && window.isSecureContext !== false);
+  const useMeta = metaAvailable && (!preference || preference === 'meta');
+  const useDevice =
+    !useMeta && deviceAvailable && (preference === 'device' || !Ctor || error === 'training.voice.network');
 
   useEffect(
     () => () => {
@@ -72,25 +81,29 @@ export function useSessionDictation() {
     setPhase('idle');
   }
 
-  function prepareDevice() {
-    setPhase('loadingModel');
+  function prepareRecorder(remote?: TranscribeClip) {
+    setPhase(remote ? 'starting' : 'loadingModel');
     try {
-      device.current = new DeviceDictation({
-        phase: setPhase,
-        reply(message) {
-          if (message.type === 'error') {
-            if (message.key === 'training.voice.setupFailed') releaseDevice();
-            else setPhase('idle');
-            setError(message.key);
-            return;
-          }
-          setPhase('idle');
-          if (message.type === 'ready') setDeviceReady(true);
-          else if (message.transcript)
-            setText((prefix) => [prefix.trim(), message.transcript].filter(Boolean).join(' '));
-          else setError('training.voice.noSpeech');
+      device.current = new SessionRecorder(
+        {
+          phase: setPhase,
+          reply(message) {
+            if (remote) releaseDevice();
+            if (message.type === 'error') {
+              if (message.key === 'training.voice.setupFailed') releaseDevice();
+              else setPhase('idle');
+              setError(message.key);
+              return;
+            }
+            setPhase('idle');
+            if (message.type === 'ready') setDeviceReady(true);
+            else if (message.transcript)
+              setText((prefix) => [prefix.trim(), message.transcript].filter(Boolean).join(' '));
+            else setError('training.voice.noSpeech');
+          },
         },
-      });
+        remote,
+      );
     } catch {
       releaseDevice();
       setError('training.voice.setupFailed');
@@ -100,9 +113,15 @@ export function useSessionDictation() {
   function start(locale: string) {
     if (phase !== 'idle' || current.current) return;
     setError('');
+    if (useMeta && metaTranscribe) {
+      setPreference('meta');
+      prepareRecorder(metaTranscribe);
+      void device.current?.record(locale);
+      return;
+    }
     if (useDevice) {
-      setPreferDevice(true);
-      if (!device.current) prepareDevice();
+      setPreference('device');
+      if (!device.current) prepareRecorder();
       else if (deviceReady) {
         setPhase('starting');
         void device.current.record(locale);
@@ -110,6 +129,7 @@ export function useSessionDictation() {
       return;
     }
     if (!Ctor) return;
+    setPreference('browser');
     const prefix = text.trim();
     try {
       const engine = new Ctor();
@@ -142,7 +162,7 @@ export function useSessionDictation() {
           canDictateOnDevice() &&
           ['network', 'service-not-allowed', 'language-not-supported'].includes(code)
         ) {
-          setPreferDevice(true);
+          setPreference('device');
           finish('training.voice.deviceOffered');
         } else finish(code === 'aborted' ? '' : errorKey(code));
       };
@@ -173,12 +193,21 @@ export function useSessionDictation() {
   }
 
   return {
-    available: Boolean(Ctor || useDevice) && window.isSecureContext !== false,
+    available: Boolean(Ctor || useDevice || useMeta) && window.isSecureContext !== false,
+    useMeta,
+    chooseMeta:
+      metaAvailable && !useMeta
+        ? () => {
+            releaseDevice();
+            setPreference('meta');
+            setError('');
+          }
+        : undefined,
     useDevice,
     chooseDevice:
       deviceAvailable && !useDevice
         ? () => {
-            setPreferDevice(true);
+            setPreference('device');
             setError('');
           }
         : undefined,
@@ -187,7 +216,7 @@ export function useSessionDictation() {
       Ctor && useDevice
         ? () => {
             releaseDevice();
-            setPreferDevice(false);
+            setPreference('browser');
             setError('');
           }
         : undefined,

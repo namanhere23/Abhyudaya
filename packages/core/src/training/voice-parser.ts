@@ -384,6 +384,19 @@ function namesIn(
   return { ids, firstNameAt };
 }
 
+/** Match only the athlete name quoted by a transcript extractor against the current squad. */
+export function resolveSpokenName(name: string, roster: readonly RosterName[]) {
+  const [first, ...rest] = words(name).map(phoneticToken);
+  if (!first || first.length < 2) return [];
+  return nameKeys(roster)
+    .filter(
+      (key) =>
+        key.first.some((word) => tokenMatches(first, word)) &&
+        rest.every((part) => key.rest.some((word) => tokenMatches(part, word))),
+    )
+    .map((key) => key.id);
+}
+
 /** The status a clause states, from built-in spoken forms and the absence reason labels. */
 function statusIn(
   ws: readonly string[],

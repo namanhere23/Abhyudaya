@@ -219,6 +219,7 @@ export interface WellnessCheckin {
 export type VoiceDraftResult = VoiceDraft & { parser: string };
 
 export interface VoiceVocabularyDto {
+  metaAvailable?: boolean;
   sessionTypes: [string, string, string][];
   absenceReasons: [string, string, string][];
   bodyAreas: [string, string, string][];
@@ -285,8 +286,18 @@ export function trainingApi(c: ApiClient) {
       followUp: (id: string) => c.post<WellnessCheckin>(`/wellness/${id}/follow-up`),
     },
     voice: {
-      parse: (squadId: string, transcript: string, signal?: AbortSignal) =>
-        c.post<VoiceDraftResult>('/training/voice/parse', { squadId, transcript }, { signal }),
+      transcribe: (squadId: string, audio: string, locale: string, signal?: AbortSignal) =>
+        c.post<{ transcript: string; model: string }>(
+          '/training/voice/transcribe',
+          { squadId, audio, locale },
+          { signal },
+        ),
+      parse: (squadId: string, transcript: string, signal?: AbortSignal, useMeta = false) =>
+        c.post<VoiceDraftResult>(
+          '/training/voice/parse',
+          { squadId, transcript, ...(useMeta && { useMeta }) },
+          { signal },
+        ),
       vocabulary: () => c.get<VoiceVocabularyDto>('/training/voice/vocabulary'),
     },
   };

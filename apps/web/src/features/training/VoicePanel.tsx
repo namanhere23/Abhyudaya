@@ -41,7 +41,12 @@ export function VoicePanel({
   const { t } = useTranslation();
   const lang = useLang();
   const { client } = useSession();
-  const speech = useSessionDictation();
+  const metaEnabled = vocabulary?.metaAvailable === true;
+  const speech = useSessionDictation(
+    metaEnabled
+      ? (audio, locale, signal) => client.training.voice.transcribe(squadId, audio, locale, signal)
+      : undefined,
+  );
   const [spokenLanguage, setSpokenLanguage] = useState<string | null>(null);
   const locale = spokenLanguage ?? (lang === 'hi' ? 'hi-IN' : 'en-IN');
   const listening = speech.phase !== 'idle';
@@ -53,7 +58,11 @@ export function VoicePanel({
     onBusyChange(listening || busy);
     return () => onBusyChange(false);
   }, [listening, busy, onBusyChange]);
-  const [result, setResult] = useState<{ applied: AppliedDraft; draft: VoiceDraft } | null>(null);
+  const [result, setResult] = useState<{
+    applied: AppliedDraft;
+    draft: VoiceDraft;
+    providerLabel?: string;
+  } | null>(null);
   const request = useRef<AbortController | null>(null);
   const latestState = useRef(state);
   useLayoutEffect(() => {
@@ -70,8 +79,11 @@ export function VoicePanel({
     setBusy(true);
     try {
       let draft: VoiceDraft;
+      let parser = 'rules';
       try {
-        draft = await client.training.voice.parse(squadId, text, controller.signal);
+        const response = await client.training.voice.parse(squadId, text, controller.signal, metaEnabled);
+        draft = response;
+        parser = response.parser;
       } catch (err) {
         if (controller.signal.aborted) return;
         if (!(err instanceof NetworkError) || !vocabulary) throw err;
@@ -79,7 +91,12 @@ export function VoicePanel({
       }
       if (controller.signal.aborted) return;
       const applied = applyVoiceDraft(latestState.current, draft, roster);
-      setResult({ applied, draft });
+      const providerLabel = metaEnabled
+        ? parser === 'meta'
+          ? 'training.voice.metaDraft'
+          : 'training.voice.rulesDraft'
+        : undefined;
+      setResult({ applied, draft, providerLabel });
       if (applied.filled.length) onApply(applied, draft);
     } catch (err) {
       if (!controller.signal.aborted)
@@ -109,6 +126,9 @@ export function VoicePanel({
           {t('training.voice.title')}
         </h2>
         <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.intro')}</p>
+        {metaEnabled && (
+          <p className="mt-1 max-w-[65ch] text-sm text-ink-muted">{t('training.voice.metaDraftInfo')}</p>
+        )}
       </div>
       {speech.available && (
         <Field label={t('training.voice.language')}>
@@ -146,6 +166,9 @@ export function VoicePanel({
           />
         )}
       </Field>
+      {speech.useMeta && !listening && (
+        <p className="text-sm text-ink-muted">{t('training.voice.metaMicInfo', { seconds: CLIP_SECONDS })}</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {speech.available ? (
           listening ? (
@@ -155,7 +178,11 @@ export function VoicePanel({
               onClick={speech.stop}
               disabled={speech.phase === 'stopping'}
             >
-              {t(speech.useDevice && speech.phase !== 'recording' ? 'common.cancel' : 'training.voice.stop')}
+              {t(
+                (speech.useDevice || speech.useMeta) && speech.phase !== 'recording'
+                  ? 'common.cancel'
+                  : 'training.voice.stop',
+              )}
             </Button>
           ) : (
             <Button
@@ -169,11 +196,13 @@ export function VoicePanel({
               }}
             >
               {t(
-                speech.useDevice
-                  ? speech.deviceReady
-                    ? 'training.voice.recordOnDevice'
-                    : 'training.voice.prepareDevice'
-                  : 'training.voice.start',
+                speech.useMeta
+                  ? 'training.voice.recordWithMeta'
+                  : speech.useDevice
+                    ? speech.deviceReady
+                      ? 'training.voice.recordOnDevice'
+                      : 'training.voice.prepareDevice'
+                    : 'training.voice.start',
               )}
             </Button>
           )
@@ -184,13 +213,30 @@ export function VoicePanel({
         )}
         {listening && (
           <span role="status" className="text-sm text-action">
-            {t(`training.voice.${speech.phase}`, { seconds: CLIP_SECONDS })}
+            {t(
+              speech.useMeta && speech.phase === 'transcribing'
+                ? 'training.voice.metaTranscribing'
+                : speech.useMeta && speech.phase === 'recording'
+                  ? 'training.voice.metaRecording'
+                  : `training.voice.${speech.phase}`,
+              { seconds: CLIP_SECONDS },
+            )}
           </span>
         )}
         <Button loading={busy} disabled={!text || tooLong || listening} onClick={() => void parse()}>
           {t('training.voice.parse')}
         </Button>
       </div>
+      {speech.chooseMeta && !listening && (
+        <button
+          type="button"
+          disabled={busy}
+          className="self-start text-sm text-action underline"
+          onClick={speech.chooseMeta}
+        >
+          {t('training.voice.useMeta')}
+        </button>
+      )}
       {speech.chooseDevice && !listening && (
         <button
           type="button"
@@ -241,6 +287,7 @@ export function VoicePanel({
           role="status"
           className="rounded-[var(--radius-card)] border border-line bg-sunken px-4 py-3 text-sm"
         >
+          {result.providerLabel && <p>{t(result.providerLabel)}</p>}
           {nothing ? (
             <p>{t('training.voice.notFound')}</p>
           ) : (
@@ -273,7 +320,10 @@ export function VoicePanel({
           )}
           {result.draft.ambiguous.map((a) => (
             <p key={a.heard} className="mt-2">
-              {t('training.voice.ambiguous', { heard: a.heard })} {a.athleteIds.map(name).join(' / ')}
+              {t(a.athleteIds.length ? 'training.voice.ambiguous' : 'training.voice.unmatched', {
+                heard: a.heard,
+              })}{' '}
+              {a.athleteIds.map(name).join(' / ')}
             </p>
           ))}
           {result.draft.injuries.map((i) => (

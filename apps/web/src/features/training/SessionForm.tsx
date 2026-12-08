@@ -64,6 +64,7 @@ export function SessionForm({
   const qc = useQueryClient();
   const toast = useToast();
   const [v, setV] = useState(initial);
+  const [templateId, setTemplateId] = useState('');
   const [usedVoice, setUsedVoice] = useState(false);
   const [voicePending, setVoicePending] = useState(false);
   const initialEfforts = initial.efforts ?? {};
@@ -170,6 +171,7 @@ export function SessionForm({
                 Object.entries(draft.efforts ?? {}).filter(([athlete]) => allowed.has(athlete)),
               );
               setV({ ...draft, marks, notes: v.notes });
+              setTemplateId('');
               setEfforts(ownEfforts);
               setPassAround(Object.keys(draft.efforts ?? {}).length > 0);
             }
@@ -189,9 +191,10 @@ export function SessionForm({
             {canEdit && !session && (templates.data?.length ?? 0) > 0 && (
               <SelectField
                 label={t('training.sessions.template')}
-                value=""
+                value={templateId}
                 placeholder={t('training.sessions.templateNone')}
                 onChange={(tid) => {
+                  setTemplateId(tid);
                   const tpl = templates.data?.find((x) => x.id === tid);
                   if (tpl)
                     setV((x) => ({

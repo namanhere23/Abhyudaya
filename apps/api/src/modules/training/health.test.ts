@@ -266,5 +266,10 @@ describe('voice entry (FR-TRN-08)', () => {
       body: { squadId: other.squadId, transcript: 'sab present' },
     });
     expect(res.statusCode).toBe(404); // out of scope reads as not found
+    const clip = await h.inject('POST', '/api/v1/training/voice/transcribe', {
+      token: w.coach.token,
+      body: { squadId: other.squadId, locale: 'en-IN', audio: Buffer.alloc(100).toString('base64') },
+    });
+    expect(clip.statusCode).toBe(404);
   });
 });

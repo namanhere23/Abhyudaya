@@ -8,12 +8,15 @@ import {
   injuryUpdateSchema,
   isoDateSchema,
   sessionSaveSchema,
+  SESSION_WAV_MAX_BYTES,
+  voiceAudioInputSchema,
   voiceParseInputSchema,
   wellnessInputSchema,
 } from '@khel/core';
 import { schema as s } from '@khel/db';
 import { InjuryService, WellnessService } from './health';
 import { TrainingReads } from './reads';
+import { MetaSessionVoice } from './meta-voice';
 import {
   athleteSummarySchema,
   historyEntry,
@@ -48,7 +51,8 @@ export async function trainingRoutes(app: FastifyInstance) {
   const summaries = new TrainingSummaries(db, policy, config);
   const injuries = new InjuryService(db, policy);
   const wellness = new WellnessService(db, policy, config, consent);
-  const voice = new VoiceService(db, policy, config, reads);
+  const meta = new MetaSessionVoice(app.services.env);
+  const voice = new VoiceService(db, policy, config, reads, meta);
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ['training'];
 
@@ -340,6 +344,19 @@ export async function trainingRoutes(app: FastifyInstance) {
 
   /* ---------------------------------- voice ---------------------------------- */
 
+  r.post('/training/voice/transcribe', {
+    bodyLimit: Math.ceil(SESSION_WAV_MAX_BYTES / 3) * 4 + 1024,
+    schema: {
+      tags,
+      summary: 'Transcribe a session recording with Meta',
+      security,
+      body: voiceAudioInputSchema,
+      response: { 200: z.object({ transcript: z.string(), model: z.string() }) },
+    },
+    config: { permission: 'training.record', audit: { object: 'session_transcription', sensitive: true } },
+    handler: (req) => voice.transcribe(req.user!, req.body.squadId, req.body.audio, req.body.locale),
+  });
+
   r.post('/training/voice/parse', {
     schema: {
       tags,
@@ -349,7 +366,7 @@ export async function trainingRoutes(app: FastifyInstance) {
       security,
     },
     config: { permission: 'training.record' },
-    handler: async (req) => voice.parse(req.user!, req.body.squadId, req.body.transcript),
+    handler: async (req) => voice.parse(req.user!, req.body.squadId, req.body.transcript, req.body.useMeta),
   });
 
   // Vocabulary for parsing on a device (the mobile app parses offline with the same core parser).
@@ -359,6 +376,7 @@ export async function trainingRoutes(app: FastifyInstance) {
       summary: 'Session types, absence reasons, body areas and effort anchors for on-device parsing',
       response: {
         200: z.object({
+          metaAvailable: z.boolean(),
           sessionTypes: z.array(z.tuple([z.string(), z.string(), z.string()])),
           absenceReasons: z.array(z.tuple([z.string(), z.string(), z.string()])),
           bodyAreas: z.array(z.tuple([z.string(), z.string(), z.string()])),
@@ -373,6 +391,7 @@ export async function trainingRoutes(app: FastifyInstance) {
       const copy = <T extends readonly unknown[]>(xs: readonly T[]) =>
         xs.map((x) => [...x] as unknown as [...T]);
       return {
+        metaAvailable: meta.configured,
         sessionTypes: copy(v.sessionTypes),
         absenceReasons: copy(v.absenceReasons),
         bodyAreas: copy(v.bodyAreas),

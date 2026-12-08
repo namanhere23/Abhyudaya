@@ -69,8 +69,7 @@ FR-TRN-01…08 acceptance criteria.
     else.
   * Wellness check-ins: one per athlete per day, behind the `wellness` consent gate. Red flags use config
     thresholds and can be followed up.
-  * Voice: `POST /training/voice/parse` and `GET /training/voice/vocabulary`. The parser sits behind a
-    `VoiceLogParser` interface.
+  * Voice entry exposes `POST /training/voice/transcribe`, `POST /training/voice/parse` and `GET /training/voice/vocabulary`. Web recordings and reviewed transcripts can use the server's configured Meta models. The shared parser provides the offline and provider-failure fallback.
 * **Core:**
   * Load, late-entry rule, absence streaks and wellness red flags.
   * The rule-based Hindi/Hinglish/English parser: minutes, effort, session types, everyone present, counts,
@@ -78,10 +77,10 @@ FR-TRN-01…08 acceptance criteria.
   * `session-draft`, shared by web and mobile: applying a draft to the form never marks an athlete without
     consent. It also finds changed marks and counts the roster.
 * **Web** (`features/training`):
-  * Today, the session list with an approval filter, and the session page: attendance toggles, mark everyone
-    present, a reason sheet, the 0–10 effort scale with Hindi or English anchor words, type tags, templates,
-    and a voice panel using browser speech with a typed fallback. The panel parses on the server, or on the
-    device when offline.
+  * Today, the session list with an approval filter, and the session page with attendance toggles, mark everyone
+    present, a reason sheet, the 0–10 effort scale with Hindi or English anchor words, type tags and templates.
+    The voice panel accepts Meta transcription, on-device dictation, browser speech or typed text. It drafts
+    the reviewed transcript on the server or uses the loaded vocabulary on the device when offline.
   * Approve or reject a late entry with a note; change history.
   * Squad attendance and load page, and a Training tab on the athlete profile with a weekly load chart.
   * Injuries and wellness pages.
@@ -100,8 +99,7 @@ FR-TRN-01…08 acceptance criteria.
 ## Differences from the plan
 * **Late entries are kept, not refused.** An entry older than 7 days is saved as pending and excluded from
   summaries until approved, so the coach's work is not lost.
-* **No LLM voice parser yet.** It is deferred to P18 with the other Claude adapters. The rule-based parser
-  sits behind the same interface, so the swap does not touch the routes or the apps.
+* **Web voice and templates.** Coaches can record with Meta, review the transcript, then apply an LLM draft. Names are matched against the squad locally. Selecting a session template applies its defaults and keeps the selected template visible.
 * **Narrower Today tasks.** Today shows training tasks only. Tests due come with P09 and open cases with P13.
 * **The absence flag is shown but raises no alert.** Raising and routing the alert is P13.
 * **No per-athlete effort entry in the forms.** The API and sync accept it, but neither form captures it

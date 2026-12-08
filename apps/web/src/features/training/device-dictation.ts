@@ -1,25 +1,58 @@
+import { SESSION_AUDIO_RATE, SESSION_CLIP_SECONDS } from '@khel/core';
+import { fileToBase64 } from '../registry/shared';
+
+export type TranscribeClip = (
+  audio: string,
+  locale: string,
+  signal: AbortSignal,
+) => Promise<{ transcript: string }>;
 export type SpeechWorkerRequest =
   { type: 'prepare' } | { type: 'transcribe'; samples: Float32Array; locale: string };
 export type SpeechWorkerReply =
   { type: 'ready' } | { type: 'text'; transcript: string } | { type: 'error'; key: string };
 
 export type DevicePhase = 'loadingModel' | 'starting' | 'recording' | 'transcribing';
-export const CLIP_SECONDS = 30;
-const SAMPLE_RATE = 16_000;
+export const CLIP_SECONDS = SESSION_CLIP_SECONDS;
+const SAMPLE_RATE = SESSION_AUDIO_RATE;
 
-export function canDictateOnDevice() {
+export function canRecordClip() {
   return (
     typeof navigator.mediaDevices?.getUserMedia === 'function' &&
     typeof MediaRecorder !== 'undefined' &&
-    typeof OfflineAudioContext !== 'undefined' &&
-    typeof Worker !== 'undefined' &&
-    typeof WebAssembly !== 'undefined'
+    typeof OfflineAudioContext !== 'undefined'
   );
+}
+export function canDictateOnDevice() {
+  return canRecordClip() && typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined';
+}
+
+function wavClip(samples: Float32Array) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const ascii = (offset: number, value: string) => bytes.set(new TextEncoder().encode(value), offset);
+  ascii(0, 'RIFF');
+  view.setUint32(4, buffer.byteLength - 8, true);
+  ascii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, SAMPLE_RATE, true);
+  view.setUint32(28, SAMPLE_RATE * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, 'data');
+  view.setUint32(40, buffer.byteLength - 44, true);
+  samples.forEach((sample, i) =>
+    view.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, sample)) * 32767), true),
+  );
+  return new Blob([buffer], { type: 'audio/wav' });
 }
 
 /** Owns one model worker for the open form and one short-lived microphone stream per clip. */
-export class DeviceDictation {
-  private worker: Worker;
+export class SessionRecorder {
+  private worker?: Worker;
+  private request = new AbortController();
   private recorder: MediaRecorder | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
@@ -29,7 +62,9 @@ export class DeviceDictation {
       phase: (phase: DevicePhase) => void;
       reply: (message: SpeechWorkerReply) => void;
     },
+    private remote?: TranscribeClip,
   ) {
+    if (remote) return;
     this.worker = new Worker(new URL('./session-speech.worker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data }: MessageEvent<SpeechWorkerReply>) => {
       if (!this.disposed) events.reply(data);
@@ -108,11 +143,21 @@ export class DeviceDictation {
         this.events.reply({ type: 'text', transcript: '' });
         return;
       }
-      this.worker.postMessage({ type: 'transcribe', samples, locale } satisfies SpeechWorkerRequest, [
-        samples.buffer,
-      ]);
+      if (this.remote) {
+        const audio = await fileToBase64(wavClip(samples));
+        if (this.disposed) return;
+        const { transcript } = await this.remote(audio, locale, this.request.signal);
+        if (!this.disposed) this.events.reply({ type: 'text', transcript });
+      } else
+        this.worker!.postMessage({ type: 'transcribe', samples, locale } satisfies SpeechWorkerRequest, [
+          samples.buffer,
+        ]);
     } catch {
-      if (!this.disposed) this.events.reply({ type: 'error', key: 'training.voice.captureFailed' });
+      if (!this.disposed)
+        this.events.reply({
+          type: 'error',
+          key: this.remote ? 'training.voice.metaFailed' : 'training.voice.captureFailed',
+        });
     }
   }
 
@@ -125,6 +170,7 @@ export class DeviceDictation {
       this.stop();
     }
     this.releaseMicrophone();
-    this.worker.terminate();
+    this.request.abort();
+    this.worker?.terminate();
   }
 }

@@ -59,7 +59,21 @@ export const injuryUpdateSchema = z.object({
 export type InjuryUpdate = z.infer<typeof injuryUpdateSchema>;
 
 export const VOICE_TRANSCRIPT_MAX_LENGTH = 2000;
+export const SESSION_CLIP_SECONDS = 30;
+export const SESSION_AUDIO_RATE = 16_000;
+/** Mono 16-bit PCM in a canonical 44-byte WAV header. */
+export const SESSION_WAV_MAX_BYTES = 44 + SESSION_CLIP_SECONDS * SESSION_AUDIO_RATE * 2;
+export const voiceAudioInputSchema = z.object({
+  squadId: z.uuid(),
+  locale: z.enum(['hi-IN', 'en-IN']),
+  audio: z
+    .string()
+    .min(64)
+    .max(4 * Math.ceil(SESSION_WAV_MAX_BYTES / 3))
+    .base64(),
+});
 export const voiceParseInputSchema = z.object({
   squadId: z.uuid(),
   transcript: z.string().trim().min(1).max(VOICE_TRANSCRIPT_MAX_LENGTH),
+  useMeta: z.boolean().optional(),
 });
