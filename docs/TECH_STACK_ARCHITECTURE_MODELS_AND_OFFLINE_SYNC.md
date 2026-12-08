@@ -1,10 +1,10 @@
-# Khel Pragati: tech stack, architecture, models and offline sync
+# Abhyudaya: tech stack, architecture, models and offline sync
 
 Reviewed on **08-12-2026** against the repository through the competition planning pilot. This guide describes the implementation in source code. Where the PRD or older phase notes differ from the code, those differences are called out. Package versions below are declarations in the repository, not a claim about the latest available releases or a running deployment.
 
 ## 1. What the project does
 
-Khel Pragati is an athlete and coach performance-monitoring platform for the Uttar Pradesh Sports Directorate. It covers registration, training and attendance, assessments, competitions, athlete progress, talent screening, coach development, alerts, reports, administration, and athlete/guardian access.
+Abhyudaya is an athlete and coach performance-monitoring platform for the Uttar Pradesh Sports Directorate. It covers registration, training and attendance, assessments, competitions, athlete progress, talent screening, coach development, alerts, reports, administration, and athlete/guardian access.
 
 There are three applications: a responsive web console, an Expo mobile app, and one shared API. Statistical calculations produce scores and signals; optional AI integrations turn computed facts into narratives and extract result-sheet data. Coaches can record supported activities on mobile without a network and sync later.
 

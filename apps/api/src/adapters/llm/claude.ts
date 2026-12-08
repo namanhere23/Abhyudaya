@@ -20,7 +20,7 @@ const AUDIENCE: Record<NarrativeRequest['kind'], string> = {
 };
 
 const SYSTEM = [
-  'You draft text for Khel Pragati, the athlete-monitoring system of the Uttar Pradesh Sports Directorate.',
+  'You draft text for Abhyudaya, the athlete-monitoring system of the Uttar Pradesh Sports Directorate.',
   'Write only from the JSON facts you are given. Every number you write must appear in the facts; shares (0 to 1) may be written as percentages.',
   'Do not invent figures, dates, rankings, comparisons or causes. If a fact is missing, leave it out.',
   'People and places appear as tokens in square brackets such as [ATHLETE] or [INSTITUTION]; use the tokens exactly as given and never guess a real name.',

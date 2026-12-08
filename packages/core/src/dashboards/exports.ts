@@ -11,7 +11,7 @@ export interface WatermarkInput {
 export function watermarkText(w: WatermarkInput): string {
   const ist = new Date(new Date(w.at).getTime() + 330 * 60_000);
   const stamp = `${ist.toISOString().slice(8, 10)}-${ist.toISOString().slice(5, 7)}-${ist.toISOString().slice(0, 4)} ${ist.toISOString().slice(11, 16)} IST`;
-  return `Khel Pragati export ${w.exportId} by ${w.userName} (${w.positionTitle}) at ${stamp}. Restricted: do not share outside the department.`;
+  return `Abhyudaya export ${w.exportId} by ${w.userName} (${w.positionTitle}) at ${stamp}. Restricted: do not share outside the department.`;
 }
 
 /** Whether an export of this many athlete rows needs the Directorate's approval. */

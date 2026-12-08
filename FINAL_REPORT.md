@@ -1,9 +1,9 @@
-# Khel Pragati — final implementation report
+# Abhyudaya — final implementation report
 
 **Date:** 08-12-2026 · **Scope:** PRD MVP + Release 2 (docs/PRD.md), 21 phases, 192 tasks · **Status:** all
 phases complete (phase 21 closed the PRD gaps listed in implementation/PHASE_21.md)
 
-Khel Pragati is built as one TypeScript monorepo. A Fastify API serves both the React web console
+Abhyudaya is built as one TypeScript monorepo. A Fastify API serves both the React web console
 (responsive, installable, works offline) and the Expo mobile app (offline-first, syncing with the same
 API). All scoring maths lives in one shared package, so the device and the server give the same numbers.
 Every rule, threshold, weight, benchmark, badge and leaderboard is data, seeded with defaults and editable

@@ -8,7 +8,7 @@ Version 1.0 is a review draft. It is ready for review by the department, the del
 
 | Item | Detail |
 | --- | --- |
-| Product | **Khel Pragati**: AI athlete and coach performance platform for Uttar Pradesh (working name) |
+| Product | **Abhyudaya**: AI athlete and coach performance platform for Uttar Pradesh (working name) |
 | Document | Product Requirements Document, version 1.0 (review draft) |
 | Proposed product owner | Directorate of Sports, Uttar Pradesh \[C\] |
 | Readers | Department officials, product managers, designers, engineers, ML engineers, DevOps, evaluators |
@@ -42,7 +42,7 @@ Version 1.0 is a review draft. It is ready for review by the department, the del
 
 **The problem.** Uttar Pradesh budgets ₹1,028.85 crore for sport in 2026-27 and spends ₹1,44,625 a year on each of its 890 sports hostel places **\[V\]**. Yet a 2025 CAG audit found that the Directorate keeps no database of the athletes it trains **\[V\]**. Training, fitness tests and competition results sit in paper registers spread across 84 stadiums, 44 hostels, the sports colleges and Khelo India Centres in 73 districts. Officials cannot see who is improving, who has stalled or which coaching works. Selection and retention rest mostly on medals and memory. The state's 2023 Sports Policy already commits it to an athlete repository and a performance management system **\[V\]**.
 
-**The product.** Khel Pragati (working name) is a coach-first platform with three parts: an offline Android app for coaches, a web console for officials and an analytics engine. They share one loop: record, assess, analyse, act, review.
+**The product.** Abhyudaya (working name) is a coach-first platform with three parts: an offline Android app for coaches, a web console for officials and an analytics engine. They share one loop: record, assess, analyse, act, review.
 
 - **Capture without paper.** Attendance, sessions, tests and results are recorded offline in under 2 minutes a day, in Hindi or English. The registers and monthly reports they replace are retired.
 - **Measure from video.** Jump height is measured from phone video on the device, at 120 frames a second or more, with the coach confirming each result. Video never has to leave the phone.
@@ -454,7 +454,7 @@ None publishes outcomes for a state-wide youth system. The only offline, bilingu
 
 **Tagline:** *हर खिलाड़ी की प्रगति दिखे, हर कोच को सहारा मिले* (Every athlete's progress visible, every coach supported).
 
-**Positioning:** Khel Pragati is a coach-first development tool with a state-level intelligence layer on top. Coaches use it to run their squads. Officials use what that work produces to find talent, catch stalled progress early and target support.
+**Positioning:** Abhyudaya is a coach-first development tool with a state-level intelligence layer on top. Coaches use it to run their squads. Officials use what that work produces to find talent, catch stalled progress early and target support.
 
 ### 5.1 Design principles
 
@@ -713,7 +713,7 @@ Read it from the shaded corner: eleven of the thirteen MVP capabilities sit in t
 
 ## 9. Proposed Solution
 
-Khel Pragati is one platform with three surfaces: an offline Android app for coaches, a web console for officials, and an analytics engine. They share one loop: record, assess, analyse, act, review. Each turn of the loop leaves a trustworthy, comparable record of every athlete.
+Abhyudaya is one platform with three surfaces: an offline Android app for coaches, a web console for officials, and an analytics engine. They share one loop: record, assess, analyse, act, review. Each turn of the loop leaves a trustworthy, comparable record of every athlete.
 
 ### 9.1 Product surfaces
 
@@ -1172,7 +1172,7 @@ Read it top to bottom as the coach does at 06:15: sync state first, then the day
 | Session timeout | Unsaved input is kept and restored after sign-in |
 | Validation | Inline beside the field, showing the acceptable range |
 
-### 13.5 Design system: Khel UI
+### 13.5 Design system: Abhyudaya UI
 
 Tokens follow three layers: primitive values, semantic roles, then component tokens. Components use semantic tokens only, never raw values.
 
@@ -1422,7 +1422,7 @@ For tests where lower is better (times), the sign of z is reversed so a higher z
 
 | Reference population | Built from | Used for |
 | --- | --- | --- |
-| State athlete reference | All Khel Pragati assessments, refitted every year | Comparing athletes within the state system |
+| State athlete reference | All Abhyudaya assessments, refitted every year | Comparing athletes within the state system |
 | General youth reference | National or state school fitness data, if a data-sharing agreement allows **\[C\]** | Talent screening against the general population |
 | Growth reference | WHO Growth Reference 2007 for ages 5 to 19 (height-for-age, BMI-for-age) | Growth context and welfare flags |
 
@@ -1799,7 +1799,7 @@ A modular monolith in Python (Django) serves one REST API to an offline-first Re
 | Mobile storage and sync | PowerSync Open Edition, self-hosted (Apache-2.0 since November 2026), with encrypted SQLite on the device; writes go through the Django API | WatermelonDB with our own sync endpoints (the fallback); ElectricSQL; RxDB | Saves the team from building and maintaining its own sync engine. Sync rules map onto role scopes, and every write still passes server validation. WatermelonDB depends largely on one maintainer. PowerSync needs Postgres logical replication; the client SDK licence and encrypted-storage support are confirmed in the Phase 0 spike |
 | Camera and on-device vision | Vision Camera, plus MediaPipe Pose Landmarker in a Kotlin module | MoveNet; server-side RTMPose | Runs offline on the phone; permissive licence (Section 14) |
 | Web console | React and TypeScript, built with Vite as a static single-page app | Next.js; Angular | Behind a login, so no search-engine needs; static hosting is the simplest deployment |
-| UI components | Radix UI primitives, Tailwind CSS, Khel UI tokens | MUI; Ant Design | Accessible primitives with full visual control and no heavy theme overrides |
+| UI components | Radix UI primitives, Tailwind CSS, Abhyudaya UI tokens | MUI; Ant Design | Accessible primitives with full visual control and no heavy theme overrides |
 | Charts | Apache ECharts | Recharts; visx; Highcharts (commercial licence) | Fast at dashboard scale; built-in accessibility support and pattern fills; Apache 2.0 |
 | Tables | TanStack Table with virtual scrolling | AG Grid | Headless, MIT licence, handles 10,000 rows |
 | Translation | i18next with ICU messages, on web and mobile | Per-platform tools | One set of translation files; plurals; ready for right-to-left scripts |

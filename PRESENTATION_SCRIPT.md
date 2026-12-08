@@ -1,4 +1,4 @@
-# Khel Pragati: presentation script for the judges
+# Abhyudaya: presentation script for the judges
 
 About 4 min 40 s, roughly half of it live demo. **Say** is what you speak; **Do** is what you click.
 
@@ -21,7 +21,7 @@ About 4 min 40 s, roughly half of it live demo. **Say** is what you speak; **Do*
 **Say**
 
 > Uttar Pradesh spends ₹1,44,625 a year on every place in its sports hostels. Ask which of those young
-> athletes are actually getting better, and today nobody can answer. We built Khel Pragati to answer it.
+> athletes are actually getting better, and today nobody can answer. We built Abhyudaya to answer it.
 
 **Do**
 1. Title slide on screen.
@@ -46,7 +46,7 @@ About 4 min 40 s, roughly half of it live demo. **Say** is what you speak; **Do*
 
 **Say**
 
-> Khel Pragati is one loop: record, assess, analyse, act. An app for coaches that works offline in Hindi or
+> Abhyudaya is one loop: record, assess, analyse, act. An app for coaches that works offline in Hindi or
 > English, a web console for every level from a sports hostel up to the state, and one analytics engine
 > both share. Let me show you a coach's day.
 
@@ -132,7 +132,7 @@ About 4 min 40 s, roughly half of it live demo. **Say** is what you speak; **Do*
 > It runs end to end today, with 814 automated tests passing on 1,188 synthetic athletes. What is left is
 > the real world: a pilot district, low-cost phones, and the state's experts signing off the norms.
 >
-> Khel Pragati turns paper registers into progress every athlete can see. Thank you.
+> Abhyudaya turns paper registers into progress every athlete can see. Thank you.
 
 **Do**
 1. Back to the title slide.

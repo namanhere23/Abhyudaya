@@ -1,4 +1,4 @@
-# Khel Pragati API — conventions
+# Abhyudaya API — conventions
 
 One REST API (`apps/api`, Fastify 5) serves both the web console and the mobile app. The live OpenAPI 3.1
 document is at `/docs/json` and Swagger UI at `/docs` when the server runs (`pnpm dev`, port 4000).

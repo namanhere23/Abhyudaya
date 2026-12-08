@@ -75,7 +75,7 @@ export function replaceSummary(markdown, summary) {
 export function progressLine(stats) {
   const phaseNo = stats.active ? Number(stats.active.id.slice(1)) : stats.phases.length;
   const tests = stats.lastTest ? ` · tests ${stats.lastTest.passed} passed / ${stats.lastTest.failed} failed` : '';
-  return `[Khel Pragati] Phase ${String(phaseNo).padStart(2, '0')}/${stats.phases.length} · tasks ${stats.done}/${stats.totalTasks} (${percent(stats)}%) · pending ${stats.totalTasks - stats.done}${tests}`;
+  return `[Abhyudaya] Phase ${String(phaseNo).padStart(2, '0')}/${stats.phases.length} · tasks ${stats.done}/${stats.totalTasks} (${percent(stats)}%) · pending ${stats.totalTasks - stats.done}${tests}`;
 }
 
 export function phaseBars(stats, width = 20) {

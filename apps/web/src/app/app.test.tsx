@@ -36,7 +36,7 @@ describe('route guard', () => {
       'GET /admin/config': () => ({ status: 200, body: [] }),
     });
     const { router } = renderApp(api.client, '/admin/settings');
-    expect(await screen.findByRole('heading', { name: 'Sign in to Khel Pragati' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in to Abhyudaya' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/sign-in');
 
     await user.type(screen.getByLabelText(/Mobile number/), '98765 43210');

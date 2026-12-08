@@ -17,7 +17,7 @@ export interface ParsedQr {
   sig: string;
 }
 
-/** Parses a scanned payload; null when it is not a Khel Pragati card or the ID's check digit is wrong. */
+/** Parses a scanned payload; null when it is not an Abhyudaya card or the ID's check digit is wrong. */
 export function parseQrPayload(text: string): ParsedQr | null {
   const m = /^KP1:([A-Z]{3}-[0-9-]+):([A-Za-z0-9_-]{8,64})$/.exec(text.trim());
   if (!m || !isValidHumanId(m[1]!)) return null;

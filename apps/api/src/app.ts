@@ -285,10 +285,10 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     openapi: {
       openapi: '3.1.0',
       info: {
-        title: 'Khel Pragati API',
+        title: 'Abhyudaya API',
         version: API_VERSION,
         description:
-          'One REST API for the Khel Pragati web console and mobile app. Errors are RFC 9457 problem details.',
+          'One REST API for the Abhyudaya web console and mobile app. Errors are RFC 9457 problem details.',
       },
       servers: [{ url: '/' }],
       components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },

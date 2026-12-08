@@ -141,7 +141,7 @@ forms drop it.
 
 **Interfaces:**
 - `restoreFullExport(db: Db, zip: Uint8Array): Promise<{ tables: number; rows: number }>` — reads `manifest.json`
-  (`format === 'khel-pragati-full-export'`, `version === 1`, else throws); refuses unless every exported table in the
+  (`format === 'abhyudaya-full-export'`, `version === 1`, else throws); refuses unless every exported table in the
   target is empty (`target_not_empty`); in one transaction with `set local session_replication_role = replica`
   (no FK/trigger order problems), inserts each CSV converting cells by manifest type (empty → NULL, `jsonb` parsed,
   arrays `text[]`/`uuid[]` from JSON text, `boolean`, numbers, timestamps); resets serial sequences

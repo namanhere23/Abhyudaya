@@ -161,7 +161,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
       null,
       'Joint Director, Sports Directorate',
       'संयुक्त निदेशक, खेल निदेशालय',
-      'directorate@demo.khelpragati.in',
+      'directorate@demo.abhyudaya.in',
     );
     official(
       '9000000006',
@@ -171,7 +171,7 @@ export async function seedDemo(db: Db, opts: DemoOptions = {}): Promise<DemoStat
       null,
       'MIS Cell Administrator',
       'एमआईएस प्रकोष्ठ प्रशासक',
-      'mis@demo.khelpragati.in',
+      'mis@demo.abhyudaya.in',
     );
     official(
       '9000000007',

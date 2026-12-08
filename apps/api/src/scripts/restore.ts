@@ -9,7 +9,7 @@ const ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 async function main() {
   const file = process.argv[2];
   if (!file) {
-    console.error('usage: pnpm db:restore <khel-pragati-export.zip>');
+    console.error('usage: pnpm db:restore <abhyudaya-export.zip>');
     process.exitCode = 1;
     return;
   }

@@ -1,6 +1,6 @@
 # Deployment guide
 
-Khel Pragati runs as one API process (Node 22), a static web build served by any web server or CDN, a
+Abhyudaya runs as one API process (Node 22), a static web build served by any web server or CDN, a
 PostgreSQL 16 database, and the mobile app distributed through the stores. This guide covers a production
 installation; for development see the [README](../README.md).
 
@@ -58,7 +58,7 @@ production with unsafe values.
 | `FIELD_ENCRYPTION_KEY` | 64 hex characters (32 bytes). Reserved for field-level encryption of sensitive columns, which is **not implemented yet**: today medical notes, minors' contacts and coach development data are protected by access rules, masking and the audit log, and at rest by the database's own disk encryption. Set it now so it is in place when encryption lands; keep a secure copy |
 | `FILE_STORAGE_DIR` | required; a persistent volume for evidence photos, score sheets and video |
 | `DEMO_MODE` | `false`; the API refuses to start with it on in production |
-| `CORS_ORIGINS` | the web console's origin, e.g. `https://khelpragati.up.gov.in` |
+| `CORS_ORIGINS` | the web console's origin, e.g. `https://abhyudaya.up.gov.in` |
 | `RATE_LIMIT_MAX` | requests per minute per user (default 600) |
 | `LOG_LEVEL` | `info` |
 | `META_API_KEY`, `META_COACHING_MODEL` | Set the API process secret to enable push-up coaching. The model defaults to `muse-spark-1.3`. The backend sends anonymous rep measurements to `api.meta.ai` over HTTPS. |
@@ -103,7 +103,7 @@ of state and division dashboards are per process.
 ## 4. Web console
 
 ```sh
-VITE_API_URL=https://api.khelpragati.up.gov.in pnpm --filter @khel/web build
+VITE_API_URL=https://api.abhyudaya.up.gov.in pnpm --filter @khel/web build
 pnpm perf:bundle   # optional: checks the first load is within 250 KB gzipped
 ```
 

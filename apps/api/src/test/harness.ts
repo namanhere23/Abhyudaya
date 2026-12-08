@@ -27,7 +27,7 @@ export interface Harness {
   ): Promise<LightMyRequestResponse>;
 }
 
-export const TEST_SECRET = 'test-secret-for-khel-pragati-api-0123456789';
+export const TEST_SECRET = 'test-secret-for-abhyudaya-api-0123456789';
 
 export async function createHarness(
   opts: {

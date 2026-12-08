@@ -65,7 +65,7 @@ async function main() {
   await app.listen({ port: env.PORT, host: env.HOST });
   await scheduler.start();
   app.log.info(
-    `Khel Pragati API on :${env.PORT} (${handle.driver}${env.DEMO_MODE ? ', DEMO_MODE' : ''}) — docs at /docs`,
+    `Abhyudaya API on :${env.PORT} (${handle.driver}${env.DEMO_MODE ? ', DEMO_MODE' : ''}) — docs at /docs`,
   );
 }
 

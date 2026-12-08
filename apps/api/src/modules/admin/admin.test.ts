@@ -52,7 +52,7 @@ describe('full export and demo reset (P19-T07)', () => {
     const res = await call('GET', '/admin/export/full', admin.token);
     expect(res.statusCode, res.body.slice(0, 300)).toBe(200);
     expect(res.headers['content-type']).toBe('application/zip');
-    expect(String(res.headers['content-disposition'])).toMatch(/khel-pragati-export-\d{8}-\d{6}\.zip/);
+    expect(String(res.headers['content-disposition'])).toMatch(/abhyudaya-export-\d{8}-\d{6}\.zip/);
 
     const zip = await JSZip.loadAsync(res.rawPayload);
     const manifest = JSON.parse(await zip.file('manifest.json')!.async('string')) as {

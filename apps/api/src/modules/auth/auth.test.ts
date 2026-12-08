@@ -101,7 +101,7 @@ describe('OTP sign-in', () => {
 describe('official sign-in', () => {
   it('signs in with password when the account does not need a second step', async () => {
     const res = await h.inject('POST', '/api/v1/auth/login', {
-      body: { login: 'directorate@demo.khelpragati.in', password: DEMO_PASSWORD },
+      body: { login: 'directorate@demo.abhyudaya.in', password: DEMO_PASSWORD },
     });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ otpRequired: false, position: { role: 'directorate' } });

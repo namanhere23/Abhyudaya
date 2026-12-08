@@ -1,4 +1,4 @@
-# Khel Pragati — Implementation Progress
+# Abhyudaya — Implementation Progress
 
 > Living log. Update immediately after each task and phase. Run `pnpm progress` to print the summary below
 > from the task tables. Status values: ⬜ Not started · 🟦 In progress · ✅ Completed · ⛔ Blocked

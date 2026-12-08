@@ -40,7 +40,7 @@ export async function fullExport(db: Db, config: ConfigService, meta: { by: stri
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const manifest = {
-    format: 'khel-pragati-full-export',
+    format: 'abhyudaya-full-export',
     version: 1,
     generatedAt: (meta.now ?? new Date()).toISOString(),
     generatedBy: meta.by,

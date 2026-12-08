@@ -79,7 +79,7 @@ export async function cardSvg(c: CardData): Promise<string> {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540" width="85.6mm" height="54mm" font-family="${FONT}" role="img" aria-label="${esc(`${role[0]} card ${c.humanId} ${c.nameEn}`)}">
 <rect width="856" height="540" rx="32" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
 <rect width="856" height="96" rx="32" fill="#1e3a8a"/><rect y="64" width="856" height="32" fill="#1e3a8a"/>
-<text x="32" y="46" font-size="26" font-weight="700" fill="#ffffff">Khel Pragati · खेल प्रगति</text>
+<text x="32" y="46" font-size="26" font-weight="700" fill="#ffffff">Abhyudaya · अभ्युदय</text>
 <text x="32" y="78" font-size="18" fill="#dbeafe">Directorate of Sports, Uttar Pradesh · खेल निदेशालय, उत्तर प्रदेश</text>
 <text x="824" y="60" font-size="22" font-weight="600" fill="#ffffff" text-anchor="end">${role.join(' / ')}</text>
 <text x="32" y="150" font-size="34" font-weight="700" fill="#0f172a">${esc(c.nameEn)}</text>

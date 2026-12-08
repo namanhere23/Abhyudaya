@@ -46,7 +46,7 @@ describe('progress reporter', () => {
 
   it('prints a terminal progress line', () => {
     expect(progressLine(parseProgress(sample))).toBe(
-      '[Khel Pragati] Phase 02/2 · tasks 2/5 (40%) · pending 3 · tests 12 passed / 1 failed',
+      '[Abhyudaya] Phase 02/2 · tasks 2/5 (40%) · pending 3 · tests 12 passed / 1 failed',
     );
   });
 

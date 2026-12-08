@@ -1,8 +1,8 @@
 {
-  "name": "khel-pragati",
+  "name": "abhyudaya",
   "private": true,
   "version": "0.1.0",
-  "description": "Khel Pragati - AI athlete and coach performance monitoring platform for Uttar Pradesh",
+  "description": "Abhyudaya - AI athlete and coach performance monitoring platform for Uttar Pradesh",
   "type": "module",
   "engines": {
     "node": ">=22"

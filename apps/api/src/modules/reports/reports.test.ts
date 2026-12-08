@@ -61,7 +61,7 @@ describe('standard reports (P17-T06)', () => {
     expect(file.headers['content-type']).toContain('application/pdf');
     const pdf = file.rawPayload.toString('latin1');
     expect(pdf.startsWith('%PDF-')).toBe(true);
-    expect(pdf).toContain(`Khel Pragati export ${job.id} by`);
+    expect(pdf).toContain(`Abhyudaya export ${job.id} by`);
     expect(pdf).toContain('Restricted: do not share outside the department.');
     const list = (await inject('GET', '/reports', head.token)).json() as {
       id: string;
