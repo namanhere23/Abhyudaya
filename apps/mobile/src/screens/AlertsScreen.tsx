@@ -5,7 +5,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { ApiError, type CaseSummary } from '@khel/api-client';
 import type { Lang } from '@khel/i18n';
 import { useApp } from '../state/AppContext';
-import { Badge, Button, Card, Chip, EmptyState, Screen, T } from '../components/ui';
+import { BellOff, ChevronDown, ChevronUp, CircleCheck, CloudOff, RotateCw } from 'lucide-react-native';
+import { Badge, Button, Card, Chip, EmptyState, Icon, Screen, SkeletonRows, T } from '../components/ui';
+import { useTheme } from '../theme/ThemeProvider';
+import { haptic } from '../lib/haptics';
+import { radius } from '../theme/tokens';
 import {
   actionsFor,
   codesFor,
@@ -57,18 +61,23 @@ export function AlertsScreen() {
     <Screen>
       <View style={{ gap: space.md }}>
         {inbox?.offline && (
-          <T size="sm" tone="subtle">
+          <Notice icon={CloudOff}>
             {inbox.fetchedAt
               ? t('mobile.alerts.offline', {
                   time: `${fmtDate(inbox.fetchedAt)} ${fmtTime(inbox.fetchedAt, lang)}`,
                 })
               : t('mobile.alerts.offlineNever')}
-          </T>
+          </Notice>
         )}
-        {message && <T size="sm">{message}</T>}
+        {message && (
+          <Notice icon={CircleCheck} tone="good">
+            {message}
+          </Notice>
+        )}
         {error && <T tone="danger">{error}</T>}
+        {!inbox && loading ? <SkeletonRows count={3} /> : null}
         {inbox && !rows.length && !inbox.offline ? (
-          <EmptyState>{t('mobile.alerts.empty')}</EmptyState>
+          <EmptyState icon={BellOff}>{t('mobile.alerts.empty')}</EmptyState>
         ) : (
           rows.map((c) => (
             <CaseCard
@@ -87,12 +96,39 @@ export function AlertsScreen() {
         )}
         <Button
           variant="ghost"
+          compact
+          icon={RotateCw}
           label={t('mobile.alerts.refresh')}
           loading={loading}
           onPress={() => void refresh()}
+          style={{ alignSelf: 'center' }}
         />
       </View>
     </Screen>
+  );
+}
+
+/** A one-line notice with an icon: offline copies, confirmations. Announced when it appears. */
+function Notice({ icon, tone, children }: { icon: typeof CloudOff; tone?: 'good'; children: string }) {
+  const { c } = useTheme();
+  const fg = tone === 'good' ? c.statusGood : c.inkMuted;
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{
+        flexDirection: 'row',
+        gap: space.sm,
+        alignItems: 'center',
+        padding: space.md,
+        borderRadius: radius.card,
+        backgroundColor: tone === 'good' ? c.statusGoodSoft : c.surfaceSunken,
+      }}
+    >
+      <Icon icon={icon} size={18} color={fg} />
+      <T size="sm" style={{ flex: 1, color: fg }}>
+        {children}
+      </T>
+    </View>
   );
 }
 
@@ -127,6 +163,7 @@ function CaseCard({
     setError(null);
     try {
       await fn();
+      haptic.success();
       setPending(null);
       setCode(null);
       await onDone(t('mobile.alerts.saved'));
@@ -157,8 +194,20 @@ function CaseCard({
         ? 'dismiss_reason'
         : 'snooze_reason';
   const [snoozeDate, setSnoozeDate] = useState<string | null>(null);
+  const { c: col } = useTheme();
   return (
-    <Card>
+    <Card style={{ paddingLeft: space.lg + 4 }}>
+      {/* Severity edge: red when overdue, Chakra otherwise; the badge says the same in words. */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 4,
+          backgroundColor: c.overdue ? col.danger : col.action,
+        }}
+      />
       <View style={{ gap: space.xs }}>
         <View
           style={{
@@ -169,8 +218,8 @@ function CaseCard({
           }}
         >
           <View style={{ flex: 1 }}>
-            <T weight="bold">{subject}</T>
-            <T size="sm" tone="subtle">
+            <T weight="700">{subject}</T>
+            <T size="sm" tone="muted">
               {typeName}
             </T>
           </View>
@@ -183,7 +232,14 @@ function CaseCard({
         <T size="sm" tone="subtle">
           {t('mobile.alerts.due', { date: fmtDate(c.deadlineAt) })}
         </T>
-        <Button variant="ghost" label={expanded ? t('common.close') : t('alerts.why')} onPress={onToggle} />
+        <Button
+          variant="ghost"
+          compact
+          icon={expanded ? ChevronUp : ChevronDown}
+          label={expanded ? t('common.close') : t('alerts.why')}
+          onPress={onToggle}
+          style={{ alignSelf: 'flex-start', marginLeft: -space.md }}
+        />
         {expanded && (
           <View style={{ gap: space.sm }}>
             <T>{lang === 'hi' ? c.reasonHi : c.reasonEn}</T>
@@ -218,7 +274,7 @@ function CaseCard({
               <View style={{ gap: space.sm }}>
                 {pending.action === 'snooze' && (
                   <>
-                    <T size="sm" weight="bold">
+                    <T size="sm" weight="700">
                       {t('mobile.alerts.snoozeFor')}
                     </T>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -236,7 +292,7 @@ function CaseCard({
                     </View>
                   </>
                 )}
-                <T size="sm" weight="bold">
+                <T size="sm" weight="700">
                   {pending.action === 'resolve'
                     ? t('mobile.alerts.chooseOutcome')
                     : t('mobile.alerts.chooseReason')}

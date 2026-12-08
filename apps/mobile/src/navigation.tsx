@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { Bell, LayoutGrid, Sunrise, Timer, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -25,6 +26,9 @@ import { VideoCaptureScreen } from './screens/video/VideoCaptureScreen';
 import { PortalScreen } from './screens/portal/PortalScreen';
 import { useTheme } from './theme/ThemeProvider';
 import { TOUCH, type } from './theme/tokens';
+import { fontFor } from './theme/typography';
+import { useScript } from './components/ui';
+import { haptic } from './lib/haptics';
 
 /**
  * App navigation (PRD §13.4): tabs Today · Alerts · Athletes · Tests · More, each a stack. New screens are
@@ -50,28 +54,67 @@ export type RootStack = {
 const Stack = createNativeStackNavigator<RootStack>();
 const Tab = createBottomTabNavigator();
 
-/** Tab icons as text glyphs: no icon font to load, readable at any size. */
-const GLYPH: Record<string, string> = { Today: '◉', Alerts: '!', Athletes: '☰', Tests: '⏱', More: '⋯' };
+/** Tab icons (Lucide, as on the web). Today is a sunrise: the day, and the product's name. */
+const TAB_ICON: Record<string, LucideIcon> = {
+  Today: Sunrise,
+  Alerts: Bell,
+  Athletes: UsersRound,
+  Tests: Timer,
+  More: LayoutGrid,
+};
+
+/** Icon with the saffron "sun" marker above it on the current tab (the web's bottom-nav marker). */
+function TabIcon({ name, color, focused }: { name: string; color: string; focused: boolean }) {
+  const { c } = useTheme();
+  const I = TAB_ICON[name]!;
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ alignItems: 'center' }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          top: -9,
+          width: 22,
+          height: 3,
+          borderBottomLeftRadius: 3,
+          borderBottomRightRadius: 3,
+          backgroundColor: focused ? c.brandSaffron : 'transparent',
+        }}
+      />
+      <I size={23} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+    </View>
+  );
+}
 
 function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const script = useScript();
   const banner = () => <SyncBanner onOpen={() => navigation.navigate('Sync')} />;
   return (
     <Tab.Navigator
+      screenListeners={{ tabPress: () => haptic.select() }}
       screenOptions={({ route }) => ({
-        headerStyle: { backgroundColor: c.surface },
+        headerStyle: { backgroundColor: c.page },
+        headerShadowVisible: false,
         headerTintColor: c.ink,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { ...fontFor(script, '700'), fontSize: type.lg },
+        headerTitleAllowFontScaling: false,
         tabBarActiveTintColor: c.action,
         tabBarInactiveTintColor: c.inkMuted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: TOUCH + 12 },
-        tabBarLabelStyle: { fontSize: type.xs, fontWeight: '600' },
-        tabBarIcon: ({ color }) => (
-          <Text accessibilityElementsHidden importantForAccessibility="no" style={{ color, fontSize: 18 }}>
-            {GLYPH[route.name]}
-          </Text>
-        ),
+        tabBarStyle: {
+          backgroundColor: c.surface,
+          borderTopColor: c.line,
+          minHeight: TOUCH + 16,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: { ...fontFor(script, '600'), fontSize: type.xs, marginTop: 2 },
+        tabBarAllowFontScaling: true,
+        tabBarLabelPosition: 'below-icon',
+        tabBarIcon: ({ color, focused }) => <TabIcon name={route.name} color={color} focused={focused} />,
       })}
       screenLayout={({ children }) => (
         <View style={{ flex: 1 }}>
@@ -80,7 +123,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         </View>
       )}
     >
-      <Tab.Screen name="Today" options={{ title: t('nav.today') }}>
+      <Tab.Screen name="Today" options={{ title: t('nav.today'), headerShown: false }}>
         {() => <TodayScreen onRecord={(params) => navigation.navigate('RecordSession', params)} />}
       </Tab.Screen>
       <Tab.Screen name="Alerts" component={AlertsScreen} options={{ title: t('nav.alerts') }} />
@@ -119,10 +162,24 @@ export function RootNavigation() {
   const { t } = useTranslation();
   const { phase } = useApp();
   const { c, scheme } = useTheme();
+  const script = useScript();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme: Theme = {
     ...base,
-    colors: { ...base.colors, primary: c.action, background: c.page, card: c.surface, text: c.ink, border: c.line },
+    colors: {
+      ...base.colors,
+      primary: c.action,
+      background: c.page,
+      card: c.surface,
+      text: c.ink,
+      border: c.line,
+    },
+    fonts: {
+      regular: { fontFamily: fontFor(script, '400').fontFamily!, fontWeight: '400' },
+      medium: { fontFamily: fontFor(script, '600').fontFamily!, fontWeight: '600' },
+      bold: { fontFamily: fontFor(script, '700').fontFamily!, fontWeight: '700' },
+      heavy: { fontFamily: fontFor(script, '800').fontFamily!, fontWeight: '800' },
+    },
   };
 
   if (phase === 'loading')
@@ -136,9 +193,13 @@ export function RootNavigation() {
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: c.surface },
-          headerTintColor: c.ink,
+          headerStyle: { backgroundColor: c.page },
+          headerShadowVisible: false,
+          headerTintColor: c.action,
+          headerTitleStyle: { ...fontFor(script, '700'), fontSize: type.lg, color: c.ink },
+          headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.page },
+          animation: 'slide_from_right',
         }}
       >
         {phase === 'signedOut' ? (
@@ -167,13 +228,21 @@ export function RootNavigation() {
             <Stack.Screen name="Scan" options={{ title: t('mobile.scan.title') }}>
               {({ navigation }) => <ScanScreen onFound={(id) => navigation.replace('Athlete', { id })} />}
             </Stack.Screen>
-            <Stack.Screen name="TestDay" component={TestDayScreen} options={{ title: t('mobile.testDay.title') }} />
+            <Stack.Screen
+              name="TestDay"
+              component={TestDayScreen}
+              options={{ title: t('mobile.testDay.title') }}
+            />
             <Stack.Screen
               name="CompetitionEntry"
               component={CompetitionEntryScreen}
               options={{ title: t('mobile.competition.competitions') }}
             />
-            <Stack.Screen name="Talent" component={TalentScreen} options={{ title: t('talent.mobile.title') }} />
+            <Stack.Screen
+              name="Talent"
+              component={TalentScreen}
+              options={{ title: t('talent.mobile.title') }}
+            />
             <Stack.Screen
               name="CoachReview"
               component={CoachReviewScreen}
@@ -196,7 +265,11 @@ export function RootNavigation() {
             <Stack.Screen name="VideoCapture" options={{ title: t('mobileVideo.title') }}>
               {({ route }) => <VideoCaptureScreen athleteId={route.params?.athleteId} />}
             </Stack.Screen>
-            <Stack.Screen name="Portal" component={PortalScreen} options={{ title: t('mobilePortal.title') }} />
+            <Stack.Screen
+              name="Portal"
+              component={PortalScreen}
+              options={{ title: t('mobilePortal.title') }}
+            />
           </>
         )}
       </Stack.Navigator>

@@ -5,25 +5,44 @@
     "scheme": "abhyudaya",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#f8fafc",
-    "primaryColor": "#172554",
+    "backgroundColor": "#f6f5f1",
+    "primaryColor": "#1b3a93",
     "ios": {
-      "bundleIdentifier": "in.gov.up.abhyudaya",
+      "bundleIdentifier": "in.gov.up.khelpragati",
       "supportsTablet": true,
       "infoPlist": {}
     },
     "android": {
-      "package": "in.gov.up.abhyudaya",
+      "package": "in.gov.up.khelpragati",
       "softwareKeyboardLayoutMode": "pan",
       "permissions": [
         "android.permission.CAMERA"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a1230"
+      }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 176,
+          "resizeMode": "contain",
+          "backgroundColor": "#0a1230",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#050916"
+          }
+        }
+      ],
       "expo-sqlite",
       "expo-secure-store",
       "expo-status-bar",
