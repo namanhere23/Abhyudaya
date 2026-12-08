@@ -372,6 +372,9 @@ describe('selections', () => {
     const fin = await inject('POST', `/selections/${selectionId}/finalize`, directorate.token);
     expect(fin.statusCode).toBe(200);
     expect((fin.json() as { notified: number }).notified).toBeGreaterThan(0);
+    const repeated = await inject('POST', `/selections/${selectionId}/finalize`, directorate.token);
+    expect(repeated.statusCode).toBe(200);
+    expect(repeated.json()).toMatchObject({ status: 'decided', notified: 0 });
   });
 
   it('exports a bilingual evidence pack as PDF', async () => {

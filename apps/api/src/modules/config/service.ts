@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { selectionReviewSettings } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 
@@ -66,6 +67,8 @@ export class ConfigService {
     expectedVersion?: number,
   ): Promise<ConfigEntry> {
     if (!reason.trim()) throw new ValidationError('A reason is required for configuration changes');
+    if (key === 'selection.stress_test' && !selectionReviewSettings.safeParse(value).success)
+      throw new ValidationError('Invalid selection stress-test settings');
     const updated = await this.db.transaction(async (tx) => {
       const [current] = await tx
         .select()

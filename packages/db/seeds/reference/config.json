@@ -859,6 +859,22 @@
       "category": "dashboards",
       "value": { "runDay": 1, "runHourIst": 6 },
       "description": "Scheduled reports (FR-DSH-04): the day after a period ends and the hour (IST) when they are generated and sent"
+    },
+    {
+      "key": "selection.stress_test",
+      "category": "talent",
+      "value": {
+        "enabled": false,
+        "maxCandidates": 500,
+        "maxFindings": 100,
+        "maxScenarios": 20,
+        "scoreTolerance": 0.1,
+        "decimals": 2,
+        "aiEnabled": false,
+        "maxTokens": 2000,
+        "timeoutMs": 30000
+      },
+      "description": "Selection stress-test limits and pilot switches; evidence and official weights belong to approved rubrics"
     }
   ]
 }

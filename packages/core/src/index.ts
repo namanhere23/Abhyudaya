@@ -34,3 +34,4 @@ export * from './dashboards';
 export * from './narrative';
 export * from './video';
 export * from './admin';
+export * from './selection-review';
