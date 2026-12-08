@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { decimalAge, normResult, type NormRow } from '@khel/core';
+import { decimalAge, normResult, uuidv7, type NormRow } from '@khel/core';
 import { createHarness, type Harness } from '../../test/harness';
 import { Scheduler } from '../../jobs/scheduler';
 import { DATA_CORRECTED_TOPIC, STATUS_CHANGED_TOPIC, type RunSummary } from '../../jobs/analytics/runner';
@@ -33,6 +33,24 @@ beforeAll(async () => {
 afterAll(async () => h.close());
 
 describe('analytics run', () => {
+  it('marks an interrupted embedded run as failed and preserves finished runs', async () => {
+    const interrupted = uuidv7();
+    await h.handle.db.execute(sql`
+      insert into analytics_runs (id, kind, status) values (${interrupted}, 'full', 'running')`);
+    try {
+      await h.app.services.analyticsRunner.closeInterruptedRuns();
+      const [closed] = await rows<{ status: string; finished_at: string | null }>(sql`
+        select status, finished_at from analytics_runs where id = ${interrupted}`);
+      expect(closed?.status).toBe('failed');
+      expect(closed?.finished_at).toBeTruthy();
+      const [completed] = await rows<{ status: string }>(sql`
+        select status from analytics_runs where id = ${first.runId}`);
+      expect(completed?.status).toBe('completed');
+    } finally {
+      await h.handle.db.execute(sql`delete from analytics_runs where id = ${interrupted}`);
+    }
+  });
+
   it('fits labelled demo norms and gives every scorable result a percentile with its norm version', async () => {
     expect(first).toMatchObject({ kind: 'full', athletes: 198, normsFitted: true });
     expect(first.normVersion).toMatch(/^synthetic-2026-12-01-/);

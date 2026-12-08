@@ -47,6 +47,14 @@ export class AnalyticsRunner {
     private readonly demo: boolean,
   ) {}
 
+  /** An embedded database has one server. Work from its previous process cannot still be running. */
+  async closeInterruptedRuns(): Promise<void> {
+    await this.db
+      .update(s.analyticsRuns)
+      .set({ status: 'failed', finishedAt: new Date(), error: 'Server stopped before the run finished.' })
+      .where(eq(s.analyticsRuns.status, 'running'));
+  }
+
   /** Recomputes every athlete (nightly, after a norm refit, or on demand by an administrator). */
   async runAll(opts: RunOptions = {}): Promise<RunSummary> {
     return (await this.start(null, { kind: 'full', ...opts })).done;
@@ -246,19 +254,17 @@ export class AnalyticsRunner {
           .where(inArray(s.results.id, resultIds));
         const rows = corrected.filter((c) => c.supersedesId);
         if (rows.length)
-          await tx
-            .insert(o)
-            .values(
-              rows.map((c) => ({
-                topic: DATA_CORRECTED_TOPIC,
-                payload: {
-                  athleteId: c.athleteId,
-                  testCode: c.testCode,
-                  resultId: c.id,
-                  supersedesId: c.supersedesId,
-                },
-              })),
-            );
+          await tx.insert(o).values(
+            rows.map((c) => ({
+              topic: DATA_CORRECTED_TOPIC,
+              payload: {
+                athleteId: c.athleteId,
+                testCode: c.testCode,
+                resultId: c.id,
+                supersedesId: c.supersedesId,
+              },
+            })),
+          );
       }
       await tx
         .update(o)

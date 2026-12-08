@@ -88,23 +88,20 @@ test('admin changes a metric weight and the athlete metric score changes', async
   await admin.getByRole('button', { name: 'Save weights from today' }).click();
   await expect(admin.getByText(/Weights saved; they apply from/)).toBeVisible();
 
-  // Recompute now rather than waiting for the night run. The request returns when the run has finished.
+  // A newly accepted background run has its own id, even when older history fills the table.
   await admin.goto('/admin/analytics');
-  const runs = admin.getByRole('table').getByRole('row');
-  await expect(runs.nth(1)).toBeVisible();
-  const count = await runs.count();
+  const history = admin.getByRole('table');
+  await expect(history.getByRole('row').nth(1)).toBeVisible();
+  await expect(history.getByRole('row', { name: /full Running/ })).toHaveCount(0, { timeout: 180_000 });
+  const response = admin.waitForResponse(
+    (r) => r.url().endsWith('/admin/analytics/run') && r.request().method() === 'POST',
+  );
   await admin.getByRole('button', { name: 'Run now' }).click();
-  // (The outbox may add its own small run for the new result as well.)
-  await expect.poll(() => runs.count(), { timeout: 180_000 }).toBeGreaterThan(count);
-  await expect(
-    admin
-      .getByRole('table')
-      .getByRole('row', { name: /full Completed/ })
-      .first(),
-  ).toBeVisible();
-  await expect(admin.getByRole('table').getByRole('row', { name: /Running/ })).toHaveCount(0, {
-    timeout: 180_000,
-  });
+  const accepted = await response;
+  expect(accepted.status()).toBe(202);
+  const { runId } = await accepted.json();
+  expect(typeof runId).toBe('string');
+  await expect(history.locator(`[data-run-id="${runId}"]`)).toContainText('Completed', { timeout: 180_000 });
   await admin.context().close();
 
   const after = await speed(page, name);

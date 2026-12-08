@@ -63,6 +63,7 @@ async function main() {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
   await app.listen({ port: env.PORT, host: env.HOST });
+  if (handle.driver === 'pglite') await analyticsRunner.closeInterruptedRuns();
   await scheduler.start();
   app.log.info(
     `Abhyudaya API on :${env.PORT} (${handle.driver}${env.DEMO_MODE ? ', DEMO_MODE' : ''}) — docs at /docs`,

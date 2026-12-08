@@ -30,9 +30,16 @@ type Summary = {
     definitionEn: string;
     definitionHi: string;
   }[];
-  children: { id: string; athletes: number; tested: number; withStatus: number; stalled: number }[];
+  children: {
+    id: string;
+    athletes: number;
+    tested: number;
+    withStatus: number;
+    stalled: number;
+    attendanceRate: number | null;
+  }[];
   statusMix: Record<string, number>;
-  trends: { period: string }[];
+  trends: { period: string; attendanceRate: number | null }[];
   relativeAge: Record<string, number>;
   map: { districts: { id: string; athletes: number }[]; breaks: { testCoverage: number[] } } | null;
   institution: { untested: number; facilities: { items: number } } | null;
@@ -156,6 +163,34 @@ describe('aggregation (P17-T01)', () => {
 });
 
 describe('district, institution and squad views and scope (P17-T02, T03)', () => {
+  it('reflects a changed attendance mark immediately in the district quarter, its trend and the right institution', async () => {
+    const [mark] = await rows<{ id: string; institution: string; day: string }>(sql`
+      select at.id, q.institution_id institution, ts.session_date::text as "day"
+      from attendance at join training_sessions ts on ts.id = at.session_id
+      join squads q on q.id = ts.squad_id join institutions i on i.id = q.institution_id
+      where i.district_id = ${district.scopeId} and at.status = 'present'
+        and at.deleted_at is null and ts.deleted_at is null and ts.session_date <= current_date
+      order by ts.session_date desc limit 1`);
+    expect(mark).toBeDefined();
+    const period = periodOf('quarter', mark!.day).key;
+    const read = () => summary(district.token, '?period=' + period);
+    const before = await read();
+    try {
+      await h.handle.db.execute(sql`update attendance set status = 'absent' where id = ${mark!.id}`);
+      const after = await read();
+      const rate = kpi(after, 'attendance_rate');
+      expect(rate).toBeLessThan(kpi(before, 'attendance_rate')!);
+      expect(after.trends.at(-1)?.attendanceRate).toBe(rate);
+      for (const row of after.children) {
+        const previous = before.children.find((x) => x.id === row.id)!.attendanceRate;
+        if (row.id === mark!.institution) expect(row.attendanceRate).toBeLessThan(previous!);
+        else expect(row.attendanceRate).toBe(previous);
+      }
+    } finally {
+      await h.handle.db.execute(sql`update attendance set status = 'present' where id = ${mark!.id}`);
+    }
+  }, 60_000);
+
   it('a district officer lands on their district; institutions add up to it', async () => {
     const s = await summary(district.token);
     expect(s.node).toMatchObject({ level: 'district', id: district.scopeId });

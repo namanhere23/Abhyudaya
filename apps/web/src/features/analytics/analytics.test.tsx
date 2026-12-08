@@ -233,6 +233,33 @@ describe('performance tab', () => {
 });
 
 describe('analytics runs page', () => {
+  it('shows a background run finishing without a page refresh', async () => {
+    let complete = false;
+    const api = server(
+      { 'analytics.run': 'state' },
+      {
+        'GET /admin/analytics/runs': () => ({
+          status: 200,
+          body: [
+            {
+              id: 'r1',
+              kind: 'full',
+              status: complete ? 'completed' : 'running',
+              startedAt: '2026-12-01T20:30:00Z',
+              finishedAt: complete ? '2026-12-01T20:31:00Z' : null,
+              stats: {},
+              error: null,
+            },
+          ],
+        }),
+      },
+    );
+    renderApp(api.client, '/admin/analytics');
+    expect(await screen.findByRole('cell', { name: 'Running' })).toBeVisible();
+    complete = true;
+    expect(await screen.findByRole('cell', { name: 'Completed' }, { timeout: 6_000 })).toBeVisible();
+  });
+
   it('lists runs and starts one', async () => {
     const user = userEvent.setup();
     const api = server(

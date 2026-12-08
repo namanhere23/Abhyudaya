@@ -31,7 +31,10 @@ export interface Place {
 }
 
 /** The node's own id for a place at the node's level (or null for the state). */
-export const keyAt = (level: NodeLevel | 'athlete', p: Place & { athleteId?: string }): string | null =>
+export const keyAt = (
+  level: NodeLevel | 'athlete',
+  p: Place & { athleteId?: string | null },
+): string | null =>
   level === 'state'
     ? null
     : level === 'division'

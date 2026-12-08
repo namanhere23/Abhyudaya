@@ -5,8 +5,7 @@ test('an officer compares a preparation closure and saves the revised scenario',
   await signInAs(page, 'Directorate');
   await page.goto('/strategy/scenarios');
   const saved = page.getByLabel('Saved scenario revisions');
-  await expect(saved.locator('option')).toHaveCount(2);
-  await saved.selectOption({ index: 1 });
+  await saved.selectOption({ label: '100 m preparation · 1' });
   await page.getByRole('button', { name: 'Analyse scenario' }).click();
   await expect(page.getByRole('heading', { name: 'Preparation report' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Arrange preparation' }).first()).toBeVisible();

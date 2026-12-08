@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { addDays, ATTENDED, UNEXCUSED, type ProgressStatus } from '@khel/core';
+import { addDays, ATTENDED, UNEXCUSED, type Period, type ProgressStatus } from '@khel/core';
 import type { DbOrTx } from '@khel/db';
 import { rowsOf } from '../talent/sql';
 import { nodeCondition, type NodeLevel, type Place } from './nodes';
@@ -33,39 +33,47 @@ export async function athletesOn(
 ): Promise<AthleteFact[]> {
   return rowsOf<AthleteFact>(
     ex,
-    sql`select e.athlete_id "athleteId", e.squad_id "squadId", e.institution_id "institutionId",
+    sql`with roster as materialized (
+      select e.athlete_id "athleteId", e.squad_id "squadId", e.institution_id "institutionId",
         i.district_id "districtId", d.division_id "divisionId", a.name_en name, a.name_hi "nameHi",
-        a.date_of_birth::text dob, a.sex,
-        exists (select 1 from results r where r.athlete_id = e.athlete_id and r.status = 'valid' and not r.superseded
-          and r.deleted_at is null and r.measured_on > ${isoMinus(on, coverageDays)}::date and r.measured_on <= ${on}::date) tested,
-        (select ps.status from progress_status ps where ps.athlete_id = e.athlete_id and ps.deleted_at is null
-          and ps.cycle_end <= ${on}::date order by ps.cycle_end desc, ps.created_at desc limit 1) status
+        a.date_of_birth::text dob, a.sex
       from (select distinct on (athlete_id) * from enrolments
             where deleted_at is null and start_on <= ${on}::date and (end_on is null or end_on >= ${on}::date)
             order by athlete_id, is_primary desc, start_on desc) e
       join athletes a on a.id = e.athlete_id and a.deleted_at is null
       join institutions i on i.id = e.institution_id
       join districts d on d.id = i.district_id
-      where ${nodeCondition(node)}`,
+      where ${nodeCondition(node)}
+    ), latest as (
+      select distinct on (ps.athlete_id) ps.athlete_id, ps.status from progress_status ps
+      join roster on roster."athleteId" = ps.athlete_id
+      where ps.deleted_at is null and ps.cycle_end <= ${on}::date
+      order by ps.athlete_id, ps.cycle_end desc, ps.created_at desc
+    )
+    select roster.*, latest.status,
+      exists (select 1 from results r where r.athlete_id = roster."athleteId" and r.status = 'valid' and not r.superseded
+        and r.deleted_at is null and r.measured_on > ${isoMinus(on, coverageDays)}::date and r.measured_on <= ${on}::date) tested
+    from roster left join latest on latest.athlete_id = roster."athleteId"`,
   );
 }
 
 export interface AttendanceRow extends Place {
-  athleteId: string;
+  athleteId: string | null;
   attended: number;
   unexcused: number;
 }
 
-/** Attendance marks in [from, to] inside the node, per athlete and squad (attended vs unexcused). */
-export async function attendanceIn(
+/** Scan the range once and group by the periods and children displayed in the dashboard. */
+export async function attendanceByPeriod(
   ex: DbOrTx,
   node: { level: NodeLevel; id: string | null },
-  from: string,
-  to: string,
-): Promise<AttendanceRow[]> {
-  return rowsOf<AttendanceRow>(
+  periods: Period[],
+) {
+  const byAthlete = node.level === 'squad';
+  const rows = await rowsOf<AttendanceRow & { periodStart: string }>(
     ex,
-    sql`select at.athlete_id "athleteId", ts.squad_id "squadId", q.institution_id "institutionId",
+    sql`select date_trunc(${periods[0]!.kind}::text, ts.session_date)::date::text "periodStart",
+        ${byAthlete ? sql`at.athlete_id` : sql`null::uuid`} "athleteId", ts.squad_id "squadId", q.institution_id "institutionId",
         i.district_id "districtId", d.division_id "divisionId",
         count(*) filter (where at.status in (${list(ATTENDED)}))::int attended,
         count(*) filter (where at.status in (${list(UNEXCUSED)}))::int unexcused
@@ -74,10 +82,17 @@ export async function attendanceIn(
       join squads q on q.id = ts.squad_id
       join institutions i on i.id = q.institution_id
       join districts d on d.id = i.district_id
-      where at.deleted_at is null and ts.session_date between ${from}::date and ${to}::date
+      where at.deleted_at is null and ts.session_date between ${periods[0]!.from}::date and ${periods.at(-1)!.to}::date
         and ${nodeCondition(node, sql`ts.squad_id`)}
-      group by at.athlete_id, ts.squad_id, q.institution_id, i.district_id, d.division_id`,
+      group by 1, 2, ts.squad_id, q.institution_id, i.district_id, d.division_id`,
   );
+  const grouped = new Map<string, AttendanceRow[]>();
+  for (const row of rows) {
+    const bucket = grouped.get(row.periodStart);
+    if (bucket) bucket.push(row);
+    else grouped.set(row.periodStart, [row]);
+  }
+  return grouped;
 }
 
 export interface CaseRow {

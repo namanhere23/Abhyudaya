@@ -13,13 +13,19 @@ export function AnalyticsRunsPage() {
   const { client } = useSession();
   const qc = useQueryClient();
   const toast = useToast();
-  const q = useQuery({ queryKey: ['analytics', 'runs'], queryFn: () => client.analytics.runs() });
+  const q = useQuery({
+    queryKey: ['analytics', 'runs'],
+    queryFn: () => client.analytics.runs(),
+    refetchInterval: (query) =>
+      query.state.data?.some((entry) => entry.status === 'running') ? 2_000 : false,
+  });
   const run = useMutation({
     mutationFn: (refitNorms: boolean) => client.analytics.run({ refitNorms }),
     onSuccess: async () => {
       toast({ message: t('analytics.admin.started'), tone: 'success' });
       await qc.invalidateQueries({ queryKey: ['analytics', 'runs'] });
     },
+    onError: () => qc.invalidateQueries({ queryKey: ['analytics', 'runs'] }),
   });
   return (
     <div className="flex flex-col gap-4">
@@ -32,12 +38,17 @@ export function AnalyticsRunsPage() {
             <>
               <Button
                 variant="secondary"
+                disabled={run.isPending}
                 loading={run.isPending && run.variables === true}
                 onClick={() => run.mutate(true)}
               >
                 {t('analytics.admin.refit')}
               </Button>
-              <Button loading={run.isPending && run.variables === false} onClick={() => run.mutate(false)}>
+              <Button
+                disabled={run.isPending}
+                loading={run.isPending && run.variables === false}
+                onClick={() => run.mutate(false)}
+              >
                 {t('analytics.admin.runNow')}
               </Button>
             </>
@@ -65,7 +76,7 @@ export function AnalyticsRunsPage() {
                 </thead>
                 <tbody className="divide-y divide-line">
                   {q.data.map((r) => (
-                    <tr key={r.id}>
+                    <tr key={r.id} data-run-id={r.id}>
                       <td className="px-2 py-2 tabular">{fmtDateTime(r.startedAt)}</td>
                       <td className="px-2 py-2">{r.kind}</td>
                       <td className="px-2 py-2" title={r.error ?? undefined}>

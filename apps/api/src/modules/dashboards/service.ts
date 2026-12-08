@@ -23,7 +23,7 @@ import type { InstitutionService } from '../registry/institutions';
 import { rowsOf } from '../talent/sql';
 import {
   athletesOn,
-  attendanceIn,
+  attendanceByPeriod,
   casesAround,
   dqScoresOn,
   institutionsIn,
@@ -176,15 +176,18 @@ export class DashboardService {
     cases: CaseRow[],
     insts: InstitutionPlace[],
     facility: Map<string, number | null>,
+    attendance: AttendanceRow[],
+    includeDq: boolean,
   ): Promise<Slice> {
-    const [athletes, attendance, dq] = await Promise.all([
+    const [athletes, dq] = await Promise.all([
       athletesOn(this.db, node, p.to, cov),
-      attendanceIn(this.db, node, p.from, p.to),
-      dqScoresOn(
-        this.db,
-        insts.map((i) => i.institutionId),
-        p.to,
-      ),
+      includeDq
+        ? dqScoresOn(
+            this.db,
+            insts.map((i) => i.institutionId),
+            p.to,
+          )
+        : new Map<string, number>(),
     ]);
     const ids = new Set(athletes.map((a) => a.athleteId));
     const placeOf = (c: CaseRow): Place | null =>
@@ -236,7 +239,11 @@ export class DashboardService {
   private readonly cache = new Map<string, { at: number; value: ReturnType<DashboardService['build']> }>();
 
   /** The summary for a node, without a scope check: for callers that checked it (or scheduled reports). */
-  async build(target: { level: NodeLevel; id: string | null }, periodKey: string | undefined, now = new Date()) {
+  async build(
+    target: { level: NodeLevel; id: string | null },
+    periodKey: string | undefined,
+    now = new Date(),
+  ) {
     const cfg = await this.settings();
     const today = istToday(now);
     const period = this.resolvePeriod(periodKey, cfg.defaultPeriod, today);
@@ -251,11 +258,22 @@ export class DashboardService {
     const facilityByInst = new Map<string, number | null>();
     for (const [id, sports] of await this.institutions.facilityIndexes(insts.map((i) => i.institutionId)))
       facilityByInst.set(id, mean(sports.map((x) => x.index).filter((v): v is number => v !== null)));
-    const cases = await casesAround(this.db, series[0]!.from, cur.to, now);
-    const [current, previous] = await Promise.all([
-      this.slice(target, cur, cfg.coverageDays, cases, insts, facilityByInst),
-      this.slice(target, prev, cfg.coverageDays, cases, insts, new Map()),
+    const [cases, attendance] = await Promise.all([
+      casesAround(this.db, series[0]!.from, cur.to, now),
+      attendanceByPeriod(this.db, target, series),
     ]);
+    const sliceFor = (p: Period) =>
+      this.slice(
+        target,
+        p,
+        cfg.coverageDays,
+        cases,
+        insts,
+        p.key === cur.key ? facilityByInst : new Map(),
+        attendance.get(p.from) ?? [],
+        p.key === cur.key || p.key === prev.key,
+      );
+    const [current, previous] = await Promise.all([sliceFor(cur), sliceFor(prev)]);
     const extra = await this.liveCounts(target);
     const fNow = figures(current, cur);
     const fPrev = figures(previous, prev);
@@ -284,12 +302,7 @@ export class DashboardService {
     });
     const trends = [];
     for (const p of series) {
-      const sl =
-        p.key === cur.key
-          ? current
-          : p.key === prev.key
-            ? previous
-            : await this.slice(target, p, cfg.coverageDays, cases, insts, new Map());
+      const sl = p.key === cur.key ? current : p.key === prev.key ? previous : await sliceFor(p);
       const v = kpiValues(figures(sl, p), {});
       trends.push({
         period: p.key,
@@ -352,12 +365,12 @@ export class DashboardService {
     const today = istToday();
     const [r] = await rowsOf<{ backlog: number; dq: number }>(
       this.db,
-      sql`select
+      sql`with roster as materialized (${nodeAthletes(node, today)}) select
           (select count(*)::int from results r where r.exceptional and r.verification in ('unverified', 'evidence_attached')
             and r.status = 'valid' and not r.superseded and r.deleted_at is null
-            and r.athlete_id in (${nodeAthletes(node, today)}))
+            and r.athlete_id in (select athlete_id from roster))
           + (select count(*)::int from competition_results cr where cr.verification in ('unverified', 'evidence_attached')
-            and cr.superseded = 0 and cr.deleted_at is null and cr.athlete_id in (${nodeAthletes(node, today)})) backlog,
+            and cr.superseded = 0 and cr.deleted_at is null and cr.athlete_id in (select athlete_id from roster)) backlog,
           (select count(*)::int from dq_issues q join institutions i on i.id = q.institution_id
             where q.status = 'open' and ${node.level === 'squad' ? sql`false` : nodeCondition(node)}) dq`,
     );
@@ -390,7 +403,7 @@ export class DashboardService {
         this.db,
         sql`select id, name, name_hi "nameHi" from divisions order by name`,
       );
-    const key = (r: Place & { athleteId?: string }) => keyAt(level, r);
+    const key = (r: Place & { athleteId?: string | null }) => keyAt(level, r);
     const caseKey = (c: CaseRow) =>
       level === 'athlete'
         ? c.athleteId
@@ -443,7 +456,6 @@ export class DashboardService {
 
   /** Talent pipeline counts inside the node: signal, watchlist, invited, nominated, selected. */
   private async pipeline(node: { level: NodeLevel; id: string | null }, on: string) {
-    const na = nodeAthletes(node, on);
     const [r] = await rowsOf<{
       signals: number;
       watchlist: number;
@@ -452,16 +464,16 @@ export class DashboardService {
       selected: number;
     }>(
       this.db,
-      sql`select
-          (select count(*)::int from talent_signals where is_latest and athlete_id in (${na})) signals,
-          (select count(*)::int from talent_signals where is_latest and on_watchlist and athlete_id in (${na})) watchlist,
+      sql`with roster as materialized (${nodeAthletes(node, on)}) select
+          (select count(*)::int from talent_signals where is_latest and athlete_id in (select athlete_id from roster)) signals,
+          (select count(*)::int from talent_signals where is_latest and on_watchlist and athlete_id in (select athlete_id from roster)) watchlist,
           (select count(*)::int from (select distinct on (athlete_id) action from watchlist_actions
-            where athlete_id in (${na}) and created_at <= (${on}::date + 1) order by athlete_id, created_at desc) w
+            where athlete_id in (select athlete_id from roster) and created_at <= (${on}::date + 1) order by athlete_id, created_at desc) w
             where w.action = 'invite') invited,
-          (select count(distinct athlete_id)::int from nominations where athlete_id in (${na})
+          (select count(distinct athlete_id)::int from nominations where athlete_id in (select athlete_id from roster)
             and created_at <= (${on}::date + 1)) nominated,
           (select count(distinct athlete_id)::int from selection_candidates where decision = 'selected'
-            and athlete_id in (${na})) selected`,
+            and athlete_id in (select athlete_id from roster)) selected`,
     );
     return r ?? { signals: 0, watchlist: 0, invited: 0, nominated: 0, selected: 0 };
   }
