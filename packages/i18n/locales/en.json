@@ -3406,7 +3406,15 @@
     "loadingClip": "Loading clip…",
     "loadChallenge": "View challenge",
     "retry": "Try again",
-    "evidenceFailed": "The challenge could not be loaded."
+    "evidenceFailed": "The challenge could not be loaded.",
+    "newChallenge": "Start another challenge",
+    "readyFollowup": "Your follow-up is ready to compare",
+    "waitingFollowup": "Waiting for your follow-up set",
+    "addFollowup": "Add follow-up video",
+    "matchedAttempts": "Matched attempts",
+    "flaggedBefore": "Flagged before",
+    "flaggedAfter": "Flagged after",
+    "reviewCue": "Review coaching cue"
   },
   "video": {
     "chooseTest": "Choose the exercise in your video",

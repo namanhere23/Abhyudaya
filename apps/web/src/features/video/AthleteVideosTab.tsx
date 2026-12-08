@@ -28,7 +28,7 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
     enabled: can('video.view') !== undefined,
     queryFn: () => client.video.list(athleteId),
   });
-  const [mode, setMode] = useState<'list' | 'new'>('list');
+  const [mode, setMode] = useState<'list' | 'new' | 'push-ups'>('list');
   const [open, setOpen] = useState<{ id: string; src: string | null } | null>(null);
   const navigate = useNavigate();
   /** Two videos chosen for side-by-side comparison (FR-VID-06). */
@@ -80,17 +80,21 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
             ) : undefined
           }
         />
-        {mode === 'new' && (
+        {mode !== 'list' && (
           <CardBody>
             <CaptureForm
               athleteId={athleteId}
               setup={setup.data}
+              initialTestCode={mode === 'push-ups' ? 'PUSH_UPS' : undefined}
               onCreated={(v, file) => {
                 void qc.invalidateQueries({ queryKey: ['video', 'athlete', athleteId] });
                 setMode('list');
                 setOpen({ id: v.id, src: URL.createObjectURL(file) });
               }}
             />
+            <Button variant="ghost" size="sm" className="mt-2" onClick={() => setMode('list')}>
+              {t('common.cancel')}
+            </Button>
           </CardBody>
         )}
       </Card>
@@ -98,7 +102,7 @@ export function AthleteVideosTab({ athleteId, runner }: { athleteId: string; run
         <BreakthroughCoach
           key={athleteId}
           athlete={athleteId}
-          onRecord={capture ? () => setMode('new') : undefined}
+          onRecord={capture ? () => setMode('push-ups') : undefined}
         />
       )}
       {list.isError ? (

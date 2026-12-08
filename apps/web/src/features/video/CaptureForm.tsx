@@ -17,19 +17,22 @@ const MIME = ['video/mp4', 'video/webm', 'video/quicktime'] as const;
 export function CaptureForm({
   athleteId,
   setup,
+  initialTestCode,
   onCreated,
 }: {
   athleteId: string;
   setup: VideoSetup;
+  initialTestCode?: string;
   onCreated: (video: VideoRecord, file: File) => void;
 }) {
   const { t } = useTranslation();
   const { client } = useSession();
   const tests = Object.keys(setup.analysis);
-  const [testCode, setTestCode] = useState('');
+  const initialKind = initialTestCode && setup.analysis[initialTestCode]?.kind;
+  const [testCode, setTestCode] = useState(initialKind && initialTestCode ? initialTestCode : '');
   const kind = setup.analysis[testCode]?.kind;
   const minFps = kind ? (setup.minFps[kind] ?? 0) : 0;
-  const [fps, setFps] = useState('');
+  const [fps, setFps] = useState(initialKind ? String(setup.minFps[initialKind] ?? '') : '');
   const [file, setFile] = useState<File | null>(null);
   const [keep, setKeep] = useState(false);
   const [reason, setReason] = useState<(typeof REASONS)[number]>('verification');
@@ -98,6 +101,7 @@ export function CaptureForm({
           <input
             id={id}
             type="file"
+            autoFocus={!!initialKind}
             accept="video/*"
             className="text-sm"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}

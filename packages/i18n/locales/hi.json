@@ -3406,7 +3406,15 @@
     "loadingClip": "वीडियो लोड हो रहा है…",
     "loadChallenge": "अभ्यास देखें",
     "retry": "फिर प्रयास करें",
-    "evidenceFailed": "अभ्यास लोड नहीं हुआ।"
+    "evidenceFailed": "अभ्यास लोड नहीं हुआ।",
+    "newChallenge": "एक और अभ्यास शुरू करें",
+    "readyFollowup": "दूसरा सेट तुलना के लिए तैयार है",
+    "waitingFollowup": "दूसरे सेट का इंतज़ार है",
+    "addFollowup": "दूसरे सेट का वीडियो जोड़ें",
+    "matchedAttempts": "तुलना किए गए प्रयास",
+    "flaggedBefore": "पहले चिह्नित",
+    "flaggedAfter": "बाद में चिह्नित",
+    "reviewCue": "प्रशिक्षण का सुझाव देखें"
   },
   "video": {
     "chooseTest": "वीडियो में दिखाया गया व्यायाम चुनें",
