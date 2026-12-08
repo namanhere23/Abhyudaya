@@ -14,9 +14,15 @@
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 943 passed / 0 failed (2026-12-08, Landing sunrise transition) |
+| Tests (last full run) | 952 passed / 0 failed (2026-12-08, Web integration follow-up) |
 | Last updated | 2026-12-08 |
 <!-- SUMMARY:END -->
+
+## Web integration follow-up
+
+The web console and shared API apply the configured assessment retest window, default language for new accounts and export approval threshold. Institution overrides govern access to the scenario-planning pilot and WhatsApp delivery. Family inbox links open grievances and data requests for the relevant child.
+
+Coach review PDFs use the selected quarter and include the athletes assigned to the coach during that period. Expected session counts use the timetable currently on file, which the report explains in English and Hindi.
 
 ## Strategic planning follow-up
 
@@ -99,6 +105,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Signed-in console visual refresh | 943 | 0 | The initial workspace run passed 942 of 943 tests. After correcting the assertion for whitespace between the two visible scripts in the brand link, the full web suite passed all 205 tests. All 28 active Playwright scenarios passed across the full run and four accessibility reruns. Seven optional screenshot crawlers were skipped. Dark-mode axe checks passed on four screens. Workspace types, lint and the 243.2 KB / 250 KB gzipped first-load budget passed. |
 
 | 2026-12-08 | Landing sunrise transition | 943 | 0 | All 148 test files passed. The new Playwright check passed on a reduced-motion phone. Chrome checks also covered the animated desktop and phone views. Workspace type checks, lint and production build passed. |
+| 2026-12-08 | Web integration follow-up | 952 | 0 | All 148 Vitest files passed. Playwright passed 29 functional checks. The district dashboard measured 424 ms p95 during the concurrent run and 148 ms on a separate run against the 400 ms limit. Seven opt-in screenshot checks were skipped. Workspace type checks, lint and the production web build passed (243.5 KB gzipped). |
 
 ## Phase log
 
