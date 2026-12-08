@@ -20,7 +20,7 @@ export function LevelCard({ p }: { p: GamProfile }) {
             : t('gamification.title')
         }
       />
-      <CardBody className="flex flex-col gap-4 lg:flex-row lg:items-start">
+      <CardBody className="flex flex-col items-start gap-4">
         {l && (
           <div className="flex items-center gap-4">
             <ProgressRing value={l.progress} max={1} size={88} label={t('gamification.level.ring')} />
@@ -43,8 +43,10 @@ export function LevelCard({ p }: { p: GamProfile }) {
             </div>
           </div>
         )}
-        <div className="min-w-0 flex-1">
-          <h3 className="mb-2 text-sm font-semibold">{t('gamification.recent.title')}</h3>
+        <details className="w-full border-t border-line pt-2" open={l ? undefined : true}>
+          <summary className="cursor-pointer py-1 text-sm font-semibold text-action">
+            {t('gamification.recent.title')}
+          </summary>
           {p.recentXp.length === 0 ? (
             <EmptyState>{t('gamification.recent.empty')}</EmptyState>
           ) : (
@@ -60,7 +62,7 @@ export function LevelCard({ p }: { p: GamProfile }) {
               ))}
             </ul>
           )}
-        </div>
+        </details>
       </CardBody>
     </Card>
   );

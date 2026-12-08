@@ -106,6 +106,17 @@ export function PortalScreen() {
       {v && (
         <>
           <Header v={v} lang={lang} />
+          {v.gamification && (
+            <Card>
+              <SectionTitle>{t('portal.achievements')}</SectionTitle>
+              <T weight="700" size="lg">{t('portal.xp', { xp: fmtNumber(v.gamification.xp, lang) })}</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+                {v.gamification.badges.map((badge) => (
+                  <Badge key={badge.code} tone="good" label={pick(lang, badge.nameEn, badge.nameHi)} />
+                ))}
+              </View>
+            </Card>
+          )}
           {current?.id === v.athlete.id && current.consentPurposes.includes('video') && (
             <MobileChallenge key={v.athlete.id} athleteId={v.athlete.id} portal />
           )}

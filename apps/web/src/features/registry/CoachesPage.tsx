@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -151,6 +152,7 @@ export function CoachesPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.byContract')} labels={rows.map((c) => t(`registry.employment.${c.employmentType}`))} />
       <FilterBar specs={specs} />
       {list.isPending ? (
         <Skeleton className="h-80" />

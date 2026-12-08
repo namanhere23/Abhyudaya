@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { Skeleton } from '../components/ui/states';
 import { AppShell } from './shell/AppShell';
-import { SignInPage } from './auth/SignInPage';
 import { RequireAuth, RequireCapability } from './auth/guards';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { featureRoutes } from './routes';
@@ -11,9 +10,17 @@ import { featureRoutes } from './routes';
 const LandingPage = lazy(() =>
   import('../features/landing/LandingPage').then((m) => ({ default: m.LandingPage })),
 );
+const SignInPage = lazy(() => import('./auth/SignInPage').then((m) => ({ default: m.SignInPage })));
 
 export const routeObjects: RouteObject[] = [
-  { path: '/sign-in', element: <SignInPage /> },
+  {
+    path: '/sign-in',
+    element: (
+      <Suspense fallback={<Skeleton className="h-64" />}>
+        <SignInPage />
+      </Suspense>
+    ),
+  },
   {
     path: '/welcome',
     element: (

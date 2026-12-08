@@ -16,7 +16,7 @@ const VIEWPORTS = [
 const PAGES: Record<string, { persona: Persona; paths: string[] }> = {
   coach: {
     persona: 'Coach',
-    paths: ['/', '/today', '/athletes', '/training', '/assessments', '/achievements'],
+    paths: ['/', '/today', '/athletes', '/training', '/assessments', '/achievements', '/facilities'],
   },
   officer: {
     persona: 'District sports officer',

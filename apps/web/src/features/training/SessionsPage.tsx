@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -38,6 +39,7 @@ export function SessionsPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.byApproval')} labels={q.data?.map((s) => t(`training.approval.status.${s.approvalStatus}`))} />
       <SelectField
         className="max-w-xs"
         label={t('training.approval.label')}

@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ export function NominationsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('talent.nominations.title')} intro={t('talent.nominations.subtitle')} />
+      <ResultBreakdown title={t('pageHighlights.byStage')} labels={q.data?.map((n) => t(`talent.nominations.status.${n.status}`))} />
       <div className="flex flex-wrap items-end gap-3" role="group" aria-label={t('common.filters')}>
         <Field label={t('talent.col.nominations')}>
           {({ id }) => (

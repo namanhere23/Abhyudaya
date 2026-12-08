@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '../../lib/cn';
 import { useSession } from '../../lib/session';
 import { BrandLockup } from '../../components/brand/BrandMark';
+import { CalendarDate } from '../../components/layout/CalendarDate';
 import { LanguageToggle } from '../../app/shell/TopBar';
 import { detectTier, TIER_SETTINGS, type MotionTier } from './capability';
 import { StaticPoster } from './StaticPoster';
@@ -217,6 +218,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
             <span aria-hidden className="tricolour-rule w-10 rounded-full" />
             {t('landing.hero.eyebrow')}
           </p>
+          <div data-hero-fade className="mt-2 [&_time]:text-[var(--l-moon-muted)]"><CalendarDate /></div>
           <h1 id="landing-title" aria-label={t('landing.hero.title')} className="display landing-hero-title mt-6 text-white">
             {words.map((w, i) => (
               <span key={i} aria-hidden>

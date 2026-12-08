@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeProvider';
 import { space, TOUCH, type } from '../theme/tokens';
 import mark from '../../assets/khel-mark.png';
+import { CalendarDate } from './CalendarDate';
 
 export const MAX_PIN_LENGTH = 6;
 export type PinStage = 'create' | 'confirm' | 'unlock';
@@ -42,6 +43,7 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
           <View style={[styles.brand, { borderBottomColor: c.line }]}>
             <Image source={mark} accessible={false} style={styles.mark} />
             <Text style={[styles.wordmark, { color: c.ink }]}>{t('app.name')}</Text>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}><CalendarDate /></View>
           </View>
 
           <View style={styles.intro}>

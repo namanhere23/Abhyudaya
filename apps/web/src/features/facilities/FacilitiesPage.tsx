@@ -163,7 +163,7 @@ export function FacilitiesPage() {
           </div>
           <Card>
             <CardHeader title={t('facilities.summary.institutions')} />
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">{t('facilities.summary.institutions')}</caption>
                 <thead>

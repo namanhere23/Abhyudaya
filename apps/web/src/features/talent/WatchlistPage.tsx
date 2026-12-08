@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -72,6 +73,7 @@ export function WatchlistPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.bySport')} labels={q.data?.map((r) => pick(lang, r.sportName, r.sportNameHi) || t('pageHighlights.unknown'))} />
       <p
         className="rounded-[var(--radius-input)] border border-line bg-sunken px-3 py-2 text-sm text-ink"
         role="note"

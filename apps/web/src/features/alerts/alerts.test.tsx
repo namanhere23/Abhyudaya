@@ -369,7 +369,7 @@ describe('what works (FR-ANL-12, P21-T09)', () => {
     renderApp(api.client, '/alerts/what-works');
     expect(await screen.findByRole('heading', { name: 'What works', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(
-      'does not show that the intervention caused the change',
+      'These numbers alone cannot tell us whether the support caused the improvement',
     );
     const table = await screen.findByRole('table', { name: 'What works' });
     const technique = within(table).getByText('Technique work').closest('tr')!;

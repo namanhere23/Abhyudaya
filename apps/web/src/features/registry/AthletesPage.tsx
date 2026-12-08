@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -164,6 +165,7 @@ export function AthletesPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.bySport')} labels={rows.map((a) => pick(lang, a.sportName, a.sportNameHi) || t('pageHighlights.unknown'))} />
       <FilterBar specs={specs} />
       {list.isPending ? (
         <Skeleton className="h-80" />

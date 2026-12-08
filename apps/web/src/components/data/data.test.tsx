@@ -187,6 +187,27 @@ describe('FilterBar', () => {
     expect(screen.getByLabelText('Sport')).toHaveValue('athletics');
   });
 
+  it('keeps the search field available and counts selected choices in the phone filter disclosure', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <FilterBar
+        specs={[
+          ...specs,
+          { key: 'district', label: 'District', type: 'select', options: [] },
+          { key: 'consent', label: 'Consent', type: 'select', options: [] },
+        ]}
+      />,
+      { path: '/athletes?sport=athletics' },
+    );
+    const toggle = screen.getByRole('button', { name: 'Filters (1)' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.selectOptions(screen.getByLabelText('Sport'), '');
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+  });
+
   it('clears dependent pagination while retaining unrelated tab context', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Probe />, { path: '/athletes?tab=history&page=3&cursor=next&sport=athletics' });

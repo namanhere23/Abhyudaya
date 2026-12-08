@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +41,7 @@ export function InjuriesPage() {
           record && <Button onClick={() => setRecording(true)}>{t('training.injuries.record')}</Button>
         }
       />
+      <ResultBreakdown title={t('pageHighlights.byInjury')} labels={q.data?.map((i) => label('injury_type', i.type))} />
       <div role="group" aria-label={t('common.filters')} className="flex gap-2">
         {(['open', 'all'] as const).map((s) => (
           <Button

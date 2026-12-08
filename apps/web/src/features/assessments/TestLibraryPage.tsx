@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TestDefinition } from '@khel/api-client';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/StatusChip';
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDate } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -29,6 +30,10 @@ export function TestLibraryPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('assessment.library.title')} intro={t('assessment.library.intro')} />
+      <ResultBreakdown
+        title={t('pageHighlights.scoring')}
+        labels={tests.data?.map((test) => t(`assessment.station.rule.${test.scoringRule}`))}
+      />
       {tests.isPending ? (
         <Skeleton className="h-64" />
       ) : tests.isError ? (

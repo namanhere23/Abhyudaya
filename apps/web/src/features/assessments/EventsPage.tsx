@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +41,7 @@ export function EventsPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.testDays')} labels={q.data?.map((e) => t(`assessment.status.${e.status}`))} />
       <SelectField
         className="max-w-xs"
         label={t('assessment.events.status')}

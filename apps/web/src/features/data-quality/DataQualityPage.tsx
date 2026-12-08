@@ -8,6 +8,7 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Field, Select } from '../../components/ui/fields';
 import { Badge } from '../../components/ui/StatusChip';
 import { Tabs } from '../../components/ui/Tabs';
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDate, fmtNumber } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -93,6 +94,10 @@ function Issues() {
   };
   return (
     <div className="flex flex-col gap-4 pt-4">
+      <ResultBreakdown
+        title={t('pageHighlights.checks')}
+        labels={q.data?.items.map((issue) => t(`dq.severity.${issue.severity}`))}
+      />
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('dq.filter.status')}>
           {({ id }) => (

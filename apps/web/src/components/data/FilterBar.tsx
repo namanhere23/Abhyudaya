@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { Select } from '../ui/fields';
 import { Button } from '../ui/Button';
 
@@ -23,6 +23,11 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const active = specs.some((s) => params.get(s.key));
+  const choices = specs.filter((spec) => spec.type === 'select');
+  const selected = choices.filter((spec) => params.get(spec.key)).length;
+  const collapseOnPhone = choices.length > 2;
+  const [expanded, setExpanded] = useState(false);
+  const controlsId = useId();
 
   const setValue = (key: string, value: string) =>
     setParams(
@@ -39,8 +44,9 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
 
   return (
     <div role="search" className="flex flex-wrap items-end gap-3">
-      {specs.map((s) =>
-        s.type === 'search' ? (
+      {specs
+        .filter((spec) => spec.type === 'search')
+        .map((s) => (
           <SearchFilter
             key={s.key}
             label={s.label}
@@ -48,10 +54,37 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
             value={params.get(s.key) ?? ''}
             onChange={(v) => setValue(s.key, v)}
           />
-        ) : (
-          <label key={s.key} className="flex min-w-40 flex-col gap-1 text-xs font-medium text-ink-muted">
+        ))}
+      {collapseOnPhone && (
+        <Button
+          className="sm:hidden"
+          variant="secondary"
+          size="sm"
+          aria-expanded={expanded}
+          aria-controls={controlsId}
+          icon={<SlidersHorizontal aria-hidden className="size-4" />}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {t('common.filters')}
+          {selected > 0 && ` (${selected})`}
+        </Button>
+      )}
+      <div
+        id={controlsId}
+        className={
+          collapseOnPhone
+            ? `${expanded ? 'grid' : 'hidden'} w-full grid-cols-2 gap-3 sm:contents`
+            : 'contents'
+        }
+      >
+        {choices.map((s) => (
+          <label
+            key={s.key}
+            className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-muted sm:min-w-40"
+          >
             {s.label}
             <Select
+              aria-label={s.label}
               value={params.get(s.key) ?? ''}
               onChange={(e) => setValue(s.key, e.target.value)}
               className="h-9 text-sm"
@@ -64,8 +97,8 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
               ))}
             </Select>
           </label>
-        ),
-      )}
+        ))}
+      </div>
       {active && (
         <Button
           variant="ghost"
@@ -110,7 +143,7 @@ function SearchFilter({
     return () => clearTimeout(h);
   }, [draft, value, onChange]);
   return (
-    <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-medium text-ink-muted">
+    <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs font-medium text-ink-muted sm:min-w-56">
       {label}
       <span className="relative">
         <Search

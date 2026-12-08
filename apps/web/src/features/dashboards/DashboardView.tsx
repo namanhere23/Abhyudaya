@@ -61,6 +61,7 @@ export function DashboardView({ target, compact = false }: { target: DashboardTa
         </div>
         <Toolbar summary={s} onPeriod={go} compact={compact} />
       </div>
+      {!compact && <TrendSection summary={s} />}
       <KpiGrid
         kpis={s.kpis}
         previousLabel={`${t('dash.period')}: ${periodLabel(s.period, lang)} · ${fmtDateTime(s.generatedAt)}`}
@@ -70,7 +71,6 @@ export function DashboardView({ target, compact = false }: { target: DashboardTa
         <>
           {s.map && <DistrictMap map={s.map} period={s.period.key} />}
           <InstitutionSection summary={s} />
-          <TrendSection summary={s} />
           <DeadlineSection summary={s} />
           <MixSection summary={s} />
         </>

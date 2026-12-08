@@ -5,6 +5,7 @@ import { ApiError, NetworkError } from '@khel/api-client';
 import { loginPhoneSchema } from '@khel/core';
 import { platformName, useApp } from '../state/AppContext';
 import { Button, Field, Screen, T } from '../components/ui';
+import { CalendarDate } from '../components/CalendarDate';
 import { useTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
 
@@ -76,6 +77,7 @@ export function SignInScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <Screen>
         <View style={{ backgroundColor: c.rail, marginHorizontal: -space.lg, marginTop: -space.lg, padding: space.xl, gap: space.sm }}>
+          <CalendarDate inverse />
           <T size="xxl" weight="800" tone="inverse">
             {t('app.name')}
           </T>

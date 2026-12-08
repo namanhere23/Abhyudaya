@@ -200,7 +200,7 @@ export function lineSpec(
   p: ChartPalette,
 ): ChartSpec {
   const legend = input.series.length > 1;
-  const responsiveLabels = legend && input.series.length <= 4;
+  const responsiveLabels = input.series.length > 0 && input.series.length <= 4;
   return {
     summary: `${input.series.map((s) => s.name).join(', ')} over ${input.categories.length} periods`,
     option: {
@@ -217,6 +217,8 @@ export function lineSpec(
         name: s.name,
         type: 'line',
         data: s.values,
+        // ECharts anchors the first animated label to index zero. A missing first reading has no y coordinate.
+        ...(s.values[0] == null && { animation: false }),
         symbolSize: 8,
         lineStyle: { width: i === 0 ? 3 : 2 },
         itemStyle: { borderColor: p.surface, borderWidth: 2 },

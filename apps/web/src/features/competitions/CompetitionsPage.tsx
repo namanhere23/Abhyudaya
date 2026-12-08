@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +49,7 @@ export function CompetitionsPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.byLevel')} labels={q.data?.map((c) => t(`competition.level.${c.level}`))} />
       <div className="flex flex-wrap gap-3" role="group" aria-label={t('common.filters')}>
         <SelectField
           className="w-48"

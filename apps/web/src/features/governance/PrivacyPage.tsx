@@ -9,6 +9,7 @@ import { Checkbox, Field, Select, Textarea } from '../../components/ui/fields';
 import { Dialog } from '../../components/ui/overlays';
 import { Badge } from '../../components/ui/StatusChip';
 import { Tabs } from '../../components/ui/Tabs';
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { useToast } from '../../components/ui/Toast';
 import { fmtDate } from '../../lib/format';
@@ -48,6 +49,10 @@ function Requests() {
   });
   return (
     <div className="flex flex-col gap-3 pt-4">
+      <ResultBreakdown
+        title={t('pageHighlights.requests')}
+        labels={list.data?.map((request) => t(`privacy.kindLabel.${request.kind}`))}
+      />
       <Field label={t('grievance.show')} className="max-w-xs">
         {({ id }) => (
           <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>

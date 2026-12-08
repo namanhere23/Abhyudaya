@@ -207,8 +207,8 @@ describe('selection stress test', () => {
       }),
     );
     renderWithProviders(<StressTestPanel selectionId={SELECTION_ID} />, { client: api.client });
-    const excludedLabel = await screen.findByText('C-02 · rubric score');
-    const selectedLabel = screen.getByText('C-01 · rubric score');
+    const excludedLabel = await screen.findByText('C-02 · score under these rules');
+    const selectedLabel = screen.getByText('C-01 · score under these rules');
     expect(within(excludedLabel.parentElement!).getByText('85.00')).toBeInTheDocument();
     expect(within(selectedLabel.parentElement!).getByText('65.00')).toBeInTheDocument();
   });
@@ -238,7 +238,7 @@ describe('selection stress test', () => {
     );
     renderWithProviders(<StressTestPanel selectionId={SELECTION_ID} />, { client: api.client });
     await screen.findByText('Panel review recorded');
-    expect(screen.getByText('Approved rubric · version 2')).toBeInTheDocument();
+    expect(screen.getByText('Approved scoring rules · version 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: en.run })).toBeEnabled();
     expect(screen.getByRole('button', { name: en.respond })).toBeDisabled();
     expect(screen.queryByRole('button', { name: en.closeReview })).not.toBeInTheDocument();

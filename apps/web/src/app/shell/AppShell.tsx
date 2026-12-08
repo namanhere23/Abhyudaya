@@ -9,6 +9,7 @@ import { BottomNav } from './BottomNav';
 import { TopBar } from './TopBar';
 import { DemoWatermark, OfflineBanner, UpdatePrompt } from './StatusBanners';
 import { ReauthDialog } from '../auth/ReauthDialog';
+import { WorkspaceDateline } from './WorkspaceDateline';
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ export function AppShell() {
           className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 sm:pt-6 md:pb-10 xl:px-10 xl:pt-7"
         >
           <div key={location.pathname} className="page-enter">
+            <WorkspaceDateline pathname={location.pathname} items={items} />
             <Outlet />
           </div>
         </main>

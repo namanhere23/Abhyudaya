@@ -21,6 +21,7 @@ import {
 import { childLines, kpiLines, loadSummary, type SummaryResult } from '../../lib/dashboards';
 import { fmtDate, fmtTime } from '../../lib/format';
 import { space } from '../../theme/tokens';
+import { AttendanceTrend } from './AttendanceTrend';
 
 export interface SummaryTarget {
   level?: NodeLevel;
@@ -95,6 +96,7 @@ export function SummaryScreen({
             <T weight="700" size="lg">
               {place}
             </T>
+            <AttendanceTrend trends={s.trends} lang={lang} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {s.path.slice(0, -1).map((n) => (
                 <Chip

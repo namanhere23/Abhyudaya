@@ -57,14 +57,14 @@ test('selection stress test approves real criteria, reviews evidence and exports
   await page.getByRole('button', { name: 'Stress Test', exact: true }).click();
   const review = page.getByRole('region', { name: 'Selection Stress Test', exact: true });
   await expect(review).toBeVisible();
-  await review.getByLabel('Add an assessment criterion').selectOption('0');
-  await review.getByRole('button', { name: 'Add criterion', exact: true }).click();
+  await review.getByLabel('Add a test to the scoring rules').selectOption('0');
+  await review.getByRole('button', { name: 'Add test', exact: true }).click();
   await review.getByLabel('Required percentile (optional)', { exact: true }).fill('99');
   await review
     .getByLabel('Why these criteria and weights?')
     .fill('Synthetic demo: inspect a demanding published minimum');
-  await review.getByRole('button', { name: 'Approve this rubric' }).click();
-  await expect(review.getByText('Approved rubric · version 1')).toBeVisible();
+  await review.getByRole('button', { name: 'Approve scoring rules' }).click();
+  await expect(review.getByText('Approved scoring rules · version 1')).toBeVisible();
   await review.getByRole('button', { name: 'Challenge this shortlist', exact: true }).click();
   await expect(review.getByRole('heading', { name: '3. Explore a different weighting' })).toBeVisible({
     timeout: 60_000,

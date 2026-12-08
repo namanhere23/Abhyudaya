@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useApp } from './state/AppContext';
 import { SyncBanner } from './components/sync';
+import { CalendarDate } from './components/CalendarDate';
 import { AthletesScreen, TestsScreen } from './screens/ListScreens';
 import { AlertsScreen } from './screens/AlertsScreen';
 import { MoreScreen } from './screens/MoreScreen';
@@ -63,6 +64,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         headerStyle: { backgroundColor: c.surface },
         headerTintColor: c.ink,
         headerTitleStyle: { fontWeight: '700' },
+        headerRight: () => <CalendarDate />,
         tabBarActiveTintColor: c.action,
         tabBarInactiveTintColor: c.inkMuted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line, minHeight: TOUCH + 12 },
@@ -137,6 +139,7 @@ export function RootNavigation() {
       <Stack.Navigator
         screenOptions={{
           headerStyle: { backgroundColor: c.surface },
+          headerRight: () => <CalendarDate />,
           headerTintColor: c.ink,
           contentStyle: { backgroundColor: c.page },
         }}

@@ -102,9 +102,6 @@ function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
   return (
     <div className="flex flex-col gap-4">
       <Header v={v} />
-      {athlete.consentPurposes.includes('video') && (
-        <BreakthroughCoach key={athlete.id} athlete={athlete.id} portal />
-      )}
       {v.metrics.length > 0 && (
         <section aria-labelledby="portal-metrics" className="flex flex-col gap-2">
           <h2 id="portal-metrics" className="text-base font-semibold">
@@ -117,12 +114,15 @@ function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
           </div>
         </section>
       )}
+      {athlete.consentPurposes.includes('video') && (
+        <BreakthroughCoach key={athlete.id} athlete={athlete.id} portal />
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
+        <AchievementsCard v={v} />
         <TestsCard v={v} />
         <GoalsCard v={v} />
         <UpcomingCard v={v} />
         <SummaryCard v={v} />
-        <AchievementsCard v={v} />
         <ContactCard v={v} />
         <ConsentCard
           athleteId={athlete.id}

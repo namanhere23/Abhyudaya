@@ -59,7 +59,7 @@ it('offers a follow-up upload as soon as the coach approves the cue', async () =
   );
   const onRecord = vi.fn();
   renderWithProviders(<BreakthroughCoach athlete="athlete" onRecord={onRecord} />, { client });
-  await userEvent.click(await screen.findByRole('button', { name: 'Approve cue' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Approve tip' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Add follow-up video' }));
   expect(onRecord).toHaveBeenCalledOnce();
 });
@@ -151,7 +151,7 @@ it('keeps measured timestamps and counts available when replay footage is unavai
   expect((await screen.findByText('Matched attempts')).nextElementSibling).toHaveTextContent('3');
   expect(screen.getByText('Flagged before').nextElementSibling).toHaveTextContent('1');
   expect(screen.getByText('Flagged after').nextElementSibling).toHaveTextContent('0');
-  expect(screen.queryByRole('button', { name: 'Approve cue' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Approve tip' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByText('Compare each attempt'));
   expect(within(screen.getByRole('table')).getByText('Flagged')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Breakthrough Replay' }));

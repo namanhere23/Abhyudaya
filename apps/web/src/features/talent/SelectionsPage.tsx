@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +33,7 @@ export function SelectionsPage() {
           )
         }
       />
+      <ResultBreakdown title={t('pageHighlights.byStage')} labels={q.data?.map((s) => t(`talent.selections.status.${s.status}`))} />
       {q.isPending ? (
         <Skeleton className="h-48" />
       ) : q.isError ? (

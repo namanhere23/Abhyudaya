@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -51,6 +52,7 @@ export function GrievancesPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('grievance.title')} intro={t('grievance.intro')} />
+      <ResultBreakdown title={t('pageHighlights.byStage')} labels={list.data?.map((g) => t(`grievance.status.${g.status}`))} />
       <Field label={t('grievance.show')} className="max-w-xs">
         {({ id }) => (
           <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>

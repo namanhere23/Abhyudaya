@@ -10,6 +10,7 @@ import { BrandLockup } from '../../components/brand/BrandMark';
 import { StaticPoster } from '../../features/landing/StaticPoster';
 import { LanguageToggle } from '../shell/TopBar';
 import { PersonaList } from '../shell/PersonaDialog';
+import { CalendarDate } from '../../components/layout/CalendarDate';
 import { OtpSignIn, PasswordSignIn } from './forms';
 
 export function useServerInfo() {
@@ -76,6 +77,7 @@ export function SignInPage() {
       </aside>
 
       <main className="flex flex-col px-5 py-6 sm:px-10">
+        <div className="mb-3 self-end"><CalendarDate /></div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link to="/welcome" className="rounded-[var(--radius-input)] lg:hidden">

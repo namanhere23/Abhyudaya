@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -113,6 +114,7 @@ export function InstitutionsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('nav.institutions')} intro={t('registry.institutions.intro')} />
+      <ResultBreakdown title={t('pageHighlights.byPlace')} labels={rows.map((p) => t(`registry.institutionType.${p.type}`))} />
       <FilterBar specs={specs} />
       {list.isPending ? (
         <Skeleton className="h-80" />

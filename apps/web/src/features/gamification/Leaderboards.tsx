@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Medal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Board, BoardEntry, BoardQuery, BoardScopeLevel } from '@khel/api-client';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
@@ -185,7 +186,10 @@ function Row({ e, b, gap }: { e: BoardEntry; b: Board; gap: boolean }) {
   return (
     <tr className={cn(e.isSelf && 'bg-action-soft', gap && 'border-t-2 border-dashed')}>
       <td className="scoreboard py-1.5 pe-3">
-        {e.rank}
+        <span className={cn('inline-flex min-w-8 items-center gap-1', e.rank <= 3 && 'font-bold text-insight')}>
+          {e.rank <= 3 && <Medal aria-hidden className="size-4" />}
+          {e.rank}
+        </span>
         {e.tied && <span className="ms-1 text-xs text-ink-muted">({t('gamification.boards.tied')})</span>}
       </td>
       <td className="py-1.5 pe-3">

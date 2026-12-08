@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -41,6 +42,7 @@ export function InboxPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('alerts.title')} intro={t('alerts.intro')} />
+      <ResultBreakdown title={t('pageHighlights.byPriority')} labels={rows.map((c) => t(`alerts.severity.${c.severity}`))} />
       <div className="flex flex-wrap items-end gap-3" role="group" aria-label={t('common.filters')}>
         <Field label={t('alerts.filters.state')}>
           {({ id: fid }) => (

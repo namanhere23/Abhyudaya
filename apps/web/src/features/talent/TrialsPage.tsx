@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +28,7 @@ export function TrialsPage() {
         intro={t('talent.trials.subtitle')}
         actions={<Button onClick={() => setCreating(true)}>{t('talent.trials.new')}</Button>}
       />
+      <ResultBreakdown title={t('pageHighlights.byStage')} labels={q.data?.map((tr) => t(`talent.trials.status.${tr.status}`))} />
       {q.isPending ? (
         <Skeleton className="h-48" />
       ) : q.isError ? (

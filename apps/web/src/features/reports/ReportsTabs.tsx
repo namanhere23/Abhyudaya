@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Field, Input, Select } from '../../components/ui/fields';
 import { Badge } from '../../components/ui/StatusChip';
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { useToast } from '../../components/ui/Toast';
 import { fmtDateTime } from '../../lib/format';
@@ -158,53 +159,59 @@ export function MyReportsTab() {
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   if (!q.data.length) return <EmptyState className="mt-4" title={t('reportCentre.noReports')} />;
   return (
-    <Card className="mt-4">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <caption className="sr-only">{t('reportCentre.tabs.reports')}</caption>
-          <thead>
-            <tr className="border-b border-line text-left text-ink-muted">
-              <th className="px-4 py-2 font-medium">{t('reportCentre.col.kind')}</th>
-              <th className="px-2 py-2 font-medium">{t('reportCentre.col.subject')}</th>
-              <th className="px-2 py-2 font-medium">{t('reportCentre.col.period')}</th>
-              <th className="px-2 py-2 font-medium">{t('reportCentre.col.status')}</th>
-              <th className="px-2 py-2 font-medium">{t('reportCentre.col.created')}</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {q.data.map((r) => (
-              <tr key={r.id} className="border-b border-line">
-                <td className="px-4 py-2">
-                  {t(`reports.kind.${r.kind}`)}
-                  {r.scheduled && (
-                    <Badge className="ms-2" tone="insight">
-                      {t('reportCentre.scheduled')}
-                    </Badge>
-                  )}
-                </td>
-                <td className="px-2 py-2">{r.subjectName ?? '—'}</td>
-                <td className="px-2 py-2 tabular">{r.period}</td>
-                <td className="px-2 py-2">{t(`reportCentre.status.${r.status}`)}</td>
-                <td className="px-2 py-2 tabular">{fmtDateTime(r.createdAt)}</td>
-                <td className="px-4 py-2 text-right">
-                  {r.status === 'ready' && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={<Download aria-hidden className="size-4" />}
-                      onClick={() => download.mutate(r)}
-                    >
-                      {t('reportCentre.download')}
-                    </Button>
-                  )}
-                </td>
+    <div className="mt-4 grid gap-3">
+      <ResultBreakdown
+        title={t('pageHighlights.reportTypes')}
+        labels={q.data.map((report) => t(`reports.kind.${report.kind}`))}
+      />
+      <Card>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="sr-only">{t('reportCentre.tabs.reports')}</caption>
+            <thead>
+              <tr className="border-b border-line text-left text-ink-muted">
+                <th className="px-4 py-2 font-medium">{t('reportCentre.col.kind')}</th>
+                <th className="px-2 py-2 font-medium">{t('reportCentre.col.subject')}</th>
+                <th className="px-2 py-2 font-medium">{t('reportCentre.col.period')}</th>
+                <th className="px-2 py-2 font-medium">{t('reportCentre.col.status')}</th>
+                <th className="px-2 py-2 font-medium">{t('reportCentre.col.created')}</th>
+                <th className="px-4 py-2" />
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+            </thead>
+            <tbody>
+              {q.data.map((r) => (
+                <tr key={r.id} className="border-b border-line">
+                  <td className="px-4 py-2">
+                    {t(`reports.kind.${r.kind}`)}
+                    {r.scheduled && (
+                      <Badge className="ms-2" tone="insight">
+                        {t('reportCentre.scheduled')}
+                      </Badge>
+                    )}
+                  </td>
+                  <td className="px-2 py-2">{r.subjectName ?? '—'}</td>
+                  <td className="px-2 py-2 tabular">{r.period}</td>
+                  <td className="px-2 py-2">{t(`reportCentre.status.${r.status}`)}</td>
+                  <td className="px-2 py-2 tabular">{fmtDateTime(r.createdAt)}</td>
+                  <td className="px-4 py-2 text-right">
+                    {r.status === 'ready' && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        icon={<Download aria-hidden className="size-4" />}
+                        onClick={() => download.mutate(r)}
+                      >
+                        {t('reportCentre.download')}
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
   );
 }
 

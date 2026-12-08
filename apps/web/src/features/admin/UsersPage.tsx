@@ -1,3 +1,4 @@
+import { ResultBreakdown } from '../../components/data/ResultBreakdown';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -106,6 +107,7 @@ export function UsersPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={t('usersAdmin.title')} intro={t('usersAdmin.intro')} />
+      <ResultBreakdown title={t('pageHighlights.byRole')} labels={list.data?.map((p) => t(`roles.${p.role}`))} />
       <Field label={t('usersAdmin.search')} className="max-w-sm">
         {({ id }) => <Input id={id} type="search" value={q} onChange={(e) => setQ(e.target.value)} />}
       </Field>

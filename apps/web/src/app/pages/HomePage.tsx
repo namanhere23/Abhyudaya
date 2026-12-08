@@ -49,6 +49,17 @@ export function HomePage() {
         </Suspense>
       )}
 
+      {mode === 'official' && (
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <section aria-labelledby="home-progress">
+            <h2 id="home-progress" className="mb-3 text-lg font-semibold">
+              {t('webUi.home.overview')}
+            </h2>
+            <DashboardView target={{}} compact />
+          </section>
+        </Suspense>
+      )}
+
       {mode !== 'family' && (mode !== 'coach' || shortcuts.length > 0) && (
         <section aria-labelledby="home-actions">
           <h2 id="home-actions" className="mb-3 text-sm font-semibold text-ink">
@@ -78,18 +89,11 @@ export function HomePage() {
         </section>
       )}
 
-      <Suspense fallback={<Skeleton className="h-64" />}>
-        {mode === 'family' ? (
+      {mode === 'family' && (
+        <Suspense fallback={<Skeleton className="h-64" />}>
           <PortalPage embedded />
-        ) : mode === 'official' ? (
-          <section aria-labelledby="home-progress">
-            <h2 id="home-progress" className="mb-3 text-lg font-semibold">
-              {t('webUi.home.overview')}
-            </h2>
-            <DashboardView target={{}} compact />
-          </section>
-        ) : null}
-      </Suspense>
+        </Suspense>
+      )}
     </div>
   );
 }

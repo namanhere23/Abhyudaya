@@ -81,26 +81,38 @@ describe('Chart', () => {
 });
 
 describe('chart presets', () => {
-  it('preserves series evidence and switches between the legend and direct labels as a trend resizes', () => {
+  it('keeps missing starting measurements as gaps and draws the series end label at a measured point', () => {
+    const spec = lineSpec(
+      {
+        categories: ['First', 'Second', 'Third'],
+        series: [{ name: 'Progress', values: [null, 0, 1] }],
+        labels: { category: 'Assessment cycle' },
+      },
+      P,
+    );
+    expect(spec.option.series).toMatchObject([
+      { animation: false, data: [null, 0, 1], endLabel: { show: true } },
+    ]);
+    expect(spec.table.rows.map((row) => row.s0)).toEqual([null, 0, 1]);
+  });
+
+  it.each([1, 2])('preserves the data and fits labels when a chart with %i series resizes', (count) => {
     const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 375, height: 240 });
     try {
+      const series = [
+        { name: 'Coverage', data: [78, 80] },
+        { name: 'Attendance', data: [86, 89] },
+      ].slice(0, count);
       const spec = lineSpec(
         {
           categories: ['January', 'February'],
-          series: [
-            { name: 'Coverage', values: [78, 80] },
-            { name: 'Attendance', values: [86, 89] },
-          ],
+          series: series.map(({ name, data }) => ({ name, values: data })),
           unit: '%',
           labels: { category: 'Month' },
         },
         P,
       );
       chart.setOption(spec.option);
-      const series = [
-        { name: 'Coverage', data: [78, 80] },
-        { name: 'Attendance', data: [86, 89] },
-      ];
       for (const [width, show] of [
         [375, false],
         [800, true],
@@ -108,7 +120,7 @@ describe('chart presets', () => {
       ] as const) {
         chart.resize({ width });
         expect(chart.getOption()).toMatchObject({
-          legend: [{ type: 'scroll' }],
+          ...(count > 1 && { legend: [{ type: 'scroll' }] }),
           series: series.map((s) => ({ ...s, endLabel: { show } })),
         });
       }

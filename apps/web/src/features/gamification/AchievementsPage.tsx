@@ -117,11 +117,11 @@ function Hub({ type, id, own }: { type: GamSubject; id: string; own: boolean }) 
   return (
     <div className="flex flex-col gap-4">
       <LevelCard p={p.data} />
+      <BadgeCabinet p={p.data} own={own} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <StreaksCard p={p.data} />
         {type === 'athlete' && <RecordsTimeline p={p.data} />}
       </div>
-      <BadgeCabinet p={p.data} own={own} />
     </div>
   );
 }
