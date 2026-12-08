@@ -138,6 +138,42 @@ export function previousValue(
   return adjustForMethod(last.value, last.method, testCode, handTiming, test?.decimals ?? 2);
 }
 
+/**
+ * The athlete's best valid result of a test before `date` (lowest for "lower is better" tests), on the
+ * electronic-timing scale. Null for a first test. Used only to celebrate a personal best on the phone.
+ */
+export function bestValue(
+  results: readonly LocalResult[],
+  tests: readonly ReferenceTest[],
+  athleteId: string,
+  testCode: string,
+  date: string,
+  handTiming: Readonly<Record<string, number>>,
+): number | null {
+  const replaced = new Set(results.map((r) => r.supersedesId).filter(Boolean));
+  const test = tests.find((t) => t.testCode === testCode);
+  const values = results
+    .filter(
+      (r) =>
+        r.athleteId === athleteId &&
+        r.status === 'valid' &&
+        typeof r.value === 'number' &&
+        r.measuredOn < date &&
+        !r.superseded &&
+        !replaced.has(r.id) &&
+        codeOf(r, tests) === testCode,
+    )
+    .map((r) => adjustForMethod(r.value as number, r.method, testCode, handTiming, test?.decimals ?? 2));
+  if (!values.length) return null;
+  return test?.direction === 'lower' ? Math.min(...values) : Math.max(...values);
+}
+
+/** A new value beats the previous best (a first-ever result is not a personal best: there is nothing to beat). */
+export function isPersonalBest(value: number, best: number | null, direction: 'higher' | 'lower'): boolean {
+  if (best === null) return false;
+  return direction === 'lower' ? value < best : value > best;
+}
+
 /** Testing needs the athlete's development-monitoring consent (the server refuses otherwise). */
 export const canTest = (a: TestDayAthlete) => allowsPurpose(a.consentPurposes);
 

@@ -18,6 +18,7 @@ import {
   SectionTitle,
   SwitchRow,
   T,
+  LaneBar,
 } from '../../components/ui';
 import { fmtDate, fmtNumber, fmtTime } from '../../lib/format';
 import { STATUS_TONE } from '../../lib/performance';
@@ -138,9 +139,9 @@ function Header({ v, lang }: { v: PortalView; lang: Lang }) {
     a.institutionName ? pick(lang, a.institutionName, a.institutionNameHi) : null,
   ].filter(Boolean);
   return (
-    <Card>
+    <Card variant="hero">
       <View style={{ gap: space.xs }}>
-        <T size="lg" weight="700">
+        <T variant="heading" role="header">
           {pick(lang, a.nameEn, a.nameHi)}
         </T>
         <T size="sm" tone="muted">
@@ -169,16 +170,22 @@ function Tests({ v, lang }: { v: PortalView; lang: Lang }) {
   const { t } = useTranslation();
   if (!v.tests.length) return null;
   return (
-    <>
+    <View style={{ gap: space.sm }}>
       <SectionTitle>{t('portal.tests')}</SectionTitle>
-      {v.tests.map((x) => (
-        <Row
-          key={x.testCode}
-          title={`${pick(lang, x.nameEn, x.nameHi)} · ${fmtNumber(x.value, lang, x.decimals)} ${x.unit}`}
-          subtitle={t('portal.percentile', { p: fmtNumber(x.percentile, lang) })}
-        />
-      ))}
-    </>
+      {/* One lane per test: the fill is the percentile in the age group, the tick is the median. */}
+      <Card style={{ gap: space.lg }}>
+        {v.tests.map((x) => (
+          <LaneBar
+            key={x.testCode}
+            share={x.percentile / 100}
+            tick={0.5}
+            label={pick(lang, x.nameEn, x.nameHi)}
+            valueText={`${fmtNumber(x.value, lang, x.decimals)} ${x.unit}`}
+            detail={t('portal.percentile', { p: fmtNumber(x.percentile, lang) })}
+          />
+        ))}
+      </Card>
+    </View>
   );
 }
 
@@ -197,21 +204,23 @@ function Goals({ v, lang }: { v: PortalView; lang: Lang }) {
       )}
       {v.goals.length ? (
         v.goals.map((g) => (
-          <Row
-            key={g.id}
-            title={pick(lang, g.titleEn, g.titleHi)}
-            subtitle={[
-              g.percent !== null
-                ? t('portal.goalProgress', {
-                    percent: fmtNumber(g.percent, lang),
-                    date: fmtDate(g.targetDate),
-                  })
-                : null,
-              g.notes ? t('portal.coachNote', { note: g.notes }) : null,
-            ]
-              .filter(Boolean)
-              .join('\n')}
-          />
+          <Card key={g.id} style={{ gap: space.sm }}>
+            {g.percent !== null ? (
+              <LaneBar
+                share={g.percent / 100}
+                label={pick(lang, g.titleEn, g.titleHi)}
+                valueText={`${fmtNumber(g.percent, lang)}%`}
+                detail={t('portal.goalProgress', { percent: fmtNumber(g.percent, lang), date: fmtDate(g.targetDate) })}
+              />
+            ) : (
+              <T weight="600">{pick(lang, g.titleEn, g.titleHi)}</T>
+            )}
+            {g.notes ? (
+              <T size="sm" tone="muted">
+                {t('portal.coachNote', { note: g.notes })}
+              </T>
+            ) : null}
+          </Card>
         ))
       ) : (
         <T size="sm" tone="muted">

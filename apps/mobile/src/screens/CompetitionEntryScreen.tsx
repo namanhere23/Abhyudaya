@@ -14,6 +14,7 @@ import {
 } from '../lib/competition';
 import { displayName, fmtDate, todayIst } from '../lib/format';
 import { space } from '../theme/tokens';
+import { haptic } from '../lib/haptics';
 
 const ERROR_KEY: Record<ResultFormError, string> = {
   needCompetition: 'mobile.competition.pickCompetition',
@@ -103,6 +104,7 @@ export function CompetitionEntryScreen() {
     if (!out.ok) return setError(out.error);
     await store.write('competition_result', out.payload);
     afterWrite();
+    haptic.success();
     setError(null);
     setSaved(true);
     setAthlete(null);

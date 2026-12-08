@@ -1,9 +1,16 @@
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Delete } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeProvider';
-import { space, TOUCH, type } from '../theme/tokens';
-import mark from '../../assets/abhyudaya-mark.png';
+import { dark, radius, space, TOUCH, type } from '../theme/tokens';
+import { fontFor, MAX_FONT_SCALE } from '../theme/typography';
+import { haptic } from '../lib/haptics';
+import { useScript } from './ui';
+import { BrandMark, TricolourRule } from './brand';
+
+/** Text on the Raat canvas: white for titles, rail ink for hints, the dark theme's red for errors. */
+const ON_NIGHT = { title: '#ffffff', error: dark.danger } as const;
 
 export const MAX_PIN_LENGTH = 6;
 export type PinStage = 'create' | 'confirm' | 'unlock';
@@ -31,35 +38,41 @@ interface PinEntryProps {
 export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, onSubmit, onRecover }: PinEntryProps) {
   const { t, i18n } = useTranslation();
   const { c, scheme } = useTheme();
+  const script = useScript();
   const { bottom } = useSafeAreaInsets();
   const disabled = !canSubmit || busy;
   const hint = stage === 'unlock' && !name ? t('mobile.pin.unlockOffline') : t(`mobile.pin.${stage}Hint`, { name });
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: c.page }]}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: c.rail }]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.frame}>
-          <View style={[styles.brand, { borderBottomColor: c.line }]}>
-            <Image source={mark} accessible={false} style={styles.mark} />
-            <Text style={[styles.wordmark, { color: c.ink }]}>{t('app.name')}</Text>
+          <View style={styles.brand}>
+            <BrandMark size={30} color="#ffffff" />
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.wordmark, fontFor(script, '700'), { color: ON_NIGHT.title }]}>{t('app.name')}</Text>
           </View>
 
           <View style={styles.intro}>
             {stage !== 'unlock' && (
               <View style={styles.step}>
                 <View style={styles.track} aria-hidden>
-                  <View style={[styles.segment, { backgroundColor: c.action }]} />
-                  <View style={[styles.segment, { backgroundColor: stage === 'confirm' ? c.action : c.lineStrong }]} />
+                  <View style={[styles.segment, { backgroundColor: c.brandSaffron }]} />
+                  <View style={[styles.segment, { backgroundColor: stage === 'confirm' ? c.brandSaffron : 'rgba(201,212,242,0.3)' }]} />
                 </View>
-                <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.stepLabel, fontFor(script, '600'), { color: c.railInk }]}>
                   {t('mobile.pin.step', { step: stage === 'create' ? 1 : 2 })}
                 </Text>
               </View>
             )}
-            <Text accessibilityRole="header" style={[styles.title, { color: c.ink, letterSpacing: i18n.language === 'hi' ? 0 : -1.3 }]}>
+            {stage === 'unlock' && <TricolourRule width={36} style={{ marginBottom: space.md }} />}
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={[styles.title, fontFor(script, '800'), { color: ON_NIGHT.title, letterSpacing: i18n.language === 'hi' ? 0 : -1.2, lineHeight: Math.round(type.display * (script === 'hi' ? 1.5 : 1.15)) }]}
+            >
               {t(`mobile.pin.${stage}Title`)}
             </Text>
-            <Text style={[styles.hint, { color: c.inkMuted }]}>{hint}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.hint, fontFor(script, '400'), { color: c.railInk, lineHeight: script === 'hi' ? 28 : 24 }]}>{hint}</Text>
             <View style={styles.slots} accessible accessibilityLabel={t('mobile.pin.entered', { count: length })}>
               {Array.from({ length: MAX_PIN_LENGTH }, (_, i) => {
                 const current = i === length;
@@ -71,18 +84,18 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                     style={[
                       styles.slot,
                       {
-                        backgroundColor: current || filled ? c.actionSoft : c.surface,
-                        borderColor: current ? c.action : c.line,
+                        backgroundColor: filled ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)',
+                        borderColor: current ? c.brandSaffron : 'rgba(201,212,242,0.28)',
                         borderWidth: current ? 2 : 1,
                       },
                     ]}
                   >
-                    <View style={[filled ? styles.dot : styles.dash, { backgroundColor: filled || current ? c.action : c.inkSubtle }]} />
+                    <View style={[filled ? styles.dot : styles.dash, { backgroundColor: filled ? '#ffffff' : current ? c.brandSaffron : 'rgba(201,212,242,0.5)' }]} />
                   </View>
                 );
               })}
             </View>
-            {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: c.danger }]}>{error}</Text>}
+            {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, fontFor(script, '600'), { color: ON_NIGHT.error }]}>{error}</Text>}
           </View>
 
           <View style={[styles.controls, { backgroundColor: c.surface, borderColor: c.line, paddingBottom: space.lg + bottom }]}>
@@ -100,7 +113,10 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                           accessibilityLabel={deleting ? t('mobile.pin.delete') : key}
                           accessibilityState={{ disabled: inactive }}
                           disabled={inactive}
-                          onPress={() => onKey(key)}
+                          onPress={() => {
+                            haptic.select();
+                            onKey(key);
+                          }}
                           style={({ pressed }) => [
                             styles.key,
                             {
@@ -109,9 +125,13 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                             },
                           ]}
                         >
-                          <Text aria-hidden style={[deleting ? styles.delete : styles.digit, { color: deleting ? c.inkMuted : c.ink }]}>
-                            {deleting ? '⌫' : key}
-                          </Text>
+                          {deleting ? (
+                            <Delete aria-hidden size={26} color={c.inkMuted} strokeWidth={1.75} />
+                          ) : (
+                            <Text aria-hidden maxFontSizeMultiplier={1.4} style={[styles.digit, fontFor('en', '600'), { color: c.ink }]}>
+                              {key}
+                            </Text>
+                          )}
                         </Pressable>
                       </View>
                     );
@@ -128,7 +148,7 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
               style={({ pressed }) => [styles.primary, { backgroundColor: disabled ? c.surfaceSunken : c.action, opacity: pressed ? 0.85 : 1 }]}
             >
               {busy && <ActivityIndicator color={c.inkMuted} />}
-              <Text style={[styles.actionText, { color: disabled ? c.inkMuted : c.actionInk }]}>{t(`mobile.pin.${stage}Action`)}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.actionText, fontFor(script, '700'), { color: disabled ? c.inkMuted : c.actionInk }]}>{t(`mobile.pin.${stage}Action`)}</Text>
             </Pressable>
             {stage === 'unlock' && (
               <Pressable
@@ -138,7 +158,7 @@ export function PinEntry({ stage, name, length, canSubmit, busy, error, onKey, o
                 onPress={onRecover}
                 style={({ pressed }) => [styles.recover, { opacity: pressed ? 0.7 : 1 }]}
               >
-                <Text style={[styles.recoverText, { color: c.action }]}>{t('mobile.pin.forgot')}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.recoverText, fontFor(script, '600'), { color: c.action }]}>{t('mobile.pin.forgot')}</Text>
               </Pressable>
             )}
           </View>
@@ -152,29 +172,27 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scroll: { flexGrow: 1, alignItems: 'center' },
   frame: { width: '100%', maxWidth: 440, flexGrow: 1 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.lg, marginHorizontal: space.xl, borderBottomWidth: StyleSheet.hairlineWidth },
-  mark: { width: 32, height: 32 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.lg, marginHorizontal: space.xl },
   wordmark: { flexShrink: 1, fontSize: type.lg, fontWeight: '700', letterSpacing: -0.4 },
   intro: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xl, paddingVertical: space.xxl },
   step: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: space.md },
   stepLabel: { flexShrink: 1, fontWeight: '600', fontSize: type.xs },
   track: { flexDirection: 'row', gap: 3 },
   segment: { width: 15, height: 3, borderRadius: 2 },
-  title: { fontSize: 36, fontWeight: '700' },
+  title: { fontSize: type.display },
   hint: { marginTop: space.sm, fontSize: type.md, lineHeight: 24 },
   slots: { flexDirection: 'row', gap: space.sm, marginTop: space.xl },
-  slot: { flex: 1, height: 48, maxWidth: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  slot: { flex: 1, height: 52, maxWidth: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.card },
   dot: { width: 10, height: 10, borderRadius: 5 },
   dash: { width: 8, height: 2, borderRadius: 1 },
   error: { marginTop: space.md, fontSize: type.sm, lineHeight: 21 },
-  controls: { borderTopLeftRadius: 30, borderTopRightRadius: 30, borderTopWidth: 1, paddingHorizontal: space.xl, paddingTop: space.xl },
+  controls: { borderTopLeftRadius: radius.sheet + 8, borderTopRightRadius: radius.sheet + 8, borderTopWidth: 0, paddingHorizontal: space.xl, paddingTop: space.xl },
   pad: { width: '100%', maxWidth: 312, alignSelf: 'center', gap: space.sm },
   row: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   key: { width: 66, maxWidth: '100%', minHeight: 62, justifyContent: 'center', alignItems: 'center', borderRadius: 26, borderWidth: 1 },
-  digit: { fontSize: 30, fontWeight: '500', fontVariant: ['tabular-nums'], textAlign: 'center' },
-  delete: { fontSize: 25, textAlign: 'center' },
-  primary: { minHeight: 54, marginTop: space.xl, padding: space.md, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  digit: { fontSize: type.xxl, fontVariant: ['tabular-nums'], textAlign: 'center' },
+  primary: { minHeight: 54, marginTop: space.xl, padding: space.md, borderRadius: radius.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   actionText: { fontWeight: '700', fontSize: type.md, textAlign: 'center', flexShrink: 1 },
   recover: { minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
   recoverText: { fontSize: type.sm, fontWeight: '600', textAlign: 'center' },

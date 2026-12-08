@@ -551,7 +551,14 @@
       "squadMeta_other": "खिलाड़ी · {{place}}",
       "goodMorning": "सुप्रभात, {{name}}",
       "goodAfternoon": "नमस्ते, {{name}}",
-      "goodEvening": "शुभ संध्या, {{name}}"
+      "goodEvening": "शुभ संध्या, {{name}}",
+      "slotAction": "{{time}} का सत्र दर्ज करें",
+      "squads_one": "{{count}} स्क्वाड",
+      "squads_other": "{{count}} स्क्वाड",
+      "recorded_one": "आज {{count}} सत्र दर्ज",
+      "recorded_other": "आज {{count}} सत्र दर्ज",
+      "recordedNone": "आज अभी कुछ दर्ज नहीं हुआ",
+      "slotMinutes": "{{minutes}} मिनट"
     },
     "session": {
       "title": "सत्र दर्ज करें",
@@ -707,7 +714,9 @@
       "start": "परीक्षण शुरू करें",
       "saved": "इस फ़ोन पर सहेजा गया। नेटवर्क मिलने पर सिंक होगा।",
       "noSquads": "पहले सिंक के साथ आपके दल लोड होंगे।",
-      "noTests": "पहले सिंक के साथ परीक्षण बैटरी लोड होंगी।"
+      "noTests": "पहले सिंक के साथ परीक्षण बैटरी लोड होंगी।",
+      "personalBest": "नया व्यक्तिगत सर्वश्रेष्ठ",
+      "personalBestDetail": "{{name}} · {{test}} · पिछला सर्वश्रेष्ठ {{best}}"
     },
     "competition": {
       "competitions": "प्रतियोगिता परिणाम",

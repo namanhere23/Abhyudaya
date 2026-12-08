@@ -30,7 +30,7 @@ function Themed() {
   }, [intro, phase]);
   return (
     <ThemeProvider outdoorMode={prefs.outdoor}>
-      <Bar dark={intro.show} />
+      <Bar dark={intro.show || phase === 'signedOut' || phase === 'needsPin' || phase === 'locked'} />
       {intro.show && phase === 'signedOut' ? <FirstLaunch onDone={intro.markSeen} /> : <RootNavigation />}
     </ThemeProvider>
   );

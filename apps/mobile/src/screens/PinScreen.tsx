@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '../state/AppContext';
 import { MAX_PIN_LENGTH, PinEntry, type PinStage } from '../components/PinEntry';
 import { PIN_PATTERN } from '../lib/pin';
+import { haptic } from '../lib/haptics';
 
 export function CreatePinScreen() {
   return <PinScreen setup />;
@@ -33,6 +34,7 @@ function PinScreen({ setup }: { setup: boolean }) {
     }
     if (stage === 'confirm' && pin !== first) {
       setError(t('mobile.pin.mismatch'));
+      haptic.warn();
       setFirst(null);
       setPin('');
       return;
@@ -47,6 +49,7 @@ function PinScreen({ setup }: { setup: boolean }) {
         const result = await unlock(pin);
         if (!result.ok) {
           setPin('');
+          haptic.warn();
           setError(result.lockedOut ? t('mobile.pin.locked') : t('mobile.pin.wrong', { count: result.remaining }));
         }
       }

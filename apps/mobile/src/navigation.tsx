@@ -114,7 +114,7 @@ function Tabs({ navigation }: NativeStackScreenProps<RootStack, 'Tabs'>) {
         </View>
       )}
     >
-      <Tab.Screen name="Today" options={{ title: t('nav.today') }}>
+      <Tab.Screen name="Today" options={{ title: t('nav.today'), headerShown: false }}>
         {() => <TodayScreen onRecord={(params) => navigation.navigate('RecordSession', params)} />}
       </Tab.Screen>
       <Tab.Screen name="Alerts" component={AlertsScreen} options={{ title: t('nav.alerts') }} />

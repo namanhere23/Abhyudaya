@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { CircleCheck, RefreshCw } from 'lucide-react-native';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Badge, Button, Card, EmptyState, Score, Screen, SectionTitle, T } from '../components/ui';
@@ -28,7 +29,7 @@ export function SyncScreen() {
 
   return (
     <Screen>
-      <Card>
+      <Card variant="hero">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <Score>{status?.counts.pending ?? 0}</Score>
           <T tone="muted" style={{ paddingBottom: 6 }}>
@@ -45,6 +46,7 @@ export function SyncScreen() {
           </T>
         ) : null}
         <Button
+          icon={RefreshCw}
           label={t('mobile.sync.syncNow')}
           loading={busy || status?.phase === 'syncing'}
           onPress={async () => {
@@ -94,7 +96,7 @@ export function SyncScreen() {
           </Card>
         ))
       ) : (
-        <EmptyState>{t('mobile.sync.noProblems')}</EmptyState>
+        <EmptyState icon={CircleCheck}>{t('mobile.sync.noProblems')}</EmptyState>
       )}
     </Screen>
   );

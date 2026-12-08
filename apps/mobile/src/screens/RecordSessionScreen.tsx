@@ -24,6 +24,7 @@ import { codesOf, vocabularyFrom } from '../lib/training';
 import { attendanceFor, squadAthletes, squads, type Athlete, type Session } from '../offline/repos';
 import { useTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
+import { haptic } from '../lib/haptics';
 
 const RPE_VALUES = Array.from({ length: 11 }, (_, i) => i);
 
@@ -177,6 +178,7 @@ export function RecordSessionScreen({
         });
       }
       afterWrite();
+      haptic.success();
       Alert.alert(t('mobile.session.title'), t('mobile.session.saved'));
       onDone();
     } finally {

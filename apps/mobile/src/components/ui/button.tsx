@@ -8,8 +8,6 @@ import { fontFor, MAX_FONT_SCALE } from '../../theme/typography';
 import { useMotionLevel } from '../../theme/motion';
 import { useScript } from './text';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 /** Lucide icon at the app's sizes (20 inline, 24 in navigation). Always decorative: the label says it. */
 export function Icon({ icon: I, size = 20, color }: { icon: LucideIcon; size?: number; color?: string }) {
   const { c } = useTheme();
@@ -76,7 +74,7 @@ export function Button({
       (icon as ReactNode)
     );
   return (
-    <AnimatedPressable
+    <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
@@ -86,39 +84,45 @@ export function Button({
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       hitSlop={compact ? 4 : undefined}
-      style={({ pressed }: { pressed: boolean }) => [
-        {
-          minHeight: compact ? 40 : TOUCH,
-          borderRadius: radius.card,
-          borderWidth: variant === 'secondary' ? 1 : 0,
-          borderColor: c.lineStrong,
-          paddingHorizontal: compact ? space.md : space.lg,
-          paddingVertical: space.sm,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: space.sm,
-          backgroundColor: pressed && variant === 'ghost' ? c.actionSoft : bg,
-          opacity: off ? 0.5 : pressed && variant !== 'ghost' ? 0.92 : 1,
-        },
-        press.style,
-        style,
-      ]}
+      style={[{ borderRadius: radius.card }, style?.alignSelf ? { alignSelf: style.alignSelf } : null, style?.flex !== undefined ? { flex: style.flex } : null]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : iconEl}
-      <Text
-        maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={{
-          ...fontFor(script, '600'),
-          color: fg,
-          fontSize: compact ? type.sm : type.md,
-          textAlign: 'center',
-          flexShrink: 1,
-        }}
-      >
-        {label}
-      </Text>
-    </AnimatedPressable>
+      {({ pressed }) => (
+        <Animated.View
+          style={[
+            {
+              minHeight: compact ? 40 : TOUCH,
+              borderRadius: radius.card,
+              borderWidth: variant === 'secondary' ? 1 : 0,
+              borderColor: c.lineStrong,
+              paddingHorizontal: compact ? space.md : space.lg,
+              paddingVertical: space.sm,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: space.sm,
+              backgroundColor: pressed && variant === 'ghost' ? c.actionSoft : bg,
+              opacity: off ? 0.5 : pressed && variant !== 'ghost' ? 0.92 : 1,
+            },
+            press.style,
+            style,
+          ]}
+        >
+          {loading ? <ActivityIndicator color={fg} /> : iconEl}
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={{
+              ...fontFor(script, '600'),
+              color: fg,
+              fontSize: compact ? type.sm : type.md,
+              textAlign: 'center',
+              flexShrink: 1,
+            }}
+          >
+            {label}
+          </Text>
+        </Animated.View>
+      )}
+    </Pressable>
   );
 }
 

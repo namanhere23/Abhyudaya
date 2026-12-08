@@ -25,6 +25,8 @@ import {
   instantFeedback,
   parseAttempts,
   previousValue,
+  bestValue,
+  isPersonalBest,
   resultOn,
   resultPayload,
   testsForSquad,
@@ -32,6 +34,8 @@ import {
 } from '../lib/testday';
 import { localResults, openEvents, squads, testDayAthletes, type TestDayAthleteRow } from '../offline/repos';
 import { space } from '../theme/tokens';
+import { haptic } from '../lib/haptics';
+import { Celebration } from '../components/Celebration';
 
 const STATUSES: ResultPayload['status'][] = ['valid', 'absent', 'injured', 'invalid'];
 
@@ -56,6 +60,7 @@ export function TestDayScreen() {
   const event = eventId === undefined ? events?.[0] : events?.find((e) => e.id === eventId);
   const [testCode, setTestCode] = useState<string | null>(null);
   const [athleteId, setAthleteId] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{ value: string; detail: string } | null>(null);
   const settings = feedbackSettings(reference);
 
   const tests = useMemo(
@@ -94,6 +99,7 @@ export function TestDayScreen() {
   const next = (after: string) => takers.find((a) => a.id !== after && canTest(a) && !done(a))?.id ?? null;
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen>
       <SectionTitle>{t('mobile.testDay.squad')}</SectionTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -164,11 +170,22 @@ export function TestDayScreen() {
             today,
             settings.handTiming,
           )}
+          best={bestValue(results ?? [], reference.tests, athlete.id, test.testCode, today, settings.handTiming)}
           defaultMethod={(test.methods[0] ?? 'manual') as MeasurementMethod}
-          onSave={async (payload) => {
+          onSave={async (payload, pb) => {
             if (!store) return;
             await store.write('result', { ...payload, eventId: event?.id ?? null });
             afterWrite();
+            if (pb) {
+              setCelebration({
+                value: `${pb.value} ${test.unit}`,
+                detail: t('mobile.testDay.personalBestDetail', {
+                  name: displayName(athlete, lang),
+                  test: lang === 'hi' ? test.nameHi : test.nameEn,
+                  best: `${pb.best} ${test.unit}`,
+                }),
+              });
+            } else haptic.success();
             setAthleteId(next(athlete.id));
           }}
         />
@@ -207,6 +224,15 @@ export function TestDayScreen() {
         );
       })}
     </Screen>
+      {celebration ? (
+        <Celebration
+          title={t('mobile.testDay.personalBest')}
+          value={celebration.value}
+          detail={celebration.detail}
+          onDone={() => setCelebration(null)}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -215,6 +241,7 @@ function Entry({
   athlete,
   saved,
   previous,
+  best,
   defaultMethod,
   onSave,
 }: {
@@ -223,7 +250,9 @@ function Entry({
   saved: LocalResult | undefined;
   previous: number | null;
   defaultMethod: MeasurementMethod;
-  onSave: (payload: ReturnType<typeof resultPayload>) => Promise<void>;
+  /** `pb` is set when a valid result beats the athlete's previous best (formatted for display). */
+  onSave: (payload: ReturnType<typeof resultPayload>, pb: { value: string; best: string } | null) => Promise<void>;
+  best: number | null;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
@@ -361,6 +390,10 @@ function Entry({
         onPress={async () => {
           setBusy(true);
           try {
+            const beat =
+              status === 'valid' && feedback && !feedback.needsConfirmation && isPersonalBest(feedback.adjustedValue, best, test.direction)
+                ? { value: fmt(feedback.adjustedValue), best: fmt(best!) }
+                : null;
             await onSave(
               resultPayload({
                 id: uuidv7(),
@@ -375,6 +408,7 @@ function Entry({
                 supersedesId: saved?.id ?? null,
                 confirmedOutlier: !!feedback?.needsConfirmation && confirmed,
               }),
+              beat,
             );
           } finally {
             setBusy(false);

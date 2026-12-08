@@ -551,7 +551,14 @@
       "squadMeta_other": "athletes · {{place}}",
       "goodMorning": "Good morning, {{name}}",
       "goodAfternoon": "Good afternoon, {{name}}",
-      "goodEvening": "Good evening, {{name}}"
+      "goodEvening": "Good evening, {{name}}",
+      "slotAction": "Record the {{time}} session",
+      "squads_one": "{{count}} squad",
+      "squads_other": "{{count}} squads",
+      "recorded_one": "{{count}} session recorded today",
+      "recorded_other": "{{count}} sessions recorded today",
+      "recordedNone": "Nothing recorded yet today",
+      "slotMinutes": "{{minutes}} min"
     },
     "session": {
       "title": "Record session",
@@ -707,7 +714,9 @@
       "start": "Start testing",
       "saved": "Saved on this phone. It will sync when there is a network.",
       "noSquads": "Your squads load with the first sync.",
-      "noTests": "Test batteries load with the first sync."
+      "noTests": "Test batteries load with the first sync.",
+      "personalBest": "New personal best",
+      "personalBestDetail": "{{name}} · {{test}} · previous best {{best}}"
     },
     "competition": {
       "competitions": "Competition results",

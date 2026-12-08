@@ -15,6 +15,8 @@ import {
   instantFeedback,
   parseAttempts,
   previousValue,
+  bestValue,
+  isPersonalBest,
   resultOn,
   resultPayload,
   testsForSquad,
@@ -199,6 +201,22 @@ describe('test day on the phone', () => {
         {},
       ),
     ).toBe(8.3);
+  });
+
+  it('finds the previous best on the electronic scale, for celebrating personal bests', () => {
+    const results: LocalResult[] = [
+      { id: 'b1', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 8.3, method: 'electronic', measuredOn: '2026-06-01', status: 'valid' },
+      { id: 'b2', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.9, method: 'hand_timed', measuredOn: '2026-09-01', status: 'valid' },
+      { id: 'b3', athleteId: 'a1', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.5, method: 'electronic', measuredOn: '2026-10-01', status: 'injured' },
+      { id: 'b4', athleteId: 'a2', testCode: 'SPRINT_50M', testVersionId: 'v', value: 7.0, method: 'electronic', measuredOn: '2026-10-01', status: 'valid' },
+    ];
+    const best = bestValue(results, PACK.tests, 'a1', 'SPRINT_50M', TODAY, settings.handTiming);
+    expect(best).toBe(8.14);
+    expect(isPersonalBest(8.1, best, 'lower')).toBe(true);
+    expect(isPersonalBest(8.14, best, 'lower')).toBe(false);
+    expect(isPersonalBest(9, null, 'higher')).toBe(false);
+    expect(isPersonalBest(9, 8, 'higher')).toBe(true);
+    expect(bestValue([], PACK.tests, 'a1', 'SPRINT_50M', TODAY, {})).toBeNull();
   });
 
   it('gives the same instant feedback as the server, offline', () => {

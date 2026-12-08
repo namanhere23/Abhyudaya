@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -29,11 +29,17 @@ export function Screen({
   scroll = true,
   padded = true,
   header,
+  footer,
+  topInset,
 }: {
   children: ReactNode;
   scroll?: boolean;
   padded?: boolean;
   header?: ReactNode;
+  /** Pinned to the bottom, in the thumb zone: the screen's one primary action. */
+  footer?: ReactNode;
+  /** For screens without a navigation header: keep content clear of the status bar. */
+  topInset?: boolean;
 }) {
   const { c } = useTheme();
   const gutter = useGutter();
@@ -42,7 +48,7 @@ export function Screen({
     ? { paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: space.xxxl, gap: space.xl }
     : undefined;
   return (
-    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: c.page }}>
+    <SafeAreaView edges={topInset ? ['top', 'left', 'right'] : ['left', 'right']} style={{ flex: 1, backgroundColor: c.page }}>
       {header}
       {scroll ? (
         <ScrollView contentContainerStyle={[body, column]} keyboardShouldPersistTaps="handled">
@@ -51,6 +57,20 @@ export function Screen({
       ) : (
         <View style={[{ flex: 1 }, body, column]}>{children}</View>
       )}
+      {footer ? (
+        <View
+          style={{
+            paddingHorizontal: gutter,
+            paddingTop: space.md,
+            paddingBottom: space.md,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: c.line,
+            backgroundColor: c.page,
+          }}
+        >
+          <View style={column}>{footer}</View>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -134,7 +154,7 @@ export function Section({
       >
         {rows.map((row, i) => (
           <View key={row.key ?? i} style={i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : undefined}>
-            {row}
+            {row.type === Row ? cloneElement(row as ReactElement<{ divider?: boolean }>, { divider: false }) : row}
           </View>
         ))}
       </View>
@@ -156,6 +176,7 @@ export function Row({
   icon,
   iconTone,
   inset = true,
+  divider = true,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -166,6 +187,8 @@ export function Row({
   iconTone?: string;
   /** Horizontal padding (off when the row sits inside a padded card). */
   inset?: boolean;
+  /** Hairline under the row. A `Section` turns it off for its rows and draws its own separators. */
+  divider?: boolean;
 }) {
   const { c } = useTheme();
   const content = (
@@ -205,6 +228,8 @@ export function Row({
     gap: space.md,
     paddingVertical: space.md,
     paddingHorizontal: inset ? space.lg : 0,
+    borderBottomWidth: divider ? StyleSheet.hairlineWidth : 0,
+    borderBottomColor: c.line,
   };
   if (!onPress) return <View style={base}>{content}</View>;
   return (
