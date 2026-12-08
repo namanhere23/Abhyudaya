@@ -55,6 +55,7 @@ A navigable, themed, bilingual console skeleton in which feature phases only add
 - [x] T05 shell  - [x] T06 auth  - [x] T07 i18n/fonts  - [x] T08 PWA/queue  - [x] T09 demo mode
 - [x] T10 tests green (Playwright responsive suite deferred to P20, see below)
 - [x] Signed-in console visual refresh (08-12-2026). All seven demo roles use the approved light and dark shell. Home and standalone Dashboard use the overview header. Coach Home reads the existing daily schedule and attendance, and shares form, chart and table styles with the other workspaces. See the [implementation review](../docs/design/console-visual-polish-plan.md).
+- [x] Public landing page (08-12-2026). The final Rise scene blends into dawn during scrolling. The static poster uses the same transition for reduced motion.
 
 ## Known issues and next steps
 * Choropleth uses a district tile-grid map (geometry-free) until official boundaries are licensed **[C]**.

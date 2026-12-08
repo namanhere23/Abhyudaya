@@ -5,6 +5,7 @@
 .landing {
   --l-night: var(--ab-chalk-950);
   --l-indigo: var(--ab-navy-950);
+  --l-horizon: #382f40;
   --l-day: var(--ab-chalk-50);
   --l-paper: var(--ab-white);
   --l-ink: var(--ab-chalk-900);
@@ -53,12 +54,26 @@
   }
 }
 
-/* Night to day: the page itself has a sunrise between the story and the platform section. */
+/* Fade the particles and their scrim behind the final chapter's text into the first color of dawn. */
+.landing-scrim[data-chapter]:last-child {
+  position: relative;
+  isolation: isolate;
+}
+.landing-scrim[data-chapter]:last-child::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: clamp(5rem, 28svh, 18rem);
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--l-horizon));
+}
+
 .landing-dawn {
   background: linear-gradient(
     180deg,
-    var(--l-indigo) 0%,
-    #1d2a5c 38%,
+    var(--l-horizon) 0%,
+    #714e51 38%,
     #b8744a 70%,
     #ecc9a3 86%,
     var(--l-day) 100%
