@@ -12,6 +12,7 @@ import { useSession } from '../../lib/session';
 import { fmt, MetricCard } from '../analytics';
 import { PageHeader, pick, useLang } from '../registry/shared';
 import { ConsentCard } from './ConsentCard';
+import { CorrectionCard } from './CorrectionCard';
 import { GrievanceCard, RequestCard } from './PortalForms';
 
 /** The athlete and guardian portal (PRD S12, FR-ATH-01…05): one page, plain words, the family's own data. */
@@ -97,6 +98,7 @@ function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
           effectHours={v.withdrawalEffectHours}
         />
         <GrievanceCard athleteId={athlete.id} />
+        <CorrectionCard athleteId={athlete.id} />
         <RequestCard athleteId={athlete.id} />
       </div>
     </div>

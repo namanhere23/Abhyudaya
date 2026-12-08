@@ -189,6 +189,8 @@
       "mis_admin": "state"
     },
     "portal.view": { "athlete": "self", "guardian": "self" },
+    "corrections.request": { "athlete": "self", "guardian": "self" },
+    "corrections.decide": { "institution_head": "inst", "district_officer": "dist", "mis_admin": "state" },
     "wellness.submit": { "athlete": "self", "coach": "own" },
     "gamification.view": {
       "coach": "own",

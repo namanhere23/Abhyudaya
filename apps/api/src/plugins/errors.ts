@@ -2,7 +2,7 @@ import type { FastifyError, FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import { hasZodFastifySchemaValidationErrors, isResponseSerializationError } from 'fastify-type-provider-zod';
 import { uuidv7, type Problem } from '@khel/core';
-import { AppError, problemType, RuleViolationError, type FieldError } from '../lib/errors';
+import { AppError, ConflictError, problemType, RuleViolationError, type FieldError } from '../lib/errors';
 
 const TITLES: Record<number, string> = {
   400: 'Invalid request',
@@ -43,7 +43,9 @@ export const errorsPlugin = fp(async (app: FastifyInstance) => {
         status: err.status,
         detail: err.detail,
         // A stable rule code lets clients explain the refusal and offer the fix (e.g. possible_duplicate).
-        ...(err instanceof RuleViolationError ? { code: err.code } : {}),
+        ...(err instanceof RuleViolationError || (err instanceof ConflictError && err.code)
+          ? { code: err.code }
+          : {}),
         errorId,
         errors: err.errors,
       };

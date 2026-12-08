@@ -13,6 +13,7 @@ import type { PolicyService } from '../../policy/service';
 import { AthleteService } from './athletes';
 import { athleteRoutes } from './athletes.routes';
 import { CoachService } from './coaches';
+import { correctionRoutes } from './corrections.routes';
 import { todayIst } from './common';
 import type { ConsentService } from './consent';
 import { DuplicateService } from './duplicates';
@@ -149,4 +150,5 @@ export async function registryRoutes(app: FastifyInstance) {
   await athleteRoutes(app, svc);
   await placeRoutes(app, svc);
   await importRoutes(app, svc);
+  await correctionRoutes(app, svc);
 }

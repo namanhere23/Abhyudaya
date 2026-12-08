@@ -43,6 +43,7 @@ import {
   Trophy,
   Warehouse,
   UserCog,
+  UserPen,
   UserRound,
   Users,
   type LucideIcon,
@@ -66,6 +67,7 @@ const InstitutionsPage = lazy(() => registry().then((m) => ({ default: m.Institu
 const InstitutionPage = lazy(() => registry().then((m) => ({ default: m.InstitutionPage })));
 const SquadPage = lazy(() => registry().then((m) => ({ default: m.SquadPage })));
 const ImportPage = lazy(() => registry().then((m) => ({ default: m.ImportPage })));
+const CorrectionsPage = lazy(() => registry().then((m) => ({ default: m.CorrectionsPage })));
 
 // P08 training
 const training = () => import('../features/training');
@@ -197,6 +199,12 @@ export const featureRoutes: FeatureRoute[] = [
     path: '/registry/import',
     element: <ImportPage />,
     anyOf: ['athletes.manage', 'coaches.manage', 'results.enter'],
+  },
+  {
+    path: '/registry/corrections',
+    element: <CorrectionsPage />,
+    anyOf: ['corrections.decide'],
+    nav: { labelKey: 'nav.corrections', icon: UserPen, order: 32 },
   },
   // P08 training
   {

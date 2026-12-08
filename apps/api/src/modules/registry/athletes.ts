@@ -356,8 +356,9 @@ export class AthleteService {
 
   /* ---------------------------------- update ---------------------------------- */
 
-  async update(user: AuthUser, id: string, patch: AthleteUpdate) {
-    return this.db.transaction(async (tx) => {
+  /** `ex`: run inside the caller's transaction (an approved profile correction is applied with its decision). */
+  async update(user: AuthUser, id: string, patch: AthleteUpdate, ex?: DbOrTx) {
+    const run = async (tx: DbOrTx) => {
       await this.policy.assertAthlete(user, 'athletes.manage', id, tx);
       const [cur] = await tx.select().from(s.athletes).where(eq(s.athletes.id, id));
       if (!cur || cur.version !== patch.version) throw new PreconditionFailedError();
@@ -379,7 +380,8 @@ export class AthleteService {
         .returning({ id: s.athletes.id, version: s.athletes.version });
       if (!row) throw new PreconditionFailedError();
       return row;
-    });
+    };
+    return ex ? run(ex) : this.db.transaction(run);
   }
 
   private async guardianCount(athleteId: string, ex: DbOrTx) {

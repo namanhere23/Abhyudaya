@@ -360,6 +360,23 @@ type Q = Record<string, string | number | boolean | undefined | null>;
 
 /* ---------------------------------- calls ---------------------------------- */
 
+export type CorrectionStatus = 'pending' | 'approved' | 'rejected';
+export interface ProfileCorrection {
+  id: string;
+  athleteId: string;
+  athleteHumanId: string;
+  athleteName: string;
+  athleteNameHi: string | null;
+  /** Column name, e.g. date_of_birth (label: corrections.fields.<field>). */
+  field: string;
+  oldValue: string | null;
+  newValue: string;
+  status: CorrectionStatus;
+  decisionReason: string | null;
+  decidedAt: string | null;
+  createdAt: string;
+}
+
 export function registryApi(c: ApiClient) {
   return {
     lookups: () => c.get<RegistryLookups>('/registry/lookups'),
@@ -462,6 +479,20 @@ export function registryApi(c: ApiClient) {
         c.post<ImportReport>(`/registry/import/${kind}/dry-run`, file),
       commit: (kind: ImportKind, file: UploadFile, acceptPartial: boolean) =>
         c.post<ImportResult>(`/registry/import/${kind}/commit`, { ...file, acceptPartial }),
+    },
+
+    /** Profile corrections (FR-REG-10): athletes and guardians ask, the institution head decides. */
+    corrections: {
+      fields: () => c.get<string[]>('/corrections/fields'),
+      request: (athleteId: string, field: string, newValue: string) =>
+        c.post<{ id: string; status: CorrectionStatus }>(`/athletes/${athleteId}/corrections`, {
+          field,
+          newValue,
+        }),
+      list: (q: { status?: CorrectionStatus; athleteId?: string } = {}) =>
+        c.get<ProfileCorrection[]>('/corrections', q),
+      decide: (id: string, approve: boolean, reason?: string) =>
+        c.post<{ id: string; status: CorrectionStatus }>(`/corrections/${id}/decision`, { approve, reason }),
     },
   };
 }

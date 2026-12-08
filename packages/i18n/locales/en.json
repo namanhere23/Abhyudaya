@@ -94,7 +94,8 @@
     "users": "Users and positions",
     "audit": "Audit log",
     "flags": "Feature flags",
-    "dataExport": "Data export"
+    "dataExport": "Data export",
+    "corrections": "Corrections"
   },
   "roles": {
     "coach": "Coach",
@@ -297,7 +298,9 @@
     "users.manage": "Manage users and positions",
     "video.capture": "Record test videos",
     "video.view": "Watch test videos",
-    "wellness.submit": "Submit wellness check-ins"
+    "wellness.submit": "Submit wellness check-ins",
+    "corrections.request": "Ask for profile corrections",
+    "corrections.decide": "Approve profile corrections"
   },
   "rule": {
     "own": "your squads",
@@ -2015,6 +2018,18 @@
     "audit_chain_broken": {
       "title": "Audit log integrity check failed",
       "body": "The audit log chain is broken at event {{seq}}. Investigate now."
+    },
+    "correction_requested": {
+      "title": "Profile correction requested for {{athlete}}",
+      "body": "A change to {{field}} is waiting for your decision."
+    },
+    "correction_approved": {
+      "title": "Correction approved for {{athlete}}",
+      "body": "{{field}} now reads {{value}}."
+    },
+    "correction_rejected": {
+      "title": "Correction not accepted for {{athlete}}",
+      "body": "{{field}} was not changed: {{reason}}"
     }
   },
   "talent": {
@@ -3657,5 +3672,43 @@
         "show": "Change a metric weight in master data with a reason. From the next analytics run, tests taken from today use the new weights."
       }
     }
+  },
+  "corrections": {
+    "title": "Profile corrections",
+    "intro": "Changes athletes and guardians asked for. Approving changes the profile at once.",
+    "portalTitle": "Correct my details",
+    "portalIntro": "Ask for a wrong detail to be fixed. The institution head checks it and you get a message.",
+    "field": "Detail",
+    "current": "Now",
+    "newValue": "Should be",
+    "submit": "Send for approval",
+    "submitted": "Sent. The institution head will decide.",
+    "mine": "My requests",
+    "athlete": "Athlete",
+    "requested": "Asked on",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reason": "Reason",
+    "rejectTitle": "Reject this correction",
+    "rejectHint": "The family sees this reason.",
+    "approved": "Approved: the profile is updated.",
+    "rejected": "Rejected.",
+    "empty": "No corrections are waiting.",
+    "stale": "The profile changed after this was asked. Reject it so the family can ask again.",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Not accepted"
+    },
+    "fields": {
+      "name_en": "Name (English)",
+      "name_hi": "Name (Hindi)",
+      "date_of_birth": "Date of birth",
+      "sex": "Sex",
+      "school": "School",
+      "school_class": "Class",
+      "para_classification": "Para classification"
+    },
+    "show": "Show"
   }
 }

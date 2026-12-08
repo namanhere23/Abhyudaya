@@ -52,7 +52,11 @@ export class NotFoundError extends AppError {
   }
 }
 export class ConflictError extends AppError {
-  constructor(detail: string) {
+  /** `code`: a stable reason clients can act on (e.g. stale_correction). */
+  constructor(
+    detail: string,
+    readonly code?: string,
+  ) {
     super(409, 'conflict', 'Conflict', detail);
   }
 }

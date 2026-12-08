@@ -100,6 +100,60 @@ const setup = (role: 'guardian' | 'athlete', v: PortalView = view) => {
   return { ...api, withdrawn };
 };
 
+describe('profile corrections (FR-REG-10, P21-T07)', () => {
+  it('lets a guardian ask for a date of birth correction and shows it waiting', async () => {
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    const mine: unknown[] = [];
+    const api = fakeApi(
+      {
+        'GET /health': () => ({ status: 200, body: { status: 'ok', version: 't', demo: false } }),
+        'GET /me': () => ({
+          status: 200,
+          body: meFor('guardian', { 'portal.view': 'self', 'corrections.request': 'self' }),
+        }),
+        'GET /notifications': () => ({ status: 200, body: { items: [], unread: 0 } }),
+        'GET /portal/athletes': () => ({ status: 200, body: [athlete] }),
+        [`GET /portal/athletes/${ATH}`]: () => ({ status: 200, body: view }),
+        'GET /grievances': () => ({ status: 200, body: [] }),
+        'GET /privacy/requests': () => ({ status: 200, body: [] }),
+        'GET /registry/lookups': () => ({ status: 200, body: { reasonCodes: {} } }),
+        'GET /corrections/fields': () => ({ status: 200, body: ['name_en', 'date_of_birth'] }),
+        'GET /corrections': () => ({ status: 200, body: mine }),
+        [`POST /athletes/${ATH}/corrections`]: (b) => {
+          sent.push(b);
+          mine.push({
+            id: '0190a000-0000-7000-8000-00000000c001',
+            athleteId: ATH,
+            athleteHumanId: athlete.humanId,
+            athleteName: 'Asha Verma',
+            athleteNameHi: null,
+            field: 'date_of_birth',
+            oldValue: '2012-05-04',
+            newValue: '2012-04-05',
+            status: 'pending',
+            decisionReason: null,
+            decidedAt: null,
+            createdAt: '2026-12-08T05:00:00Z',
+          });
+          return { status: 201, body: { id: '0190a000-0000-7000-8000-00000000c001', status: 'pending' } };
+        },
+      },
+      { signedIn: true },
+    );
+    renderApp(api.client, '/portal');
+    const card = await screen.findByRole('region', { name: 'Correct my details' });
+    await user.selectOptions(await within(card).findByLabelText(/Detail/), 'date_of_birth');
+    const input = within(card).getByLabelText(/Should be/);
+    expect(input).toHaveAttribute('type', 'date');
+    await user.type(input, '2012-04-05');
+    await user.click(within(card).getByRole('button', { name: 'Send for approval' }));
+    await waitFor(() => expect(sent).toEqual([{ field: 'date_of_birth', newValue: '2012-04-05' }]));
+    expect(await within(card).findByText('Waiting')).toBeInTheDocument();
+    expect(within(card).getByText('05-04-2012')).toBeInTheDocument();
+  });
+});
+
 describe('athlete and guardian portal (P19)', () => {
   it('explains a stalled status in plain words, never as a code', async () => {
     const stalled = {
