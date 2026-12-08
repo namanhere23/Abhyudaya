@@ -94,7 +94,7 @@ export function MeasurementCard({
             ))}
             {!review.total && <p>{t('video.form.unassessable')}</p>}
             {!!review.total && (
-              <div aria-live="polite">
+              <div aria-live="polite" className="grid gap-2">
                 <h4 className="font-semibold">{t('video.form.aiCoach')}</h4>
                 {advice.isPending && <p>{t('video.form.coachLoading')}</p>}
                 {advice.isError && (
@@ -110,6 +110,22 @@ export function MeasurementCard({
                     <p>{advice.data.observation}</p>
                     <h5 className="font-semibold">{t('video.form.nextSet')}</h5>
                     <p>{advice.data.nextSet}</p>
+                    {advice.data.formSteps?.length ? (
+                      <>
+                        <h5 className="font-semibold">{t('video.form.formSteps')}</h5>
+                        <ol className="list-decimal space-y-1 pl-5">
+                          {advice.data.formSteps.map((step, index) => (
+                            <li key={index}>{step}</li>
+                          ))}
+                        </ol>
+                      </>
+                    ) : null}
+                    {advice.data.progression && (
+                      <>
+                        <h5 className="font-semibold">{t('video.form.progression')}</h5>
+                        <p>{advice.data.progression}</p>
+                      </>
+                    )}
                     {advice.data.exercise && (
                       <>
                         <h5 className="font-semibold">{t('video.form.exercise')}</h5>

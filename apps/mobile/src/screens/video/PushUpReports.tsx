@@ -35,6 +35,22 @@ function Coaching({ videoId, analysisId, lang }: { videoId: string; analysisId: 
           <T>{advice.observation}</T>
           <T weight="600">{t('video.form.nextSet')}</T>
           <T>{advice.nextSet}</T>
+          {advice.formSteps?.length ? (
+            <>
+              <T weight="600">{t('video.form.formSteps')}</T>
+              {advice.formSteps.map((step, index) => (
+                <T key={index}>
+                  {index + 1}. {step}
+                </T>
+              ))}
+            </>
+          ) : null}
+          {advice.progression && (
+            <>
+              <T weight="600">{t('video.form.progression')}</T>
+              <T>{advice.progression}</T>
+            </>
+          )}
           {advice.exercise && (
             <>
               <T weight="600">{t('video.form.exercise')}</T>

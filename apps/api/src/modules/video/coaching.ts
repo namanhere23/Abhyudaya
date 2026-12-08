@@ -8,6 +8,8 @@ const sentence = z.string().trim().min(1).max(650);
 export const coachingView = z.object({
   observation: sentence,
   nextSet: sentence,
+  formSteps: z.array(sentence).length(3),
+  progression: sentence,
   exercise: sentence.nullable(),
 });
 const rep = z.object({
@@ -49,16 +51,22 @@ export async function generateCoaching(
 ) {
   if (!config.META_API_KEY) throw unavailable();
   const instruction = [
-    'Coach this athlete on push-ups using only the supplied measurements. Give one brief observation,',
-    'one achievable action for the next set, and optionally one supporting exercise with a reason.',
-    'When available, cite one concrete depth or timing observation in plain language; milliseconds are converted to seconds.',
-    'For a clean set, give a repeatable target and a condition for trying one more rep in a future set.',
-    'For a mixed set, prioritize the recorded issue and explain a cue or easier variation to practice it.',
+    'Address the athlete directly as their push-up coach. Write a practical personalized review.',
+    'In observation, explain what went well and the highest priority for practice. When available cite depth and time',
+    'in seconds, or a specific rep whose verdict explains your cue. Distinguish partial attempts from accepted reps.',
+    'In nextSet, prescribe a manageable practice target based on this set and explain what to focus on and why.',
+    'In formSteps, give exactly three distinct instructions for setup, lowering, and pressing back up, in that order.',
+    'Each instruction should include a physical action and a simple way to feel or check it during practice.',
+    'Describe unmeasured positions as things to try or self-check. Never claim you saw them.',
+    'In progression, tell the athlete what to check in the next recording, when to add a rep and what to adjust',
+    'if the target is missed. For a clean set, emphasize repeatability before increasing reps.',
+    'If a supporting exercise would address the measured limitation, explain how to do it and why it helps.',
+    'Use short paragraphs and everyday language, about 120 to 180 words in total. Give each section a distinct purpose.',
     'Partial means insufficient depth. Too fast may be a tracking error. Missing data is unknown.',
     'Elbow angle and time do not establish back, hip, wrist or shoulder alignment, fatigue or injury.',
     'Only compare sets when previous data exists. Qualify progress if criteria differ or are unknown.',
     'Do not invent measurements. Use plain ' + (lang === 'hi' ? 'Hindi in Devanagari' : 'English') + '.',
-    'Return only JSON: {"observation":"...", "nextSet":"...", "exercise":null}. Exercise may be a string.',
+    'Return only JSON: {"observation":"...", "nextSet":"...", "formSteps":["...","...","..."], "progression":"...", "exercise":null}. Exercise may be a string.',
   ].join(' ');
   try {
     const response = await fetch('https://api.meta.ai/v1/chat/completions', {
@@ -73,7 +81,7 @@ export async function generateCoaching(
         ],
         response_format: { type: 'json_object' },
       }),
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(60_000),
     });
     if (!response.ok) throw unavailable();
     const body = z
@@ -102,7 +110,7 @@ export class PushUpCoach {
       video.testCode === 'PUSH_UPS' && analysis.kind === 'reps' && coachingFacts(analysis.outputs);
     if (!facts) throw new RuleViolationError('no_coaching_data', 'Push-up measurements are required');
     const field = 'coaching_' + lang;
-    const version = '2/' + this.config.META_COACHING_MODEL;
+    const version = '3/' + this.config.META_COACHING_MODEL;
     const saved = z
       .object({ version: z.literal(version), advice: coachingView })
       .safeParse(analysis.outputs[field]);

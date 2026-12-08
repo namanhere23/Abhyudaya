@@ -47,6 +47,8 @@ it('opens the measured bottom frame for a partial push-up', async () => {
         body: {
           observation: 'One attempt reached depth.',
           nextSet: 'Practise depth.',
+          formSteps: ['Set your hands.', 'Lower steadily.', 'Press the floor away.'],
+          progression: 'Add a rep once you can repeat this depth.',
           exercise: 'Try bent-knee push-ups.',
         },
       }),
@@ -85,6 +87,8 @@ it('opens the measured bottom frame for a partial push-up', async () => {
   );
   expect(await screen.findByText(/Rep 2 reversed/)).toBeInTheDocument();
   expect(await screen.findByText(/try bent-knee push-ups/i)).toBeInTheDocument();
+  expect(screen.getByText('Lower steadily.')).toBeInTheDocument();
+  expect(screen.getByText('Add a rep once you can repeat this depth.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: /Review at 1.50 s/ }));
   expect(selected).toBe(45);
 });

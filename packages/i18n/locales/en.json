@@ -3328,6 +3328,8 @@
       "depthRange": "At the bottom, your estimated elbow angle ranged from {{deepest}}° to {{shallowest}}°.",
       "nextSet": "What to work on next",
       "aiCoach": "AI coaching",
+      "formSteps": "How to practise each rep",
+      "progression": "When to add a rep",
       "coachLoading": "Reviewing your push-up set…",
       "coachError": "Coaching is temporarily unavailable. Your measurements are saved.",
       "coachRetry": "Retry coaching",

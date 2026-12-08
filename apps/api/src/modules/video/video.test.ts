@@ -94,6 +94,8 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
     const advice = {
       observation: 'One attempt was shallow.',
       nextSet: 'Focus on a controlled descent.',
+      formSteps: ['Set your hands.', 'Lower steadily.', 'Press the floor away.'],
+      progression: 'Add a rep once you can repeat this depth.',
       exercise: null,
     };
     const fetcher = vi

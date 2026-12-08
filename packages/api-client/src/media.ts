@@ -110,6 +110,9 @@ export interface VideoAnnotation {
 }
 
 export interface PushUpAdvice {
+  /** Older API deployments return the short review until upgraded. */
+  formSteps?: string[];
+  progression?: string;
   observation: string;
   nextSet: string;
   exercise: string | null;
