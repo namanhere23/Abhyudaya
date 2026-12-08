@@ -1,11 +1,22 @@
 import { test, expect } from '@playwright/test';
+import type { StrategyRevision } from '../../packages/api-client/src/strategy';
 import { signInAs } from './helpers';
 
 test('an officer compares a preparation closure and saves the revised scenario', async ({ page }) => {
   await signInAs(page, 'Directorate');
+  const initialList = page.waitForResponse(
+    (r) => r.url().endsWith('/strategy/revisions') && r.request().method() === 'GET',
+  );
   await page.goto('/strategy/scenarios');
+  const revisions: StrategyRevision[] = await (await initialList).json();
+  const seed = revisions.find((r) => r.label === '100 m preparation' && r.revision === 1);
+  if (!seed) throw new Error('The preparation example is missing from the demo database.');
+  const current = revisions
+    .filter((r) => r.planId === seed.planId)
+    .sort((a, b) => b.revision - a.revision)[0]!;
   const saved = page.getByLabel('Saved scenario revisions');
-  await saved.selectOption({ label: '100 m preparation · 1' });
+  await saved.selectOption(current.id);
+  await page.getByLabel('Available preparation slots').fill(String(seed.objective.preparationSlots));
   await page.getByRole('button', { name: 'Analyse scenario' }).click();
   await expect(page.getByRole('heading', { name: 'Preparation report' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Arrange preparation' }).first()).toBeVisible();

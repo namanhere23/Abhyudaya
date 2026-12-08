@@ -19,6 +19,8 @@ To film a fixed production build, run `pnpm perf:bundle` after preparing the cam
 
 On the Expo athlete screen, the same two workflows open in the web console. Set `EXPO_PUBLIC_WEB_URL` to a console address reachable from that device. The recording server listens on the computer's loopback interface for a local desktop recording.
 
+For a fresh test run, `pnpm demo:recording --fresh-qa --built` starts a newly seeded QA workspace on port 5306 with its API on 4136. It preserves the filming database. This is useful for rehearsing actions such as consent withdrawal that change what the next visitor sees.
+
 ## Scene 1 · Teach the camera a new drill
 
 1. Open [Camera drills](http://127.0.0.1:5286/drills). Choose **Load sample movement**, then **Apply and score**. The illustrated replay shows three attempts. Select the second attempt to inspect the counted movement.

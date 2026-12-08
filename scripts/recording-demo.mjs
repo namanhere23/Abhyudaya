@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { basename, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { createServer } from 'node:net';
@@ -15,10 +15,11 @@ const db = join(root, 'packages/db'),
   web = join(root, 'apps/web');
 const envFile = join(root, '.env');
 const configured = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) : {};
-const qa = process.argv.includes('--qa');
+const freshQa = process.argv.includes('--fresh-qa');
+const qa = freshQa || process.argv.includes('--qa');
 const built = process.argv.includes('--built');
-const apiPort = qa ? 4126 : 4116,
-  webPort = qa ? 5296 : 5286;
+const apiPort = freshQa ? 4136 : qa ? 4126 : 4116,
+  webPort = freshQa ? 5306 : qa ? 5296 : 5286;
 const allowedModels = Object.fromEntries(
   [
     'META_API_KEY',
@@ -55,7 +56,7 @@ const env = {
   ...allowedModels,
   VITE_API_URL: `http://127.0.0.1:${apiPort}`,
   E2E_ISOLATED: '1',
-  RECORDING_CACHE_DIR: qa ? 'node_modules/.vite-recording-qa' : 'node_modules/.vite-recording',
+  RECORDING_CACHE_DIR: 'node_modules/.vite-recording-' + webPort,
 };
 const children = new Set();
 const startup = new AbortController();
@@ -104,6 +105,13 @@ process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
 try {
   await reserveWorkspace();
+  if (freshQa) {
+    const localData = join(root, '.data');
+    mkdirSync(localData, { recursive: true });
+    const freshDirectory = mkdtempSync(join(localData, 'phase25-qa-'));
+    env.PGLITE_DIR = '.data/' + basename(freshDirectory);
+    env.FILE_STORAGE_DIR = freshDirectory + '-files';
+  }
   if (built && !existsSync(join(web, 'dist/index.html')))
     throw new Error('Build the web app before using --built.');
   await launch(db, ['--import', 'tsx', 'src/cli.ts', 'prepare-recording-demo']);
@@ -123,7 +131,7 @@ try {
       '--port',
       String(webPort),
       '--strictPort',
-      ...(built ? [] : ['--bypass-lock']),
+      '--bypass-lock',
     ]),
   ]);
 } catch (error) {

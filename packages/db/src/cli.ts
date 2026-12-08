@@ -16,7 +16,7 @@ async function main() {
   const cmd = process.argv[2];
   if (
     cmd === 'prepare-recording-demo' &&
-    (url || !['.data/phase25-filming', '.data/phase25-qa'].includes(process.env.PGLITE_DIR ?? ''))
+    (url || !/^\.data\/phase25-(?:filming|qa(?:-[a-zA-Z0-9]{6})?)$/.test(process.env.PGLITE_DIR ?? ''))
   ) {
     throw new Error('Use a dedicated local recording database.');
   }
