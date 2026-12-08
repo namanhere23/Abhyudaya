@@ -62,6 +62,7 @@ production with unsafe values.
 | `WHATSAPP_PROVIDER=cloud`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_BASE` | WhatsApp Cloud API. Only templates listed in `messaging.whatsapp_templates` (code → approved name) are sent |
 | `EMAIL_PROVIDER=smtp`, `SMTP_URL`, `EMAIL_FROM` | scheduled reports by email through the department's SMTP relay |
 | `PUSH_PROVIDER=expo`, `EXPO_PUSH_ACCESS_TOKEN` | push notifications through Expo |
+| `OTP_PROVIDER=twilio_verify`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` | sign-in codes and the officials' second step through Twilio Verify, which generates, sends and checks the code (the API keeps only attempts, expiry and single use). Account SID (`AC…`) and Auth Token are on the Twilio console home page; create the Verify service (`VA…`) under **Verify → Services**. Without DLT registration Twilio uses its international route; trial accounts reach verified numbers only. Demo people keep on-screen codes because their numbers are synthetic. Guardian consent codes still go through `SMS_PROVIDER`. Default `local`: the API makes the code and sends it by SMS |
 
 With a provider left at `memory` nothing is sent on that channel; the API logs a warning at start-up in
 production. The API refuses to start when a provider is chosen without its credentials.

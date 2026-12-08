@@ -10,6 +10,7 @@ import type { Db } from '@khel/db';
 import {
   createDevAdapters,
   createNarrativeWriter,
+  createOtpVerifier,
   createSheetExtractor,
   ExpoPushAdapter,
   MemoryPushAdapter,
@@ -153,6 +154,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
         : new MemoryPushAdapter()),
     whatsapp: given.whatsapp ?? new MemoryWhatsAppAdapter(),
     email: given.email ?? new MemoryEmailAdapter(),
+    otp: given.otp ?? createOtpVerifier(env),
   };
   const config = new ConfigService(db);
   const tokens = new TokenSigner(env.JWT_SECRET, env.JWT_ISSUER);

@@ -15,6 +15,8 @@ import type { ConfigService } from '../config/service';
 type UserRow = typeof s.users.$inferSelect;
 type PositionRow = typeof s.positions.$inferSelect;
 type OtpPurpose = 'sign_in' | 'password_login';
+/** Stored instead of a code hash when an outside verifier (Twilio Verify) owns the code. */
+const EXTERNAL_CODE = 'external:';
 
 export interface RequestMeta {
   ip?: string;
@@ -59,26 +61,31 @@ export class AuthService {
   private async issueOtp(user: UserRow, purpose: OtpPurpose) {
     const phone = user.phone!;
     const ttl = await this.config.getNumber('auth.otp_ttl_seconds');
+    const lang = (user.preferredLang ?? 'en') as Lang;
+    // Demo people have synthetic numbers no SMS can reach: they keep the API's own (on-screen) codes.
+    const verifier = user.isDemo ? undefined : this.adapters.otp;
+    // An outside verifier sends first: if it cannot, the earlier code for this phone stays usable.
+    if (verifier) await verifier.start(phone, lang);
     await this.db
       .update(s.otpCodes)
       .set({ consumedAt: new Date() })
       .where(and(eq(s.otpCodes.phone, phone), isNull(s.otpCodes.consumedAt)));
-    const code = randomDigits(6);
+    const code = verifier ? null : randomDigits(6);
     const [row] = await this.db
       .insert(s.otpCodes)
       .values({
         phone,
         purpose,
-        codeHash: this.otpHash(phone, purpose, code),
+        codeHash: code ? this.otpHash(phone, purpose, code) : EXTERNAL_CODE + verifier!.name,
         expiresAt: new Date(Date.now() + ttl * 1000),
       })
       .returning({ id: s.otpCodes.id });
-    const lang = (user.preferredLang ?? 'en') as Lang;
-    await this.adapters.sms.send(
-      phone,
-      'otp',
-      translate(lang, 'sms.otp', { code, minutes: Math.round(ttl / 60) }),
-    );
+    if (code)
+      await this.adapters.sms.send(
+        phone,
+        'otp',
+        translate(lang, 'sms.otp', { code, minutes: Math.round(ttl / 60) }),
+      );
     return { id: row!.id, code, ttl };
   }
 
@@ -91,7 +98,20 @@ export class AuthService {
       .where(and(eq(s.users.phone, phone), eq(s.users.isActive, true)));
     if (!user || user.passwordHash) return { sent: true, expiresIn: ttl };
     const otp = await this.issueOtp(user, 'sign_in');
-    return { sent: true, expiresIn: ttl, ...(this.env.DEMO_MODE ? { demoCode: otp.code } : {}) };
+    return {
+      sent: true,
+      expiresIn: ttl,
+      ...(this.env.DEMO_MODE && otp.code ? { demoCode: otp.code } : {}),
+    };
+  }
+
+  /** Checks a code against its stored hash, or asks the outside verifier that sent it. */
+  private async codeMatches(otp: typeof s.otpCodes.$inferSelect, purpose: OtpPurpose, code: string) {
+    if (!otp.codeHash.startsWith(EXTERNAL_CODE))
+      return safeEqualHex(this.otpHash(otp.phone, purpose, code), otp.codeHash);
+    // Sent by a verifier that is no longer configured: nobody can check it.
+    if (!this.adapters.otp) throw new UnauthorizedError('The code has expired. Request a new one.');
+    return this.adapters.otp.check(otp.phone, code);
   }
 
   private async consumeOtp(where: { phone?: string; id?: string }, purpose: OtpPurpose, code: string) {
@@ -109,7 +129,7 @@ export class AuthService {
       await this.db.update(s.otpCodes).set({ consumedAt: new Date() }).where(eq(s.otpCodes.id, otp.id));
       throw new UnauthorizedError('Too many wrong attempts. Request a new code.');
     }
-    if (!safeEqualHex(this.otpHash(otp.phone, purpose, code), otp.codeHash)) {
+    if (!(await this.codeMatches(otp, purpose, code))) {
       const attempts = otp.attempts + 1;
       await this.db
         .update(s.otpCodes)
@@ -186,7 +206,7 @@ export class AuthService {
         otpRequired: true as const,
         challengeId: otp.id,
         expiresIn: otp.ttl,
-        ...(this.env.DEMO_MODE ? { demoCode: otp.code } : {}),
+        ...(this.env.DEMO_MODE && otp.code ? { demoCode: otp.code } : {}),
       };
     }
     const deviceId = await this.registerDevice(user.id, meta);

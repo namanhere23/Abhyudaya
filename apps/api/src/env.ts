@@ -29,6 +29,14 @@ export const envSchema = z.object({
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),
   /** Optional Expo access token when the project has enhanced push security enabled. */
   EXPO_PUSH_ACCESS_TOKEN: z.string().default(''),
+  /**
+   * One-time codes for sign-in and the officials' second step: `local` (the API makes the code and sends it
+   * by SMS) or `twilio_verify` (Twilio Verify makes, sends and checks it).
+   */
+  OTP_PROVIDER: z.enum(['local', 'twilio_verify']).default('local'),
+  TWILIO_ACCOUNT_SID: z.string().default(''),
+  TWILIO_AUTH_TOKEN: z.string().default(''),
+  TWILIO_VERIFY_SERVICE_SID: z.string().default(''),
   /** SMS (FR-INT-01): `memory` keeps messages in the process; `http` posts to a DLT-registered gateway. */
   SMS_PROVIDER: z.enum(['memory', 'console', 'http']).default('memory'),
   SMS_API_URL: z.string().default(''),
@@ -68,10 +76,23 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     ],
     [parsed.data.EMAIL_PROVIDER === 'smtp', 'SMTP_URL', parsed.data.SMTP_URL],
     [parsed.data.EMAIL_PROVIDER === 'smtp', 'EMAIL_FROM', parsed.data.EMAIL_FROM],
+    [parsed.data.OTP_PROVIDER === 'twilio_verify', 'TWILIO_ACCOUNT_SID', parsed.data.TWILIO_ACCOUNT_SID],
+    [parsed.data.OTP_PROVIDER === 'twilio_verify', 'TWILIO_AUTH_TOKEN', parsed.data.TWILIO_AUTH_TOKEN],
+    [
+      parsed.data.OTP_PROVIDER === 'twilio_verify',
+      'TWILIO_VERIFY_SERVICE_SID',
+      parsed.data.TWILIO_VERIFY_SERVICE_SID,
+    ],
   ];
   const missing = need.filter(([on, , v]) => on && !v.trim()).map(([, name]) => name);
   if (missing.length)
     throw new Error(`Invalid environment: set ${missing.join(', ')} for the chosen provider`);
+  if (parsed.data.OTP_PROVIDER === 'twilio_verify') {
+    if (!/^AC[0-9a-f]{32}$/i.test(parsed.data.TWILIO_ACCOUNT_SID.trim()))
+      throw new Error('Invalid environment: TWILIO_ACCOUNT_SID must be AC followed by 32 hex characters');
+    if (!/^VA[0-9a-f]{32}$/i.test(parsed.data.TWILIO_VERIFY_SERVICE_SID.trim()))
+      throw new Error('Invalid environment: TWILIO_VERIFY_SERVICE_SID must be VA followed by 32 hex characters');
+  }
   if (parsed.data.NODE_ENV === 'production') {
     if (parsed.data.DEMO_MODE) throw new Error('DEMO_MODE must not be enabled in production');
     if (!parsed.data.FILE_STORAGE_DIR) throw new Error('Set FILE_STORAGE_DIR for production');

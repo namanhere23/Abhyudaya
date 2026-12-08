@@ -1,5 +1,6 @@
 import type { EmailAdapter } from './email';
 import type { NarrativeWriter } from './llm';
+import type { OtpVerifier } from './otp';
 import type { PushAdapter } from './push';
 import type { SheetExtractor } from './sheet-extractor';
 import type { FileStorage } from './storage';
@@ -7,6 +8,7 @@ import type { WhatsAppAdapter } from './whatsapp';
 
 export * from './email';
 export * from './llm';
+export * from './otp';
 export * from './push';
 export * from './sheet-extractor';
 export * from './storage';
@@ -56,6 +58,8 @@ export interface Adapters {
   email?: EmailAdapter;
   /** AI narrative writer; Claude when ANTHROPIC_API_KEY is set, otherwise none and templates are used. */
   narrativeWriter?: NarrativeWriter;
+  /** One-time codes owned by an outside service (Twilio Verify); absent means the API's own codes. */
+  otp?: OtpVerifier;
 }
 
 export const createDevAdapters = (log?: (msg: string) => void): Adapters => ({
