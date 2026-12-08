@@ -9,6 +9,10 @@
   },
   "packageManager": "pnpm@10.14.0",
   "scripts": {
+    "demo:recording": "node scripts/recording-demo.mjs",
+    "demo:record": "node e2e/record-demo.mjs",
+    "demo:assemble": "node scripts/assemble-demo.mjs",
+    "demo:camera-assets": "node scripts/prepare-camera.mjs",
     "dev": "pnpm --parallel --filter @khel/api --filter @khel/web dev",
     "build": "pnpm -r build",
     "test": "vitest run",

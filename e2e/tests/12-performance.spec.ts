@@ -6,7 +6,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
  * server: a regression gate for the queries, not the 1,000-user load test, which needs the production
  * database and k6.
  */
-const API = 'http://localhost:4100/api/v1';
+const API = process.env.E2E_API_URL ?? 'http://localhost:4100/api/v1';
 const SAMPLES = 30;
 const P95_MS = 400;
 

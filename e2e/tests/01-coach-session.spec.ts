@@ -100,6 +100,13 @@ test('coach logs a session with absences, and a second one offline that syncs on
   await expect(
     page.getByRole('row').filter({ hasText: today }).filter({ hasText: '15 / 18' }).first(),
   ).toBeVisible();
+  const afternoonLinks = () =>
+    page
+      .getByRole('row')
+      .filter({ hasText: `${today} 16:30` })
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  const earlierSessions = new Set(await afternoonLinks());
 
   // Offline: an afternoon session for the same squad still saves, on this device, and the banner counts it.
   await page.goto(formUrl.replace(/start=[^&]*/, 'start=16:30'));
@@ -115,5 +122,7 @@ test('coach logs a session with absences, and a second one offline that syncs on
   await context.setOffline(false);
   await expect(page.getByText('Offline: 1 changes will sync')).toBeHidden({ timeout: 30_000 });
   await page.goto('/training');
-  await expect(page.getByRole('row').filter({ hasText: `${today} 16:30` })).toBeVisible();
+  await expect
+    .poll(async () => (await afternoonLinks()).filter((href) => href && !earlierSessions.has(href)).length)
+    .toBe(1);
 });
