@@ -5,7 +5,10 @@ import { Skeleton } from '../../components/ui/states';
 import { NoPermission } from '../../components/ui/states';
 import { canOpen, type FeatureRoute } from '../routes';
 
-/** Anonymous users go to sign-in, remembering where they were heading. */
+/**
+ * Anonymous users go to sign-in, remembering where they were heading. A visitor arriving at the bare
+ * root sees the public landing page first.
+ */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const location = useLocation();
@@ -15,8 +18,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         <Skeleton className="h-10 w-48" />
       </div>
     );
-  if (status === 'anonymous')
+  if (status === 'anonymous') {
+    if (location.pathname === '/' && !location.search) return <Navigate to="/welcome" replace />;
     return <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search }} />;
+  }
   return <>{children}</>;
 }
 

@@ -25,7 +25,7 @@ async function scan(page: Page) {
 }
 
 test('the sign-in page has no serious accessibility problems', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/sign-in');
   await expect(page.getByRole('region', { name: 'Demo personas' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });

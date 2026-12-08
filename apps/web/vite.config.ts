@@ -15,12 +15,12 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Khel Pragati',
-        short_name: 'Khel Pragati',
+        name: 'Abhyudaya',
+        short_name: 'Abhyudaya',
         description: 'Athlete and coach progress for the Uttar Pradesh Sports Directorate',
         lang: 'en-IN',
-        theme_color: '#172554',
-        background_color: '#F8FAFC',
+        theme_color: '#0a1230',
+        background_color: '#F6F5F1',
         display: 'standalone',
         start_url: '/',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
@@ -30,8 +30,9 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/docs/],
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        // Only Latin and Devanagari fonts are needed offline.
-        globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*'],
+        // Only Latin and Devanagari fonts are needed offline. The landing page's 3D engine is never
+        // needed offline, so phones do not spend data pre-caching it.
+        globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*', '**/RiseScene-*.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

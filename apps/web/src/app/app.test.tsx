@@ -49,10 +49,17 @@ describe('route guard', () => {
     expect(api.calls.find((c) => c.path === '/auth/otp/request')?.body).toEqual({ phone: '9876543210' });
   });
 
+  it('sends an anonymous visitor at the root to the public landing page', async () => {
+    const api = fakeApi({ ...health });
+    const { router } = renderApp(api.client, '/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Every rise, measured.' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/welcome');
+  });
+
   it('rejects an invalid mobile number before calling the server', async () => {
     const user = userEvent.setup();
     const api = fakeApi({ ...health });
-    renderApp(api.client, '/');
+    renderApp(api.client, '/sign-in');
     await user.type(await screen.findByLabelText(/Mobile number/), '12345');
     await user.click(screen.getByRole('button', { name: 'Send OTP' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
@@ -82,7 +89,7 @@ describe('route guard', () => {
       }),
       'GET /me': () => ({ status: 200, body: me }),
     });
-    renderApp(api.client, '/');
+    renderApp(api.client, '/sign-in');
     await user.click(await screen.findByRole('tab', { name: 'Official sign-in' }));
     await user.type(screen.getByLabelText('Official email or mobile'), 'dso.lucknow@example.in');
     await user.type(screen.getByLabelText('Password'), 'correct horse');
@@ -97,7 +104,7 @@ describe('idle sign-out (auth.web_idle_minutes)', () => {
   it('tells the user why they were signed out, once', async () => {
     sessionStorage.setItem('kp.idleSignedOut', '30');
     const api = fakeApi({ ...health });
-    renderApp(api.client, '/');
+    renderApp(api.client, '/sign-in');
     expect(await screen.findByRole('status')).toHaveTextContent(
       'You were signed out after 30 minutes without activity',
     );
