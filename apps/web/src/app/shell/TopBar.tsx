@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Bell, Check, ChevronDown, LogOut, Map as MapIcon, MonitorPlay, Users } from 'lucide-react';
+import { Bell, LogOut, Map as MapIcon, MonitorPlay, Users } from 'lucide-react';
 import type { Lang } from '@khel/i18n';
-import type { PositionSummary } from '@khel/core';
 import { Popover } from '../../components/ui/overlays';
 import { Avatar } from '../../components/ui/misc';
 import { Switch } from '../../components/ui/fields';
-import { useToast } from '../../components/ui/Toast';
 import { IconButton } from '../../components/ui/Button';
 import { setLanguage } from '../../lib/i18n';
 import { THEMES, type Theme } from '../../lib/preferences';
@@ -18,6 +16,8 @@ import { NotificationList } from '../../features/alerts/NotificationsPage';
 import { GlobalSearch } from './GlobalSearch';
 import { PersonaDialog } from './PersonaDialog';
 import { DemoTour } from './DemoTour';
+import { PositionSwitcher, positionTitle } from './PositionSwitcher';
+export { positionTitle } from './PositionSwitcher';
 
 export interface TopBarProps {
   theme: Theme;
@@ -26,14 +26,9 @@ export interface TopBarProps {
   onPresenter: (on: boolean) => void;
 }
 
-export function positionTitle(p: PositionSummary, lang: string): string {
-  return lang === 'hi' && p.titleHi ? p.titleHi : p.title;
-}
-
 export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) {
   const { t, i18n } = useTranslation();
-  const { me, client, signedIn, signOut } = useSession();
-  const toast = useToast();
+  const { me, client, signOut } = useSession();
   const [personas, setPersonas] = useState(false);
   const [tour, setTour] = useState(false);
   // Same query as the bell's list, so opening it costs nothing; refreshed every minute.
@@ -48,64 +43,15 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
   const lang = i18n.language;
   const userName = lang === 'hi' && me.user.displayNameHi ? me.user.displayNameHi : me.user.displayName;
 
-  const switchTo = async (p: PositionSummary) => {
-    if (p.id === me.position.id) return;
-    try {
-      await client.auth.switchPosition(p.id);
-      await signedIn();
-      toast({ message: `${t('shell.actingAs')} ${positionTitle(p, lang)}`, tone: 'success' });
-    } catch {
-      toast({ message: t('errors.cantReach'), tone: 'error' });
-    }
-  };
-
   return (
-    <header className="sticky top-0 z-20 flex h-[var(--topbar-height)] items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur sm:gap-3 sm:px-5">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2 border-b border-line bg-surface px-3 py-2 sm:gap-x-3 sm:px-5 lg:flex-nowrap">
       <div className="min-w-0 flex-1">
         <GlobalSearch />
       </div>
 
-      {/* Scope switcher: which position (and therefore which scope) you are acting in. */}
-      <Popover
-        trigger={
-          <button
-            type="button"
-            className="hidden h-10 max-w-64 items-center gap-2 rounded-[var(--radius-input)] px-2.5 text-start hover:bg-sunken lg:flex"
-          >
-            {/* The visible "Acting as …" stays part of the name (WCAG 2.5.3); the action is said first. */}
-            <span className="sr-only">{t('shell.switchPosition')}:</span>
-            <span className="min-w-0">
-              <span className="block text-xs text-ink-muted">{t('shell.actingAs')}</span>
-              <span className="block truncate text-sm font-medium text-ink">
-                {positionTitle(me.position, lang)}
-              </span>
-            </span>
-            {me.positions.length > 1 && (
-              <ChevronDown aria-hidden className="size-4 shrink-0 text-ink-muted" />
-            )}
-          </button>
-        }
-        className="w-72"
-      >
-        <p className="mb-2 text-xs font-semibold text-ink-muted">{t('shell.switchPosition')}</p>
-        <ul className="flex flex-col">
-          {me.positions.map((p) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                onClick={() => void switchTo(p)}
-                className="flex w-full items-center justify-between gap-2 rounded-[var(--radius-input)] px-2 py-2 text-start text-sm hover:bg-sunken"
-              >
-                <span>
-                  <span className="block font-medium">{positionTitle(p, lang)}</span>
-                  <span className="block text-xs text-ink-muted">{t(`roles.${p.role}`)}</span>
-                </span>
-                {p.id === me.position.id && <Check aria-hidden className="size-4 text-action" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Popover>
+      <div className="order-last mt-2 w-full border-t border-line pt-1 lg:order-none lg:mt-0 lg:w-auto lg:min-w-40 lg:border-0 lg:pt-0">
+        <PositionSwitcher />
+      </div>
 
       <LanguageToggle value={lang === 'hi' ? 'hi' : 'en'} />
 
@@ -130,7 +76,7 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
             )}
           </IconButton>
         }
-        className="w-80"
+        className="w-80 max-w-[calc(100vw-2rem)]"
       >
         <NotificationList limit={8} compact />
         <Link to="/notifications" className="mt-2 block text-sm font-medium text-action hover:underline">
@@ -146,7 +92,7 @@ export function TopBar({ theme, onTheme, presenter, onPresenter }: TopBarProps) 
             <Avatar name={me.user.displayName} />
           </button>
         }
-        className="w-72"
+        className="w-72 max-w-[calc(100vw-2rem)]"
       >
         <div className="border-b border-line pb-3">
           <p className="font-semibold">{userName}</p>

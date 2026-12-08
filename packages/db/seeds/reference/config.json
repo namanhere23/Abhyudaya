@@ -505,6 +505,18 @@
       "description": "Minimum frame rates per analysis"
     },
     {
+      "key": "video.breakthrough_comparison",
+      "category": "video",
+      "value": { "minPairs": 2, "minPairFraction": 0.7, "minElbowCoverage": 0.85, "minChangedReps": 1 },
+      "description": "Push-up comparison pilot thresholds. Snapshot these when proposing a challenge."
+    },
+    {
+      "key": "video.push_up_alignment",
+      "category": "video",
+      "value": { "offsetFraction": 0.065, "holdMs": 250, "minCoverage": 0.7 },
+      "description": "Side-view review cues: perpendicular hip offset as a fraction of shoulder-to-ankle length, minimum continuous duration, and minimum tracked fraction of each rep"
+    },
+    {
       "key": "video.analysis",
       "category": "video",
       "value": {
@@ -850,6 +862,22 @@
       "category": "dashboards",
       "value": { "runDay": 1, "runHourIst": 6 },
       "description": "Scheduled reports (FR-DSH-04): the day after a period ends and the hour (IST) when they are generated and sent"
+    },
+    {
+      "key": "selection.stress_test",
+      "category": "talent",
+      "value": {
+        "enabled": false,
+        "maxCandidates": 500,
+        "maxFindings": 100,
+        "maxScenarios": 20,
+        "scoreTolerance": 0.1,
+        "decimals": 2,
+        "aiEnabled": false,
+        "maxTokens": 2000,
+        "timeoutMs": 30000
+      },
+      "description": "Selection stress-test limits and pilot switches; evidence and official weights belong to approved rubrics"
     }
   ]
 }

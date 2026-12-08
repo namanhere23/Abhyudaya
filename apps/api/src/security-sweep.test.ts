@@ -70,7 +70,9 @@ describe('security sweep over every route (P20-T05)', () => {
     const athleteRoutes = routes().filter((r) => r.method === 'GET' && /\/athletes\/:id(\/|$)/.test(r.url));
     expect(athleteRoutes.length).toBeGreaterThan(10);
     for (const r of athleteRoutes) {
-      const url = r.url.replace(':id', a!.id).replace(':code', m!.code);
+      // Nested routes (for example a replay file) also need valid resource IDs
+      // to exercise the scope check instead of failing parameter validation.
+      const url = fill(r.url.replace(':id', a!.id).replace(':code', m!.code), uuidv7());
       const res = await h.inject('GET', url, { token: outsider.token });
       if (![403, 404].includes(res.statusCode)) leaks.push(`${r.url} → ${res.statusCode}`);
     }

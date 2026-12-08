@@ -58,16 +58,80 @@ export class Selections {
     private readonly notifications: NotificationService,
   ) {}
 
+  private assertOpen(event: typeof s.selectionEvents.$inferSelect) {
+    if (event.status === 'decided' || event.status === 'closed')
+      throw new RuleViolationError('selection_closed', 'Decisions on this selection are final');
+  }
+
+  private async bumpRevision(id: string, tx: DbOrTx) {
+    await tx
+      .update(s.selectionEvents)
+      .set({ reviewRevision: sql`${s.selectionEvents.reviewRevision} + 1`, updatedAt: new Date() })
+      .where(eq(s.selectionEvents.id, id));
+  }
+
+  /** Explicit state-authority reconciliation of legacy records, with an audit in the same transaction. */
+  async reconcileScope(
+    user: AuthUser,
+    id: string,
+    input: { scopeLevel: 'state' | 'division'; scopeId: string | null; reason: string },
+    tx: DbOrTx,
+  ) {
+    const rule = await this.policy.require(user, MANAGE, tx);
+    if (user.scopeLevel !== 'state' || rule !== 'state') throw new NotFoundError('Selection');
+    const [event] = await tx
+      .select()
+      .from(s.selectionEvents)
+      .where(eq(s.selectionEvents.id, id))
+      .for('update');
+    if (!event) throw new NotFoundError('Selection');
+    if (event.scopeLevel)
+      throw new RuleViolationError('scope_already_set', 'Selection scope is already established');
+    if (input.scopeLevel === 'division') {
+      const [division] = await tx
+        .select({ id: s.divisions.id })
+        .from(s.divisions)
+        .where(eq(s.divisions.id, input.scopeId!));
+      if (!division) throw new NotFoundError('Division');
+    }
+    await tx
+      .update(s.selectionEvents)
+      .set({
+        scopeLevel: input.scopeLevel,
+        scopeId: input.scopeId,
+        reviewRevision: sql`${s.selectionEvents.reviewRevision} + 1`,
+      })
+      .where(eq(s.selectionEvents.id, id));
+    await this.audit.append(
+      {
+        actorUserId: user.userId,
+        actorRole: user.role,
+        action: 'selection.scope_reconciled',
+        objectType: 'selection',
+        objectId: id,
+        details: input,
+        isDemo: user.demo,
+      },
+      tx,
+    );
+    return { id };
+  }
+
   /** What the user may do on a selection: manage it (in scope), or review it as an unexpired panel member. */
-  private async access(
+  async access(
     user: AuthUser,
     id: string,
     ex: DbOrTx = this.db,
     now = new Date(),
   ): Promise<Access & { sel: typeof s.selectionEvents.$inferSelect }> {
-    const [sel] = await ex.select().from(s.selectionEvents).where(eq(s.selectionEvents.id, id));
+    const query = ex.select().from(s.selectionEvents).where(eq(s.selectionEvents.id, id));
+    const [sel] = await (ex === this.db ? query : query.for('update'));
     if (!sel) throw new NotFoundError('Selection');
-    const manage = (await this.policy.ruleFor(user.role, MANAGE, ex)) !== undefined;
+    const [managed] = await ex
+      .select({ id: s.selectionEvents.id })
+      .from(s.selectionEvents)
+      .where(and(eq(s.selectionEvents.id, id), await this.policy.selectionManagerFilter(user, ex)));
+    const manage = !!managed;
     const [member] = await ex
       .select({ id: s.panelMembers.id, expiresAt: s.panelMembers.expiresAt })
       .from(s.panelMembers)
@@ -78,12 +142,22 @@ export class Selections {
           gt(s.panelMembers.expiresAt, now),
         ),
       );
-    if (!manage && !member) throw new NotFoundError('Selection');
+    const panelAllowed =
+      !!member &&
+      !!(await this.policy.ruleFor(user.role, 'selection.panel', ex)) &&
+      !(await this.conflict(ex, id, user.userId));
+    if (!sel.scopeLevel || (!manage && !panelAllowed)) throw new NotFoundError('Selection');
     return { sel, manage, member: member ?? null };
   }
 
   async list(user: AuthUser, now = new Date()) {
-    const manage = (await this.policy.ruleFor(user.role, MANAGE)) !== undefined;
+    const manage = await this.policy.selectionManagerFilter(
+      user,
+      this.db,
+      sql`se.scope_level`,
+      sql`se.scope_id`,
+    );
+    const canPanel = !!(await this.policy.ruleFor(user.role, 'selection.panel'));
     const mine = sql`exists (select 1 from panel_members p where p.selection_id = se.id and p.user_id = ${user.userId} and p.expires_at > ${now})`;
     const rows = await rowsOf<{
       id: string;
@@ -108,18 +182,43 @@ export class Selections {
             (select count(*)::int from selection_candidates c where c.selection_id = se.id and c.decision is not null) decided,
             (select max(p.expires_at) from panel_members p where p.selection_id = se.id and p.user_id = ${user.userId}) "panelExpiresAt"
           from selection_events se join sports sp on sp.id = se.sport_id
-          where ${manage ? sql`true` : mine}
+          where se.scope_level is not null and (${manage} or (${canPanel} and ${mine}))
           order by se.created_at desc`,
     );
-    return rows.map((r) => ({ ...r, panelExpiresAt: asDate(r.panelExpiresAt) }));
+    const visible = [];
+    for (const row of rows) {
+      try {
+        await this.access(user, row.id, this.db, now);
+        visible.push(row);
+      } catch (error) {
+        if (!(error instanceof NotFoundError)) throw error;
+      }
+    }
+    return visible.map((r) => ({ ...r, panelExpiresAt: asDate(r.panelExpiresAt) }));
   }
 
   async create(user: AuthUser, input: SelectionInput, tx: DbOrTx) {
     await this.policy.require(user, MANAGE, tx);
+    if (user.scopeLevel !== 'state' && user.scopeLevel !== 'division')
+      throw new RuleViolationError('selection_scope', 'Selections require a state or division scope');
+    if (user.scopeLevel === 'division' && !user.scopeId)
+      throw new RuleViolationError('selection_scope', 'A division is required');
+    const [scopeGrant] = await rowsOf<{ allowed: boolean }>(
+      tx,
+      sql`select ${await this.policy.selectionManagerFilter(
+        user,
+        tx,
+        sql`${user.scopeLevel}::text`,
+        sql`${user.scopeId}::uuid`,
+      )} as allowed`,
+    );
+    if (!scopeGrant?.allowed) throw new NotFoundError('Selection');
     const [row] = await tx
       .insert(s.selectionEvents)
       .values({
         name: input.name,
+        scopeLevel: user.scopeLevel,
+        scopeId: user.scopeLevel === 'state' ? null : user.scopeId,
         nameHi: input.nameHi ?? null,
         sportId: input.sportId,
         ageMin: input.ageMin,
@@ -129,6 +228,7 @@ export class Selections {
         closesOn: input.closesOn ?? null,
         criteria: input.criteria,
         createdBy: user.userId,
+        isDemo: user.demo,
       })
       .returning({ id: s.selectionEvents.id, status: s.selectionEvents.status });
     return row!;
@@ -138,6 +238,7 @@ export class Selections {
   async buildPool(user: AuthUser, id: string, tx: DbOrTx) {
     const { sel, manage } = await this.access(user, id, tx);
     if (!manage) throw new NotFoundError('Selection');
+    this.assertOpen(sel);
     const [decided] = await tx
       .select({ id: s.selectionCandidates.id })
       .from(s.selectionCandidates)
@@ -250,7 +351,11 @@ export class Selections {
       await tx.insert(s.selectionCandidates).values(rows.slice(i, i + 300));
     await tx
       .update(s.selectionEvents)
-      .set({ status: 'pool_built', updatedAt: new Date() })
+      .set({
+        status: 'pool_built',
+        reviewRevision: sql`${s.selectionEvents.reviewRevision} + 1`,
+        updatedAt: new Date(),
+      })
       .where(eq(s.selectionEvents.id, id));
     return { candidates: rows.length };
   }
@@ -469,13 +574,15 @@ export class Selections {
     scores: Record<string, number>,
     tx: DbOrTx,
   ) {
-    await this.access(user, id, tx);
+    const { sel } = await this.access(user, id, tx);
+    this.assertOpen(sel);
     const [row] = await tx
       .update(s.selectionCandidates)
       .set({ trialScores: scores, updatedAt: new Date() })
       .where(and(eq(s.selectionCandidates.id, candidateId), eq(s.selectionCandidates.selectionId, id)))
       .returning({ id: s.selectionCandidates.id, trialScores: s.selectionCandidates.trialScores });
     if (!row) throw new NotFoundError('Candidate');
+    await this.bumpRevision(id, tx);
     return row;
   }
 
@@ -507,6 +614,7 @@ export class Selections {
         maskedCode: s.selectionCandidates.maskedCode,
       });
     if (!row) throw new NotFoundError('Candidate');
+    await this.bumpRevision(id, tx);
     return row;
   }
 
@@ -514,6 +622,8 @@ export class Selections {
   async finalize(user: AuthUser, id: string, tx: DbOrTx, now = new Date()) {
     const { sel, manage } = await this.access(user, id, tx, now);
     if (!manage) throw new NotFoundError('Selection');
+    if (sel.status === 'decided') return { status: 'decided' as const, notified: 0 };
+    this.assertOpen(sel);
     const all = await tx
       .select()
       .from(s.selectionCandidates)
@@ -573,7 +683,11 @@ export class Selections {
       .where(eq(s.selectionCandidates.selectionId, id));
     await tx
       .update(s.selectionEvents)
-      .set({ status: 'decided', updatedAt: now })
+      .set({
+        status: 'decided',
+        reviewRevision: sql`${s.selectionEvents.reviewRevision} + 1`,
+        updatedAt: now,
+      })
       .where(eq(s.selectionEvents.id, id));
     return { status: 'decided' as const, notified };
   }

@@ -14,7 +14,10 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { useToast } from '../../components/ui/Toast';
 import { cn } from '../../lib/cn';
 import { fmtDate, fmtNumber } from '../../lib/format';
-import { offlineQueue } from '../../lib/offline-queue';
+import { offlineQueue, queueOwner } from '../../lib/offline-queue';
+import { useDraftRecovery } from '../../lib/draft-recovery';
+import { sessionDraft, isSessionDraft } from '../../lib/draft-policies';
+import { DraftNotice, UnsavedChangesGuard } from '../../components/recovery/DraftRecovery';
 import { useSession } from '../../lib/session';
 import { SelectField, TextField, TextAreaField } from '../registry/form';
 import { pick, problemFields, todayIso, useLang } from '../registry/shared';
@@ -57,7 +60,7 @@ export function SessionForm({
 }) {
   const { t } = useTranslation();
   const lang = useLang();
-  const { client } = useSession();
+  const { client, me } = useSession();
   const qc = useQueryClient();
   const toast = useToast();
   const [v, setV] = useState(initial);
@@ -65,6 +68,19 @@ export function SessionForm({
   const initialEfforts = initial.efforts ?? {};
   const [passAround, setPassAround] = useState(Object.values(initialEfforts).some((e) => e !== null));
   const [efforts, setEfforts] = useState<Record<string, number | null>>(initialEfforts);
+  const owner = me ? queueOwner(me) : '';
+  const draftValue = { ...v, efforts: passAround ? efforts : {} };
+  const recovery = useDraftRecovery({
+    owner,
+    entity: session
+      ? `session:${id}:v${session.version}`
+      : `session:new:${squad.squadId}:${initial.sessionDate}:${initial.startTime}`,
+    value: draftValue,
+    initial: { ...initial, efforts: initial.efforts ?? {} },
+    serialize: sessionDraft,
+    validate: isSessionDraft,
+    enabled: canEdit,
+  });
   const vocab = useVocabulary(canEdit);
   const types = useCodes('session_type');
   const templates = useQuery({
@@ -102,17 +118,21 @@ export function SessionForm({
         return { queued: false, res: await client.training.sessions.save(id, body) };
       } catch (err) {
         if (!(err instanceof NetworkError)) throw err;
-        await offlineQueue.enqueue({
-          method: 'PUT',
-          path: `/training/sessions/${id}`,
-          body,
-          idempotencyKey: `${id}:${session?.version ?? 0}`,
-          label: `${squad.name} · ${fmtDate(v.sessionDate)}`,
-        });
+        await offlineQueue.enqueue(
+          {
+            method: 'PUT',
+            path: `/training/sessions/${id}`,
+            body,
+            idempotencyKey: `${id}:${session?.version ?? 0}`,
+            label: `${squad.name} · ${fmtDate(v.sessionDate)}`,
+          },
+          owner,
+        );
         return { queued: true, res: null };
       }
     },
     onSuccess: async ({ queued, res }) => {
+      recovery.clear();
       if (queued) toast({ message: t('training.sessions.queued'), tone: 'info' });
       else if (res?.approvalStatus === 'pending')
         toast({ message: t('training.sessions.savedPending', { days: squad.lateEntryDays }), tone: 'info' });
@@ -127,7 +147,33 @@ export function SessionForm({
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="flex flex-col gap-5">
+      <div
+        className="flex flex-col gap-5"
+        onChangeCapture={recovery.changed}
+        onClickCapture={recovery.changed}
+      >
+        <UnsavedChangesGuard dirty={canEdit && recovery.dirty} shouldBlock={recovery.shouldBlock} />
+        <DraftNotice
+          kind="session"
+          pending={!!recovery.pending}
+          saved={recovery.saved}
+          onDiscard={recovery.discard}
+          onRestore={() => {
+            const draft = recovery.restore();
+            if (draft) {
+              const allowed = new Set(roster.filter((r) => r.canRecord).map((r) => r.id));
+              const marks = Object.fromEntries(
+                Object.entries(draft.marks).filter(([athlete]) => allowed.has(athlete)),
+              );
+              const ownEfforts = Object.fromEntries(
+                Object.entries(draft.efforts ?? {}).filter(([athlete]) => allowed.has(athlete)),
+              );
+              setV({ ...draft, marks, notes: v.notes });
+              setEfforts(ownEfforts);
+              setPassAround(Object.keys(draft.efforts ?? {}).length > 0);
+            }
+          }}
+        />
         {session && (
           <header className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -270,7 +316,7 @@ export function SessionForm({
           </Card>
         )}
         {canEdit && (
-          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-3">
+          <div className="sticky bottom-16 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-surface py-3 md:bottom-0">
             <Button size="lg" loading={save.isPending} onClick={() => save.mutate()}>
               {t('training.sessions.save')}
             </Button>

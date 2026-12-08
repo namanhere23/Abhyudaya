@@ -4,7 +4,7 @@ import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../lib/errors';
 import type { ConfigService } from '../modules/config/service';
 import { athleteScope, breakGlass, coachScope, eventScope, institutionScope, squadScope } from './scope';
-import { levelRank, type AuthUser, type GrantRule } from './types';
+import { levelRank, RULE_MAX_LEVEL, type AuthUser, type GrantRule } from './types';
 
 /**
  * Central authorisation (AGENTS.md §3): role → capability grants come from `capability_grants`
@@ -63,6 +63,23 @@ export class PolicyService {
 
   /* ----------------------------- row filters ----------------------------- */
 
+  /** Selection events are owned by a state/division, independently of their candidate pool. */
+  async selectionManagerFilter(
+    user: AuthUser,
+    ex: DbOrTx = this.db,
+    level: SQL = sql`${s.selectionEvents.scopeLevel}`,
+    id: SQL = sql`${s.selectionEvents.scopeId}`,
+  ): Promise<SQL> {
+    const rule = await this.ruleFor(user.role, 'selection.manage', ex);
+    const max = rule && RULE_MAX_LEVEL[rule];
+    if (!max || levelRank(user.scopeLevel) > levelRank(max)) return sql`false`;
+    if (user.scopeLevel === 'state')
+      return sql`(${level} = 'state' or (${level} = 'division' and ${id} is not null))`;
+    if (user.scopeLevel === 'division' && user.scopeId)
+      return sql`(${level} = 'division' and ${id} = ${user.scopeId})`;
+    return sql`false`;
+  }
+
   async athleteFilter(user: AuthUser, capability: string, ex?: DbOrTx): Promise<SQL> {
     const rule = await this.require(user, capability, ex);
     return sql`(${athleteScope(user, rule)} or ${breakGlass(user, 'athlete', s.athletes.id)})`;
@@ -85,7 +102,12 @@ export class PolicyService {
   }
 
   /** 404 when the assessment event is outside scope or deleted. */
-  async assertEvent(user: AuthUser, capability: string, eventId: string, ex: DbOrTx = this.db): Promise<void> {
+  async assertEvent(
+    user: AuthUser,
+    capability: string,
+    eventId: string,
+    ex: DbOrTx = this.db,
+  ): Promise<void> {
     const filter = await this.eventFilter(user, capability, ex);
     const rows = await ex
       .select({ id: s.assessmentEvents.id })
@@ -126,7 +148,12 @@ export class PolicyService {
     if (!rows.length) throw new NotFoundError('Athlete');
   }
 
-  async assertCoach(user: AuthUser, capability: string, coachId: string, ex: DbOrTx = this.db): Promise<void> {
+  async assertCoach(
+    user: AuthUser,
+    capability: string,
+    coachId: string,
+    ex: DbOrTx = this.db,
+  ): Promise<void> {
     const filter = await this.coachFilter(user, capability, ex);
     const rows = await ex
       .select({ id: s.coaches.id })

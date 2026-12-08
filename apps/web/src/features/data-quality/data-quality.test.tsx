@@ -87,6 +87,18 @@ const setup = () => {
 };
 
 describe('data-quality workbench (P17)', () => {
+  it('restores a bookmarked filter and tab without dropping the queue context', async () => {
+    const { client, seen } = setup();
+    const { router } = renderApp(client, '/data-quality?tab=scores&severity=high&status=resolved');
+    expect(await screen.findByRole('table', { name: 'Institution Data Quality Scores' })).toBeVisible();
+    await userEvent.click(screen.getByRole('tab', { name: 'Issues' }));
+    await screen.findByRole('region', { name: /Implausible improvement/ });
+    expect(seen.at(-1)?.searchParams.get('status')).toBe('resolved');
+    expect(seen.at(-1)?.searchParams.get('severity')).toBe('high');
+    expect(router.state.location.search).toContain('severity=high');
+    expect(router.state.location.search).toContain('status=resolved');
+  });
+
   it('lists open issues with their evidence and filters by check', async () => {
     const { client, seen } = setup();
     renderApp(client, '/data-quality');

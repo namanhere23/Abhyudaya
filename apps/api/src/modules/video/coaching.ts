@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { alignmentReport } from '@khel/core';
 import { schema as s, type Db } from '@khel/db';
 import type { Env } from '../../env';
 import { AppError, NotFoundError, RuleViolationError } from '../../lib/errors';
@@ -25,12 +26,20 @@ export function coachingFacts(outputs: Record<string, unknown>) {
   if (!parsed.success) return null;
   const reps = parsed.data;
   const thresholds = criteria.safeParse(outputs.criteria);
+  const alignment = alignmentReport.safeParse(outputs.alignment);
   return {
     attempted: reps.length,
     accepted: reps.filter((r) => r.status === 'valid').length,
     partial: reps.filter((r) => r.status === 'partial').length,
     tooFast: reps.filter((r) => r.status === 'too_fast').length,
     criteria: thresholds.success ? thresholds.data : null,
+    ...(alignment.success && {
+      bodyLine: {
+        assessedReps: alignment.data.assessedReps,
+        totalReps: alignment.data.totalReps,
+        examples: alignment.data.findings.slice(0, 8).map(({ rep, kind }) => ({ rep, kind })),
+      },
+    }),
     // Bound prompt size for long recordings. Counts above always cover the entire set.
     firstReps: reps.slice(0, 20),
     lastReps: reps.length > 20 ? reps.slice(Math.max(20, reps.length - 5)) : [],
@@ -64,6 +73,9 @@ export async function generateCoaching(
     'Use short paragraphs and everyday language, about 120 to 180 words in total. Give each section a distinct purpose.',
     'Partial means insufficient depth. Too fast may be a tracking error. Missing data is unknown.',
     'Elbow angle and time do not establish back, hip, wrist or shoulder alignment, fatigue or injury.',
+    'Only bodyLine examples support a hip alignment observation: hipsLow or hipsHigh means the hip tracked below or above',
+    'the shoulder-to-ankle line in the side view. Refer to the flagged rep and give a cue for moving shoulders and hips together.',
+    'Unassessed reps are unknown. Never infer spinal curvature or declare form perfect from this check.',
     'Only compare sets when previous data exists. Qualify progress if criteria differ or are unknown.',
     'Do not invent measurements. Use plain ' + (lang === 'hi' ? 'Hindi in Devanagari' : 'English') + '.',
     'Return only JSON: {"observation":"...", "nextSet":"...", "formSteps":["...","...","..."], "progression":"...", "exercise":null}. Exercise may be a string.',

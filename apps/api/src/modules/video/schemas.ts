@@ -27,13 +27,19 @@ export const videoInput = z.object({
   upload: videoUpload.optional(),
 });
 
-export const analysisInput = z.object({
-  /** One value per frame: foot height (jump), joint angle (reps) or position along the track (sprint). */
-  signal: z.array(z.number().finite().nullable()).min(3).max(20_000),
-  modelVersion: z.string().min(1).max(80),
-  /** Sprint lines in the signal's unit, when the reviewer marked them on the video. */
-  lines: z.array(z.number().finite()).min(2).max(12).optional(),
-});
+export const analysisInput = z
+  .object({
+    /** One value per frame: foot height (jump), joint angle (reps) or position along the track (sprint). */
+    signal: z.array(z.number().finite().nullable()).min(3).max(20_000),
+    hipOffsets: z.array(z.number().min(-0.5).max(0.5).nullable()).max(20_000).optional(),
+    modelVersion: z.string().min(1).max(80),
+    /** Sprint lines in the signal's unit, when the reviewer marked them on the video. */
+    lines: z.array(z.number().finite()).min(2).max(12).optional(),
+  })
+  .refine((body) => !body.hipOffsets || body.hipOffsets.length === body.signal.length, {
+    path: ['hipOffsets'],
+    message: 'Provide one hip offset per sampled frame',
+  });
 
 export const confirmInput = z.object({
   measuredOn: z.iso.date().optional(),

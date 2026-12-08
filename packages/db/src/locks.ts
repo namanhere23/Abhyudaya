@@ -3,6 +3,8 @@
  * (sync sequence first, then audit chain), or two writers could deadlock on PostgreSQL.
  */
 export const ADVISORY_LOCKS = {
+  /** Serialises migration journal reads and DDL when multiple servers start together. */
+  migrations: 742_013,
   /** Taken by the `set_server_seq` trigger (see `ensureSyncTriggers`) on every synced-row write. */
   syncSeq: 742_012,
   /** Serialises appends to the hash-chained audit log. */

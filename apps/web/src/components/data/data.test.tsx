@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router';
@@ -34,6 +34,56 @@ const firstColumn = () =>
     .map((r) => within(r).getAllByRole('cell')[0]!.textContent);
 
 describe('DataTable', () => {
+  it('states that sorting a partial cursor-loaded collection is local to loaded rows', () => {
+    renderWithProviders(<DataTable data={rows} columns={columns} caption="Athletes" totalCount={82} />);
+    expect(screen.getByText(/Showing 3 of 82 matches/)).toHaveTextContent('loaded rows only');
+    expect(screen.getByRole('table')).toHaveAccessibleDescription(/Showing 3 of 82 matches/);
+  });
+
+  it('reports server sort changes without sorting only the current page', async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    renderWithProviders(
+      <DataTable
+        data={rows}
+        columns={columns}
+        caption="Athletes"
+        sortingMode="server"
+        sorting={[]}
+        onSortingChange={changed}
+        totalCount={82}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: /^Name/ }));
+    expect(changed).toHaveBeenCalledWith([{ id: 'name', desc: false }]);
+    expect(firstColumn()).toEqual(['Bina', 'Arun', 'Chitra']);
+  });
+
+  it('does not open a row when a nested action is clicked or activated from the keyboard', async () => {
+    const user = userEvent.setup();
+    const opened = vi.fn();
+    const action = vi.fn();
+    renderWithProviders(
+      <DataTable
+        data={rows}
+        columns={[
+          ...columns,
+          {
+            id: 'action',
+            header: 'Actions',
+            cell: () => <button onClick={action}>Review</button>,
+          },
+        ]}
+        caption="Athletes"
+        onRowClick={opened}
+      />,
+    );
+    const button = screen.getAllByRole('button', { name: 'Review' })[0]!;
+    await user.click(button);
+    await user.keyboard('{Enter}');
+    expect(action).toHaveBeenCalledTimes(2);
+    expect(opened).not.toHaveBeenCalled();
+  });
   it('sorts by a column and reports it with aria-sort', async () => {
     const user = userEvent.setup();
     renderWithProviders(<DataTable data={rows} columns={columns} caption="Athletes" />);
@@ -135,5 +185,14 @@ describe('FilterBar', () => {
       { path: '/athletes?sport=athletics' },
     );
     expect(screen.getByLabelText('Sport')).toHaveValue('athletics');
+  });
+
+  it('clears dependent pagination while retaining unrelated tab context', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Probe />, { path: '/athletes?tab=history&page=3&cursor=next&sport=athletics' });
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByTestId('url')).toHaveTextContent('?tab=history');
+    expect(screen.getByTestId('url').textContent).not.toContain('page=');
+    expect(screen.getByTestId('url').textContent).not.toContain('cursor=');
   });
 });

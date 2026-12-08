@@ -31,6 +31,7 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
         if (value) next.set(key, value);
         else next.delete(key);
         next.delete('page');
+        next.delete('cursor');
         return next;
       },
       { replace: true },
@@ -75,6 +76,8 @@ export function FilterBar({ specs }: { specs: FilterSpec[] }) {
               (prev) => {
                 const next = new URLSearchParams(prev);
                 specs.forEach((s) => next.delete(s.key));
+                next.delete('page');
+                next.delete('cursor');
                 return next;
               },
               { replace: true },

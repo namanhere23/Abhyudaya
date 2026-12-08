@@ -11,11 +11,17 @@ import { Tabs } from '../../components/ui/Tabs';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/states';
 import { fmtDate, fmtNumber } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { enumParam, useUrlState, useUrlTab } from '../../lib/url-state';
 import { PageHeader } from '../registry/shared';
 import { ActionDialog } from './ActionDialog';
 
 const KINDS = ['digit_preference', 'identical_values', 'implausible_improvement'];
 const PAGE = 50;
+const issueFilters = {
+  status: enumParam(['', 'open', 'resolved', 'dismissed'] as const, 'open'),
+  kind: enumParam(['', ...KINDS], ''),
+  severity: enumParam(['', 'high', 'medium', 'low'] as const, ''),
+};
 const DETAIL_KEYS = [
   'testCode',
   'value',
@@ -40,10 +46,12 @@ const DETAIL_LABEL: Record<(typeof DETAIL_KEYS)[number], string> = {
 /** Data-quality workbench (P17): issues raised by the checks, the verification queues and DQ scores. */
 export function DataQualityPage() {
   const { t } = useTranslation();
+  const tab = useUrlTab(['issues', 'verification', 'scores']);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('dq.title')} intro={t('dq.intro')} />
       <Tabs
+        {...tab}
         label={t('dq.title')}
         items={[
           { value: 'issues', label: t('dq.tabs.issues'), content: <Issues /> },
@@ -65,17 +73,23 @@ function detailValue(k: string, v: unknown): string {
 function Issues() {
   const { t } = useTranslation();
   const { client } = useSession();
-  const [filters, setFilters] = useState<DqIssueQuery>({ status: 'open' });
-  const [limit, setLimit] = useState(PAGE);
+  const { values, setValues } = useUrlState(issueFilters);
+  const filters: DqIssueQuery = {
+    status: values.status || undefined,
+    kind: values.kind || undefined,
+    severity: values.severity || undefined,
+  };
+  const filterKey = JSON.stringify(filters);
+  const [pagination, setPagination] = useState({ key: filterKey, limit: PAGE });
+  const limit = pagination.key === filterKey ? pagination.limit : PAGE;
   const [acting, setActing] = useState<DqIssue | null>(null);
   const q = useQuery({
     queryKey: ['dq', 'issues', filters, limit],
     queryFn: () => client.dashboards.dataQuality.issues({ ...filters, limit }),
     placeholderData: keepPreviousData,
   });
-  const set = (k: keyof DqIssueQuery, v: string) => {
-    setLimit(PAGE);
-    setFilters((f) => ({ ...f, [k]: v || undefined }));
+  const set = (k: keyof typeof issueFilters, v: string) => {
+    setValues({ [k]: v });
   };
   return (
     <div className="flex flex-col gap-4 pt-4">
@@ -136,7 +150,11 @@ function Issues() {
             ))}
           </ul>
           {q.data.total !== null && q.data.items.length < q.data.total && (
-            <Button variant="secondary" className="self-center" onClick={() => setLimit((l) => l + PAGE)}>
+            <Button
+              variant="secondary"
+              className="self-center"
+              onClick={() => setPagination({ key: filterKey, limit: limit + PAGE })}
+            >
               {t('dq.more')}
             </Button>
           )}

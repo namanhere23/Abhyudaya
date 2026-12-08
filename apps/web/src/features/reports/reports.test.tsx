@@ -71,6 +71,20 @@ const base = (me: unknown) => ({
 });
 
 describe('report centre (P17)', () => {
+  it('opens a shareable tab and falls back when that tab is unavailable to the role', async () => {
+    const { client } = fakeApi({ ...base(headMe({ 'reports.generate': 'inst' })) }, { signedIn: true });
+    const { router } = renderApp(client, '/reports?tab=reports&period=2026-11');
+    expect(await screen.findByRole('tab', { name: 'My reports' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(screen.getByRole('tab', { name: 'Schedules' }));
+    expect(router.state.location.search).toContain('tab=schedules');
+    expect(router.state.location.search).toContain('period=2026-11');
+    await router.navigate('/reports?tab=approvals');
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'New report' })).toHaveAttribute('aria-selected', 'true'),
+    );
+    expect(screen.queryByRole('tab', { name: 'Approvals' })).toBeNull();
+  });
+
   it("generates the institution's monthly report and downloads the PDF", async () => {
     const posted: unknown[] = [];
     const { client, calls } = fakeApi(

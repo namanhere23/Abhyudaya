@@ -1,29 +1,32 @@
-# Conversational competition roadmaps
+# Competition planning implementation
 
-## Implementation plan
+The chat workspace and downloadable athlete and coach roadmaps are documented in [Phase 24](PHASE_24.md).
 
-1. Make the competition tab open with a chat box. Accept a competition and medal goal in the coach's own words. Remember the selected meet and target during follow-up questions. Ask a short question when the meet or goal is unclear.
-2. Resolve competitions against the calendar. Use the signed-in person's scope for evidence. Give athletes a personal roadmap and coaches a team roadmap. Make general preparation guidance available when a role has no athlete records.
-3. Explain the target in everyday English and Hindi. Show what the entry rules support, which results are verified, who can work with each athlete, and what to check before entry. Identify missing information explicitly. Build the schedule around the competition date.
-4. Display the roadmap as a readable report inside the conversation and provide a printable export. Preserve the existing scenario and independent approval workflow for official plans.
-5. Exercise personal and team access, follow-up questions, ambiguous competitions, missing evidence, targets exceeding the rules, and export. Run workspace checks and record the results here.
+Scope and acceptance criteria follow [the strategic planning plan](../AI_SPORTS_INTELLIGENCE_IMPLEMENTATION_PLAN.md). Owned paths are the strategy core, API and web modules, strategy schema and their registrations. Validate role/scope and consent, signed shortfalls, deduplication, partial programs, scenario constraints, bilingual display and provider fallback before release.
 
-## Delivered workflow
+## Delivered
 
-- The responsive web tab at `/strategy` accepts English or Hindi questions. It remembers the competition and medal target while the conversation is open. Coaches and officers can open the formal scenario workspace at `/strategy/scenarios`.
-- The chat reads approved competitions, supplied organiser rules, current squad assignments and consented results on the server. Shared TypeScript logic allocates a proposed target across the known categories. It uses verified entries first, registered entrants next, and then identifies remaining places that need evidence.
-- Athletes receive their own roadmap. Coaches receive their active squad's roster, verified marks, named coach pairings and a dated retest plan. Other planning roles see scoped candidate codes. Calendar-only guidance is available to users with no roster planning grant.
-- A competition outside the calendar can be entered by name and date. Its preliminary roadmap contains preparation steps and flags the organiser information needed for an evidence-based target.
-- Each response can be exported as a watermarked working PDF. The server rechecks access and the current data at download time. Team exports use the existing row limits. Official scenario reports continue through independent review.
-- Goal parsing and report composition run locally on the API. Free-text chat and athlete names stay within the application. Instructions for supplying organiser rules and trying the seeded meet are in [the pilot guide](../docs/strategy-pilot.md).
+- [x] Capability-gated English and Hindi workspace with private immutable revisions, date-bounded evidence handles and live authorization on replay.
+- [x] Category quotas, incomplete-program handling, scoped roster coverage, signed performance gaps, date-deduplicated history and separately identified related assessments.
+- [x] Capacity matching across camps, coach/facility and athlete day conflicts, reserve reassignment, closures and baseline comparisons.
+- [x] Grounded Meta claim ordering, bilingual local fallback and an independently configurable provider switch.
+- [x] Recoverable database-backed refreshes with leases and idempotent request identifiers.
+- [x] Independent review, stale-evidence checks, audited coach profile access, verified finals or same-protocol retests for milestones, and watermarked PDF export.
 
-## Verification
+## Validation
 
-- The final Node 24 run passed all 843 tests across 130 files. The eight workspace type checks, ESLint, secret scan and production web/PWA build passed. The initial JavaScript bundle measured 230.1 KB compressed against the 250 KB budget.
-- The 23-scenario Playwright run passed 22 on its first pass. The district dashboard measured 443 ms against a 400 ms limit during concurrent regression tests. A fresh isolated run passed that check at 188 ms, and repeated both new chat journeys successfully. The coach changed a five-medal goal to ten and downloaded the PDF. The athlete opened a personal roadmap on a phone-sized viewport.
-- Live checks covered real squad assignments and personal marks in the synthetic demo, an unlisted competition and a PDF download. Rendered English and Hindi coach PDFs showed the dated actions, athlete pairings and watermark. At a width of 390 px the populated coach chat fit the screen and produced zero serious or critical WCAG A/AA findings in axe.
-- Exercising the restore suite exposed unstable CSV row order after configuration updates. The full exporter now orders serialized rows consistently. The existing restore test verified the full export round trip.
+The Node 24 workspace regression run passed 834 tests in 128 files. The focused run passed 16 tests including background refresh replay, provider failures, invalid claims, independent approval, retests, disabled access and the progress/credential checks. All workspace types, ESLint and the web/PWA build passed. First-load JavaScript measured 227.7 KB gzip against the 250 KB budget.
 
-## Acceptance
+The local PGlite demo used 198 synthetic athletes, two award categories and 35 scoped candidate rows. Twenty sequential deterministic analyses through the web proxy took 90 ms at p50 and 256 ms at p95. The live optional Meta call returned validated claims for a six-award ceiling and two allocated places. At a 390 px viewport the live planner fit the screen and displayed both allocations. An axe WCAG 2.1 A/AA scan of the populated report found zero serious or critical violations in English at 1366 px and Hindi at 390 px.
 
-A coach can start with “How can my district win 5 medals in [meet]?”, change the goal to 10 in a second message, and export the resulting roadmap. An athlete can ask “How can I win [meet]?” and see preparation steps and only their own personal evidence. A coach assignment must come from a recorded relationship. A roadmap must distinguish an achievable entry count from a predicted medal.
+A separate password-protected, disposable PostgreSQL 18 cluster applied the migrations, loaded reference and synthetic data, replayed saved evidence and handled simultaneous edits to one revision with one successful write and one conflict. The reproducible probe is [strategy-postgres-smoke.ts](../apps/api/src/scripts/strategy-postgres-smoke.ts). The production target remains PostgreSQL 16.
+
+All 21 Playwright scenarios passed together on the final fresh seed in 9.1 minutes. The earlier run identified slow live district summaries after bulk seeding. Refreshing database statistics brought the district dashboard to 120 ms and athlete profiles to 48 ms at p95 in the final run, against the original 400 ms budget. The uncached state dashboard took 693 ms against its 4 s budget.
+
+## Wider release gates
+
+- [ ] Exercise production PostgreSQL concurrency, backup/restore and retention with the deployment operator.
+- [ ] Obtain coach and Directorate acceptance for eligibility, fairness, timing/award assumptions and bilingual terminology.
+- [ ] Validate real field and outcome data before offering the optional P28 medal probabilities.
+
+See the [operator and demonstration guide](../docs/strategy-pilot.md).

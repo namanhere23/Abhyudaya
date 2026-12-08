@@ -8,81 +8,146 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '@khel/api-client';
 import type { MeResponse } from '@khel/core';
 import { createApiClient } from './api';
 import { IDLE_SIGNED_OUT_KEY, startIdleTimer } from './idle';
+import { offlineQueue, queueOwner } from './offline-queue';
 
 export type SessionStatus = 'loading' | 'anonymous' | 'ready';
-
 export interface SessionValue {
   client: ApiClient;
   status: SessionStatus;
   me: MeResponse | null;
-  /** Rule the active position holds for a capability (own, inst, dist, …), or undefined. */
   can(capability: string): string | undefined;
-  /** Call after any sign-in so the session and every query reload. */
   signedIn(): Promise<void>;
   signOut(): Promise<void>;
-  /** The refresh token was refused while the user was working: show re-authentication in place. */
+  /** Use before changing a demo persona or any other identity while signed in. */
+  changeIdentity(authenticate: () => Promise<unknown>): Promise<void>;
+  switchPosition(positionId: string): Promise<void>;
+  identityError: boolean;
   expired: boolean;
   clearExpired(): void;
 }
-
 const SessionContext = createContext<SessionValue | null>(null);
 
 export function SessionProvider({ children, client: injected }: { children: ReactNode; client?: ApiClient }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [expired, setExpired] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const [identityError, setIdentityError] = useState(false);
   const [hasTokens, setHasTokens] = useState<boolean | null>(null);
   const hadSession = useRef(false);
-
+  const lastMe = useRef<MeResponse | null>(null);
+  const changing = useRef(false);
   const client = useMemo(
     () =>
       injected ??
       createApiClient(() => {
-        // Keep the current page (and any unsaved input) mounted; ask for sign-in on top of it.
+        void offlineQueue.pause();
         if (hadSession.current) setExpired(true);
       }),
     [injected],
   );
-
   const tokensQuery = useQuery({
     queryKey: ['session-tokens'],
     queryFn: () => client.hasSession(),
     staleTime: Infinity,
   });
   const tokensPresent = hasTokens ?? tokensQuery.data ?? null;
-
   const meQuery = useQuery({
     queryKey: ['me'],
-    queryFn: () => client.auth.me(),
-    enabled: tokensPresent === true,
+    queryFn: ({ signal }) => client.get<MeResponse>('/me', undefined, { signal }),
+    enabled: tokensPresent === true && !transitioning,
     retry: false,
     staleTime: 60_000,
   });
-  if (meQuery.data) hadSession.current = true;
+  useEffect(() => {
+    if (meQuery.data) {
+      hadSession.current = true;
+      lastMe.current = meQuery.data;
+    }
+  }, [meQuery.data]);
 
-  let status: SessionStatus = 'loading';
-  if (tokensPresent === false) status = 'anonymous';
-  else if (meQuery.data) status = 'ready';
-  else if (meQuery.isError && !expired) status = 'anonymous';
+  const applySession = useCallback(
+    (me: MeResponse) => {
+      lastMe.current = me;
+      hadSession.current = true;
+      queryClient.setQueryData(['me'], me);
+      queryClient.setQueryData(['session-tokens'], true);
+      setHasTokens(true);
+      setExpired(false);
+      setIdentityError(false);
+    },
+    [queryClient],
+  );
 
   const signedIn = useCallback(async () => {
-    setHasTokens(true);
-    setExpired(false);
+    await offlineQueue.pause();
+    const me = await client.auth.me();
+    if (lastMe.current && queueOwner(lastMe.current) !== queueOwner(me)) {
+      await queryClient.cancelQueries();
+      queryClient.clear();
+    }
+    applySession(me);
     await queryClient.invalidateQueries();
-  }, [queryClient]);
+  }, [client, queryClient, applySession]);
+
+  const changeIdentity = useCallback(
+    async (authenticate: () => Promise<unknown>) => {
+      if (changing.current) return;
+      changing.current = true;
+      setIdentityError(false);
+      setTransitioning(true);
+      try {
+        await offlineQueue.pause();
+        await queryClient.cancelQueries();
+        queryClient.clear();
+        await authenticate();
+        applySession(await client.auth.me());
+      } catch (error) {
+        // A rejected switch may leave the old session valid. Revalidate it rather than restoring stale data.
+        try {
+          applySession(await client.auth.me());
+        } catch {
+          setHasTokens(false);
+          hadSession.current = false;
+          lastMe.current = null;
+        }
+        setIdentityError(true);
+        throw error;
+      } finally {
+        changing.current = false;
+        setTransitioning(false);
+      }
+    },
+    [client, queryClient, applySession],
+  );
+
+  const switchPosition = useCallback(
+    async (positionId: string) => {
+      if (lastMe.current?.position.id === positionId) return;
+      await changeIdentity(() => client.auth.switchPosition(positionId));
+    },
+    [client, changeIdentity],
+  );
 
   const signOut = useCallback(async () => {
+    setTransitioning(true);
+    await offlineQueue.pause();
+    await queryClient.cancelQueries();
     await client.auth.logout().catch(() => undefined);
     hadSession.current = false;
+    lastMe.current = null;
     setHasTokens(false);
+    setExpired(false);
     queryClient.clear();
+    setTransitioning(false);
   }, [client, queryClient]);
 
-  // Sign out after the configured time without activity in any tab (PRD §12, auth.web_idle_minutes).
   const idleMinutes = meQuery.data?.session?.idleMinutes;
   useEffect(() => {
     if (!idleMinutes) return;
@@ -90,28 +155,56 @@ export function SessionProvider({ children, client: injected }: { children: Reac
       try {
         sessionStorage.setItem(IDLE_SIGNED_OUT_KEY, String(idleMinutes));
       } catch {
-        // The notice on the sign-in page is optional.
+        /* optional notice */
       }
       void signOut();
     });
   }, [idleMinutes, signOut]);
 
+  // Other tabs may replace credentials. Pause immediately and revalidate before showing scoped data.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key !== 'kp.session') return;
+      void changeIdentity(async () => undefined).catch(() => undefined);
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [changeIdentity]);
+
+  let status: SessionStatus = 'loading';
+  if (!transitioning) {
+    if (tokensPresent === false) status = 'anonymous';
+    else if (meQuery.data) status = 'ready';
+    else if (meQuery.isError && !expired) status = 'anonymous';
+  }
+  const me = transitioning ? null : (meQuery.data ?? null);
   const value = useMemo<SessionValue>(
     () => ({
       client,
       status,
-      me: meQuery.data ?? null,
-      can: (capability) => meQuery.data?.capabilities[capability],
+      me,
+      can: (capability) => me?.capabilities[capability],
       signedIn,
       signOut,
+      changeIdentity,
+      switchPosition,
+      identityError,
       expired,
       clearExpired: () => setExpired(false),
     }),
-    [client, status, meQuery.data, signedIn, signOut, expired],
+    [client, status, me, signedIn, signOut, changeIdentity, switchPosition, identityError, expired],
   );
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>
+      {transitioning && (
+        <p role="status" className="p-4 text-sm text-ink-muted">
+          {t('webRecovery.switching')}
+        </p>
+      )}
+      {children}
+    </SessionContext.Provider>
+  );
 }
-
 export function useSession(): SessionValue {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used inside <SessionProvider>');

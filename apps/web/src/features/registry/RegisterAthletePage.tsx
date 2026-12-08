@@ -9,6 +9,10 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Checkbox, Switch } from '../../components/ui/fields';
 import { useToast } from '../../components/ui/Toast';
 import { useSession } from '../../lib/session';
+import { queueOwner } from '../../lib/offline-queue';
+import { useDraftRecovery } from '../../lib/draft-recovery';
+import { registrationDraft, isRegistrationDraft } from '../../lib/draft-policies';
+import { DraftNotice, UnsavedChangesGuard } from '../../components/recovery/DraftRecovery';
 import { TextField, SelectField } from './form';
 import { PageHeader, pick, problemFields, ruleCode, todayIso, useLang, useLookups } from './shared';
 import {
@@ -29,12 +33,20 @@ export function RegisterAthletePage() {
   const navigate = useNavigate();
   const toast = useToast();
   const qc = useQueryClient();
-  const { client, can } = useSession();
+  const { client, can, me } = useSession();
   const lookups = useLookups();
   const [draft, setDraft] = useState<AthleteDraft>(emptyDraft);
   const [step, setStep] = useState<Step>('person');
   const [errors, setErrors] = useState<StepErrors>({});
   const [candidates, setCandidates] = useState<DuplicateCandidate[]>([]);
+  const recovery = useDraftRecovery({
+    owner: me ? queueOwner(me) : '',
+    entity: 'registration:new',
+    value: draft,
+    initial: emptyDraft(),
+    serialize: registrationDraft,
+    validate: isRegistrationDraft,
+  });
   const today = todayIso();
   const set = (patch: Partial<AthleteDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const err = (field: string) => (errors[field] ? t(`registry.errors.${errors[field]}`) : undefined);
@@ -93,6 +105,7 @@ export function RegisterAthletePage() {
         toInput(draft, placement, lookups.data?.consentNotice?.version ?? null),
       ),
     onSuccess: async (r) => {
+      recovery.clear();
       await qc.invalidateQueries({ queryKey: ['registry', 'athletes'] });
       toast({ message: t('registry.athletes.registered', { id: r.humanId }), tone: 'success' });
       navigate(`/athletes/${r.id}`);
@@ -120,7 +133,40 @@ export function RegisterAthletePage() {
 
   const sexOptions = (['F', 'M', 'X'] as const).map((s) => ({ value: s, label: t(`sex.${s}`) }));
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+    <div
+      className="mx-auto flex w-full max-w-3xl flex-col gap-5"
+      onChangeCapture={recovery.changed}
+      onClickCapture={recovery.changed}
+    >
+      <UnsavedChangesGuard dirty={recovery.dirty} shouldBlock={recovery.shouldBlock} />
+      <DraftNotice
+        kind="registration"
+        pending={!!recovery.pending}
+        saved={recovery.saved}
+        onDiscard={recovery.discard}
+        onRestore={() => {
+          if (squads.isPending || lookups.isPending || (canPickInstitution && institutions.isPending)) {
+            toast({ message: t('common.loading') });
+            return;
+          }
+          const restored = recovery.restore();
+          if (restored) {
+            const squadValid = !restored.squadId || squads.data?.some((s) => s.id === restored.squadId);
+            const institutionValid =
+              !restored.institutionId ||
+              institutions.data?.items.some((i) => i.id === restored.institutionId);
+            const sportValid =
+              !restored.sportId || lookups.data?.sports.some((s) => s.id === restored.sportId);
+            if (!squadValid || !institutionValid || !sportValid) {
+              toast({ tone: 'error', message: t('webRecovery.placementChanged') });
+              recovery.discard();
+              return;
+            }
+            setDraft({ ...draft, ...restored });
+            setStep('person');
+          }
+        }}
+      />
       <PageHeader title={t('registry.athletes.register')} intro={t('registry.wizard.intro')} />
       <ol className="flex flex-wrap gap-2" aria-label={t('registry.wizard.steps')}>
         {STEPS.map((s, i) => (

@@ -82,10 +82,100 @@ describe('video capture rules (P18-T07)', () => {
 });
 
 describe('measurement and confirmation (P18-T04, T07)', () => {
+  it('keeps the approved experiment open on occlusion and evaluates a fresh follow-up once', async () => {
+    const [position] = await rows<{
+      id: string;
+    }>(sql`select p.id from positions p join coaches c on c.user_id=p.holder_user_id
+       join squad_coaches sc on sc.coach_id=c.id join enrolments e on e.squad_id=sc.squad_id
+       where e.athlete_id=${athleteId} and p.role='coach' and e.end_on is null and sc.valid_to is null limit 1`);
+    const coach = await h.tokenForPosition(position!.id);
+    const path = `/athletes/${athleteId}/push-up-challenges`;
+    async function record(lastOffset: number | null) {
+      const v = (
+        await capture({
+          testCode: 'PUSH_UPS',
+          frameRate: 30,
+          uploadReason: 'review',
+          upload: {
+            fileName: 'rep.mp4',
+            mimeType: 'video/mp4',
+            dataBase64: Buffer.from('replay bytes ' + lastOffset).toString('base64'),
+          },
+        })
+      ).json();
+      const signal = [
+        170,
+        ...Array(20).fill(80),
+        170,
+        ...Array(20).fill(80),
+        170,
+        ...Array(20).fill(80),
+        170,
+      ];
+      const result = await call('POST', `/videos/${v.id}/analyses`, head, {
+        modelVersion: 'pose',
+        signal,
+        hipOffsets: signal.map((_, i) => (i > 42 ? lastOffset : 0)),
+      });
+      expect(result.statusCode, result.body).toBe(201);
+      return result.json().id;
+    }
+    const baseline = await record(0.1);
+    const mock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        Response.json({ choices: [{ message: { content: '{"cue":"hipsLow","reps":[3]}' } }] }),
+      );
+    try {
+      const proposed = await call('POST', path, coach, { baselineId: baseline });
+      expect(proposed.statusCode, proposed.body).toBe(200);
+      const e = proposed.json().id;
+      expect((await call('GET', '/portal' + path, self)).json().challenges).toHaveLength(0);
+      expect((await call('POST', path + '/' + e + '/decision', head, { cue: 'hipsLow' })).statusCode).toBe(
+        403,
+      );
+      expect((await call('POST', path + '/' + e + '/decision', coach, { cue: 'depth' })).statusCode).toBe(
+        422,
+      );
+      expect((await call('POST', path + '/' + e + '/decision', coach, { cue: 'hipsLow' })).statusCode).toBe(
+        200,
+      );
+      const follow = (analysisId: string) =>
+        call('POST', path + '/' + e + '/follow-up', coach, { analysisId, tried: true });
+      expect((await follow(baseline)).statusCode).toBe(422);
+      expect((await follow(await record(0.1))).statusCode).toBe(422);
+      expect((await follow(await record(null))).statusCode).toBe(200);
+      const after = await record(0);
+      expect((await follow(after)).statusCode).toBe(200);
+      expect((await follow(after)).statusCode).toBe(200);
+      const board = await call('GET', '/portal' + path, self);
+      expect(board.json().challenges[0]).toMatchObject({
+        state: 'evaluated',
+        source: 'meta',
+        trials: [
+          { comparison: { outcome: 'inconclusive' } },
+          { comparison: { outcome: 'improved', before: 1, after: 0, matched: 3 } },
+        ],
+      });
+      expect(board.json().recordings).toEqual([]);
+      const baselineVideo = board.json().challenges[0].videoId;
+      const replay = '/portal' + path + '/' + e + '/file/';
+      expect((await call('GET', replay + baselineVideo, self)).rawPayload.toString()).toBe(
+        'replay bytes 0.1',
+      );
+      expect((await call('GET', replay + (await capture()).json().id, self)).statusCode).toBe(404);
+      await setPurposes(['development_monitoring']);
+      expect((await call('GET', replay + baselineVideo, self)).json().code).toBe('consent_required');
+      await setPurposes(['development_monitoring', 'video']);
+    } finally {
+      mock.mockRestore();
+    }
+  });
   it('generates scoped coaching, retries failures and caches each language after checking consent', async () => {
     const { id } = (await capture({ testCode: 'PUSH_UPS', frameRate: 30 })).json();
     const measured = await call('POST', `/videos/${id}/analyses`, head, {
       signal: [170, ...Array(24).fill(78), 170, ...Array(24).fill(112), 170],
+      hipOffsets: [0, ...Array(24).fill(0.09), 0, ...Array(24).fill(null), 0],
       modelVersion: 'pose',
     });
     expect(measured.statusCode).toBe(201);
@@ -114,6 +204,11 @@ describe('measurement and confirmation (P18-T04, T07)', () => {
       const request = JSON.parse(String(fetcher.mock.calls[1]![1]!.body));
       const facts = JSON.parse(request.messages[1].content);
       expect(facts.current).toMatchObject({ attempted: 2, accepted: 1, partial: 1 });
+      expect(facts.current.bodyLine).toEqual({
+        assessedReps: 1,
+        totalReps: 2,
+        examples: [{ rep: 1, kind: 'hipsLow' }],
+      });
       expect(request.messages[1].content).not.toContain(athleteId);
       await setPurposes(['development_monitoring']);
       expect((await call('POST', url, head, { lang: 'en' })).statusCode).toBe(422);

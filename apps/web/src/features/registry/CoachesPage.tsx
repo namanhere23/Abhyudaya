@@ -160,6 +160,7 @@ export function CoachesPage() {
         <>
           <DataTable
             data={rows}
+            totalCount={list.data?.pages[0]?.total}
             columns={columns}
             caption={t('nav.coaches')}
             getRowId={(c) => c.id}

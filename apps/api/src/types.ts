@@ -97,6 +97,8 @@ declare module 'fastify' {
     /** Capability, alternatives as 'a|b', or 'public' / 'authenticated'. Mandatory on every /api/v1 route. */
     permission?: string;
     audit?: RouteAuditConfig | false;
+    /** Routes with live object authorization handle their own replay checks. */
+    idempotency?: false;
   }
   interface FastifyInstance {
     services: Services;

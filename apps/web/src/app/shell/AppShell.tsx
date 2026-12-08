@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { featureRoutes, navFor } from '../routes';
+import { navFor } from '../routes';
+import { primaryNavigation, withNotifications } from './navigation-presentation';
 import { usePreferences } from '../../lib/preferences';
 import { useSession } from '../../lib/session';
 import { Sidebar } from './Sidebar';
@@ -14,8 +15,8 @@ export function AppShell() {
   const { me, can } = useSession();
   const prefs = usePreferences();
   const demo = Boolean(me?.demo);
-  const items = navFor(can, demo);
-  const primaryPaths = featureRoutes.filter((r) => r.nav?.primary).map((r) => r.path);
+  const items = withNotifications(navFor(can, demo));
+  const primaryPaths = primaryNavigation(me?.position.role, items);
 
   return (
     <div className="flex min-h-dvh bg-page">
@@ -43,7 +44,7 @@ export function AppShell() {
         <main
           id="main"
           tabIndex={-1}
-          className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-5 pb-24 focus:outline-none sm:px-6 md:pb-10 lg:px-8"
+          className="relative z-10 mx-auto w-full max-w-[1280px] flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 md:pb-10 lg:px-8"
         >
           <Outlet />
         </main>

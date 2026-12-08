@@ -1,3 +1,5 @@
+import { alignmentReport } from './push-up-alignment';
+
 type RepStatus = 'valid' | 'partial' | 'too_fast';
 
 /** Reads the assessor's recorded verdicts so later configuration changes never regrade an old set. */
@@ -72,5 +74,14 @@ export function pushUpReview(testCode: string, analysis: { kind: string; outputs
           shallowest: Math.round(shallowestAngle),
         }
       : null;
-  return { valid, total, cues, coaching, pace, depth };
+  const alignment = alignmentReport.safeParse(analysis.outputs.alignment);
+  return {
+    valid,
+    total,
+    cues,
+    coaching,
+    pace,
+    depth,
+    ...(alignment.success && { alignment: alignment.data }),
+  };
 }

@@ -12,6 +12,7 @@ export interface LinePoint {
  */
 export function SkeletonOverlay({
   pose,
+  bodyLine,
   showSkeleton,
   lines,
   pending,
@@ -19,6 +20,7 @@ export function SkeletonOverlay({
   onPoint,
 }: {
   pose: Landmark[] | null;
+  bodyLine?: { shoulder: Landmark; hip: Landmark; ankle: Landmark } | null;
   showSkeleton: boolean;
   lines: VideoAnnotation[];
   pending: LinePoint | null;
@@ -74,6 +76,20 @@ export function SkeletonOverlay({
           />
         );
       })}
+      {showSkeleton && bodyLine && (
+        <>
+          <line
+            x1={bodyLine.shoulder.x}
+            y1={bodyLine.shoulder.y}
+            x2={bodyLine.ankle.x}
+            y2={bodyLine.ankle.y}
+            stroke="white"
+            strokeWidth={0.004}
+            strokeDasharray="0.016 0.008"
+          />
+          <circle cx={bodyLine.hip.x} cy={bodyLine.hip.y} r={0.01} fill="#facc15" />
+        </>
+      )}
       {pending && <circle cx={pending.x} cy={pending.y} r={0.01} fill="#facc15" />}
     </svg>
   );

@@ -20,7 +20,7 @@ export const requestHooksPlugin = fp(async (app: FastifyInstance) => {
 
   /* ----------------------------- idempotency ----------------------------- */
   app.addHook('preHandler', async (req, reply) => {
-    if (req.method !== 'POST') return;
+    if (req.method !== 'POST' || req.routeOptions.config.idempotency === false) return;
     const header = req.headers['idempotency-key'];
     if (!header) return;
     const value = Array.isArray(header) ? header[0]! : header;
