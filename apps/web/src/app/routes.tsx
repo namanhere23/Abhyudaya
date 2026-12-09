@@ -50,9 +50,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { HomePage } from './pages/HomePage';
-
 // Pages load on demand so the first screen stays small on low-end phones (charts and tables are heavy).
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const DesignSystemPage = lazy(() =>
   import('./pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })),
