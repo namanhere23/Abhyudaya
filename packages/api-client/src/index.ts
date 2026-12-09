@@ -29,6 +29,7 @@ import { coachingApi, type CoachingApi } from './coaching';
 import { gamificationApi, type GamificationApi } from './gamification';
 import { dashboardsApi, type DashboardsApi } from './dashboards';
 import { narrativesApi, videoApi, type NarrativesApi, type VideoApi } from './media';
+import { matchApi, type MatchApi } from './match';
 import {
   adminApi,
   governanceApi,
@@ -314,6 +315,7 @@ export class ApiClient {
   readonly dashboards: DashboardsApi = dashboardsApi(this);
   readonly narratives: NarrativesApi = narrativesApi(this);
   readonly video: VideoApi = videoApi(this);
+  readonly match: MatchApi = matchApi(this);
   readonly portal: PortalApi = portalApi(this);
   readonly governance: GovernanceApi = governanceApi(this);
   readonly admin: AdminApi = adminApi(this);
@@ -367,4 +369,5 @@ export * from './coaching';
 export * from './gamification';
 export * from './dashboards';
 export * from './media';
+export * from './match';
 export * from './governance';
