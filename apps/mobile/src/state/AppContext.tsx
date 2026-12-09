@@ -8,6 +8,7 @@ import type { Lang } from '@khel/i18n';
 import { openExpoSqlite } from '../offline/expo-driver';
 import { OfflineStore } from '../offline/store';
 import { SyncEngine, type SyncStatus } from '../sync/engine';
+import { publishQueuedSets } from '../screens/video/live-publication';
 import { SyncScheduler } from '../sync/scheduler';
 import { signPush } from '../sync/signing';
 import { deviceLanguage, i18n } from '../lib/i18n';
@@ -136,6 +137,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const scheduler = new SyncScheduler(
       {
         sync: async () => {
+          await publishQueuedSets(store, session.userId, client.video.publishLive);
           const report = await engine.sync();
           if (Platform.OS === 'android' && session.role === 'athlete') {
             await import('../sync/wearable-outbox')

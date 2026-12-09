@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { CircleCheck, RefreshCw } from 'lucide-react-native';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
 import { Badge, Button, Card, EmptyState, Score, Screen, SectionTitle, T } from '../components/ui';
@@ -28,7 +29,7 @@ export function SyncScreen() {
 
   return (
     <Screen>
-      <Card>
+      <Card variant="hero">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <Score>{status?.counts.pending ?? 0}</Score>
           <T tone="muted" style={{ paddingBottom: 6 }}>
@@ -36,7 +37,9 @@ export function SyncScreen() {
           </T>
         </View>
         <T tone="muted">
-          {last ? t('mobile.sync.lastSynced', { time: `${fmtDate(last)} ${fmtTime(last, lang)}` }) : t('mobile.sync.neverSynced')}
+          {last
+            ? t('mobile.sync.lastSynced', { time: `${fmtDate(last)} ${fmtTime(last, lang)}` })
+            : t('mobile.sync.neverSynced')}
         </T>
         {phaseLine ? <T tone="danger">{phaseLine}</T> : null}
         {nextSyncAt && status?.phase !== 'syncing' ? (
@@ -45,6 +48,7 @@ export function SyncScreen() {
           </T>
         ) : null}
         <Button
+          icon={RefreshCw}
           label={t('mobile.sync.syncNow')}
           loading={busy || status?.phase === 'syncing'}
           onPress={async () => {
@@ -87,14 +91,18 @@ export function SyncScreen() {
                       await syncNow();
                     }}
                   />
-                  <Button variant="secondary" label={t('mobile.sync.discard')} onPress={() => void store?.discard(p.clientId)} />
+                  <Button
+                    variant="secondary"
+                    label={t('mobile.sync.discard')}
+                    onPress={() => void store?.discard(p.clientId)}
+                  />
                 </>
               )}
             </View>
           </Card>
         ))
       ) : (
-        <EmptyState>{t('mobile.sync.noProblems')}</EmptyState>
+        <EmptyState icon={CircleCheck}>{t('mobile.sync.noProblems')}</EmptyState>
       )}
     </Screen>
   );

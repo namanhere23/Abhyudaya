@@ -96,6 +96,8 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 
 ## Phase log
 
+P03 deployment seed follow-up (2026-12-08). The demo seed applies migrations and reference updates on deploy, then loads the synthetic dataset only when it is absent. Verified first-run and rerun CLI behavior on a disposable PGlite database. A regression test reproduced the Render foreign key error in the explicit reset and confirmed that a rerun preserves the demo institution and its real coach. Database type checking and lint for the changed files passed.
+
 ### Implementation — Mobile PIN redesign
 
 The P06 PIN screens now share a safe-area layout and a three-column keypad. Setup and confirmation show the current step. Verified the bilingual flow through demo SMS sign-in, mismatched codes, offline unlock and PIN recovery in the Expo web build. The Android bundle exported successfully.
@@ -437,7 +439,10 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P18-T06 | Sprint timing | ✅ |
 | P18-T07 | Video assets, consent, retention, access log, review tool | ✅ |
 | P18-T08 | Mobile capture path | ✅ |
+| P18-T08 follow-up | Live on-device rep tracking and publication on Stop | ✅ |
 | P18-T09 | Tests | ✅ |
+
+Live push-up and curl-up capture passed 46 focused tests, including ordinary Stop requests, duplicate submissions, offline retries and interrupted tracking. The Android camera module packaged successfully, both mobile JavaScript bundles exported, and workspace type checks and lint passed. Native iOS compilation and field accuracy testing remain open.
 
 ### P19 — Athlete/guardian portal, privacy and administration
 | Task | Title | Status |

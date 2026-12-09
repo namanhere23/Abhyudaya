@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
-import { GRAVITY } from '@khel/core';
+import { GRAVITY, istToday, uuidv7, type LiveRepInput } from '@khel/core';
 import { MemoryFileStorage } from '../../adapters';
 import { createHarness, type Harness } from '../../test/harness';
 
@@ -78,6 +78,59 @@ describe('video capture rules (P18-T07)', () => {
       (await call('POST', `/athletes/${athleteId}/videos`, self, { testCode: 'CMJ_VIDEO', frameRate: 240 }))
         .statusCode,
     ).toBe(403);
+  });
+});
+
+describe('publishing a live set', () => {
+  const route = () => `/athletes/${athleteId}/live-rep-sets`;
+  function set(testCode: LiveRepInput['testCode'], count = 12): LiveRepInput {
+    const criteria =
+      testCode === 'PUSH_UPS'
+        ? { joint: 'elbow' as const, low: 90, high: 150, minRepMs: 400 }
+        : { joint: 'hip' as const, low: 75, high: 120, minRepMs: 500 };
+    return {
+      testCode,
+      criteria,
+      measuredOn: istToday(),
+      modelVersion: 'device-test',
+      sessionId: uuidv7(),
+      count,
+      samples: Array.from({ length: count * 20 + 1 }, (_, i) => [Math.round((i * 1000) / 30), i % 20 === 0 ? 165 : 60]),
+    };
+  }
+
+  it.each(['PUSH_UPS', 'CURL_UPS'] as const)(
+    'publishes %s exactly once and stores no footage',
+    async (code) => {
+      // Use the athlete's normal count so the ordinary Stop path needs no outlier override.
+      const [previous] = await rows<{ value: number }>(sql`select value from results
+        where athlete_id = ${athleteId} and test_code = ${code} and status = 'valid' and value is not null
+        order by measured_on desc, created_at desc limit 1`);
+      const body = set(code, Math.max(1, Math.round(previous?.value ?? 12)));
+      const send = () => call('POST', route(), head, body);
+      const [first, retry] = await Promise.all([send(), send()]);
+      expect(first.statusCode, first.body).toBe(200);
+      expect(retry.json()).toEqual(first.json());
+      expect(first.json()).toMatchObject({ value: body.count, resultId: expect.any(String) });
+      const detail = await call('GET', '/videos/' + body.sessionId, head);
+      expect(detail.json()).toMatchObject({ hasFile: false, analyses: [{ confirmed: true, value: body.count }] });
+      expect((await call('POST', route(), head, { ...body, count: body.count + 1 })).statusCode).toBe(409);
+    },
+  );
+
+  it('rolls back mismatched counts, slow frames and missing consent', async () => {
+    const body = set('PUSH_UPS');
+    const send = (extra: Partial<LiveRepInput>) => call('POST', route(), head, { ...body, ...extra });
+    expect((await send({ count: 7 })).json().code).toBe('count_mismatch');
+    expect((await send({ samples: body.samples.map(([ms, a]) => [ms * 2, a]) })).json().code).toBe('low_fps');
+    expect((await call('GET', '/videos/' + body.sessionId, head)).statusCode).toBe(404);
+    expect((await call('POST', route(), self, body)).statusCode).toBe(403);
+    await setPurposes(['development_monitoring']);
+    try {
+      expect((await send({})).json().code).toBe('consent_required');
+    } finally {
+      await setPurposes(['development_monitoring', 'video']);
+    }
   });
 });
 

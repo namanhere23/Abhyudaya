@@ -1,5 +1,5 @@
 import type { ApiClient } from './index';
-import type { ChallengeBoard, CueId } from '@khel/core';
+import type { ChallengeBoard, CueId, LiveRepInput } from '@khel/core';
 
 /* ------------------------------- narratives ------------------------------- */
 
@@ -57,6 +57,7 @@ export type NarrativesApi = ReturnType<typeof narrativesApi>;
 export type VideoKind = 'jump' | 'reps' | 'sprint';
 
 export interface VideoSetup {
+  consentPurpose?: string | null;
   analysis: Record<
     string,
     {
@@ -141,6 +142,8 @@ export function videoApi(c: ApiClient) {
       c.post<{ id: string }>(challenges(id) + '/' + experiment + '/follow-up', { analysisId, tried }),
     replayFile: (id: string, experiment: string, videoId: string, portal = false) =>
       c.download((portal ? '/portal' : '') + challenges(id) + '/' + experiment + '/file/' + videoId),
+    publishLive: (athleteId: string, body: LiveRepInput) =>
+      c.post<{ resultId: string; value: number }>(`/athletes/${athleteId}/live-rep-sets`, body),
     setup: () => c.get<VideoSetup>('/video/setup'),
     list: (athleteId: string) => c.get<VideoRecord[]>(`/athletes/${athleteId}/videos`),
     capture: (athleteId: string, body: VideoCaptureInput) =>

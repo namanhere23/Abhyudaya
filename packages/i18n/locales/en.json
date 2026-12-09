@@ -691,7 +691,17 @@
       "firstSync": "Getting your squads onto this phone…",
       "firstSyncOffline": "Connect to the internet once to load your squads. After that the app works offline.",
       "squadMeta_one": "athlete · {{place}}",
-      "squadMeta_other": "athletes · {{place}}"
+      "squadMeta_other": "athletes · {{place}}",
+      "goodMorning": "Good morning, {{name}}",
+      "goodAfternoon": "Good afternoon, {{name}}",
+      "goodEvening": "Good evening, {{name}}",
+      "slotAction": "Record the {{time}} session",
+      "squads_one": "{{count}} squad",
+      "squads_other": "{{count}} squads",
+      "recorded_one": "{{count}} session recorded today",
+      "recorded_other": "{{count}} sessions recorded today",
+      "recordedNone": "Nothing recorded yet today",
+      "slotMinutes": "{{minutes}} min"
     },
     "session": {
       "title": "Record session",
@@ -847,7 +857,9 @@
       "start": "Start testing",
       "saved": "Saved on this phone. It will sync when there is a network.",
       "noSquads": "Your squads load with the first sync.",
-      "noTests": "Test batteries load with the first sync."
+      "noTests": "Test batteries load with the first sync.",
+      "personalBest": "New personal best",
+      "personalBestDetail": "{{name}} · {{test}} · previous best {{best}}"
     },
     "competition": {
       "competitions": "Competition results",
@@ -865,6 +877,30 @@
       "needValue": "Give a performance or a place",
       "recent": "Entered on this device",
       "badNumber": "Type numbers only, for example 12.84 for a time or 3 for a place"
+    },
+    "intro": {
+      "skip": "Skip",
+      "next": "Next",
+      "start": "Continue to sign in",
+      "step": "Step {{step}} of {{total}}",
+      "sceneLabel": "A sun rising over the eight lanes of a running track",
+      "word": "अभ्युदय",
+      "meaning": "Abhyudaya means rise",
+      "lede": "The sports intelligence platform of Uttar Pradesh, from the first training session to the podium.",
+      "panes": {
+        "field": {
+          "title": "Record it on the ground",
+          "body": "Attendance, sessions and tests go in on your phone, even with no network. They sync when the signal returns."
+        },
+        "rise": {
+          "title": "See every athlete rise",
+          "body": "Each result is scored against age and sex norms the moment you save it, so progress shows from the first week."
+        },
+        "language": {
+          "title": "Choose your language",
+          "body": "You can change it any time under {{more}}."
+        }
+      }
     }
   },
   "import": {
@@ -3866,9 +3902,35 @@
       "pickTwo": "Choose two videos on the athlete’s Videos tab to compare."
     }
   },
+  "liveReps": {
+    "limit": "Set limit reached. Tap Stop to publish this count.",
+    "reps": "reps",
+    "ready": "Ready to start",
+    "position": "Stand the phone side-on. Hold the starting position with your shoulder, hips and working joints in view.",
+    "tracking": "Tracking",
+    "lost": "Tracking lost. Return to the starting position.",
+    "start": "Start",
+    "stop": "Stop & publish",
+    "pending": "{{count}} reps · Saved on this device, waiting to publish",
+    "published": "{{count}} reps · Published",
+    "review": "{{count}} reps · Needs review",
+    "rejected": "This set could not be published.",
+    "confirm": "I checked this count · Publish",
+    "saveFailed": "The set could not be saved on this device. Try again.",
+    "retrySave": "Retry saving this set",
+    "interrupted": "Capture interrupted. Start a new set.",
+    "cameraFailed": "The live camera stopped responding.",
+    "retryCamera": "Restart camera",
+    "nativeBuild": "Open the installed Android or iOS app to use the live rep camera. This feature requires a native build.",
+    "criteria_changed": "The exercise settings changed. Refresh setup and start a new set.",
+    "count_mismatch": "The verified count differs. Repeat the set.",
+    "big_change": "The count differs substantially from the previous result. Check it before publishing.",
+    "implausible": "The count is outside the expected range. Check it before publishing.",
+    "reviewFailed": "Could not confirm the set. Try again."
+  },
   "mobileVideo": {
-    "title": "Record a test video",
-    "intro": "Record the test with the camera. The video stays on this phone and is measured on the web review screen.",
+    "title": "Camera assessment",
+    "intro": "Choose an athlete and an exercise. Push-ups and partial curl-ups are counted live.",
     "pickAthlete": "Athlete",
     "record": "Record",
     "stop": "Stop",

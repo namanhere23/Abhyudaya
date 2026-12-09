@@ -5,8 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { BadgeView, GamInsights } from '@khel/api-client';
 import type { Lang } from '@khel/i18n';
 import { useApp } from '../../state/AppContext';
-import { useTheme } from '../../theme/ThemeProvider';
-import { Badge, Card, EmptyState, Screen, Score, SectionTitle, T } from '../../components/ui';
+import { Badge, Card, EmptyState, Screen, Score, SectionTitle, T, LaneBar } from '../../components/ui';
 import {
   badgeSummary,
   boardPlace,
@@ -15,7 +14,7 @@ import {
   type AchievementsResult,
 } from '../../lib/gamification';
 import { fmtDate, fmtNumber, fmtTime } from '../../lib/format';
-import { radius, space } from '../../theme/tokens';
+import { space } from '../../theme/tokens';
 
 const pick = (lang: Lang, en: string, hi: string | null) => (lang === 'hi' && hi ? hi : en);
 
@@ -197,19 +196,10 @@ export function AchievementsScreen() {
   );
 }
 
+/** Progress in the app's one chart style: the lane, with the exact share beside it. */
 function Bar({ share, label }: { share: number; label: string }) {
-  const { c } = useTheme();
   const pct = Math.round(Math.max(0, Math.min(1, share)) * 100);
-  return (
-    <View
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: pct }}
-      style={{ height: 6, borderRadius: radius.pill, backgroundColor: c.line, overflow: 'hidden' }}
-    >
-      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: c.action }} />
-    </View>
-  );
+  return <LaneBar share={share} label={label} valueText={`${pct}%`} />;
 }
 
 function BadgeCard({ b, lang }: { b: BadgeView; lang: Lang }) {

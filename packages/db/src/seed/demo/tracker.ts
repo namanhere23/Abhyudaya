@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { addDays, isoDate, uuidv7, istToday, type WearableMetric } from '@khel/core';
-import type { Db } from '../../client';
+import type { DbOrTx } from '../../client';
 import * as s from '../../schema';
 import { REFERENCE_DIR } from '../reference';
 import { Rng } from './rng';
@@ -26,7 +26,7 @@ interface Fixture {
 const metrics: WearableMetric[] = ['restingHr', 'sleepMinutes', 'steps', 'rmssd'];
 
 /** Explicit demo-only bootstrap. Existing sharing choices, corrections and other sources are preserved. */
-export async function seedTrackerProfiles(db: Db, through = istToday()) {
+export async function seedTrackerProfiles(db: DbOrTx, through = istToday()) {
   const fixture: Fixture = JSON.parse(
     readFileSync(join(REFERENCE_DIR, '../demo/tracker-profiles.json'), 'utf8'),
   );

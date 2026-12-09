@@ -4,7 +4,23 @@ import { useTranslation } from 'react-i18next';
 import { allowsPurpose } from '@khel/core';
 import type { Lang } from '@khel/i18n';
 import { useApp, useLive } from '../state/AppContext';
-import { Badge, Button, Card, EmptyState, Row, Score, Screen, SectionTitle, T, type Tone } from '../components/ui';
+import { Building2, UsersRound } from 'lucide-react-native';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  LaneBar,
+  Row,
+  Score,
+  Screen,
+  Section,
+  SectionTitle,
+  Skeleton,
+  T,
+  type Tone,
+} from '../components/ui';
 import { SummaryCard } from './narratives/SummaryCard';
 import { ageOn, displayName, todayIst } from '../lib/format';
 import { athleteAnalytics, athleteDetail } from '../offline/repos';
@@ -36,49 +52,90 @@ export function AthleteScreen({ id, onTracker }: { id: string; onTracker?: () =>
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const { reference, session } = useApp();
+  const { c } = useTheme();
   const detail = useLive((s) => athleteDetail(s, id), [id]);
   const analytics = useLive((s) => athleteAnalytics(s, id), [id]);
-  if (detail === undefined) return <Screen>{null}</Screen>;
+  if (detail === undefined)
+    return (
+      <Screen>
+        <Skeleton height={168} rounded={radius.card} />
+        <Skeleton height={120} rounded={radius.card} />
+        <Skeleton height={96} rounded={radius.card} />
+      </Screen>
+    );
   if (detail === null)
     return (
       <Screen>
-        <EmptyState>{t('mobile.athlete.notOnPhone')}</EmptyState>
+        <EmptyState icon={UsersRound}>{t('mobile.athlete.notOnPhone')}</EmptyState>
       </Screen>
     );
   const a = detail.athlete;
   const status = a.consentStatus ?? 'none';
   const monitored = allowsPurpose(a.consentPurposes);
+  const name = displayName(a, lang);
   return (
     <Screen>
-      <View style={{ gap: space.xs }}>
-        <T size="xl" weight="700" role="header">
-          {displayName(a, lang)}
-        </T>
-        <T tone="muted">
-          {[
-            a.humanId,
-            t('mobile.athletes.age', { age: ageOn(a.dateOfBirth, todayIst()) }),
-            t(`sex.${a.sex}`),
-          ].join(' · ')}
-        </T>
-        {detail.institutionName ? <T tone="muted">{detail.institutionName}</T> : null}
-      </View>
-
-      <Card>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: space.sm,
-          }}
-        >
-          <T weight="600">{t('mobile.consent.title')}</T>
-          <Badge label={t(`mobile.consent.${status}`)} tone={CONSENT_TONE[status] ?? 'none'} />
+      <Card variant="hero" style={{ gap: space.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View
+            importantForAccessibility="no-hide-descendants"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: radius.card + 4,
+              backgroundColor: c.action,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <T size="lg" weight="800" tone="inverse">
+              {a.nameEn
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join('')
+                .toUpperCase()}
+            </T>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="heading" role="header">
+              {name}
+            </T>
+            <T size="sm" tone="muted" selectable>
+              {[
+                a.humanId,
+                t('mobile.athletes.age', { age: ageOn(a.dateOfBirth, todayIst()) }),
+                t(`sex.${a.sex}`),
+              ].join(' · ')}
+            </T>
+          </View>
         </View>
-        <T size="sm" tone="muted">
-          {monitored ? t('mobile.consent.canRecord') : t('mobile.consent.cannotRecord')}
-        </T>
+        {detail.institutionName ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Icon icon={Building2} size={16} color={c.inkMuted} />
+            <T size="sm" tone="muted" style={{ flex: 1 }}>
+              {detail.institutionName}
+            </T>
+          </View>
+        ) : null}
+        <View style={{ gap: space.xs, paddingTop: space.md, borderTopWidth: 1, borderTopColor: c.line }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: space.sm,
+              flexWrap: 'wrap',
+            }}
+          >
+            <T weight="600">{t('mobile.consent.title')}</T>
+            <Badge label={t(`mobile.consent.${status}`)} tone={CONSENT_TONE[status] ?? 'none'} />
+          </View>
+          <T size="sm" tone="muted">
+            {monitored ? t('mobile.consent.canRecord') : t('mobile.consent.cannotRecord')}
+          </T>
+        </View>
       </Card>
 
       {onTracker && session?.capabilities['wearables.view'] && (
@@ -97,33 +154,36 @@ export function AthleteScreen({ id, onTracker }: { id: string; onTracker?: () =>
         />
       ) : null}
 
-      <View style={{ gap: space.sm }}>
-        <SectionTitle>{t('mobile.athlete.squads')}</SectionTitle>
-        <Card style={{ padding: 0, gap: 0 }}>
-          {detail.squads.length ? (
-            detail.squads.map((q) => (
-              <View key={q.id} style={{ paddingHorizontal: space.md }}>
-                <Row title={q.name} subtitle={q.institutionName} />
-              </View>
-            ))
-          ) : (
-            <View style={{ padding: space.md }}>
-              <T tone="muted">{t('mobile.athlete.noSquad')}</T>
-            </View>
-          )}
-        </Card>
-      </View>
+      <Section title={t('mobile.athlete.squads')}>
+        {detail.squads.length ? (
+          detail.squads.map((q) => (
+            <Row key={q.id} icon={UsersRound} title={q.name} subtitle={q.institutionName} />
+          ))
+        ) : (
+          <View style={{ padding: space.lg }}>
+            <T tone="muted">{t('mobile.athlete.noSquad')}</T>
+          </View>
+        )}
+      </Section>
 
       <SummaryCard athleteId={id} />
 
       <Card>
-        <T weight="600">{t('mobile.athlete.attendance')}</T>
-        <Score size="xl">
-          {detail.attendance.marked ? `${detail.attendance.present}/${detail.attendance.marked}` : '—'}
-        </Score>
-        <T size="sm" tone="muted">
-          {t('mobile.athlete.attendanceHint')}
-        </T>
+        {detail.attendance.marked ? (
+          <LaneBar
+            share={detail.attendance.present / detail.attendance.marked}
+            label={t('mobile.athlete.attendance')}
+            valueText={`${detail.attendance.present} / ${detail.attendance.marked} · ${Math.round((detail.attendance.present / detail.attendance.marked) * 100)}%`}
+            detail={t('mobile.athlete.attendanceHint')}
+          />
+        ) : (
+          <>
+            <T weight="600">{t('mobile.athlete.attendance')}</T>
+            <T size="sm" tone="muted">
+              {t('mobile.athlete.attendanceHint')}
+            </T>
+          </>
+        )}
       </Card>
     </Screen>
   );
@@ -200,6 +260,25 @@ function PerformanceCard({
                       {name}
                     </T>
                     <Score size="xl">{m.score === null ? '—' : String(Math.round(m.score))}</Score>
+                    {m.score !== null ? (
+                      <View
+                        style={{
+                          height: 6,
+                          borderRadius: radius.pill,
+                          backgroundColor: c.surfaceSunken,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <View
+                          style={{
+                            height: 6,
+                            width: `${Math.max(0, Math.min(100, m.score))}%`,
+                            backgroundColor: c.action,
+                            borderRadius: radius.pill,
+                          }}
+                        />
+                      </View>
+                    ) : null}
                     <T size="xs" tone="muted">
                       {m.band
                         ? lang === 'hi'
@@ -218,6 +297,7 @@ function PerformanceCard({
                 <T weight="600">{`${lang === 'hi' ? shown.nameHi : shown.nameEn} · ${t('mobile.athlete.metricHistory')}`}</T>
                 {metricHistory(scores, shown.code).map((h) => (
                   <Row
+                    inset={false}
                     key={h.asOf}
                     title={fmtDate(h.asOf)}
                     right={<Score size="md">{h.score === null ? '—' : String(Math.round(h.score))}</Score>}
@@ -260,20 +340,11 @@ function GoalsCard({ goals, lang }: { goals: GoalView[]; lang: Lang }) {
                   {t('mobile.athlete.goalBy', { date: fmtDate(g.targetDate) })}
                 </T>
                 {p.percent !== null ? (
-                  <View
-                    accessibilityRole="progressbar"
-                    accessibilityValue={{ min: 0, max: 100, now: Math.round(p.percent) }}
-                    style={{ height: 8, borderRadius: radius.pill, backgroundColor: c.surfaceSunken }}
-                  >
-                    <View
-                      style={{
-                        height: 8,
-                        width: `${p.percent}%`,
-                        borderRadius: radius.pill,
-                        backgroundColor: c.action,
-                      }}
-                    />
-                  </View>
+                  <LaneBar
+                    share={p.percent / 100}
+                    label={t('profile.goals.progress', { percent: Math.round(p.percent) })}
+                    tone={p.achieved ? c.statusGood : undefined}
+                  />
                 ) : null}
                 <T size="sm">
                   {p.achieved
