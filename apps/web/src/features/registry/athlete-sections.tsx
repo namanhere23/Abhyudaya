@@ -1,5 +1,3 @@
-import { Link } from 'react-router';
-import { journeyPath } from '@khel/core';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -507,9 +505,9 @@ export function IdCardSection({
   kind,
   id,
   humanId,
-  payload,
+  journeyUrl,
 }: {
-  payload: string;
+  journeyUrl: string;
   kind: 'athlete' | 'coach';
   id: string;
   humanId: string;
@@ -559,9 +557,9 @@ export function IdCardSection({
         }
       />
       <CardBody>
-        <Link className="mb-3 inline-block font-medium underline" to={journeyPath(payload)}>
+        <a className="mb-3 inline-block font-medium underline" href={journeyUrl}>
           {t('journey.open')}
-        </Link>
+        </a>
         {url && (
           <img
             src={url}

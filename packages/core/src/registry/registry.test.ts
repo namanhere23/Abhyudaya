@@ -64,9 +64,13 @@ describe('QR payload', () => {
     for (const kind of ['athlete', 'coach'] as const) {
       const humanId = formatHumanId(kind, 34, 2026),
         token = formatQrPayload(humanId, 'abcDEF123_-x');
-      expect(parseQrPayload('https://sports.example' + journeyPath(token))).toEqual(parseQrPayload(token));
+      for (const entry of ['', '/#']) {
+        expect(parseQrPayload('https://sports.example' + entry + journeyPath(token))).toEqual(parseQrPayload(token));
+      }
     }
     expect(parseQrPayload('https://sports.example/journey/%zz')).toBeNull();
+    expect(parseQrPayload('https://sports.example/#/journey/%zz')).toBeNull();
+    expect(parseQrPayload('https://sports.example/#//outside.example')).toBeNull();
   });
   it('round-trips and rejects a wrong check digit or foreign text', () => {
     expect(parseQrPayload(formatQrPayload(id, 'abcDEF123_-x'))).toEqual({ humanId: id, sig: 'abcDEF123_-x' });

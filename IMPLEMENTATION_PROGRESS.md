@@ -296,7 +296,7 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P07-T10 | Web registry screens | ✅ |
 | P07-T11 | Mobile registry screens and QR scan | ✅ |
 | P07-T12 | Tests | ✅ |
-| P07-T13 | Scannable links to athlete and coach journeys | ✅ |
+| P07-T13 | Scannable links to athlete and coach journeys | 🟦 |
 
 ### P08 — Training log and voice entry
 | Task | Title | Status |

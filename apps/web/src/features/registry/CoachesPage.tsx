@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { UserPlus } from 'lucide-react';
 import type { CoachQuery, CoachRow } from '@khel/api-client';
-import type { EmploymentType, Sex } from '@khel/core';
+import { journeyPath, type EmploymentType, type Sex } from '@khel/core';
 import { DataTable } from '../../components/data/DataTable';
 import { FilterBar, useFilters, type FilterSpec } from '../../components/data/FilterBar';
 import { Button } from '../../components/ui/Button';
@@ -460,7 +460,7 @@ export function CoachProfilePage() {
           {
             value: 'card',
             label: t('registry.tabs.card'),
-            content: <IdCardSection kind="coach" id={c.id} humanId={c.humanId} payload={c.qrPayload} />,
+            content: <IdCardSection kind="coach" id={c.id} humanId={c.humanId} journeyUrl={c.journeyUrl ?? journeyPath(c.qrPayload)} />,
           },
         ]}
       />

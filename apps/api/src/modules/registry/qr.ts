@@ -20,7 +20,7 @@ export class QrService {
   ) {}
 
   journeyUrl(humanId: string): string {
-    return new URL(journeyPath(this.payload(humanId)), this.webOrigin).href;
+    return new URL('/#' + journeyPath(this.payload(humanId)), this.webOrigin).href;
   }
 
   private sign(humanId: string): string {

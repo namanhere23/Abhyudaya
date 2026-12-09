@@ -129,6 +129,7 @@ export interface AthleteDetail extends Omit<
   enrolments: EnrolmentRow[];
   consents: ConsentRow[];
   qrPayload: string;
+  journeyUrl?: string;
 }
 
 export interface DuplicateCandidate {
@@ -250,6 +251,7 @@ export interface CoachDetail {
     validTo: string | null;
   }[];
   qrPayload: string;
+  journeyUrl?: string;
 }
 
 export interface SquadRow {

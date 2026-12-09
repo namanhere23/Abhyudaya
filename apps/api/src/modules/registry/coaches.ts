@@ -200,6 +200,7 @@ export class CoachService {
       qualifications,
       assignments,
       qrPayload: this.qr.payload(c.humanId),
+      journeyUrl: this.qr.journeyUrl(c.humanId),
     };
   }
 

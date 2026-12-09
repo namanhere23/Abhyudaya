@@ -62,7 +62,7 @@ describe('scanning an ID card', () => {
     expect(
       await resolveScan(
         store,
-        'https://sports.example/journey/' + encodeURIComponent(formatQrPayload(ON_PHONE, 'abcdefgh1234')),
+        'https://sports.example/#/journey/' + encodeURIComponent(formatQrPayload(ON_PHONE, 'abcdefgh1234')),
       ),
     ).toMatchObject({ kind: 'found', athleteId: 'a1' });
     expect(await resolveScan(store, ` ${ON_PHONE.toLowerCase()} `)).toMatchObject({

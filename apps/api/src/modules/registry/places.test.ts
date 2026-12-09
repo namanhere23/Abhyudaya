@@ -131,7 +131,9 @@ describe('coaches and squads (FR-REG-06/07)', () => {
   it('resolves the signed coach card only within the viewer’s scope', async () => {
     const card = await h.inject('GET', '/api/v1/coaches/' + coachId + '/card.svg', { token: head.token });
     const url = /<a href="([^"]+)">/.exec(card.payload)?.[1];
-    expect(url).toBeTruthy();
+    expect(url).toMatch(/^https:\/\/abhyudaya-1\.onrender\.com\/#\/journey\//);
+    const detail = await h.inject('GET', '/api/v1/coaches/' + coachId, { token: head.token });
+    expect(detail.json().journeyUrl).toBe(url);
     const lookup = '/api/v1/coaches/by-qr?payload=' + encodeURIComponent(url!);
     expect((await h.inject('GET', lookup, { token: head.token })).json()).toMatchObject({
       id: coachId,

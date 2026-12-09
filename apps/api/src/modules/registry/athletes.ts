@@ -209,7 +209,11 @@ export class AthleteService {
       },
       { selfAccess },
     );
-    return { ...core, guardians, enrolments, consents, qrPayload: this.qr.payload(a.humanId) };
+    return {
+      ...core, guardians, enrolments, consents,
+      qrPayload: this.qr.payload(a.humanId),
+      journeyUrl: this.qr.journeyUrl(a.humanId),
+    };
   }
 
   /* ---------------------------------- create ---------------------------------- */

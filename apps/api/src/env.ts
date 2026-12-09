@@ -20,7 +20,7 @@ export const envSchema = z.object({
       (value) => new URL(value).origin === value.replace(/\/$/, ''),
       'Set QR_WEB_ORIGIN to the web origin only',
     )
-    .optional(),
+    .default('https://abhyudaya-1.onrender.com'),
   /** Independent of JWT_SECRET so cards survive token-key rotation. */
   QR_SIGNING_SECRET: z
     .string()

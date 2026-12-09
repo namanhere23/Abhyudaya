@@ -173,10 +173,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     whatsapp: adapters.whatsapp!,
   });
   const talentRunner = new TalentRunner(db, config);
-  const qr = new QrService(
-    env.QR_SIGNING_SECRET,
-    env.QR_WEB_ORIGIN ?? env.CORS_ORIGINS.split(',')[0]!.trim(),
-  );
+  const qr = new QrService(env.QR_SIGNING_SECRET, env.QR_WEB_ORIGIN);
   const narratives = new NarrativeService(
     db,
     policy,

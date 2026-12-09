@@ -30,6 +30,8 @@ describe('athlete registration (FR-REG-01/02)', () => {
     ]);
     expect(profile.consentStatus).toBe('none');
     expect(parseQrPayload(profile.qrPayload)?.humanId).toBe(humanId);
+    expect(new URL(profile.journeyUrl).origin).toBe('https://abhyudaya-1.onrender.com');
+    expect(parseQrPayload(profile.journeyUrl)).toEqual(parseQrPayload(profile.qrPayload));
   });
 
   it('requires a guardian for a minor but not for an adult', async () => {

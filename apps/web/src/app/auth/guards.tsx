@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { journeyPathFromHash } from '@khel/core';
 import { Navigate, useLocation } from 'react-router';
 import { useSession } from '../../lib/session';
 import { Skeleton } from '../../components/ui/states';
@@ -12,6 +13,8 @@ import { canOpen, type FeatureRoute } from '../routes';
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const location = useLocation();
+  const journey = location.pathname === '/' && journeyPathFromHash(location.hash);
+  if (journey) return <Navigate to={journey} replace />;
   if (status === 'loading')
     return (
       <div className="flex min-h-dvh items-center justify-center" aria-busy="true">

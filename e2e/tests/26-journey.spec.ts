@@ -17,7 +17,11 @@ for (const kind of ['athletes', 'coaches'] as const) {
       const svg = await (await card).text();
       const href = /<a href="([^"]+)">/.exec(svg)?.[1];
       expect(href).toBeTruthy();
-      expect(new URL(href!).origin).toBe(new URL(baseURL!).origin);
+      const target = new URL(href!);
+      expect(target.origin).toBe(new URL(baseURL!).origin);
+      expect(target.pathname).toBe('/');
+      expect(target.hash).toMatch(/^#\/journey\/KP1%3A/);
+      await expect(page.getByRole('link', { name: /open.*journey/i })).toHaveAttribute('href', href!);
       const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
       try {
         const scan = await phone.newPage();
