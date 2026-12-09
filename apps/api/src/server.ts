@@ -35,6 +35,7 @@ async function main() {
     gamificationRunner,
     reports,
     videos,
+    matches,
     db,
     audit,
   } = app.services;
@@ -52,6 +53,7 @@ async function main() {
     {
       auditCheck: new AuditCheckJob(db, config, audit, notifications),
       guardianSummary: new GuardianSummaryJob(db, config, audit, notifications),
+      matchPurge: matches,
     },
   );
   const shutdown = async () => {
