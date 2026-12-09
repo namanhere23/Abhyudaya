@@ -8,14 +8,14 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 95% |
-| Phases completed | 22 / 24 |
-| Tasks completed | 207 / 218 |
-| Tasks in progress | 9 |
+| Overall completion | 94.7% |
+| Phases completed | 22 / 25 |
+| Tasks completed | 215 / 227 |
+| Tasks in progress | 10 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
 | Tests (last full run) | 921 passed / 0 failed (2026-12-08, Merged competition planning and selection review) |
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
 ## Strategic planning follow-up
@@ -521,3 +521,28 @@ Live push-up and curl-up capture passed 46 focused tests, including ordinary Sto
 | P24-T02 | Scoped evidence, target allocation and coach assignments | ✅ |
 | P24-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
 | P24-T04 | Regression and browser validation | ✅ |
+
+### P25 — Match analysis from one fixed camera
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P25-T01 | Court mapping and camera recovery | ✅ |
+| P25-T02 | Player tracking, linking, movement and heatmaps | ✅ |
+| P25-T03 | Ball and shuttle flights, events, shots and rallies | ✅ |
+| P25-T04 | Data model, migration and reference configuration | ✅ |
+| P25-T05 | Match analysis API with consent, scope, confirmation and purge | ✅ |
+| P25-T06 | Match findings and Meta coaching insights (English and Hindi) | ✅ |
+| P25-T07 | Browser detection pipeline | ✅ |
+| P25-T08 | Web workflow: court marking, player labels, results and insights | ✅ |
+| P25-T09 | Tests, checks and documentation | 🟦 |
+
+P25 is local and uncommitted, awaiting review. Focused suites pass: core match 30, web match 11, API match 9,
+i18n and scripts 11. All workspace type checks, repo ESLint and Prettier on the touched files pass. The
+first full run of the working tree had 941 passed / 2 failed. That run predates the final display fixes.
+Seven files failed in it: the progress counter, fixed after this phase was added; four API suites whose
+setup hooks timed out while a type check ran alongside, which pass on their own (53/53); and the landing
+tests, which pass with Vite's parent-folder PostCSS lookup disabled (16/16). On this machine Vite finds a
+stray `postcss.config.cjs` above the repository. The final full rerun was stopped by low system memory and
+is still owed, so T09 stays in progress. A browser check on a throwaway demo database covered desktop,
+phone, dark and Hindi, and the fixes it prompted are in. One live Meta call wrote pseudonymised coaching
+notes. Details: `implementation/PHASE_25.md`.
