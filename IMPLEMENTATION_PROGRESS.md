@@ -573,3 +573,4 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P25-T03 | Scoped coach handovers and evidence questions | ✅ |
 | P25-T04 | Page highlights and plain-language presentation | ✅ |
 | P25-T05 | Rehearsal workspace, browser journeys and regression | ✅ |
+| P25-T06 | Learn a reusable exercise from a coach video and check a separate athlete video | 🟦 In progress |

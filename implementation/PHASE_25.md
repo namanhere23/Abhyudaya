@@ -19,6 +19,12 @@ Implementation spans `packages/core`, `packages/db`, `packages/api-client`, `pac
 
 ## Verification scope
 
+### Two-video exercise check
+
+1. Use the browser pose tracker to find a complete example repetition in the coach's recording. Let the coach choose the start and end of another repetition and review the learned movement.
+2. Save the learned positions to the existing private drill collection. Open a saved exercise directly for an athlete, check video consent, and score an independent recording using the saved settings.
+3. Show matching, missed, incomplete and unclear attempts with times and the joint or movement to review. Test save/reload, different people and speeds, incomplete movement, and poor tracking.
+
 Live model checks covered an English squat rule, a Hindi revision that changed its hold, a five-squat target in 30 seconds, a request for force measurement, and a handover answer backed by an original coaching note. Chrome exercised both camera capture and file upload with calibration footage. The jury example uses an illustrated push-up. Accuracy on physical athletes remains a field-validation task.
 
 The seven-role visual audit inspected 344 page and viewport combinations across 49 URLs. All main views were populated and had a heading. The Facilities page received a phone overflow fix and passed direct checks for each affected role. Independent checks on six athlete profiles, twelve history charts and five squad dashboard charts confirmed finite drawing coordinates. The Android export completed. On mobile, the two new features open the responsive web console from the athlete screen.

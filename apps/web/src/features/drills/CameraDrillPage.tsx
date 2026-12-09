@@ -12,6 +12,7 @@ import { ErrorState, Skeleton } from '../../components/ui/states';
 import { useSessionDictation } from '../training/use-session-dictation';
 import { RuleEditor } from './RuleEditor';
 import { DrillRecording } from './DrillRecording';
+import { VideoExerciseWorkflow, type ExerciseView } from './VideoExerciseWorkflow';
 
 type Library = Awaited<ReturnType<ApiClient['drills']['list']>>;
 export function CameraDrillPage() {
@@ -22,7 +23,11 @@ export function CameraDrillPage() {
   if (q.isPending) return <Skeleton className="h-48" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return (
-    <Workspace key={key.join('/') + params.toString()} data={q.data} athleteId={params.get('athlete')} />
+    <Workspace
+      key={key.join('/') + '/' + (params.get('athlete') ?? '')}
+      data={q.data}
+      athleteId={params.get('athlete')}
+    />
   );
 }
 function Workspace({ data, athleteId }: { data: Library; athleteId: string | null }) {
@@ -124,13 +129,62 @@ function Workspace({ data, athleteId }: { data: Library; athleteId: string | nul
       setFeedback(t('drills.invalidFile'));
     }
   }
+  const [parameters, setParameters] = useSearchParams();
+  const stage = parameters.get('stage');
+  const view: ExerciseView = stage === 'coach' || stage === 'athlete' ? stage : 'rules';
+  function setView(next: ExerciseView, exercise?: string) {
+    const updated = new URLSearchParams(parameters);
+    if (next === 'rules') updated.delete('stage');
+    else updated.set('stage', next);
+    if (exercise !== undefined) {
+      if (exercise) updated.set('exercise', exercise);
+      else updated.delete('exercise');
+    }
+    setParameters(updated, { replace: true, preventScrollReset: true });
+  }
+  const picker = !athleteId && (
+    <div className="mt-2 grid gap-2">
+      <Input
+        aria-label={t('drills.searchAthlete')}
+        placeholder={t('drills.searchAthlete')}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <Select
+        aria-label={t('drills.chooseAthlete')}
+        value={selectedAthlete}
+        onChange={(e) => setSelectedAthlete(e.target.value)}
+      >
+        <option value="">{t('drills.chooseAthlete')}</option>
+        {athletes.data?.items.map((a) => (
+          <option key={a.id} value={a.id}>
+            {(lang === 'hi' && a.nameHi) || a.nameEn} · {a.humanId}
+          </option>
+        ))}
+      </Select>
+      {athletes.isError && <ErrorState error={athletes.error} onRetry={() => void athletes.refetch()} />}
+    </div>
+  );
   return (
     <div className="grid min-w-0 gap-5">
       <header className="border-s-4 border-action ps-4">
         <h1 className="text-3xl font-bold tracking-tight">{t('drills.title')}</h1>
         <p className="mt-1 text-ink-muted">{t('drills.intro')}</p>
       </header>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <VideoExerciseWorkflow
+        selected={parameters.get('exercise') ?? ''}
+        view={view}
+        setView={setView}
+        library={data.library}
+        demo={data.demo}
+        athleteId={selectedAthlete}
+        picker={picker}
+      />
+      <div
+        className={
+          view === 'rules' ? 'grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : 'hidden'
+        }
+      >
         <div className="grid min-w-0 gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
           <DrillRecording
             key={selectedAthlete}
@@ -141,29 +195,7 @@ function Workspace({ data, athleteId }: { data: Library; athleteId: string | nul
           {!athleteId && (
             <details>
               <summary className="cursor-pointer font-semibold">{t('drills.chooseAthlete')}</summary>
-              <div className="mt-2 grid gap-2">
-                <Input
-                  aria-label={t('drills.searchAthlete')}
-                  placeholder={t('drills.searchAthlete')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                <Select
-                  aria-label={t('drills.chooseAthlete')}
-                  value={selectedAthlete}
-                  onChange={(e) => setSelectedAthlete(e.target.value)}
-                >
-                  <option value="">{t('drills.chooseAthlete')}</option>
-                  {athletes.data?.items.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {(lang === 'hi' && a.nameHi) || a.nameEn} · {a.humanId}
-                    </option>
-                  ))}
-                </Select>
-                {athletes.isError && (
-                  <ErrorState error={athletes.error} onRetry={() => void athletes.refetch()} />
-                )}
-              </div>
+              {view === 'rules' && picker}
             </details>
           )}
         </div>
@@ -319,8 +351,9 @@ function Workspace({ data, athleteId }: { data: Library; athleteId: string | nul
                   onClick={() => {
                     setTitle(d.title);
                     edit(d.rule);
+                    setApplied(d.rule);
                     setClarification('');
-                    setFeedback(t('drills.review'));
+                    setFeedback(t('drills.applied'));
                   }}
                 >
                   {d.title}
