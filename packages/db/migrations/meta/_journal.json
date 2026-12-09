@@ -117,15 +117,57 @@
     {
       "idx": 16,
       "version": "7",
-      "when": 1796751283212,
-      "tag": "0016_notification_institution",
+      "when": 1796748580715,
+      "tag": "0016_wearable_intelligence",
       "breakpoints": true
     },
     {
       "idx": 17,
       "version": "7",
+      "when": 1796748946981,
+      "tag": "0017_wearable_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796749280036,
+      "tag": "0018_wearable_device_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796749470677,
+      "tag": "0019_wearable_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796750906406,
+      "tag": "0020_wearable_provider_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796767224395,
+      "tag": "0021_match_analysis",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796751283212,
+      "tag": "0022_notification_institution",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
       "when": 1796765236502,
-      "tag": "0017_camera_drills_handovers",
+      "tag": "0023_camera_drills_handovers",
       "breakpoints": true
     }
   ]

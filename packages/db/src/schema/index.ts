@@ -15,3 +15,5 @@ export * from './strategy';
 export * from './selection-review';
 export * from './drills';
 export * from './handovers';
+export * from './wearables';
+export * from './match';

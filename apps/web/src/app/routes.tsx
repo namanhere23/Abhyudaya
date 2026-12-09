@@ -36,6 +36,7 @@ import {
   MessageSquareHeart,
   MessageSquareWarning,
   Palette,
+  Radar,
   ScrollText,
   ShieldCheck,
   SirenIcon,
@@ -50,10 +51,10 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const CameraDrillPage = lazy(() => import('../features/drills/CameraDrillPage').then((m) => ({ default: m.CameraDrillPage })));
 
 // Pages load on demand so the first screen stays small on low-end phones (charts and tables are heavy).
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const DesignSystemPage = lazy(() =>
   import('./pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })),
@@ -106,6 +107,11 @@ const WhatWorksPage = lazy(() => alerts().then((m) => ({ default: m.WhatWorksPag
 const VideoComparePage = lazy(() =>
   import('../features/video').then((m) => ({ default: m.VideoComparePage })),
 );
+// P25 match analysis
+const match = () => import('../features/match');
+const MatchListPage = lazy(() => match().then((m) => ({ default: m.MatchListPage })));
+const MatchPage = lazy(() => match().then((m) => ({ default: m.MatchPage })));
+const NewMatchPage = lazy(() => match().then((m) => ({ default: m.NewMatchPage })));
 // P14 talent, selection and trials
 const talent = () => import('../features/talent');
 const WatchlistPage = lazy(() => talent().then((m) => ({ default: m.WatchlistPage })));
@@ -183,8 +189,22 @@ export interface FeatureRoute {
 
 const PlanningPage = lazy(() => import('../features/strategy/PlanningPage'));
 const CompetitionChat = lazy(() => import('../features/strategy/CompetitionChat'));
+const WearablesPage = lazy(() => import('../features/wearables/WearablesPage'));
+const CardJourneyPage = lazy(() => import('../features/registry/CardJourneyPage'));
 export const featureRoutes: FeatureRoute[] = [
   { path: '/drills', element: <CameraDrillPage />, anyOf: ['video.capture'], nav: { labelKey: 'nav.cameraDrills', icon: Timer, order: 6 } },
+  { path: '/journey/:payload', element: <CardJourneyPage />, anyOf: ['athletes.view', 'coaches.view'] },
+  {
+    path: '/wearables',
+    element: <WearablesPage />,
+    anyOf: ['wearables.view', 'wearables.cohort'],
+  },
+  {
+    path: '/wearables/cohort',
+    element: <WearablesPage />,
+    anyOf: ['wearables.cohort'],
+    nav: { labelKey: 'wearable.title', icon: HeartPulse, order: 70 },
+  },
   { path: '/strategy', element: <CompetitionChat />, anyOf: ['strategy.chat'], nav: { labelKey: 'roadmap.title', icon: Lightbulb, order: 71 } },
   { path: '/strategy/scenarios', element: <PlanningPage />, anyOf: ['strategy.plan'] },
   { path: '/', element: <HomePage />, nav: { labelKey: 'nav.home', icon: House, order: 0, primary: true } },
@@ -492,6 +512,15 @@ export const featureRoutes: FeatureRoute[] = [
     anyOf: ['config.manage'],
     nav: { labelKey: 'nav.dataExport', icon: Archive, order: 907, group: 'admin' },
   },
+  // P25 match analysis
+  {
+    path: '/match-analysis',
+    element: <MatchListPage />,
+    anyOf: ['video.capture', 'video.view'],
+    nav: { labelKey: 'nav.matchAnalysis', icon: Radar, order: 63 },
+  },
+  { path: '/match-analysis/new', element: <NewMatchPage />, anyOf: ['video.capture'] },
+  { path: '/match-analysis/:id', element: <MatchPage />, anyOf: ['video.capture', 'video.view'] },
 ];
 
 export function canOpen(

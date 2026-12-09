@@ -61,6 +61,7 @@ import { SavedViews } from './modules/dashboards/saved-views';
 import { facilityRoutes } from './modules/facilities/routes';
 import { strategyRoutes } from './modules/strategy/routes';
 import { roadmapRoutes } from './modules/strategy/chat';
+import { wearableRoutes } from './modules/wearables/routes';
 import { FacilityMonitor } from './modules/facilities/service';
 import { dataQualityRoutes } from './modules/data-quality/routes';
 import { DataQualityService } from './modules/data-quality/service';
@@ -73,6 +74,9 @@ import { videoRoutes } from './modules/video/routes';
 import { drillRoutes } from './modules/drills/routes';
 import { handoverRoutes } from './modules/handovers/routes';
 import { PushUpCoach } from './modules/video/coaching';
+import { MatchService } from './modules/match/service';
+import { MatchCoach } from './modules/match/insights';
+import { matchRoutes } from './modules/match/routes';
 import { portalRoutes } from './modules/portal/routes';
 import { governanceRoutes } from './modules/governance/routes';
 import { masterDataRoutes } from './modules/admin/master/routes';
@@ -174,7 +178,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     whatsapp: adapters.whatsapp!,
   });
   const talentRunner = new TalentRunner(db, config);
-  const qr = new QrService(env.QR_SIGNING_SECRET);
+  const qr = new QrService(env.QR_SIGNING_SECRET, env.QR_WEB_ORIGIN);
   const narratives = new NarrativeService(
     db,
     policy,
@@ -245,6 +249,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       adapters.storage!,
       new PushUpCoach(db, env),
     ),
+    matches: new MatchService(db, policy, config, consent, new MatchCoach(db, env)),
     exportsService: new ExportService(
       db,
       policy,
@@ -332,6 +337,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(facilityRoutes);
       await api.register(strategyRoutes);
       await api.register(roadmapRoutes);
+      await api.register(wearableRoutes);
       await api.register(dataQualityRoutes);
       await api.register(reportRoutes);
       await api.register(exportRoutes);
@@ -339,6 +345,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(videoRoutes);
       await api.register(drillRoutes);
       await api.register(handoverRoutes);
+      await api.register(matchRoutes);
       await api.register(portalRoutes);
       await api.register(governanceRoutes);
       await api.register(masterDataRoutes);

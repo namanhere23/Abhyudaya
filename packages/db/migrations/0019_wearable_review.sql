@@ -1,0 +1,1 @@
+ALTER TABLE "wearable_connections" ADD COLUMN "review_pending" boolean DEFAULT false NOT NULL;

@@ -2,6 +2,9 @@
   "_note": "Permission matrix (PRD §20.3) extended with the platform's other capabilities. rule: own | inst | dist | div | state | self | read_only | own_only | approve | edit",
   "grants": {
     "handover.manage": { "coach": "own", "institution_head": "inst" },
+    "wearables.self": { "athlete": "self" },
+    "wearables.view": { "athlete": "self", "coach": "own" },
+    "wearables.cohort": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "strategy.chat": { "athlete": "self", "guardian": "self", "coach": "own", "institution_head": "inst", "district_officer": "dist", "division_officer": "div", "directorate": "state", "test_admin": "inst", "medical_staff": "inst", "sports_scientist": "state", "mis_admin": "state", "auditor": "read_only", "panel_member": "self" },
     "strategy.review": { "district_officer": "dist", "division_officer": "div", "directorate": "state" },
     "strategy.plan": { "coach": "own", "institution_head": "inst", "district_officer": "dist", "division_officer": "div", "directorate": "state" },

@@ -31,8 +31,8 @@ h1 span, .hi { font-weight: 400; color: #374151; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border: 0.75pt solid #6b7280; padding: 1.5mm 2mm; vertical-align: middle; }
 th { background: #f3f4f6; font-size: 9pt; text-align: start; }
-td.qr { width: 17mm; padding: 1mm; }
-td.qr svg { width: 15mm; height: 15mm; display: block; }
+td.qr { width: 22mm; padding: 1mm; }
+td.qr svg { width: 20mm; height: 20mm; display: block; }
 td.box { width: 22mm; }
 td.status { width: 30mm; font-size: 8pt; color: #6b7280; }
 .id { font-size: 8.5pt; color: #4b5563; }
@@ -51,7 +51,7 @@ export async function scoreSheetHtml(station: Station, qr: QrService): Promise<s
   for (const p of station.athletes)
     codes.set(
       p.id,
-      await QRCode.toString(qr.payload(p.humanId), { type: 'svg', errorCorrectionLevel: 'M', margin: 0 }),
+      await QRCode.toString(qr.journeyUrl(p.humanId), { type: 'svg', errorCorrectionLevel: 'M', margin: 4 }),
     );
   const day = formatDateIST(event.heldOn ?? event.scheduledOn);
   const method = event.timingMethod ? METHOD[event.timingMethod] : null;

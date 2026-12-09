@@ -65,6 +65,7 @@ two minutes.
 - [x] T01 client  - [x] T02 identity/governance  - [x] T03 registry  - [x] T04 training/assessment/video
 - [x] T05 remaining schemas  - [x] T06 migrations + helpers  - [x] T07 reference seed
 - [x] T08 demo seed + reset  - [x] T09 tests green
+- [x] Deploy seed follow-up. `db:seed:demo` preserves pre-existing records on reruns, including mixed demo and non-demo registry records.
 
 ## Known issues and next steps
 * Month partitioning of attendance/results (PRD §16.7) is documented for production Postgres; PGlite runs

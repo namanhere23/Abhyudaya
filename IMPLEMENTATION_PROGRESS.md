@@ -8,19 +8,19 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 95.1% |
-| Phases completed | 23 / 25 |
-| Tasks completed | 212 / 223 |
-| Tasks in progress | 9 |
+| Overall completion | 94.5% |
+| Phases completed | 23 / 27 |
+| Tasks completed | 223 / 236 |
+| Tasks in progress | 10 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 1001 passed / 0 failed (2026-12-09, P25 custom drills, Living Handover and filming) |
+| Tests (last full run) | 1025 passed / 0 failed (2026-12-09, Deployed QR journeys, wearables and match migrations) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
-## Phase 25 — Completed, 09-12-2026
+## Custom camera drills and handovers — 09-12-2026
 
-Custom camera drills, Living Handover and the presentation updates are ready for filming. The [chaptered jury video](docs/media/Abhyudaya-jury-walkthrough.mp4) and [recording guide](docs/recording-walkthrough.md) cover the two new features and existing role journeys. The [phase checklist](implementation/PHASE_25.md) records implementation and verification scope.
+Custom camera drills, Living Handover and the presentation updates are ready for filming. The [chaptered jury video](docs/media/Abhyudaya-jury-walkthrough.mp4) and [recording guide](docs/recording-walkthrough.md) cover the two new features and existing role journeys. The [phase checklist](implementation/PHASE_30.md) records implementation and verification scope.
 
 ## Spoken training sessions
 
@@ -137,8 +137,17 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-09 | Web Meta session entry and template selection | 968 | 0 | All 149 Vitest files and both coach Playwright workflows passed. In Chrome, live Meta transcribed an English clip and drafted the corrected English and mixed Hindi/Hinglish text as 45 minutes at effort 8 and 90 minutes at effort 7. Switching templates kept the selection visible. Drafting made no session saves. Workspace type checks, lint and the 246.8 KB gzipped first-load bundle passed. |
 | 2026-12-09 | Web session clarification chat | 981 | 3 | Full shared-checkout run across 154 files during concurrent development. All three initial failures outside session entry passed on rerun (12 tests). The 53 focused checks, including four new chat checks collected after the full run began, and both coach browser workflows passed. Chrome verified 18 roster selections after confirmation, and an isolated Fastify and live Meta run verified the Hindi effort reply. Workspace type checks and scoped lint passed. |
 | 2026-12-09 | P25 custom drills, Living Handover and filming | 1001 | 0 | Full Vitest run across 158 files. All 35 browser stories passed on fresh demo data. All seven role audits completed across 344 route and viewport checks. Final live district p95 was 125 ms against 400 ms. Workspace typechecks, lint and Android export passed. Production first-load JS was 246.2 KB gzipped against 250 KB. |
+| 2026-12-08 | Wearable pilot regression | 955 | 0 | 155 Vitest files with two workers. The focused run passed 17 wearable tests including OAuth, Android replay and offline erasure, plus four progress-tracker checks. All 29 runnable Playwright checks passed across the original run and targeted rerun, with 7 opt-in screenshots skipped. The production web entry measured 244.2 KB (budget 250 KB). An athlete downloaded a 12,961-byte PDF on the running local demo at 390 px without horizontal overflow. |
+| 2026-12-09 | Athlete profile fitness tracker | 959 | 0 | 156 Vitest files passed. All 30 runnable Playwright checks passed, including the coach profile on a phone and the athlete portal. Seven optional screenshots were skipped. Workspace types, lint and production web build passed. |
+| 2026-12-09 | QR journey links | 961 | 0 | All 156 Vitest files and 32 runnable browser checks passed. Seven optional screenshot checks were skipped. Workspace types, lint and production build passed. Rendered athlete and coach cards independently decoded to working signed URLs. |
+| 2026-12-09 | Hosted QR release before match integration | 973 | 0 | Full suite across 158 files. All 32 runnable browser checks passed, including sign-in after a scan for each card type and the wearable views. Seven optional screenshot checks were skipped. |
+| 2026-12-09 | Deployed QR journeys, wearables and match migrations | 1025 | 0 | All 166 Vitest files passed. The final integration also passed four phone browser scenarios, workspace type checks, lint and the production build. First-load JS measured 249.3 KB gzipped. On Render, both synthetic cards decoded and opened the correct dated history after a fresh sign-in. The assigned demo coach could load the athlete's tracker. |
 
 ## Phase log
+
+Hosted QR follow-up. Cards use the public Render homepage with the signed journey in its URL fragment. Both rendered demo cards decoded to the public host. After the match-analysis merge, 85 focused checks passed, including database upgrades from the deployed match and local wearable histories.
+
+P03 deployment seed follow-up (2026-12-08). The demo seed applies migrations and reference updates on deploy, then loads the synthetic dataset only when it is absent. Verified first-run and rerun CLI behavior on a disposable PGlite database. A regression test reproduced the Render foreign key error in the explicit reset and confirmed that a rerun preserves the demo institution and its real coach. Database type checking and lint for the changed files passed.
 
 ### Implementation — Mobile PIN redesign
 
@@ -340,6 +349,7 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P07-T10 | Web registry screens | ✅ |
 | P07-T11 | Mobile registry screens and QR scan | ✅ |
 | P07-T12 | Tests | ✅ |
+| P07-T13 | Scannable links to athlete and coach journeys | ✅ |
 
 ### P08 — Training log and voice entry
 | Task | Title | Status |
@@ -480,7 +490,10 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P18-T06 | Sprint timing | ✅ |
 | P18-T07 | Video assets, consent, retention, access log, review tool | ✅ |
 | P18-T08 | Mobile capture path | ✅ |
+| P18-T08 follow-up | Live on-device rep tracking and publication on Stop | ✅ |
 | P18-T09 | Tests | ✅ |
+
+Live push-up and curl-up capture passed 46 focused tests, including ordinary Stop requests, duplicate submissions, offline retries and interrupted tracking. The Android camera module packaged successfully, both mobile JavaScript bundles exported, and workspace type checks and lint passed. Native iOS compilation and field accuracy testing remain open.
 
 ### P19 — Athlete/guardian portal, privacy and administration
 | Task | Title | Status |
@@ -564,13 +577,46 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P24-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
 | P24-T04 | Regression and browser validation | ✅ |
 
-### P25 — Custom camera drills, coach handovers and demonstration readiness
+### P25 — Match analysis from one fixed camera
 
 | Task | Title | Status |
 | --- | --- | --- |
-| P25-T01 | Implementation plan and storage migration | ✅ |
-| P25-T02 | Custom drill builder, recording, scoring and replay | ✅ |
-| P25-T03 | Scoped coach handovers and evidence questions | ✅ |
-| P25-T04 | Page highlights and plain-language presentation | ✅ |
-| P25-T05 | Rehearsal workspace, browser journeys and regression | ✅ |
-| P25-T06 | Learn a reusable exercise from a coach video and check a separate athlete video | 🟦 In progress |
+| P25-T01 | Court mapping and camera recovery | ✅ |
+| P25-T02 | Player tracking, linking, movement and heatmaps | ✅ |
+| P25-T03 | Ball and shuttle flights, events, shots and rallies | ✅ |
+| P25-T04 | Data model, migration and reference configuration | ✅ |
+| P25-T05 | Match analysis API with consent, scope, confirmation and purge | ✅ |
+| P25-T06 | Match findings and Meta coaching insights (English and Hindi) | ✅ |
+| P25-T07 | Browser detection pipeline | ✅ |
+| P25-T08 | Web workflow: court marking, player labels, results and insights | ✅ |
+| P25-T09 | Tests, checks and documentation | 🟦 |
+
+P25 is local and uncommitted, awaiting review. Focused suites pass: core match 30, web match 11, API match 9,
+i18n and scripts 11. All workspace type checks, repo ESLint and Prettier on the touched files pass. The
+first full run of the working tree had 941 passed / 2 failed. That run predates the final display fixes.
+Seven files failed in it: the progress counter, fixed after this phase was added; four API suites whose
+setup hooks timed out while a type check ran alongside, which pass on their own (53/53); and the landing
+tests, which pass with Vite's parent-folder PostCSS lookup disabled (16/16). On this machine Vite finds a
+stray `postcss.config.cjs` above the repository. The final full rerun was stopped by low system memory and
+is still owed, so T09 stays in progress. A browser check on a throwaway demo database covered desktop,
+phone, dark and Hindi, and the fixes it prompted are in. One live Meta call wrote pseudonymised coaching
+notes. Details: `implementation/PHASE_25.md`.
+
+### P29 — Wearable intelligence pilot
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P29-T01 | Consent, ingestion, athlete and coach analysis, and software regression | ✅ |
+| P29-T02 | Field validation with an adult athlete, physical tracker and live provider account | ⬜ |
+| P29-T03 | Athlete-profile tracker histories, personal comparisons and sharing enforcement | ✅ |
+
+### P30 — Custom camera drills, coach handovers and demonstration readiness
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P30-T01 | Implementation plan and storage migration | ✅ |
+| P30-T02 | Custom drill builder, recording, scoring and replay | ✅ |
+| P30-T03 | Scoped coach handovers and evidence questions | ✅ |
+| P30-T04 | Page highlights and plain-language presentation | ✅ |
+| P30-T05 | Rehearsal workspace, browser journeys and regression | ✅ |
+| P30-T06 | Learn a reusable exercise from a coach video and check a separate athlete video | 🟦 In progress |

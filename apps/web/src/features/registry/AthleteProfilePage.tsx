@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
-import { ageInYears } from '@khel/core';
+import { ageInYears, journeyPath } from '@khel/core';
 import { Breadcrumbs } from '../../components/ui/misc';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/StatusChip';
@@ -14,6 +14,8 @@ import { ConsentSection, EnrolmentsSection, GuardiansSection, IdCardSection } fr
 import { ConsentBadge, pick, useLang } from './shared';
 
 // P11: the athlete dashboard, goals with the roadmap, and history.
+const JourneyTab = lazy(() => import('./JourneyTab'));
+const WearablesPage = lazy(() => import('../wearables/WearablesPage'));
 const profile = () => import('../athlete-profile');
 const HandoverTab = lazy(() => import('../handovers/HandoverTab'));
 const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
@@ -100,6 +102,28 @@ export function AthleteProfilePage() {
               </Suspense>
             ),
           },
+          {
+            value: 'journey',
+            label: t('journey.title'),
+            content: (
+              <Suspense fallback={<Skeleton className="h-48" />}>
+                <JourneyTab key={a.id} athlete={a} />
+              </Suspense>
+            ),
+          },
+          ...(can('wearables.view') !== undefined
+            ? [
+                {
+                  value: 'tracker',
+                  label: t('wearable.tab'),
+                  content: (
+                    <Suspense fallback={<Skeleton className="h-64" />}>
+                      <WearablesPage athleteId={a.id} />
+                    </Suspense>
+                  ),
+                },
+              ]
+            : []),
           {
             value: 'summary',
             label: t('profile.tabs.summary'),
@@ -237,7 +261,7 @@ export function AthleteProfilePage() {
           {
             value: 'card',
             label: t('registry.tabs.card'),
-            content: <IdCardSection kind="athlete" id={a.id} humanId={a.humanId} />,
+            content: <IdCardSection kind="athlete" id={a.id} humanId={a.humanId} journeyUrl={a.journeyUrl ?? journeyPath(a.qrPayload)} />,
           },
         ]}
       />

@@ -1,13 +1,27 @@
 import { createHmac } from 'node:crypto';
 import QRCode from 'qrcode';
-import { formatDateIST, formatQrPayload, parseQrPayload, qrSigningInput, type Sex } from '@khel/core';
+import {
+  formatDateIST,
+  formatQrPayload,
+  journeyPath,
+  parseQrPayload,
+  qrSigningInput,
+  type Sex,
+} from '@khel/core';
 import { safeEqualHex } from '../../lib/canonical';
 
 const SIG_LENGTH = 16;
 
 /** Signs and checks ID-card QR codes (FR-REG-02). The secret comes from QR_SIGNING_SECRET. */
 export class QrService {
-  constructor(private readonly secret: string) {}
+  constructor(
+    private readonly secret: string,
+    private readonly webOrigin: string,
+  ) {}
+
+  journeyUrl(humanId: string): string {
+    return new URL('/#' + journeyPath(this.payload(humanId)), this.webOrigin).href;
+  }
 
   private sign(humanId: string): string {
     return createHmac('sha256', this.secret)
@@ -57,7 +71,7 @@ const FONT = "'Noto Sans','Noto Sans Devanagari','Nirmala UI',Mangal,sans-serif"
  */
 export async function cardSvg(c: CardData): Promise<string> {
   const qr = (
-    await QRCode.toString(c.qrPayload, { type: 'svg', errorCorrectionLevel: 'M', margin: 0 })
+    await QRCode.toString(c.qrPayload, { type: 'svg', errorCorrectionLevel: 'M', margin: 4 })
   ).replace('<svg ', '<svg x="596" y="150" width="230" height="230" ');
   const role = c.kind === 'athlete' ? ['Athlete', 'खिलाड़ी'] : ['Coach', 'प्रशिक्षक'];
   const line = (y: number, label: string, value: string) =>
@@ -86,8 +100,8 @@ export async function cardSvg(c: CardData): Promise<string> {
 ${c.nameHi ? `<text x="32" y="192" font-size="28" fill="#0f172a">${esc(c.nameHi)}</text>` : ''}
 <text x="32" y="234" font-size="26" font-weight="700" fill="#1e3a8a" letter-spacing="1">${esc(c.humanId)}</text>
 ${rows.join('\n')}
-${qr}
-<text x="711" y="412" font-size="15" fill="#475569" text-anchor="middle">Scan to verify · सत्यापन हेतु स्कैन करें</text>
+<a href="${esc(c.qrPayload)}">${qr}</a>
+<text x="711" y="412" font-size="15" fill="#475569" text-anchor="middle">Scan journey · सफ़र देखें</text>
 <text x="32" y="512" font-size="15" fill="#64748b">If found, return to the centre named above · मिलने पर ऊपर लिखे केंद्र को लौटाएँ</text>
 </svg>`;
 }

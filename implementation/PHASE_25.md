@@ -1,30 +1,133 @@
-# Phase 25 — Custom camera drills, coach handovers and demonstration readiness
+# Phase 25 — Match analysis from one fixed camera
 
-Requested 09-12-2026. Deliver through the existing web console, shared API, analytics and permission system. The responsive web console is the recording surface. Mobile should retain camera capture and receive the presentation and language updates.
+Turns a fixed-camera clip of a court match into movement, ball and rally evidence: player tracking, distance,
+speed, court-coverage heatmaps, ball or shuttle flights with height where the camera allows it, hits, shot
+types and rallies. It follows the approach of single-camera padel analytics (person detection, tracking,
+court homography, 3D ball fitting, pose-based shots), rebuilt on Apache-2.0/MIT components because the PRD
+rejects Ultralytics YOLO for its AGPL licence (PRD §14, pose model choice).
 
-1. **Teach the camera.** Add a typed, bounded drill language for ordered phases, joint angles, relative landmark positions, combined conditions, hold times and repeated movements. Compile the coach's English or Hindi description using the configured server-side language model. Provide an editable rule builder, explicit clarification and handling for movements the available camera landmarks cannot measure. Never execute generated code. Evaluate timed landmarks in the shared core, distinguish poor tracking from a failed attempt, and expose attempt-level evidence. Allow upload/capture, replay, revision, rescoring the same recording and saving a reusable drill.
-2. **Living Handover.** On an athlete profile, assemble permitted dated facts and outgoing coach observations, tried approaches and open questions. Save drafts and approved handovers in PostgreSQL. Allow a currently authorized incoming coach to review, ask questions with source references, and acknowledge a handover. Recheck athlete scope and purpose-specific consent for each read and write. Limit what goes to an external language model and identify fallback and missing information. Keep personal coach reviews and medical notes private.
-3. **Integrate for filming.** Register both features in the existing API, client, schema, bilingual resources and coach navigation. Generate one migration after both schemas are ready. Use a consented test athlete or clearly marked demo material. Add a short recording walkthrough with exact entry points and a fallback path for provider or camera problems.
-4. **Refresh the presentation.** Use the existing sports-console typography, warm paper/charcoal themes, strong metric numerals and team accent colours. Put meaningful charts, recent results, awards or other area-specific information first on data pages. Use a compact IST date and context on task and form screens. Apply the shared treatment to nested pages and mobile, preserve keyboard and small-screen layouts, and simplify user-facing language in both locales.
-5. **Verify the release.** Test scoring boundaries, low visibility, revisions, authorization, persistence, citations and failure states. Exercise both browser journeys, the older demo stories, desktop and phone layouts. Run the complete Vitest and Playwright suites, typechecks, lint and the production web build. Record the results and identify the checks that require real athletes.
+Scope is Release 3 territory (Centre of Excellence video analytics, FR-VID-07), delivered as a pilot tool:
+every number is a proposal until a coach confirms the analysis, and shot labels follow the PRD rule that
+video measures and does not judge.
 
-Implementation spans `packages/core`, `packages/db`, `packages/api-client`, `packages/i18n`, `apps/api/src/modules`, `apps/web/src`, `apps/mobile/src`, and `e2e`.
+## Design
 
-## Delivered for the recording
+* **Hybrid pipeline (one analytics implementation).** The browser runs inference only: MediaPipe person
+  detection, MediaPipe Pose on each player crop and a colour-and-motion ball detector. It produces compact
+  per-frame observations (foot point, apparent height, six pose points, ball point). Everything after that is
+  pure TypeScript in `packages/core/src/match`, and the server recomputes the stored analysis from the
+  observations with the same functions, as it already does for jump, reps and sprint.
+* **Video never leaves the device.** Only observations, calibration clicks and player labels are sent.
+* **Court mapping.** The coach clicks 4–8 court keypoints. A normalised DLT homography maps the image to
+  court metres; with the principal point at the image centre and square pixels, the same homography yields
+  the focal length, rotation and position of the camera, which enables 3D flight fitting. A mirrored click
+  order or a degenerate view switches 3D off and keeps the 2D results.
+* **Players.** A ByteTrack-style tracker (two-stage IoU association, Hungarian matching) runs on court-gated
+  detections, so people on neighbouring courts and spectators are dropped. Tracklets are linked into the
+  configured number of players by continuity, speed limits and shirt colour; chains seen mostly outside the
+  court (umpires, coaches at the side) are dropped, and teams come from the side of the net early in the
+  clip. People are detected every few frames (`personEvery`) and spread back to the analysed rate. Positions
+  are smoothed before distance and speed are computed.
+* **Ball and shuttle.** Candidates are chained by constant-velocity prediction, outliers removed and short
+  gaps filled. Stretches that do not move like a ball in flight are dropped: in flight the on-screen velocity
+  changes little from frame to frame, while a chain of random blobs (players between rallies, the crowd)
+  changes it at nearly every point (`flightMaxKick`, `erraticRunPoints`, `minFlightPoints`). Sharp direction changes are events: near a player's wrist they are hits, elsewhere bounces
+  (ball sports) or net contacts. Each flight between events is fitted in 3D with gravity (and quadratic air
+  drag for a shuttle) by Levenberg–Marquardt, anchored at the hitter, the floor or the receiver.
+* **Shots and rallies.** Rules from config: serve (first hit), overhead (racket wrist above the head),
+  smash (overhead with a fast, downward flight), volley (no bounce before the hit, bounce sports only),
+  forehand/backhand (racket wrist on the racket-shoulder side or across the body). Rallies are separated by
+  ball inactivity.
+* **Privacy.** Linked athletes need video consent and must be in the user's scope; anyone else stays an
+  anonymous player (P1…P12). No face recognition: identity comes only from the coach's labels. Analyses
+  expire with the video retention period and links are removed when consent is withdrawn.
+* **Insights.** Deterministic findings are always produced. With `META_API_KEY` set, the Meta model writes
+  pseudonymised coaching advice in English or Hindi from the measured facts only.
 
-- The drill editor and replay are available at `/drills`. The model can combine tests on all 33 tracked landmarks, specify simultaneous or ordered positions, add a hold and set a repetition goal with a deadline. Each attempt has a time, an outcome and a replay position. A coach can edit a rule and score the same footage again.
-- Living Handover is a tab on the athlete profile. Coaches write private drafts and approve a version to share. Readers see what worked, what was tried and what to check next. Questions return dated excerpts with source links, and the reader can mark the published note as read.
-- The console and mobile show the local date and role-specific highlights. The roster summarizes the currently loaded rows, the dashboard opens on the trend chart, and achievements open on the level and badge cabinet.
-- The [jury walkthrough](../docs/media/Abhyudaya-jury-walkthrough.mp4) contains five chapters. The [filming guide](../docs/recording-walkthrough.md) includes the two new features, the existing feature inventory, persona selection, and commands to reproduce the recordings.
+## Owned paths
 
-## Verification scope
+`packages/core/src/match/**`, `packages/db/src/schema/match.ts`, the phase migration,
+`apps/api/src/modules/match/**`, `packages/api-client/src/match.ts`, `apps/web/src/features/match/**`.
+Shared registration lines: core and schema indexes, `app.ts`, `types.ts`, `server.ts`, scheduler extras,
+api-client index, web routes and navigation, i18n JSON, `config.json`.
 
-### Two-video exercise check
+## Tasks
 
-1. Use the browser pose tracker to find a complete example repetition in the coach's recording. Let the coach choose the start and end of another repetition and review the learned movement.
-2. Save the learned positions to the existing private drill collection. Open a saved exercise directly for an athlete, check video consent, and score an independent recording using the saved settings.
-3. Show matching, missed, incomplete and unclear attempts with times and the joint or movement to review. Test save/reload, different people and speeds, incomplete movement, and poor tracking.
+| Task | Title |
+| --- | --- |
+| P25-T01 | Court mapping and camera recovery |
+| P25-T02 | Player tracking, linking, movement and heatmaps |
+| P25-T03 | Ball and shuttle flights, events, shots and rallies |
+| P25-T04 | Data model, migration and reference configuration |
+| P25-T05 | Match analysis API with consent, scope, confirmation and purge |
+| P25-T06 | Match findings and Meta coaching insights (English and Hindi) |
+| P25-T07 | Browser detection pipeline |
+| P25-T08 | Web workflow: court marking, player labels, results and insights |
+| P25-T09 | Tests, checks and documentation |
 
-Live model checks covered an English squat rule, a Hindi revision that changed its hold, a five-squat target in 30 seconds, a request for force measurement, and a handover answer backed by an original coaching note. Chrome exercised both camera capture and file upload with calibration footage. The jury example uses an illustrated push-up. Accuracy on physical athletes remains a field-validation task.
+## Validation gates before pilot use
 
-The seven-role visual audit inspected 344 page and viewport combinations across 49 URLs. All main views were populated and had a heading. The Facilities page received a phone overflow fix and passed direct checks for each affected role. Independent checks on six athlete profiles, twelve history charts and five squad dashboard charts confirmed finite drawing coordinates. The Android export completed. On mobile, the two new features open the responsive web console from the athlete screen.
+Synthetic tests prove the maths; field accuracy is unproven until these pass on local footage
+(fixed tripod 2.5–4 m high behind the baseline, whole court in frame, 1080p, ≥ 30 fps):
+
+* Distance within 5% of a measured walking path; peak speed within 0.5 m/s of timing gates.
+* Rally boundaries: F1 ≥ 0.95 against hand-marked rallies.
+* Hit detection recall ≥ 0.9; shot-type accuracy ≥ 85% against coach labels, reported by sex and age band.
+* Shuttle or ball height within 0.5 m at the net crossing against a second, side-on camera.
+
+Until then `video.match_pilot` stays `true`, so every result says its numbers are estimates not yet checked
+against measured footage; an administrator switches it off in the admin console once the gates pass.
+
+## Verification (09-12-2026)
+
+| Check | Result |
+| --- | --- |
+| Core match maths (`packages/core/src/match`) | 30 passed |
+| Web match feature (browser pipeline 7, screens 4) | 11 passed |
+| Match API (scope, consent, recompute, freeze, purge, insights) | 9 passed |
+| i18n and progress scripts | 11 passed |
+| Type checks (all workspaces), repo ESLint, Prettier on touched files | clean |
+| First full regression of the working tree | 941 passed / 2 failed / 48 skipped; 7 of 157 files failed (see below) |
+| Final full regression | stopped by low system memory; still owed |
+
+The first full run predates the final display fixes and the pilot switch. Its seven failed files:
+
+* The progress-file counter: fixed by counting this phase (25 phases, 227 tasks).
+* Four API suites (alerts, coaching, talent, stress test): their setup hooks timed out while a full type
+  check ran alongside. Run on their own they pass (53/53).
+* The landing page tests (two files): Vite finds a stray `postcss.config.cjs` in the folder above the
+  repository and fails to load `autoprefixer`. `vite.config.ts` has `css: { postcss: {} }` against this;
+  `apps/web/vitest.config.ts` does not. With that line added for one run, they pass (16/16).
+
+Browser check: an isolated API and web server ran on a throwaway demo database, deleted afterwards, with
+in-memory SMS, WhatsApp and email. Two synthetic singles matches were saved through the API: 6 rallies and
+14 rallies. The check covered:
+
+* the results page at 1440 and 375 px, in the dark theme and in Hindi;
+* the list page, the first wizard step and the players editor;
+* the heatmap tooltip.
+
+It led to these fixes:
+
+* Rallies were numbered from 2.
+* Value labels crowded the rally bars on phones.
+* The shot chart listed P2 first.
+* The P1/P2 key repeated under itself.
+* Units bypassed i18n.
+* The footer wording was ambiguous.
+* Heatmap tiles were small and misaligned.
+* The promised pilot notice did not exist. It is now the `video.match_pilot` setting.
+
+One live call to the coaching model (`muse-spark-1.3`) wrote grounded, pseudonymised notes for both players.
+
+Known limits:
+
+* Synthetic flights have no air drag.
+* About 0.2 m/s of phantom speed comes from ±3 px foot jitter at the far baseline.
+* The ball detector is a greedy colour-and-motion heuristic; rackets can pass for shuttles.
+* Processing runs at playback speed or slower.
+* Frames the browser does not present are skipped.
+* Player pictures never leave the device, so they are not stored.
+* The MediaPipe models load from Google's servers (configurable in `video.match_detection`).
+* Rally code assumes `personEvery` ≤ 5.
+* Women's kabaddi and volleyball courts are not seeded.

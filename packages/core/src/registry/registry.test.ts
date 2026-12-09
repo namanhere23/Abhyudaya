@@ -3,7 +3,7 @@ import { formatHumanId } from '../ids/human-id';
 import { activePurposes, allowsPurpose, consentStatusOf } from './consent';
 import { parseCsv, toCsv } from './csv';
 import { facilityIndex, type ConditionScores } from './facility-index';
-import { formatQrPayload, parseQrPayload } from './qr';
+import { formatQrPayload, journeyPath, parseQrPayload } from './qr';
 
 const SCORES: ConditionScores = { good: 1, fair: 0.6, poor: 0.3, unavailable: 0 };
 const ATHLETICS = [
@@ -17,7 +17,11 @@ const ATHLETICS = [
 
 describe('Facility Index (PRD 15.9)', () => {
   it('is 100 with every requirement met in good condition', () => {
-    const inv = ATHLETICS.map((r) => ({ facilityTypeCode: r.facilityTypeCode, count: r.minCount, condition: 'good' as const }));
+    const inv = ATHLETICS.map((r) => ({
+      facilityTypeCode: r.facilityTypeCode,
+      count: r.minCount,
+      condition: 'good' as const,
+    }));
     expect(facilityIndex(inv, ATHLETICS, SCORES)).toMatchObject({ index: 100, missing: [] });
   });
 
@@ -56,6 +60,18 @@ describe('Facility Index (PRD 15.9)', () => {
 
 describe('QR payload', () => {
   const id = formatHumanId('athlete', 254, 2026);
+  it('reads linked athlete and coach cards while preserving the original signed payload', () => {
+    for (const kind of ['athlete', 'coach'] as const) {
+      const humanId = formatHumanId(kind, 34, 2026),
+        token = formatQrPayload(humanId, 'abcDEF123_-x');
+      for (const entry of ['', '/#']) {
+        expect(parseQrPayload('https://sports.example' + entry + journeyPath(token))).toEqual(parseQrPayload(token));
+      }
+    }
+    expect(parseQrPayload('https://sports.example/journey/%zz')).toBeNull();
+    expect(parseQrPayload('https://sports.example/#/journey/%zz')).toBeNull();
+    expect(parseQrPayload('https://sports.example/#//outside.example')).toBeNull();
+  });
   it('round-trips and rejects a wrong check digit or foreign text', () => {
     expect(parseQrPayload(formatQrPayload(id, 'abcDEF123_-x'))).toEqual({ humanId: id, sig: 'abcDEF123_-x' });
     const wrong = id.slice(0, -1) + String((Number(id.at(-1)) + 1) % 10);
@@ -70,7 +86,12 @@ describe('consent', () => {
     const records = [
       { purposes: ['development_monitoring' as const], withdrawnPurposes: [], givenAt: at('2025-01-01') },
       {
-        purposes: ['development_monitoring' as const, 'video' as const, 'external_sharing' as const, 'guardian_messages' as const],
+        purposes: [
+          'development_monitoring' as const,
+          'video' as const,
+          'external_sharing' as const,
+          'guardian_messages' as const,
+        ],
         withdrawnPurposes: [],
         givenAt: at('2026-01-01'),
       },

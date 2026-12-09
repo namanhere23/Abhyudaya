@@ -5,7 +5,7 @@ import type { DbHandle } from './client';
 import { hashPassword, verifyPassword } from './crypto';
 import * as s from './schema';
 import { loadReferenceFile, seedReference } from './seed/reference';
-import { seedDemo } from './seed/demo/generate';
+import { ensureDemo, seedDemo } from './seed/demo/generate';
 import { hasDemoData, resetDemo } from './seed/reset';
 import { createTestDb } from './testing';
 
@@ -312,6 +312,44 @@ describe('demo seed', () => {
     await expect(seedDemo(h.db, { scale: 0.05, attendanceWeeks: 1, today: TODAY })).rejects.toThrow(
       /already loaded/,
     );
+  });
+
+  it('leaves existing demo data and a real coach at a demo institution intact on redeploy', async () => {
+    const handle = await createTestDb();
+    try {
+      const options = { scale: 0.05, attendanceWeeks: 1, today: TODAY };
+      expect(await ensureDemo(handle.db, options)).toMatchObject({ institutions: expect.any(Number) });
+
+      const [demoCoach] = await handle.db.select().from(s.coaches).where(eq(s.coaches.isDemo, true)).limit(1);
+      const [realCoach] = await handle.db
+        .insert(s.coaches)
+        .values({
+          ...demoCoach!,
+          id: uuidv7(),
+          humanId: formatHumanId('coach', 99_001, 2026),
+          userId: null,
+          isDemo: false,
+          serverSeq: null,
+        })
+        .returning();
+
+      // The old deploy ran this reset before seeding. The FK protects the real coach's institution.
+      await expect(resetDemo(handle.db)).rejects.toMatchObject({
+        cause: { code: '23503', constraint: 'coaches_primary_institution_id_institutions_id_fk' },
+      });
+      expect(await ensureDemo(handle.db, options)).toBeNull();
+
+      const coaches = await handle.db.select().from(s.coaches).where(eq(s.coaches.id, realCoach!.id));
+      expect(coaches).toEqual([realCoach]);
+      const institutions = await handle.db
+        .select({ isDemo: s.institutions.isDemo })
+        .from(s.institutions)
+        .where(eq(s.institutions.id, realCoach!.primaryInstitutionId));
+      expect(institutions).toEqual([{ isDemo: true }]);
+      expect(await count(handle, 'coaches', `id = '${demoCoach!.id}'`)).toBe(1);
+    } finally {
+      await handle.close();
+    }
   });
 
   it('reset removes demo rows only, keeps the audit log and the demo can be regenerated', async () => {

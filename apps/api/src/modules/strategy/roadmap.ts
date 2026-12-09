@@ -15,12 +15,13 @@ import {
 import { translate, type Lang } from '@khel/i18n';
 import type { AuthUser } from '../../policy/types';
 import { roadmapRoster } from '../registry/roadmap-roster';
+import { wearableFollowups } from '../wearables/planning';
 import { planningMarks, planningSubject } from '../competition/strategy-reads';
 import type { RoadmapMeet } from '../competition/roadmap-calendar';
 
 type Services = FastifyInstance['services'];
 export async function makeRoadmap(
-  { db, policy, config, env }: Services,
+  services: Services,
   user: AuthUser,
   meet: RoadmapMeet,
   target: number,
@@ -28,6 +29,7 @@ export async function makeRoadmap(
   focus: RoadmapFocus,
   summaryOnly = false,
 ): Promise<Roadmap> {
+  const { db, policy, config, env } = services;
   const L = (k: string, p?: Record<string, string | number>) => translate(lang, 'roadmap.' + k, p);
   const personal = user.role === 'athlete' || user.role === 'guardian';
   const caps = await policy.capabilitiesFor(user.role);
@@ -212,12 +214,15 @@ export async function makeRoadmap(
       ' ' +
       L('noOdds'),
   };
-  const sections =
+  const sections: RoadmapSection[] =
     focus === 'schedule'
       ? [timeline, evidence, pairings, scope]
       : focus === 'coaches'
         ? [pairings, evidence, timeline, scope]
         : [evidence, pairings, timeline, scope];
+  if (!summaryOnly && detail && await wearableFollowups(services, user, people.map(p => p.id))) {
+    sections.push({ title: translate(lang, 'wearable.review'), text: translate(lang, 'wearable.reviewText') });
+  }
   return {
     title: L(personal ? 'personalTitle' : 'report'),
     competition: (lang === 'hi' ? meet.nameHi : null) ?? meet.name,

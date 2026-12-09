@@ -41,6 +41,7 @@ export interface ChartProps {
   height?: number;
   /** File name (without extension) for the CSV export. */
   exportName?: string;
+  allowExport?: boolean;
 }
 
 /** Every chart: finding as title, definition, freshness, table view and CSV export (PRD §13.6). */
@@ -52,6 +53,7 @@ export function Chart({
   dataAsOf,
   height = 300,
   exportName,
+  allowExport = true,
 }: ChartProps) {
   const { t } = useTranslation();
   const [asTable, setAsTable] = useState(false);
@@ -91,14 +93,14 @@ export function Chart({
           >
             {asTable ? t('common.viewAsChart') : t('common.viewAsTable')}
           </Button>
-          <Button
+          {allowExport && <Button
             variant="ghost"
             size="sm"
             icon={<Download aria-hidden className="size-4" />}
             onClick={() => downloadCsv(spec.table, exportName ?? title)}
           >
             {t('chart.exportCsv')}
-          </Button>
+          </Button>}
         </div>
       </header>
       <div className="px-2 pt-2 pb-3 sm:px-3">

@@ -6,6 +6,11 @@
       "ready":{"match":"all","conditions":[{"measure":"angle","a":"shoulder","b":"elbow","c":"wrist","compare":"atLeast","value":150}]},
       "steps":[{"match":"all","conditions":[{"measure":"angle","a":"shoulder","b":"elbow","c":"wrist","compare":"atMost","value":90}],"holdMs":1000}]
     } },
+    { "key": "feature.wearables", "category": "features", "value": false, "description": "Enable adult wearable collection at approved pilot institutions" },
+    { "key": "wearables.sleep_comparison", "category": "analytics", "value": {"days":84,"pairs":12,"weeks":6}, "description": "Exploratory prior-day sleep vs same-protocol mark window and coverage gates" },
+    { "key": "wearables.retention_days", "category": "privacy", "value": 180, "description": "Retained calendar days of daily tracker measurements, including today" },
+    { "key": "wearables.sources", "category": "integrations", "value": {"file":true,"healthConnect":false,"googleHealth":false}, "description": "Allow collection from each live tracker source at enabled institutions" },
+    { "key": "wearables.analysis", "category": "analytics", "value": {"days":28,"minDays":14,"minCell":5}, "description": "Prior calendar days, minimum baseline coverage and minimum publishable cohort" },
     { "key": "strategy.meet_programs", "category": "competition", "value": {}, "description": "Organizer event rules keyed by approved competition ID. Each program has programComplete and categories with eventId, ageCategory, sex, bornFrom, bornThrough, entryLimit, awards, reference and source." },
     { "key": "feature.strategy", "category": "features", "value": false, "description": "Competition planning pilot outside demo mode" },
     { "key": "strategy.pilot_positions", "category": "features", "value": [], "description": "Authorized position IDs enrolled in the competition planning pilot" },
@@ -548,6 +553,279 @@
         "version": "mediapipe-pose-lite-1"
       },
       "description": "Pose model the browser review tool downloads; the version is stored with every analysis"
+    },
+    {
+      "key": "video.match_courts",
+      "category": "video",
+      "value": {
+        "BADMINTON_DOUBLES": {
+          "sport": "BADMINTON",
+          "name": "Badminton (doubles)",
+          "nameHi": "बैडमिंटन (युगल)",
+          "width": 6.1,
+          "length": 13.4,
+          "netHeight": 1.524,
+          "projectile": "shuttle",
+          "bounces": false,
+          "shotRules": "racket",
+          "playersPerSide": 2,
+          "inBounds": [0, 0, 6.1, 13.4],
+          "keypoints": {
+            "nearLeft": [0, 0],
+            "nearRight": [6.1, 0],
+            "farRight": [6.1, 13.4],
+            "farLeft": [0, 13.4],
+            "nearServiceLeft": [0, 4.72],
+            "nearServiceRight": [6.1, 4.72],
+            "farServiceRight": [6.1, 8.68],
+            "farServiceLeft": [0, 8.68],
+            "nearServiceCentre": [3.05, 4.72],
+            "farServiceCentre": [3.05, 8.68],
+            "nearBaseCentre": [3.05, 0],
+            "farBaseCentre": [3.05, 13.4]
+          },
+          "calibration": [
+            "nearLeft",
+            "nearRight",
+            "farRight",
+            "farLeft",
+            "nearServiceLeft",
+            "nearServiceRight",
+            "farServiceRight",
+            "farServiceLeft",
+            "nearServiceCentre",
+            "farServiceCentre"
+          ],
+          "lines": [
+            [0, 0, 6.1, 0],
+            [6.1, 0, 6.1, 13.4],
+            [6.1, 13.4, 0, 13.4],
+            [0, 13.4, 0, 0],
+            [0.46, 0, 0.46, 13.4],
+            [5.64, 0, 5.64, 13.4],
+            [0, 0.76, 6.1, 0.76],
+            [0, 12.64, 6.1, 12.64],
+            [0, 4.72, 6.1, 4.72],
+            [0, 8.68, 6.1, 8.68],
+            [3.05, 0, 3.05, 4.72],
+            [3.05, 8.68, 3.05, 13.4],
+            [0, 6.7, 6.1, 6.7]
+          ],
+          "ballColour": { "maxSaturation": 70, "minValue": 170 }
+        },
+        "BADMINTON_SINGLES": {
+          "sport": "BADMINTON",
+          "name": "Badminton (singles)",
+          "nameHi": "बैडमिंटन (एकल)",
+          "width": 6.1,
+          "length": 13.4,
+          "netHeight": 1.524,
+          "projectile": "shuttle",
+          "bounces": false,
+          "shotRules": "racket",
+          "playersPerSide": 1,
+          "inBounds": [0.46, 0, 5.64, 13.4],
+          "keypoints": {
+            "nearLeft": [0, 0],
+            "nearRight": [6.1, 0],
+            "farRight": [6.1, 13.4],
+            "farLeft": [0, 13.4],
+            "nearServiceLeft": [0, 4.72],
+            "nearServiceRight": [6.1, 4.72],
+            "farServiceRight": [6.1, 8.68],
+            "farServiceLeft": [0, 8.68],
+            "nearServiceCentre": [3.05, 4.72],
+            "farServiceCentre": [3.05, 8.68],
+            "nearBaseCentre": [3.05, 0],
+            "farBaseCentre": [3.05, 13.4]
+          },
+          "calibration": [
+            "nearLeft",
+            "nearRight",
+            "farRight",
+            "farLeft",
+            "nearServiceLeft",
+            "nearServiceRight",
+            "farServiceRight",
+            "farServiceLeft",
+            "nearServiceCentre",
+            "farServiceCentre"
+          ],
+          "lines": [
+            [0, 0, 6.1, 0],
+            [6.1, 0, 6.1, 13.4],
+            [6.1, 13.4, 0, 13.4],
+            [0, 13.4, 0, 0],
+            [0.46, 0, 0.46, 13.4],
+            [5.64, 0, 5.64, 13.4],
+            [0, 0.76, 6.1, 0.76],
+            [0, 12.64, 6.1, 12.64],
+            [0, 4.72, 6.1, 4.72],
+            [0, 8.68, 6.1, 8.68],
+            [3.05, 0, 3.05, 4.72],
+            [3.05, 8.68, 3.05, 13.4],
+            [0, 6.7, 6.1, 6.7]
+          ],
+          "ballColour": { "maxSaturation": 70, "minValue": 170 }
+        },
+        "KABADDI_MEN": {
+          "sport": "KABADDI",
+          "name": "Kabaddi (men, outer lines)",
+          "nameHi": "कबड्डी (पुरुष, बाहरी रेखाएँ)",
+          "width": 10,
+          "length": 13,
+          "netHeight": 0,
+          "projectile": "none",
+          "bounces": false,
+          "shotRules": "none",
+          "playersPerSide": 7,
+          "inBounds": [0, 0, 10, 13],
+          "keypoints": {
+            "nearLeft": [0, 0],
+            "nearRight": [10, 0],
+            "farRight": [10, 13],
+            "farLeft": [0, 13],
+            "midLeft": [0, 6.5],
+            "midRight": [10, 6.5]
+          },
+          "calibration": [
+            "nearLeft",
+            "nearRight",
+            "farRight",
+            "farLeft",
+            "midLeft",
+            "midRight"
+          ],
+          "lines": [
+            [0, 0, 10, 0],
+            [10, 0, 10, 13],
+            [10, 13, 0, 13],
+            [0, 13, 0, 0],
+            [0, 6.5, 10, 6.5]
+          ],
+          "ballColour": null
+        }
+      },
+      "description": "Courts for match analysis (P25): size in metres with x across and y along the court (net or midline at half the length), the points a coach can click to place the court (any four or more), lines to draw, the in-bounds area and the shuttle or ball colour filter"
+    },
+    {
+      "key": "video.match_analysis",
+      "category": "video",
+      "value": {
+        "minFps": 24,
+        "maxMinutes": 10,
+        "maxReprojectionPx": 12,
+        "courtMarginM": 1.5,
+        "players": {
+          "smoothingS": 0.7,
+          "maxGapS": 0.6,
+          "maxSpeedMs": 9,
+          "sprintSpeedMs": 4,
+          "heatmapCellM": 0.5,
+          "coverageMinDwellS": 0.2,
+          "minTrackletS": 0.5,
+          "linkMaxGapS": 4,
+          "linkColourWeight": 0.5,
+          "inCourtMarginM": 0.5,
+          "minInCourtShare": 0.5,
+          "teamWindowS": 10
+        },
+        "tracker": {
+          "highScore": 0.5,
+          "lowScore": 0.2,
+          "matchIou": 0.2,
+          "lowMatchIou": 0.4,
+          "maxLostS": 1,
+          "alpha": 0.6,
+          "beta": 0.2
+        },
+        "ball": {
+          "gate": 0.06,
+          "startMinStep": 0.002,
+          "maxMissS": 0.2,
+          "maxGapS": 0.2,
+          "outlier": 0.04,
+          "flightMaxKick": 0.02,
+          "erraticRunPoints": 4,
+          "minFlightPoints": 5,
+          "turnWindow": 2,
+          "turnMinDeg": 40,
+          "turnMinStep": 0.002,
+          "turnMinKick": 0.008,
+          "stopStep": 0.0015,
+          "stopS": 0.4
+        },
+        "flight": {
+          "minPoints": 5,
+          "maxRmsPx": 6,
+          "priorPx": 4,
+          "hitSigmaM": 0.8,
+          "heightSigmaM": 0.6,
+          "hitHeightM": 1,
+          "overheadHeightM": 2.4,
+          "terminalMs": { "shuttle": 6.8, "ball": null }
+        },
+        "shots": {
+          "hitReach": 0.75,
+          "overheadMargin": 0.05,
+          "smashMinKmh": 100,
+          "smashMinDownDeg": 5,
+          "smash2dHeightsPerS": 18
+        },
+        "rallies": {
+          "gapS": 2,
+          "minShots": 1,
+          "minS": 1,
+          "landingMaxHeightM": 0.6
+        },
+        "findings": {
+          "lowCoveragePct": 35,
+          "backhandSharePct": 40,
+          "longRallyShots": 8,
+          "shortRallyShots": 3,
+          "sprintSharePct": 25,
+          "lowTrackingPct": 70,
+          "lowBallPct": 40,
+          "minSidedShots": 5,
+          "minPosePct": 50
+        },
+        "confidenceWeights": {
+          "players": 0.5,
+          "ball": 0.3,
+          "pose": 0.2
+        }
+      },
+      "description": "Match analysis thresholds (P25). Image distances are fractions of the picture diagonal; speeds in m/s; the shuttle's terminal speed sets its air drag; findings thresholds decide which observations are shown; the confidence weights say how much players, ball and poses count"
+    },
+    {
+      "key": "video.match_pilot",
+      "category": "video",
+      "value": true,
+      "description": "Match analysis is a pilot until it passes the field validation gates in implementation/PHASE_25.md (P25). While true, every result says its numbers are estimates not yet checked against measured footage"
+    },
+    {
+      "key": "video.match_detection",
+      "category": "video",
+      "value": {
+        "personModel": {
+          "modelUrl": "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite",
+          "version": "mediapipe-efficientdet-lite2-fp16-1"
+        },
+        "personMinScore": 0.2,
+        "analysisFps": 30,
+        "personEvery": 3,
+        "maxPeoplePerFrame": 12,
+        "poseCropPx": 256,
+        "cropHeadroomM": 2.5,
+        "ball": {
+          "workWidthPx": 960,
+          "diffThreshold": 28,
+          "minAreaPx": 2,
+          "maxAreaPx": 400,
+          "maxCandidates": 8
+        }
+      },
+      "description": "What the browser runs on a match video (P25): the person detector, how many frames a second are analysed, how often people and poses are detected, the pose crop size and the motion filter that proposes ball or shuttle candidates. The video stays on the device"
     },
     {
       "key": "trials.prospect_retention_days",

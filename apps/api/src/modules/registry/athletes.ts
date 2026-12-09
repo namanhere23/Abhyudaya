@@ -209,7 +209,11 @@ export class AthleteService {
       },
       { selfAccess },
     );
-    return { ...core, guardians, enrolments, consents, qrPayload: this.qr.payload(a.humanId) };
+    return {
+      ...core, guardians, enrolments, consents,
+      qrPayload: this.qr.payload(a.humanId),
+      journeyUrl: this.qr.journeyUrl(a.humanId),
+    };
   }
 
   /* ---------------------------------- create ---------------------------------- */
@@ -541,7 +545,9 @@ export class AthleteService {
       .from(s.athletes)
       .where(and(eq(s.athletes.humanId, humanId), filter));
     if (!row) throw new NotFoundError('Athlete');
-    return { id: row.status === 'merged' && row.mergedIntoId ? row.mergedIntoId : row.id, humanId };
+    const id = row.status === 'merged' && row.mergedIntoId ? row.mergedIntoId : row.id;
+    if (id !== row.id) await this.policy.assertAthlete(user, 'athletes.view', id);
+    return { id, humanId, journeyUrl: this.qr.journeyUrl(humanId) };
   }
 
   async cardData(user: AuthUser, id: string) {
@@ -562,7 +568,7 @@ export class AthleteService {
       sex: a.sex,
       sport: sport ? { en: sport.name, hi: sport.nameHi } : null,
       institution: inst ? { en: inst.name, hi: inst.nameHi } : null,
-      qrPayload: this.qr.payload(a.humanId),
+      qrPayload: this.qr.journeyUrl(a.humanId),
     };
   }
 }

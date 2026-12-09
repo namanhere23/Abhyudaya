@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { privateWearableTables } from '../wearables/privacy';
 import { getTableColumns, getTableName, is, sql, type SQL } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import { parseCsv } from '@khel/core';
@@ -73,6 +74,8 @@ export async function restoreFullExport(db: Db, zipBytes: Uint8Array): Promise<R
       .map((t) => [getTableName(t), new Set(Object.values(getTableColumns(t)).map((c) => c.name))]),
   );
   for (const t of manifest.tables) {
+    if (privateWearableTables.includes(t.name))
+      throw new RestoreError('unknown_table', 'Wearable records require fresh consent');
     const cols = live.get(t.name);
     if (!cols) throw new RestoreError('unknown_table', `This version has no table ${t.name}`);
     const missing = t.columns.find((c) => !cols.has(c.name));

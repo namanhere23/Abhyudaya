@@ -187,6 +187,7 @@ export const athleteDetail = z.looseObject({
     }),
   ),
   qrPayload: z.string(),
+  journeyUrl: z.url(),
 });
 
 export const duplicateCandidate = z.object({
@@ -240,6 +241,7 @@ export const coachDetail = z.looseObject({
     }),
   ),
   qrPayload: z.string(),
+  journeyUrl: z.url(),
 });
 
 export const squadRow = z.object({

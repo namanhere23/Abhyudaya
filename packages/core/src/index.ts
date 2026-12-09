@@ -38,3 +38,5 @@ export * from './strategy';
 export * from './strategy/intent';
 export * from './strategy/roadmap';
 export * from './selection-review';
+export * from './wearables';
+export * from './match';

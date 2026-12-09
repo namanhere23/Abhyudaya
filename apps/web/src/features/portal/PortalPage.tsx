@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
+import { lazy, Suspense, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { ConsentPurpose } from '@khel/core';
@@ -15,6 +16,8 @@ import { ConsentCard } from './ConsentCard';
 import { BreakthroughCoach } from '../video/BreakthroughCoach';
 import { CorrectionCard } from './CorrectionCard';
 import { GrievanceCard, RequestCard } from './PortalForms';
+
+const WearablesPage = lazy(() => import('../wearables/WearablesPage'));
 
 /** The athlete and guardian portal (PRD S12, FR-ATH-01…05): one page, plain words, the family's own data. */
 export function PortalPage({
@@ -91,7 +94,8 @@ export function PortalPage({
 
 function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
   const { t } = useTranslation();
-  const { client } = useSession();
+  const { client, me } = useSession();
+  const [trackerOpen, setTrackerOpen] = useState(false);
   const q = useQuery({
     queryKey: ['portal', 'view', athlete.id],
     queryFn: () => client.portal.view(athlete.id),
@@ -102,6 +106,22 @@ function AthletePortal({ athlete }: { athlete: PortalAthlete }) {
   return (
     <div className="flex flex-col gap-4">
       <Header v={v} />
+      {me?.position.role === 'athlete' && (
+        <details
+          onToggle={(event) => setTrackerOpen(event.currentTarget.open)}
+          className="rounded-xl border bg-surface p-4"
+        >
+          <summary className="cursor-pointer font-semibold">{t('wearable.tab')}</summary>
+          {trackerOpen && (
+            <Suspense fallback={<Skeleton className="h-32" />}>
+              <WearablesPage athleteId={athlete.id} />
+            </Suspense>
+          )}
+        </details>
+      )}
+      {athlete.consentPurposes.includes('video') && (
+        <BreakthroughCoach key={athlete.id} athlete={athlete.id} portal />
+      )}
       {v.metrics.length > 0 && (
         <section aria-labelledby="portal-metrics" className="flex flex-col gap-2">
           <h2 id="portal-metrics" className="text-base font-semibold">

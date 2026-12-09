@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ChartColumn, RotateCw } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NodeLevel } from '@khel/api-client';
 import { istToday, periodOf, previousPeriod } from '@khel/core';
@@ -17,10 +18,13 @@ import {
   Screen,
   SectionTitle,
   T,
+  Section,
+  ErrorState,
+  Skeleton,
 } from '../../components/ui';
 import { childLines, kpiLines, loadSummary, type SummaryResult } from '../../lib/dashboards';
 import { fmtDate, fmtTime } from '../../lib/format';
-import { space } from '../../theme/tokens';
+import { space, radius } from '../../theme/tokens';
 import { AttendanceTrend } from './AttendanceTrend';
 
 export interface SummaryTarget {
@@ -90,7 +94,14 @@ export function SummaryScreen({
               : t('dash.mobile.offlineNever')}
           </T>
         )}
-        {error && <T tone="danger">{error}</T>}
+        {error && <ErrorState error={new Error(error)} onRetry={() => void refresh()} />}
+        {!data && loading ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} height={116} rounded={radius.card} style={{ flexGrow: 1, flexBasis: 150 }} />
+            ))}
+          </View>
+        ) : null}
         {s && (
           <>
             <T weight="700" size="lg">
@@ -123,36 +134,37 @@ export function SummaryScreen({
             <T size="sm" tone="muted">
               {s.dataAsOf ? t('dash.dataAsOf', { date: fmtDate(s.dataAsOf) }) : t('dash.notComputed')}
             </T>
-            {kpiLines(s, lang).map((k) => (
-              <Card key={k.code}>
-                <View style={{ gap: space.xs }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+              {kpiLines(s, lang).map((k) => (
+                <Card key={k.code} style={{ flexGrow: 1, flexBasis: 150 }}>
+                  <View style={{ gap: space.xs }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+                      <T size="sm" tone="muted">
+                        {k.name}
+                      </T>
+                      {k.trend && k.change && (
+                        <Badge
+                          label={`${k.change} · ${t(`dash.trend.${k.trend}`)}`}
+                          tone={k.trend === 'better' ? 'good' : k.trend === 'worse' ? 'watch' : 'none'}
+                        />
+                      )}
+                    </View>
+                    <Score size="xl">{k.value}</Score>
                     <T size="sm" tone="muted">
-                      {k.name}
+                      {k.previous === null ? t('dash.noPrevious') : t('dash.previous', { value: k.previous })}
                     </T>
-                    {k.trend && k.change && (
-                      <Badge
-                        label={`${k.change} · ${t(`dash.trend.${k.trend}`)}`}
-                        tone={k.trend === 'better' ? 'good' : k.trend === 'worse' ? 'watch' : 'none'}
-                      />
-                    )}
                   </View>
-                  <Score size="xl">{k.value}</Score>
-                  <T size="sm" tone="muted">
-                    {k.previous === null ? t('dash.noPrevious') : t('dash.previous', { value: k.previous })}
-                  </T>
-                </View>
-              </Card>
-            ))}
+                </Card>
+              ))}
+            </View>
             {s.children.length > 0 && (
-              <>
-                <SectionTitle>{t(`dash.children.${s.childLevel}`)}</SectionTitle>
+              <Section title={t(`dash.children.${s.childLevel}`)}>
                 {childLines(s, lang).map((c) => (
                   <Row
                     key={c.id}
                     title={c.name}
                     subtitle={`${t('dash.mobile.stalledShort', { value: c.stalled })} · ${t('dash.mobile.coverageShort', { value: c.coverage })}`}
-                    right={<T size="sm">{c.athletes}</T>}
+                    right={<Score size="md">{c.athletes}</Score>}
                     accessibilityLabel={t('dash.open', { name: c.name })}
                     onPress={() =>
                       c.target.kind === 'athlete'
@@ -161,16 +173,19 @@ export function SummaryScreen({
                     }
                   />
                 ))}
-              </>
+              </Section>
             )}
             <T size="sm" tone="muted">
               {t('dash.mobile.web')}
             </T>
           </>
         )}
-        {data && !s && <EmptyState>{t('dash.noData')}</EmptyState>}
+        {data && !s && <EmptyState icon={ChartColumn}>{t('dash.noData')}</EmptyState>}
         <Button
           variant="ghost"
+          compact
+          icon={RotateCw}
+          style={{ alignSelf: 'center' }}
           label={t('dash.mobile.refresh')}
           loading={loading}
           onPress={() => void refresh()}

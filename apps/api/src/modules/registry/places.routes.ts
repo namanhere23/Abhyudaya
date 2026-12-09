@@ -272,6 +272,22 @@ export async function placeRoutes(app: FastifyInstance, svc: RegistryServices) {
     },
   });
 
+  r.get('/coaches/by-qr', {
+    schema: {
+      tags: ctags,
+      querystring: z.object({ payload: z.string().min(8).max(2048) }),
+      response: { 200: z.object({ id: z.uuid(), humanId: z.string(), journeyUrl: z.url() }) },
+      security,
+    },
+    config: { permission: 'coaches.view', audit: { object: 'coach', action: 'coach.scan', sensitive: true } },
+    handler: async (req, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      const row = await coaches.byQr(req.user!, req.query.payload);
+      req.auditContext = { objectId: row.id };
+      return row;
+    },
+  });
+
   r.get('/coaches/:id', {
     schema: {
       tags: ctags,

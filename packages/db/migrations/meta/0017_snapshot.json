@@ -1,6 +1,6 @@
 {
-  "id": "454508d4-bae0-4014-8f63-c4df267d6aca",
-  "prevId": "a7bad519-a611-4633-8315-a121386b2c6a",
+  "id": "23066e0c-0256-46c7-b689-7ffda0e04b2e",
+  "prevId": "7cac7c97-648b-467c-a0cb-74ed3a6eb4a3",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -10126,12 +10126,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "institution_id": {
-          "name": "institution_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "params": {
           "name": "params",
           "type": "jsonb",
@@ -15428,129 +15422,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.camera_drills": {
-      "name": "camera_drills",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "owner_id": {
-          "name": "owner_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "position_id": {
-          "name": "position_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rule": {
-          "name": "rule",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "camera_drills_owner_idx": {
-          "name": "camera_drills_owner_idx",
-          "columns": [
-            {
-              "expression": "owner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "position_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "camera_drills_position_idx": {
-          "name": "camera_drills_position_idx",
-          "columns": [
-            {
-              "expression": "position_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "camera_drills_owner_id_users_id_fk": {
-          "name": "camera_drills_owner_id_users_id_fk",
-          "tableFrom": "camera_drills",
-          "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "camera_drills_position_id_positions_id_fk": {
-          "name": "camera_drills_position_id_positions_id_fk",
-          "tableFrom": "camera_drills",
-          "tableTo": "positions",
-          "columnsFrom": [
-            "position_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.athlete_handovers": {
-      "name": "athlete_handovers",
+    "public.wearable_connections": {
+      "name": "wearable_connections",
       "schema": "",
       "columns": {
         "id": {
@@ -15565,42 +15438,35 @@
           "primaryKey": false,
           "notNull": true
         },
-        "author_id": {
-          "name": "author_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "worked": {
-          "name": "worked",
+        "source": {
+          "name": "source",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "tried": {
-          "name": "tried",
+        "notice": {
+          "name": "notice",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "check_next": {
-          "name": "check_next",
-          "type": "text",
+        "metrics": {
+          "name": "metrics",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": true
         },
-        "published_at": {
-          "name": "published_at",
-          "type": "timestamp with time zone",
+        "coach": {
+          "name": "coach",
+          "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "version": {
-          "name": "version",
-          "type": "integer",
+        "regional": {
+          "name": "regional",
+          "type": "boolean",
           "primaryKey": false,
-          "notNull": true,
-          "default": 1
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -15617,33 +15483,11 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "athlete_handovers_subject_idx": {
-          "name": "athlete_handovers_subject_idx",
-          "columns": [
-            {
-              "expression": "athlete_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "athlete_handovers_athlete_id_athletes_id_fk": {
-          "name": "athlete_handovers_athlete_id_athletes_id_fk",
-          "tableFrom": "athlete_handovers",
+        "wearable_connections_athlete_id_athletes_id_fk": {
+          "name": "wearable_connections_athlete_id_athletes_id_fk",
+          "tableFrom": "wearable_connections",
           "tableTo": "athletes",
           "columnsFrom": [
             "athlete_id"
@@ -15653,29 +15497,24 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "athlete_handovers_author_id_users_id_fk": {
-          "name": "athlete_handovers_author_id_users_id_fk",
-          "tableFrom": "athlete_handovers",
-          "tableTo": "users",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "wearable_connections_athlete_id_unique": {
+          "name": "wearable_connections_athlete_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "athlete_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.handover_receipts": {
-      "name": "handover_receipts",
+    "public.wearable_credentials": {
+      "name": "wearable_credentials",
       "schema": "",
       "columns": {
         "id": {
@@ -15684,17 +15523,115 @@
           "primaryKey": true,
           "notNull": true
         },
-        "handover_id": {
-          "name": "handover_id",
+        "connection_id": {
+          "name": "connection_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "reader_id": {
-          "name": "reader_id",
+        "challenge": {
+          "name": "challenge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_cipher": {
+          "name": "refresh_cipher",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "generation": {
+          "name": "generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "wearable_credentials_connection_id_wearable_connections_id_fk": {
+          "name": "wearable_credentials_connection_id_wearable_connections_id_fk",
+          "tableFrom": "wearable_credentials",
+          "tableTo": "wearable_connections",
+          "columnsFrom": [
+            "connection_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "wearable_credentials_connection_id_unique": {
+          "name": "wearable_credentials_connection_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "connection_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wearable_readings": {
+      "name": "wearable_readings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "connection_id": {
+          "name": "connection_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "local_date": {
+          "name": "local_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metric": {
+          "name": "metric",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -15712,17 +15649,29 @@
         }
       },
       "indexes": {
-        "handover_receipts_reader_idx": {
-          "name": "handover_receipts_reader_idx",
+        "wearable_reading_revision_idx": {
+          "name": "wearable_reading_revision_idx",
           "columns": [
             {
-              "expression": "handover_id",
+              "expression": "connection_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "reader_id",
+              "expression": "local_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "metric",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "revision",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -15735,30 +15684,17 @@
         }
       },
       "foreignKeys": {
-        "handover_receipts_handover_id_athlete_handovers_id_fk": {
-          "name": "handover_receipts_handover_id_athlete_handovers_id_fk",
-          "tableFrom": "handover_receipts",
-          "tableTo": "athlete_handovers",
+        "wearable_readings_connection_id_wearable_connections_id_fk": {
+          "name": "wearable_readings_connection_id_wearable_connections_id_fk",
+          "tableFrom": "wearable_readings",
+          "tableTo": "wearable_connections",
           "columnsFrom": [
-            "handover_id"
+            "connection_id"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "handover_receipts_reader_id_users_id_fk": {
-          "name": "handover_receipts_reader_id_users_id_fk",
-          "tableFrom": "handover_receipts",
-          "tableTo": "users",
-          "columnsFrom": [
-            "reader_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },

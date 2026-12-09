@@ -1,0 +1,57 @@
+{
+  "days": 42,
+  "profiles": [
+    {
+      "sleep": 466,
+      "hr": 57,
+      "steps": 8500,
+      "hrv": 67,
+      "weekly": [
+        0,
+        1,
+        1,
+        0,
+        2,
+        1,
+        -1
+      ],
+      "coach": true
+    },
+    {
+      "sleep": 442,
+      "hr": 61,
+      "steps": 7300,
+      "hrv": 55,
+      "weekly": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        2,
+        -1
+      ],
+      "coach": false
+    },
+    {
+      "sleep": 483,
+      "hr": 54,
+      "steps": 9400,
+      "hrv": 74,
+      "weekly": [
+        0,
+        2,
+        0,
+        1,
+        1,
+        -1,
+        1
+      ],
+      "coach": true
+    }
+  ],
+  "sleepChangePerLoad": -14,
+  "hrChangePerLoad": 2,
+  "stepsPerLoad": 1650,
+  "hrvChangePerLoad": -4
+}

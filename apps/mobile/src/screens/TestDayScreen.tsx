@@ -25,6 +25,8 @@ import {
   instantFeedback,
   parseAttempts,
   previousValue,
+  bestValue,
+  isPersonalBest,
   resultOn,
   resultPayload,
   testsForSquad,
@@ -32,6 +34,8 @@ import {
 } from '../lib/testday';
 import { localResults, openEvents, squads, testDayAthletes, type TestDayAthleteRow } from '../offline/repos';
 import { space } from '../theme/tokens';
+import { haptic } from '../lib/haptics';
+import { Celebration } from '../components/Celebration';
 
 const STATUSES: ResultPayload['status'][] = ['valid', 'absent', 'injured', 'invalid'];
 
@@ -56,6 +60,7 @@ export function TestDayScreen() {
   const event = eventId === undefined ? events?.[0] : events?.find((e) => e.id === eventId);
   const [testCode, setTestCode] = useState<string | null>(null);
   const [athleteId, setAthleteId] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{ value: string; detail: string } | null>(null);
   const settings = feedbackSettings(reference);
 
   const tests = useMemo(
@@ -94,119 +99,147 @@ export function TestDayScreen() {
   const next = (after: string) => takers.find((a) => a.id !== after && canTest(a) && !done(a))?.id ?? null;
 
   return (
-    <Screen>
-      <SectionTitle>{t('mobile.testDay.squad')}</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {mySquads.map((q) => (
-          <Chip
-            key={q.id}
-            label={q.name}
-            selected={q.id === squad}
-            onPress={() => {
-              setSquadId(q.id);
-              setEventId(undefined);
-              setAthleteId(null);
-            }}
-          />
-        ))}
-      </View>
-      <SectionTitle>{t('mobile.testDay.event')}</SectionTitle>
-      {events?.length ? (
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <SectionTitle>{t('mobile.testDay.squad')}</SectionTitle>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {events.map((e) => (
+          {mySquads.map((q) => (
             <Chip
-              key={e.id}
-              label={e.name ?? e.scheduledOn}
-              selected={e.id === event?.id}
-              onPress={() => setEventId(e.id)}
+              key={q.id}
+              label={q.name}
+              selected={q.id === squad}
+              onPress={() => {
+                setSquadId(q.id);
+                setEventId(undefined);
+                setAthleteId(null);
+              }}
             />
           ))}
-          <Chip label={t('common.none')} selected={!event} onPress={() => setEventId(null)} />
         </View>
-      ) : (
-        <T size="sm" tone="muted">
-          {t('mobile.testDay.noEvent')}
-        </T>
-      )}
-      <SectionTitle>{t('mobile.testDay.test')}</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {tests.map((x) => (
-          <Chip
-            key={x.testCode}
-            label={lang === 'hi' ? x.nameHi : x.nameEn}
-            selected={x.testCode === test?.testCode}
-            onPress={() => {
-              setTestCode(x.testCode);
-              setAthleteId(null);
+        <SectionTitle>{t('mobile.testDay.event')}</SectionTitle>
+        {events?.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {events.map((e) => (
+              <Chip
+                key={e.id}
+                label={e.name ?? e.scheduledOn}
+                selected={e.id === event?.id}
+                onPress={() => setEventId(e.id)}
+              />
+            ))}
+            <Chip label={t('common.none')} selected={!event} onPress={() => setEventId(null)} />
+          </View>
+        ) : (
+          <T size="sm" tone="muted">
+            {t('mobile.testDay.noEvent')}
+          </T>
+        )}
+        <SectionTitle>{t('mobile.testDay.test')}</SectionTitle>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {tests.map((x) => (
+            <Chip
+              key={x.testCode}
+              label={lang === 'hi' ? x.nameHi : x.nameEn}
+              selected={x.testCode === test?.testCode}
+              onPress={() => {
+                setTestCode(x.testCode);
+                setAthleteId(null);
+              }}
+            />
+          ))}
+        </View>
+        {test && (
+          <Card>
+            <T size="sm">{lang === 'hi' ? test.protocolHi : test.protocolEn}</T>
+            <T size="sm" tone="muted">
+              {`${t('assessment.station.attempts', { count: test.attempts })}, ${t(`assessment.station.rule.${test.scoringRule}`)}, ${test.unit}`}
+            </T>
+          </Card>
+        )}
+        {test && athlete && (
+          <Entry
+            key={`${athlete.id}:${test.testCode}:${done(athlete)?.id ?? ''}`}
+            test={test}
+            athlete={athlete}
+            saved={done(athlete)}
+            previous={previousValue(
+              results ?? [],
+              reference.tests,
+              athlete.id,
+              test.testCode,
+              today,
+              settings.handTiming,
+            )}
+            best={bestValue(
+              results ?? [],
+              reference.tests,
+              athlete.id,
+              test.testCode,
+              today,
+              settings.handTiming,
+            )}
+            defaultMethod={(test.methods[0] ?? 'manual') as MeasurementMethod}
+            onSave={async (payload, pb) => {
+              if (!store) return;
+              await store.write('result', { ...payload, eventId: event?.id ?? null });
+              afterWrite();
+              if (pb) {
+                setCelebration({
+                  value: `${pb.value} ${test.unit}`,
+                  detail: t('mobile.testDay.personalBestDetail', {
+                    name: displayName(athlete, lang),
+                    test: lang === 'hi' ? test.nameHi : test.nameEn,
+                    best: `${pb.best} ${test.unit}`,
+                  }),
+                });
+              } else haptic.success();
+              setAthleteId(next(athlete.id));
             }}
           />
-        ))}
-      </View>
-      {test && (
-        <Card>
-          <T size="sm">{lang === 'hi' ? test.protocolHi : test.protocolEn}</T>
-          <T size="sm" tone="muted">
-            {`${t('assessment.station.attempts', { count: test.attempts })}, ${t(`assessment.station.rule.${test.scoringRule}`)}, ${test.unit}`}
-          </T>
-        </Card>
-      )}
-      {test && athlete && (
-        <Entry
-          key={`${athlete.id}:${test.testCode}:${done(athlete)?.id ?? ''}`}
-          test={test}
-          athlete={athlete}
-          saved={done(athlete)}
-          previous={previousValue(
-            results ?? [],
-            reference.tests,
-            athlete.id,
-            test.testCode,
-            today,
-            settings.handTiming,
-          )}
-          defaultMethod={(test.methods[0] ?? 'manual') as MeasurementMethod}
-          onSave={async (payload) => {
-            if (!store) return;
-            await store.write('result', { ...payload, eventId: event?.id ?? null });
-            afterWrite();
-            setAthleteId(next(athlete.id));
-          }}
+        )}
+        <SectionTitle>
+          {`${t('mobile.testDay.athletes')} (${t('assessment.station.queueDone', {
+            done: takers.filter((a) => done(a)).length,
+            total: takers.length,
+          })})`}
+        </SectionTitle>
+        {takers.map((a) => {
+          const r = done(a);
+          return (
+            <Row
+              key={a.id}
+              title={displayName(a, lang)}
+              subtitle={a.humanId}
+              onPress={canTest(a) ? () => setAthleteId(a.id) : undefined}
+              right={
+                !canTest(a) ? (
+                  <Badge label={t('mobile.consent.none')} tone="watch" />
+                ) : r ? (
+                  <Badge
+                    tone={a.id === athleteId ? 'action' : 'good'}
+                    label={
+                      typeof r.value === 'number'
+                        ? fmtNumber(r.value, lang, test?.decimals ?? 0)
+                        : t(`assessment.station.resultStatus.${r.status}`)
+                    }
+                  />
+                ) : a.id === athleteId ? (
+                  <Badge tone="action" label="•" />
+                ) : undefined
+              }
+            />
+          );
+        })}
+      </Screen>
+      {celebration ? (
+        <Celebration
+          title={t('mobile.testDay.personalBest')}
+          value={celebration.value}
+          detail={celebration.detail}
+          onDone={() => setCelebration(null)}
         />
-      )}
-      <SectionTitle>
-        {`${t('mobile.testDay.athletes')} (${t('assessment.station.queueDone', {
-          done: takers.filter((a) => done(a)).length,
-          total: takers.length,
-        })})`}
-      </SectionTitle>
-      {takers.map((a) => {
-        const r = done(a);
-        return (
-          <Row
-            key={a.id}
-            title={displayName(a, lang)}
-            subtitle={a.humanId}
-            onPress={canTest(a) ? () => setAthleteId(a.id) : undefined}
-            right={
-              !canTest(a) ? (
-                <Badge label={t('mobile.consent.none')} tone="watch" />
-              ) : r ? (
-                <Badge
-                  tone={a.id === athleteId ? 'action' : 'good'}
-                  label={
-                    typeof r.value === 'number'
-                      ? fmtNumber(r.value, lang, test?.decimals ?? 0)
-                      : t(`assessment.station.resultStatus.${r.status}`)
-                  }
-                />
-              ) : a.id === athleteId ? (
-                <Badge tone="action" label="•" />
-              ) : undefined
-            }
-          />
-        );
-      })}
-    </Screen>
+      ) : null}
+    </View>
   );
 }
 
@@ -215,6 +248,7 @@ function Entry({
   athlete,
   saved,
   previous,
+  best,
   defaultMethod,
   onSave,
 }: {
@@ -223,7 +257,12 @@ function Entry({
   saved: LocalResult | undefined;
   previous: number | null;
   defaultMethod: MeasurementMethod;
-  onSave: (payload: ReturnType<typeof resultPayload>) => Promise<void>;
+  /** `pb` is set when a valid result beats the athlete's previous best (formatted for display). */
+  onSave: (
+    payload: ReturnType<typeof resultPayload>,
+    pb: { value: string; best: string } | null,
+  ) => Promise<void>;
+  best: number | null;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
@@ -361,6 +400,13 @@ function Entry({
         onPress={async () => {
           setBusy(true);
           try {
+            const beat =
+              status === 'valid' &&
+              feedback &&
+              !feedback.needsConfirmation &&
+              isPersonalBest(feedback.adjustedValue, best, test.direction)
+                ? { value: fmt(feedback.adjustedValue), best: fmt(best!) }
+                : null;
             await onSave(
               resultPayload({
                 id: uuidv7(),
@@ -375,6 +421,7 @@ function Entry({
                 supersedesId: saved?.id ?? null,
                 confirmedOutlier: !!feedback?.needsConfirmation && confirmed,
               }),
+              beat,
             );
           } finally {
             setBusy(false);

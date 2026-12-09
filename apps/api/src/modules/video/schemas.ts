@@ -94,6 +94,7 @@ export const videoDetail = videoView.extend({
 });
 
 export const setupView = z.object({
+  consentPurpose: z.string().nullable(),
   analysis: z.record(
     z.string(),
     z.object({

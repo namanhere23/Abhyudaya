@@ -214,8 +214,12 @@ The 16 tasks are now active in the progress tracker (22 phases / 208 total imple
 
 ## Camera drills and coach handovers
 
-The [Phase 25 implementation plan](implementation/PHASE_25.md) covers custom camera drills, athlete handovers, presentation changes and verification for recording.
+The [Phase 30 implementation plan](implementation/PHASE_30.md) covers custom camera drills, athlete handovers, presentation changes and verification for recording.
 
 ## Competition planning pilot
 
 The post-P21 implementation is tracked under [P23](implementation/PHASE_23.md). The [strategic planning proposal](AI_SPORTS_INTELLIGENCE_IMPLEMENTATION_PLAN.md) describes the broader rollout and the separately gated forecast research. See the [pilot guide](docs/strategy-pilot.md) for the current supported workflow and release gates.
+
+## Wearable intelligence pilot
+
+The [wearable phase](implementation/PHASE_29.md) implements consented daily tracker analysis and source adapters. The [operator guide](docs/wearable-pilot.md) lists the simulator, live setup and verification steps. The [delivery plan](WEARABLE_INTELLIGENCE_IMPLEMENTATION_PLAN.md) records the remaining field and research gates.

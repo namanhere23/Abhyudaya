@@ -505,7 +505,9 @@ export function IdCardSection({
   kind,
   id,
   humanId,
+  journeyUrl,
 }: {
+  journeyUrl: string;
   kind: 'athlete' | 'coach';
   id: string;
   humanId: string;
@@ -555,6 +557,9 @@ export function IdCardSection({
         }
       />
       <CardBody>
+        <a className="mb-3 inline-block font-medium underline" href={journeyUrl}>
+          {t('journey.open')}
+        </a>
         {url && (
           <img
             src={url}

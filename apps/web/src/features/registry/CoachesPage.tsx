@@ -1,12 +1,12 @@
 import { ResultBreakdown } from '../../components/data/ResultBreakdown';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { UserPlus } from 'lucide-react';
 import type { CoachQuery, CoachRow } from '@khel/api-client';
-import type { EmploymentType, Sex } from '@khel/core';
+import { journeyPath, type EmploymentType, type Sex } from '@khel/core';
 import { DataTable } from '../../components/data/DataTable';
 import { FilterBar, useFilters, type FilterSpec } from '../../components/data/FilterBar';
 import { Button } from '../../components/ui/Button';
@@ -343,7 +343,9 @@ function NewCoachDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+const JourneyTab = lazy(() => import('./JourneyTab'));
 export function CoachProfilePage() {
+  const [params, setParams] = useSearchParams();
   const { id = '' } = useParams();
   const { t } = useTranslation();
   const lang = useLang();
@@ -386,6 +388,8 @@ export function CoachProfilePage() {
       </header>
       <Tabs
         label={t('registry.coaches.profile')}
+        value={params.get('tab') ?? 'overview'}
+        onValueChange={(tab) => setParams((p) => ({ ...Object.fromEntries(p), tab }), { replace: true })}
         items={[
           {
             value: 'overview',
@@ -447,9 +451,18 @@ export function CoachProfilePage() {
             ),
           },
           {
+            value: 'journey',
+            label: t('journey.title'),
+            content: (
+              <Suspense fallback={<Skeleton className="h-48" />}>
+                <JourneyTab key={c.id} coach={c} />
+              </Suspense>
+            ),
+          },
+          {
             value: 'card',
             label: t('registry.tabs.card'),
-            content: <IdCardSection kind="coach" id={c.id} humanId={c.humanId} />,
+            content: <IdCardSection kind="coach" id={c.id} humanId={c.humanId} journeyUrl={c.journeyUrl ?? journeyPath(c.qrPayload)} />,
           },
         ]}
       />

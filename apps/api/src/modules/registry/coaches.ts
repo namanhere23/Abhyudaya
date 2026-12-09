@@ -47,6 +47,19 @@ export class CoachService {
     private readonly config: ConfigService,
   ) {}
 
+  async byQr(user: AuthUser, payload: string) {
+    const humanId = this.qr.verify(payload);
+    if (!humanId) throw new NotFoundError('Card');
+    const c = s.coaches;
+    const scope = await this.policy.coachFilter(user, 'coaches.view');
+    const [row] = await this.db
+      .select({ id: c.id, humanId: c.humanId })
+      .from(c)
+      .where(and(scope, isNull(c.deletedAt), eq(c.humanId, humanId)));
+    if (!row) throw new NotFoundError('Card');
+    return { ...row, journeyUrl: this.qr.journeyUrl(humanId) };
+  }
+
   async list(user: AuthUser, q: CoachListQuery) {
     const c = s.coaches;
     const where: SQL[] = [await this.policy.coachFilter(user, 'coaches.view'), isNull(c.deletedAt)];
@@ -189,6 +202,7 @@ export class CoachService {
       qualifications,
       assignments,
       qrPayload: this.qr.payload(c.humanId),
+      journeyUrl: this.qr.journeyUrl(c.humanId),
     };
   }
 
@@ -382,7 +396,7 @@ export class CoachService {
       sex: c.sex,
       sport: sport ? { en: sport.name, hi: sport.nameHi } : null,
       institution: { en: c.institutionName, hi: c.institutionNameHi },
-      qrPayload: c.qrPayload,
+      qrPayload: this.qr.journeyUrl(c.humanId),
     };
   }
 }

@@ -54,10 +54,10 @@ it('learns the coach file, reloads the saved exercise, and scores a distinct con
   vi.stubGlobal(
     'URL',
     class extends URL {
-      static createObjectURL() {
+      static override createObjectURL() {
         return 'blob:video-' + ++objectCount;
       }
-      static revokeObjectURL() {}
+      static override revokeObjectURL() {}
     },
   );
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});

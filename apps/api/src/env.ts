@@ -13,7 +13,15 @@ export const envSchema = z.object({
   PGLITE_DIR: z.string().default('.data/pglite'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_ISSUER: z.string().default('abhyudaya'),
-  /** Signs ID-card QR codes (FR-REG-02). Separate from JWT_SECRET so cards survive a token-key rotation. */
+  /** Browser origin printed on cards. Set a stable, phone-reachable origin for deployed sites. */
+  QR_WEB_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .refine(
+      (value) => new URL(value).origin === value.replace(/\/$/, ''),
+      'Set QR_WEB_ORIGIN to the web origin only',
+    )
+    .default('https://abhyudaya-1.onrender.com'),
+  /** Independent of JWT_SECRET so cards survive token-key rotation. */
   QR_SIGNING_SECRET: z
     .string()
     .min(16, 'QR_SIGNING_SECRET must be at least 16 characters')
@@ -27,6 +35,11 @@ export const envSchema = z.object({
   META_TRANSCRIPTION_MODEL: z.string().trim().min(1).default('muse-spark-1.2'),
   META_STRATEGY_MODEL: z.string().trim().min(1).optional(),
   META_STRATEGY_ENABLED: bool.default(true),
+  WEARABLE_GOOGLE_WEBHOOK_SECRET:z.string().min(32).optional(),
+  WEARABLE_GOOGLE_CLIENT_ID:z.string().optional(),
+  WEARABLE_GOOGLE_CLIENT_SECRET:z.string().optional(),
+  WEARABLE_GOOGLE_REDIRECT_URI:z.url().optional(),
+  WEARABLE_TOKEN_KEY:z.string().regex(/^[0-9a-f]{64}$/i).optional(),
   META_COACHING_MODEL: z.string().trim().min(1).default('muse-spark-1.3'),
   /** Push notifications: `memory` keeps them in the process (development); `expo` sends through Expo. */
   PUSH_PROVIDER: z.enum(['memory', 'expo']).default('memory'),

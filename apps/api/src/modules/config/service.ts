@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { selectionReviewSettings } from '@khel/core';
+import { selectionReviewSettings, wearableSettings, sleepSettings, wearableSourcesConfig, wearableRetentionDays } from '@khel/core';
 import { schema as s, type Db, type DbOrTx } from '@khel/db';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 
@@ -93,6 +93,10 @@ export class ConfigService {
     expectedVersion?: number,
   ): Promise<ConfigEntry> {
     if (!reason.trim()) throw new ValidationError('A reason is required for configuration changes');
+    if (key === 'wearables.sources' && !wearableSourcesConfig.safeParse(value).success) throw new ValidationError('Invalid wearable sources');
+    if (key === 'wearables.retention_days' && !wearableRetentionDays.safeParse(value).success) throw new ValidationError('Invalid wearable retention period');
+    if (key === 'wearables.sleep_comparison' && !sleepSettings.safeParse(value).success) throw new ValidationError('Invalid sleep comparison settings');
+    if (key === 'wearables.analysis' && !wearableSettings.safeParse(value).success) throw new ValidationError('Invalid wearable analysis settings');
     if (Object.hasOwn(settingSchemas, key) && !settingSchemas[key]!.safeParse(value).success)
       throw new ValidationError(`Invalid value for '${key}'`);
     const linked = key === approvalKey || key === exportKey;

@@ -51,6 +51,7 @@ export default defineConfig({
               JWT_SECRET: 'e2e-only-jwt-secret-not-for-any-real-deployment',
               QR_SIGNING_SECRET: 'e2e-only-qr-signing-secret',
               CORS_ORIGINS: WEB,
+              QR_WEB_ORIGIN: WEB,
               RATE_LIMIT_MAX: '100000',
               LOG_LEVEL: 'warn',
             },

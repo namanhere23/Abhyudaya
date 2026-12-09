@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { verifySignedDevice } from '../../lib/verify-signed-device';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
@@ -7,17 +7,13 @@ import {
   addDays,
   isoDate,
   istToday,
-  parseSignatureHeader,
-  pushSigningInput,
-  SYNC_SIGNATURE_HEADER,
   syncPullQuerySchema,
   syncPullResponseSchema,
   syncPushRequestSchema,
   syncPushResponseSchema,
 } from '@khel/core';
 import { schema as s } from '@khel/db';
-import { UnauthorizedError } from '../../lib/errors';
-import { deviceSecret } from '../../lib/device-secret';
+
 import { FeedbackContext } from '../assessment/context';
 import { TestLibrary } from '../assessment/library';
 import { normRow } from '../assessment/schemas';
@@ -63,28 +59,7 @@ export async function syncRoutes(app: FastifyInstance) {
    * canonical body, keyed by the secret the device received at sign-in. Checked against the body as sent,
    * before validation can add defaults or drop keys.
    */
-  async function verifyDeviceSignature(req: FastifyRequest) {
-    const user = req.user!;
-    if (!user.deviceId) return; // web PWA: no device secret; the bearer token is the credential
-    const [device] = await db
-      .select({ id: s.devices.id })
-      .from(s.devices)
-      .where(
-        and(eq(s.devices.id, user.deviceId), eq(s.devices.userId, user.userId), isNull(s.devices.revokedAt)),
-      );
-    if (!device) throw new UnauthorizedError('This device was signed out. Sign in again.');
-    const raw = req.headers[SYNC_SIGNATURE_HEADER];
-    const sig = parseSignatureHeader(Array.isArray(raw) ? raw[0] : raw);
-    if (!sig) throw new UnauthorizedError('Sync requests from the app must be signed');
-    const skew = await config.getNumber('sync.signature_max_skew_seconds');
-    if (Math.abs(Date.now() / 1000 - sig.t) > skew)
-      throw new UnauthorizedError('The phone’s clock is too far from the server’s. Check the date and time.');
-    const expected = createHmac('sha256', deviceSecret(env.JWT_SECRET, user.deviceId))
-      .update(pushSigningInput(sig.t, req.body))
-      .digest();
-    if (!timingSafeEqual(expected, Buffer.from(sig.v1, 'hex')))
-      throw new UnauthorizedError('The sync request signature does not match');
-  }
+  const verifyDeviceSignature = (req: FastifyRequest) => verifySignedDevice(app.services,req);
 
   r.get('/sync/pull', {
     schema: {

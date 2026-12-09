@@ -23,7 +23,7 @@ pnpm db:seed        # reference data (sports, tests, norms, metrics, rules, badg
 
 For an installation that previously ran either the competition planner or the selection-review release,
 use the same `pnpm db:migrate` command. Both releases assigned different changes to migration 0007.
-The consolidated journal preserves their original timestamps and SQL. The runner checks each recorded
+The wearable and match-analysis releases also shared number 0016. The combined journal lists match analysis at 0021 and preserves the original SQL and timestamps for both branches. The runner checks each recorded
 timestamp, applies missing changes in order and retains existing rows.
 
 Re-running `db:seed` is safe. Rules an administrator edits (configuration values, metric weights, alert
@@ -33,6 +33,10 @@ to the release's values. Never run `pnpm db:seed:demo` against production: the d
 synthetic people. Migrations are
 forward-only; take a backup before each release (`pg_dump -Fc`). Point-in-time recovery (WAL archiving)
 is recommended for the RPO in the PRD.
+
+On a dedicated demo deployment, `pnpm db:seed:demo` applies migrations and refreshes reference data on
+every run. It loads synthetic records on the first run. On redeploy it keeps existing records and fills missing tracker readings for eligible synthetic athletes while respecting their sharing choices. Use
+`pnpm db:reset-demo` only when you intend to wipe and regenerate the synthetic records.
 
 **Portable export and restore (FR-INT-06).** *Administration → Full export* gives every table as CSV in a
 zip with a manifest of columns, types and sequence positions. `pnpm db:restore <export.zip>` loads it into a
@@ -55,6 +59,7 @@ production with unsafe values.
 | `PORT`, `HOST` | where the API listens, e.g. `4000`, `0.0.0.0` |
 | `JWT_SECRET` | 32+ random characters; refused if it contains `change-me` |
 | `QR_SIGNING_SECRET` | random; signs athlete ID-card QR codes. Refused if it contains `change-me` or `dev-only` |
+| `QR_WEB_ORIGIN` | Public web origin printed on athlete and coach cards. Defaults to `https://abhyudaya-1.onrender.com`. Generate cards from the deployed registry so their signatures match its signing key. |
 | `FIELD_ENCRYPTION_KEY` | 64 hex characters (32 bytes). Reserved for field-level encryption of sensitive columns, which is **not implemented yet**: today medical notes, minors' contacts and coach development data are protected by access rules, masking and the audit log, and at rest by the database's own disk encryption. Set it now so it is in place when encryption lands; keep a secure copy |
 | `FILE_STORAGE_DIR` | required; a persistent volume for evidence photos, score sheets and video |
 | `DEMO_MODE` | `false`; the API refuses to start with it on in production |
