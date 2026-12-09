@@ -14,7 +14,7 @@
 | Tasks in progress | 10 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 973 passed / 0 failed (2026-12-09, Hosted QR release before match integration) |
+| Tests (last full run) | 1025 passed / 0 failed (2026-12-09, Deployed QR journeys, wearables and match migrations) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
@@ -94,6 +94,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-09 | Athlete profile fitness tracker | 959 | 0 | 156 Vitest files passed. All 30 runnable Playwright checks passed, including the coach profile on a phone and the athlete portal. Seven optional screenshots were skipped. Workspace types, lint and production web build passed. |
 | 2026-12-09 | QR journey links | 961 | 0 | All 156 Vitest files and 32 runnable browser checks passed. Seven optional screenshot checks were skipped. Workspace types, lint and production build passed. Rendered athlete and coach cards independently decoded to working signed URLs. |
 | 2026-12-09 | Hosted QR release before match integration | 973 | 0 | Full suite across 158 files. All 32 runnable browser checks passed, including sign-in after a scan for each card type and the wearable views. Seven optional screenshot checks were skipped. |
+| 2026-12-09 | Deployed QR journeys, wearables and match migrations | 1025 | 0 | All 166 Vitest files passed. The final integration also passed four phone browser scenarios, workspace type checks, lint and the production build. First-load JS measured 249.3 KB gzipped. On Render, both synthetic cards decoded and opened the correct dated history after a fresh sign-in. The assigned demo coach could load the athlete's tracker. |
 
 ## Phase log
 
