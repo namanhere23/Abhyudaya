@@ -8,13 +8,13 @@
 <!-- SUMMARY:START -->
 | Item | Value |
 | --- | --- |
-| Overall completion | 94.6% |
-| Phases completed | 22 / 25 |
-| Tasks completed | 210 / 222 |
-| Tasks in progress | 9 |
+| Overall completion | 94.4% |
+| Phases completed | 22 / 26 |
+| Tasks completed | 218 / 231 |
+| Tasks in progress | 10 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 961 passed / 0 failed (2026-12-09, QR journey links) |
+| Tests (last full run) | 973 passed / 0 failed (2026-12-09, Hosted QR release before match integration) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
@@ -93,8 +93,11 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Wearable pilot regression | 955 | 0 | 155 Vitest files with two workers. The focused run passed 17 wearable tests including OAuth, Android replay and offline erasure, plus four progress-tracker checks. All 29 runnable Playwright checks passed across the original run and targeted rerun, with 7 opt-in screenshots skipped. The production web entry measured 244.2 KB (budget 250 KB). An athlete downloaded a 12,961-byte PDF on the running local demo at 390 px without horizontal overflow. |
 | 2026-12-09 | Athlete profile fitness tracker | 959 | 0 | 156 Vitest files passed. All 30 runnable Playwright checks passed, including the coach profile on a phone and the athlete portal. Seven optional screenshots were skipped. Workspace types, lint and production web build passed. |
 | 2026-12-09 | QR journey links | 961 | 0 | All 156 Vitest files and 32 runnable browser checks passed. Seven optional screenshot checks were skipped. Workspace types, lint and production build passed. Rendered athlete and coach cards independently decoded to working signed URLs. |
+| 2026-12-09 | Hosted QR release before match integration | 973 | 0 | Full suite across 158 files. All 32 runnable browser checks passed, including sign-in after a scan for each card type and the wearable views. Seven optional screenshot checks were skipped. |
 
 ## Phase log
+
+Hosted QR follow-up. Cards use the public Render homepage with the signed journey in its URL fragment. Both rendered demo cards decoded to the public host. After the match-analysis merge, 85 focused checks passed, including database upgrades from the deployed match and local wearable histories.
 
 P03 deployment seed follow-up (2026-12-08). The demo seed applies migrations and reference updates on deploy, then loads the synthetic dataset only when it is absent. Verified first-run and rerun CLI behavior on a disposable PGlite database. A regression test reproduced the Render foreign key error in the explicit reset and confirmed that a rerun preserves the demo institution and its real coach. Database type checking and lint for the changed files passed.
 
@@ -298,7 +301,7 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P07-T10 | Web registry screens | ✅ |
 | P07-T11 | Mobile registry screens and QR scan | ✅ |
 | P07-T12 | Tests | ✅ |
-| P07-T13 | Scannable links to athlete and coach journeys | 🟦 |
+| P07-T13 | Scannable links to athlete and coach journeys | ✅ |
 
 ### P08 — Training log and voice entry
 | Task | Title | Status |
@@ -525,6 +528,31 @@ Live push-up and curl-up capture passed 46 focused tests, including ordinary Sto
 | P24-T02 | Scoped evidence, target allocation and coach assignments | ✅ |
 | P24-T03 | Bilingual chat, provisional competitions and working PDF | ✅ |
 | P24-T04 | Regression and browser validation | ✅ |
+
+### P25 — Match analysis from one fixed camera
+
+| Task | Title | Status |
+| --- | --- | --- |
+| P25-T01 | Court mapping and camera recovery | ✅ |
+| P25-T02 | Player tracking, linking, movement and heatmaps | ✅ |
+| P25-T03 | Ball and shuttle flights, events, shots and rallies | ✅ |
+| P25-T04 | Data model, migration and reference configuration | ✅ |
+| P25-T05 | Match analysis API with consent, scope, confirmation and purge | ✅ |
+| P25-T06 | Match findings and Meta coaching insights (English and Hindi) | ✅ |
+| P25-T07 | Browser detection pipeline | ✅ |
+| P25-T08 | Web workflow: court marking, player labels, results and insights | ✅ |
+| P25-T09 | Tests, checks and documentation | 🟦 |
+
+P25 is local and uncommitted, awaiting review. Focused suites pass: core match 30, web match 11, API match 9,
+i18n and scripts 11. All workspace type checks, repo ESLint and Prettier on the touched files pass. The
+first full run of the working tree had 941 passed / 2 failed. That run predates the final display fixes.
+Seven files failed in it: the progress counter, fixed after this phase was added; four API suites whose
+setup hooks timed out while a type check ran alongside, which pass on their own (53/53); and the landing
+tests, which pass with Vite's parent-folder PostCSS lookup disabled (16/16). On this machine Vite finds a
+stray `postcss.config.cjs` above the repository. The final full rerun was stopped by low system memory and
+is still owed, so T09 stays in progress. A browser check on a throwaway demo database covered desktop,
+phone, dark and Hindi, and the fixes it prompted are in. One live Meta call wrote pseudonymised coaching
+notes. Details: `implementation/PHASE_25.md`.
 
 ### P29 — Wearable intelligence pilot
 

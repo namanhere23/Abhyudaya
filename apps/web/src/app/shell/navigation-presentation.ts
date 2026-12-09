@@ -15,6 +15,7 @@ const GROUPS = {
     '/competitions',
     '/competitions/verification',
     '/strategy',
+    '/match-analysis',
   ],
   development: [
     '/talent',

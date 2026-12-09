@@ -35,6 +35,8 @@ export interface SchedulerExtras {
   auditCheck?: AuditCheckJob;
   guardianSummary?: GuardianSummaryJob;
   wearableRetention?: { run(now: Date): Promise<void> };
+  /** Match analyses past retention or without a linked athlete's video consent (P25). */
+  matchPurge?: { purge(now: Date): Promise<{ purged: number }> };
 }
 
 export interface SchedulerLog {
@@ -57,6 +59,7 @@ export class Scheduler {
   private lastGamificationDay: string | null = null;
   private lastReportsCheck = 0;
   private lastVideoPurgeDay: string | null = null;
+  private lastMatchPurgeDay: string | null = null;
 
   constructor(
     private readonly db: Db,
@@ -130,6 +133,11 @@ export class Scheduler {
       this.log.error(err, 'video purge failed');
     }
     try {
+      if (this.extras.matchPurge) await this.matchTick(this.extras.matchPurge, now);
+    } catch (err) {
+      this.log.error(err, 'match analysis purge failed');
+    }
+    try {
       if (this.extras.auditCheck) {
         const r = await this.extras.auditCheck.run(now);
         if (r.ran && !r.ok) this.log.error(r, `audit: chain broken at event ${r.brokenAtSeq}`);
@@ -153,6 +161,15 @@ export class Scheduler {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** Match analysis retention and consent purge (P25), once a day. */
+  private async matchTick(jobs: NonNullable<SchedulerExtras['matchPurge']>, now: Date): Promise<void> {
+    const day = istToday(now);
+    if (this.lastMatchPurgeDay === day) return;
+    const { purged } = await jobs.purge(now);
+    this.lastMatchPurgeDay = day;
+    if (purged) this.log.info(`match: removed ${purged} analysis(es) past retention or without consent`);
   }
 
   /** Video retention and consent purge (FR-VID-04), once a day. */

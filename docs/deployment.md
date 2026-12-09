@@ -23,7 +23,7 @@ pnpm db:seed        # reference data (sports, tests, norms, metrics, rules, badg
 
 For an installation that previously ran either the competition planner or the selection-review release,
 use the same `pnpm db:migrate` command. Both releases assigned different changes to migration 0007.
-The consolidated journal preserves their original timestamps and SQL. The runner checks each recorded
+The wearable and match-analysis releases also shared number 0016. The combined journal lists match analysis at 0021 and preserves the original SQL and timestamps for both branches. The runner checks each recorded
 timestamp, applies missing changes in order and retains existing rows.
 
 Re-running `db:seed` is safe. Rules an administrator edits (configuration values, metric weights, alert

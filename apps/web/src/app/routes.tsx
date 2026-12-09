@@ -35,6 +35,7 @@ import {
   MessageSquareHeart,
   MessageSquareWarning,
   Palette,
+  Radar,
   ScrollText,
   ShieldCheck,
   SirenIcon,
@@ -104,6 +105,11 @@ const WhatWorksPage = lazy(() => alerts().then((m) => ({ default: m.WhatWorksPag
 const VideoComparePage = lazy(() =>
   import('../features/video').then((m) => ({ default: m.VideoComparePage })),
 );
+// P25 match analysis
+const match = () => import('../features/match');
+const MatchListPage = lazy(() => match().then((m) => ({ default: m.MatchListPage })));
+const MatchPage = lazy(() => match().then((m) => ({ default: m.MatchPage })));
+const NewMatchPage = lazy(() => match().then((m) => ({ default: m.NewMatchPage })));
 // P14 talent, selection and trials
 const talent = () => import('../features/talent');
 const WatchlistPage = lazy(() => talent().then((m) => ({ default: m.WatchlistPage })));
@@ -488,6 +494,15 @@ export const featureRoutes: FeatureRoute[] = [
     anyOf: ['config.manage'],
     nav: { labelKey: 'nav.dataExport', icon: Archive, order: 907, group: 'admin' },
   },
+  // P25 match analysis
+  {
+    path: '/match-analysis',
+    element: <MatchListPage />,
+    anyOf: ['video.capture', 'video.view'],
+    nav: { labelKey: 'nav.matchAnalysis', icon: Radar, order: 63 },
+  },
+  { path: '/match-analysis/new', element: <NewMatchPage />, anyOf: ['video.capture'] },
+  { path: '/match-analysis/:id', element: <MatchPage />, anyOf: ['video.capture', 'video.view'] },
 ];
 
 export function canOpen(

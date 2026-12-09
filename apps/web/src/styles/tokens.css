@@ -112,6 +112,14 @@
   --chart-grid: var(--ab-chalk-200);
   --chart-axis: var(--ab-chalk-500);
   --chart-reference: var(--ab-chalk-600);
+  /* sequential magnitude (heatmaps): one hue, near zero lightest; dataviz reference blue 100-700 */
+  --chart-seq-1: #cce3fd;
+  --chart-seq-2: #9dc8f7;
+  --chart-seq-3: #6aabf1;
+  --chart-seq-4: #338ced;
+  --chart-seq-5: #2370cd;
+  --chart-seq-6: #1757ac;
+  --chart-seq-7: #0e3d7e;
 
   --overlay: rgb(10 18 48 / 0.5);
   --shadow-overlay: 0 24px 48px -12px rgb(10 18 48 / 0.28), 0 2px 6px rgb(10 18 48 / 0.08);
@@ -181,6 +189,14 @@
   --chart-grid: #222b47;
   --chart-axis: #8b92a9;
   --chart-reference: #a7aec4;
+  /* sequential in dark: the same blue steps reversed, so near zero recedes into the surface */
+  --chart-seq-1: #0e3d7e;
+  --chart-seq-2: #1757ac;
+  --chart-seq-3: #2370cd;
+  --chart-seq-4: #338ced;
+  --chart-seq-5: #6aabf1;
+  --chart-seq-6: #9dc8f7;
+  --chart-seq-7: #cce3fd;
   color-scheme: dark;
 }
 

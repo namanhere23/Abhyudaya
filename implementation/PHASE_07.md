@@ -110,6 +110,8 @@ Cards default to `https://abhyudaya-1.onrender.com/#/journey/<signed-card>`. The
 
 Verified the journey rollout with 961 Vitest checks, 32 browser checks, and independent barcode decoding of the rendered Asha Verma and Sunita Yadav demo cards. Both QR links resolved to the intended subject.
 
+The hosted-link regression checks the printed destination against the link in the ID card tab. A clean phone browser session follows that destination through sign-in to the matching athlete or coach history.
+
 ## Known issues and next steps
 * Khel Sathi export import awaits department access **[C]**; the CSV path covers it.
 * Squads have no discipline group (for example sprints or throws) yet; add one if the coaching module needs it.

@@ -39,6 +39,7 @@ import type { CoachDevelopment } from './modules/coaching/development';
 import type { FeedbackSurveys } from './modules/coaching/surveys';
 import type { NarrativeService } from './modules/narratives/service';
 import type { VideoService } from './modules/video/service';
+import type { MatchService } from './modules/match/service';
 
 export interface Services {
   db: Db;
@@ -81,6 +82,7 @@ export interface Services {
   exportsService: ExportService;
   narratives: NarrativeService;
   videos: VideoService;
+  matches: MatchService;
 }
 
 export interface RouteAuditConfig {

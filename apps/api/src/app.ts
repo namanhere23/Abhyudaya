@@ -72,6 +72,9 @@ import { narrativeRoutes } from './modules/narratives/routes';
 import { VideoService } from './modules/video/service';
 import { videoRoutes } from './modules/video/routes';
 import { PushUpCoach } from './modules/video/coaching';
+import { MatchService } from './modules/match/service';
+import { MatchCoach } from './modules/match/insights';
+import { matchRoutes } from './modules/match/routes';
 import { portalRoutes } from './modules/portal/routes';
 import { governanceRoutes } from './modules/governance/routes';
 import { masterDataRoutes } from './modules/admin/master/routes';
@@ -244,6 +247,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       adapters.storage!,
       new PushUpCoach(db, env),
     ),
+    matches: new MatchService(db, policy, config, consent, new MatchCoach(db, env)),
     exportsService: new ExportService(
       db,
       policy,
@@ -337,6 +341,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
       await api.register(exportRoutes);
       await api.register(narrativeRoutes);
       await api.register(videoRoutes);
+      await api.register(matchRoutes);
       await api.register(portalRoutes);
       await api.register(governanceRoutes);
       await api.register(masterDataRoutes);
