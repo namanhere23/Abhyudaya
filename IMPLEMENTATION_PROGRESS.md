@@ -10,11 +10,11 @@
 | --- | --- |
 | Overall completion | 94.6% |
 | Phases completed | 22 / 25 |
-| Tasks completed | 209 / 221 |
+| Tasks completed | 210 / 222 |
 | Tasks in progress | 9 |
 | Tasks blocked | 0 |
 | Current active phase | P22 — AI Selection Stress Test |
-| Tests (last full run) | 959 passed / 0 failed (2026-12-09, Athlete profile fitness tracker) |
+| Tests (last full run) | 961 passed / 0 failed (2026-12-09, QR journey links) |
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
@@ -92,6 +92,7 @@ The operational pilot implements scoped evidence, saved analyses, camp allocatio
 | 2026-12-08 | Merged competition planning and selection review | 921 | 0 | 145 files on Node 24. All eight targeted Playwright scenarios passed. Both migration histories upgraded successfully in PGlite. Workspace type checks, lint and production web build passed. |
 | 2026-12-08 | Wearable pilot regression | 955 | 0 | 155 Vitest files with two workers. The focused run passed 17 wearable tests including OAuth, Android replay and offline erasure, plus four progress-tracker checks. All 29 runnable Playwright checks passed across the original run and targeted rerun, with 7 opt-in screenshots skipped. The production web entry measured 244.2 KB (budget 250 KB). An athlete downloaded a 12,961-byte PDF on the running local demo at 390 px without horizontal overflow. |
 | 2026-12-09 | Athlete profile fitness tracker | 959 | 0 | 156 Vitest files passed. All 30 runnable Playwright checks passed, including the coach profile on a phone and the athlete portal. Seven optional screenshots were skipped. Workspace types, lint and production web build passed. |
+| 2026-12-09 | QR journey links | 961 | 0 | All 156 Vitest files and 32 runnable browser checks passed. Seven optional screenshot checks were skipped. Workspace types, lint and production build passed. Rendered athlete and coach cards independently decoded to working signed URLs. |
 
 ## Phase log
 
@@ -295,6 +296,7 @@ Push-up follow-up: web and mobile capture now require an explicit exercise choic
 | P07-T10 | Web registry screens | ✅ |
 | P07-T11 | Mobile registry screens and QR scan | ✅ |
 | P07-T12 | Tests | ✅ |
+| P07-T13 | Scannable links to athlete and coach journeys | ✅ |
 
 ### P08 — Training log and voice entry
 | Task | Title | Status |

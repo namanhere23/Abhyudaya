@@ -128,6 +128,21 @@ describe('coaches and squads (FR-REG-06/07)', () => {
     expect(again.json().code).toBe('coach_exists');
   });
 
+  it('resolves the signed coach card only within the viewer’s scope', async () => {
+    const card = await h.inject('GET', '/api/v1/coaches/' + coachId + '/card.svg', { token: head.token });
+    const url = /<a href="([^"]+)">/.exec(card.payload)?.[1];
+    expect(url).toBeTruthy();
+    const lookup = '/api/v1/coaches/by-qr?payload=' + encodeURIComponent(url!);
+    expect((await h.inject('GET', lookup, { token: head.token })).json()).toMatchObject({
+      id: coachId,
+      journeyUrl: url,
+    });
+    const outsider = await institutionHead(h, [head.institutionId]);
+    expect((await h.inject('GET', lookup, { token: outsider.token })).statusCode).toBe(404);
+    expect((await h.inject('GET', lookup)).statusCode).toBe(401);
+    expect((await h.inject('GET', lookup + 'x', { token: head.token })).statusCode).toBe(404);
+  });
+
   it('searches coaches by qualification and experience', async () => {
     const res = (await h.inject('GET', `/api/v1/coaches?qualification=NIS&experienceMin=5&institutionId=${head.institutionId}`, { token: head.token })).json();
     expect(res.items.map((c: { id: string }) => c.id)).toContain(coachId);

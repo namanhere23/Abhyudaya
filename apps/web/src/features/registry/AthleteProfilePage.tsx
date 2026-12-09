@@ -14,6 +14,7 @@ import { ConsentSection, EnrolmentsSection, GuardiansSection, IdCardSection } fr
 import { ConsentBadge, pick, useLang } from './shared';
 
 // P11: the athlete dashboard, goals with the roadmap, and history.
+const JourneyTab = lazy(() => import('./JourneyTab'));
 const WearablesPage = lazy(() => import('../wearables/WearablesPage'));
 const profile = () => import('../athlete-profile');
 const DashboardTab = lazy(() => profile().then((m) => ({ default: m.DashboardTab })));
@@ -97,6 +98,15 @@ export function AthleteProfilePage() {
             content: (
               <Suspense fallback={<Skeleton className="h-64" />}>
                 <DashboardTab athleteId={a.id} />
+              </Suspense>
+            ),
+          },
+          {
+            value: 'journey',
+            label: t('journey.title'),
+            content: (
+              <Suspense fallback={<Skeleton className="h-48" />}>
+                <JourneyTab key={a.id} athlete={a} />
               </Suspense>
             ),
           },
@@ -237,7 +247,7 @@ export function AthleteProfilePage() {
           {
             value: 'card',
             label: t('registry.tabs.card'),
-            content: <IdCardSection kind="athlete" id={a.id} humanId={a.humanId} />,
+            content: <IdCardSection kind="athlete" id={a.id} humanId={a.humanId} payload={a.qrPayload} />,
           },
         ]}
       />

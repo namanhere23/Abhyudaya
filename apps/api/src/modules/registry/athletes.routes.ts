@@ -64,12 +64,20 @@ export async function athleteRoutes(app: FastifyInstance, svc: RegistryServices)
     schema: {
       tags,
       summary: 'Resolve a scanned ID card to an athlete in your scope',
-      querystring: z.object({ payload: z.string().min(8).max(120) }),
-      response: { 200: z.object({ id: z.uuid(), humanId: z.string() }) },
+      querystring: z.object({ payload: z.string().min(8).max(2048) }),
+      response: { 200: z.object({ id: z.uuid(), humanId: z.string(), journeyUrl: z.url() }) },
       security,
     },
-    config: { permission: 'athletes.view' },
-    handler: async (req) => athletes.byQr(req.user!, req.query.payload),
+    config: {
+      permission: 'athletes.view',
+      audit: { object: 'athlete', action: 'athlete.scan', sensitive: true },
+    },
+    handler: async (req, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      const row = await athletes.byQr(req.user!, req.query.payload);
+      req.auditContext = { objectId: row.id };
+      return row;
+    },
   });
 
   r.post('/athletes/duplicates', {

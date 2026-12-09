@@ -102,6 +102,14 @@ FR-REG-01…09 acceptance criteria as written in the PRD; no duplicate IDs state
 - [x] T05 consent  - [x] T06 QR/cards  - [x] T07 duplicates  - [x] T08 import  - [x] T09 search
 - [x] T10 web  - [x] T11 mobile  - [x] T12 tests green
 
+## Phone-camera journey links
+
+New athlete and coach ID cards and assessment score sheets encode a signed web link. After sign-in, the link opens the Journey tab for the person on the card. Athlete timelines combine enrolments, competition results, bouts, ratings, assessments and achievements available to that viewer. Coach timelines combine qualifications, appointments, squad assignments, achievements and authorized review periods. Undated qualifications remain undated. Private tracker readings stay in their consent-controlled tab.
+
+Set `QR_WEB_ORIGIN` on the API to the stable HTTPS origin of the web app before printing cards. A local phone demo can use the computer’s Wi-Fi address and a frontend listening there, with the phone on the same network. A phone’s localhost refers to the phone itself. After changing the origin, restart the API and regenerate cards. Previously printed text-only codes still work in the in-app scanner. Reprint them to open a browser from the phone camera. Offline athlete lookup continues to use the roster on the device.
+
+Verified the journey rollout with 961 Vitest checks, 32 browser checks, and independent barcode decoding of the rendered Asha Verma and Sunita Yadav demo cards. Both QR links resolved to the intended subject.
+
 ## Known issues and next steps
 * Khel Sathi export import awaits department access **[C]**; the CSV path covers it.
 * Squads have no discipline group (for example sprints or throws) yet; add one if the coaching module needs it.

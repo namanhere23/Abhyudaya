@@ -13,7 +13,15 @@ export const envSchema = z.object({
   PGLITE_DIR: z.string().default('.data/pglite'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_ISSUER: z.string().default('abhyudaya'),
-  /** Signs ID-card QR codes (FR-REG-02). Separate from JWT_SECRET so cards survive a token-key rotation. */
+  /** Browser origin printed on cards. Set a stable, phone-reachable origin for deployed sites. */
+  QR_WEB_ORIGIN: z
+    .url({ protocol: /^https?$/ })
+    .refine(
+      (value) => new URL(value).origin === value.replace(/\/$/, ''),
+      'Set QR_WEB_ORIGIN to the web origin only',
+    )
+    .optional(),
+  /** Independent of JWT_SECRET so cards survive token-key rotation. */
   QR_SIGNING_SECRET: z
     .string()
     .min(16, 'QR_SIGNING_SECRET must be at least 16 characters')

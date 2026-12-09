@@ -177,7 +177,9 @@ export interface FeatureRoute {
 const PlanningPage = lazy(() => import('../features/strategy/PlanningPage'));
 const CompetitionChat = lazy(() => import('../features/strategy/CompetitionChat'));
 const WearablesPage = lazy(() => import('../features/wearables/WearablesPage'));
+const CardJourneyPage = lazy(() => import('../features/registry/CardJourneyPage'));
 export const featureRoutes: FeatureRoute[] = [
+  { path: '/journey/:payload', element: <CardJourneyPage />, anyOf: ['athletes.view', 'coaches.view'] },
   {
     path: '/wearables',
     element: <WearablesPage />,

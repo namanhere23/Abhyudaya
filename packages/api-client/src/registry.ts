@@ -397,7 +397,7 @@ export function registryApi(c: ApiClient) {
         phone?: string | null;
         guardians?: { phone: string }[];
       }) => c.post<{ candidates: DuplicateCandidate[] }>('/athletes/duplicates', input),
-      byQr: (payload: string) => c.get<{ id: string; humanId: string }>('/athletes/by-qr', { payload }),
+      byQr: (payload: string) => c.get<{ id: string; humanId: string; journeyUrl: string }>('/athletes/by-qr', { payload }),
       cardSvg: (id: string) =>
         c.download(`/athletes/${id}/card.svg`).then((b) => new TextDecoder().decode(b)),
       addGuardian: (id: string, g: GuardianInput) => c.post<{ id: string }>(`/athletes/${id}/guardians`, g),
@@ -451,6 +451,7 @@ export function registryApi(c: ApiClient) {
     },
 
     coaches: {
+      byQr: (payload: string) => c.get<{ id: string; humanId: string; journeyUrl: string }>('/coaches/by-qr', { payload }),
       list: (q: CoachQuery = {}) => c.get<Page<CoachRow>>('/coaches', q as Q),
       get: (id: string) => c.get<CoachDetail>(`/coaches/${id}`),
       create: (input: CoachInput) => c.post<{ id: string; humanId: string }>('/coaches', input),
