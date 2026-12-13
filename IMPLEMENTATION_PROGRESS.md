@@ -18,6 +18,10 @@
 | Last updated | 2026-12-09 |
 <!-- SUMMARY:END -->
 
+## Project README — 13-12-2026
+
+**Completed.** The [README](README.md) links the deployed app and walkthrough, illustrates the camera drill and explains setup for web and mobile. Verified the live Coach sign-in and the sample replay at one- and two-second holds. Local links and workspace commands were checked. The progress reporter passed 4/4 tests. This documentation update leaves application task counts unchanged.
+
 ## Custom camera drills and handovers — 09-12-2026
 
 Custom camera drills, Living Handover and the presentation updates are ready for filming. The [chaptered jury video](docs/media/Abhyudaya-jury-walkthrough.mp4) and [recording guide](docs/recording-walkthrough.md) cover the two new features and existing role journeys. The [phase checklist](implementation/PHASE_30.md) records implementation and verification scope.

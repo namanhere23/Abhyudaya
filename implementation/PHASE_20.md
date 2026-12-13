@@ -40,6 +40,7 @@ This phase *is* the regression gate: full unit/integration suite + E2E + respons
 ## Completion checklist
 - [x] T01 E2E  - [x] T02 responsive  - [x] T03 a11y  - [x] T04 perf  - [x] T05 security
 - [x] T06 offline  - [x] T07 demo polish  - [x] T08 docs  - [x] T09 final report
+- [x] T08 follow-up (13-12-2026) — Refresh the README with a verified live demo path, sample drill, architecture and local setup.
 
 ## Known issues and next steps
 * Field validation items marked **[C]** in the PRD remain dependent on the department and the pilot.
